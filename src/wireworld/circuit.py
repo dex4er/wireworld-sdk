@@ -9,8 +9,9 @@ from types import SimpleNamespace
 
 from .element import DIRECTIONS, Element, Port, Variant
 from .entity import Entity, Model, Signals
+from .font import write
 from .grid import CONDUCTOR, HEAD, TAIL, CollisionError, Grid, Layout, Point
-from .placement import ORDERS, Block, Feed, Loose, arrange, placements
+from .placement import ORDERS, Block, Feed, Loose, arrange, beside, placements
 from .simulation import Simulation
 from .wire import WIRE_PERIOD, Bounds, Net, RouteError, around, branch, lengthen, obstacles, route
 
@@ -121,6 +122,7 @@ class Circuit:
         # The pins and the elements without a place of their own.
         self._loose: list[Endpoint] = []
         self._loose_parts: list[Part] = []
+        self._labels: list[tuple[str, Point | Part | Endpoint]] = []
         self._drivers: dict[Endpoint, Connection] = {}
         # The first signals from the electrons on the wires, by sink and generation.
         self._started: set[tuple[Endpoint, int]] = set()
@@ -196,6 +198,17 @@ class Circuit:
             self._loose.append(pin)
         return pin
 
+    def add_label(self, text: str, at: Point | Part | Endpoint) -> None:
+        """Write a text at its top left corner, or in a free place near an element, a port or a pin."""
+        if not write(text):
+            raise ValueError('a label needs letters')
+        if isinstance(at, Part | Endpoint):
+            known = at in self.parts if isinstance(at, Part) else at.circuit is self
+            if not known:
+                raise CircuitError(f'{at.name} is of a different circuit')
+        self.changed()
+        self._labels.append((text, at))
+
     def connect(self, source: Endpoint, sink: Endpoint) -> Connection:
         if source.circuit is not self or sink.circuit is not self:
             raise CircuitError(f'{source.name} and {sink.name} are of different circuits')
@@ -265,6 +278,9 @@ class Circuit:
                 layout = Layout()
                 for part in self.parts:
                     layout.place(part.variant, *part.at)
+                for text, at in self._labels:
+                    if isinstance(at, tuple):
+                        self._write(layout, write(text), at)
             except CollisionError as error:
                 first = first or error
                 continue
@@ -370,6 +386,7 @@ class Circuit:
         for net in nets.values():
             net.place(layout)
         self._start(layout, paths, nets)
+        self._label(layout, widen)
 
         # Wires can take the sides without pins farther. The other sides stay where the pins
         # are, without the reserved cells of a wire that runs along the edge.
@@ -397,6 +414,26 @@ class Circuit:
             delay=delay,
             period=max([WIRE_PERIOD, *(part.variant.period or 0 for part in self.parts)]),
         )
+
+    def _write(self, layout: Layout, cells: Grid, at: Point) -> None:
+        cells = cells.map(lambda p: (p[0] + at[0], p[1] + at[1]))
+        layout.add(cells, {p for cell in cells for p in around(cell)} - cells.keys(), set())
+
+    def _label(self, layout: Layout, widen: Callable[[int], Bounds]) -> None:
+        """Write the labels of elements and pins. The wires are there already, so none is in the way."""
+        for text, at in self._labels:
+            if isinstance(at, tuple):
+                continue
+            x, y = at.at
+            size = (at.variant.width, at.variant.height) if isinstance(at, Part) else (1, 1)
+            cells = write(text)
+            blocked = layout.reserved.union(layout.cells, *map(around, layout.cells))
+            # There is room for all of it on each side without pins.
+            limits = widen(max(cells.bounds()) + 3 + ROUTE_MARGIN)
+            place = beside(cells, (x, y, x + size[0] - 1, y + size[1] - 1), limits, blocked)
+            if not place:
+                raise CircuitError(f'no room for the label {text!r} of {at.name}, give it a place')
+            self._write(layout, cells, place)
 
     def _nets(self, paths: dict[Connection, list[Point]]) -> dict[Endpoint, Net]:
         shared: dict[Endpoint, list[list[Point]]] = {}

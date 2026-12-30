@@ -13,6 +13,7 @@ The project and its distribution are `wireworld-sdk`, while the package to impor
 - `wire.py`: `Wire`, an element that makes its shape from a path, and `route`, which finds the path.
 - `placement.py`: places for the elements and the pins without `at`.
 - `circuit.py`: `Circuit`, which joins placed elements with wires and compiles them to an element.
+- `font.py`: the 3x5 letters of labels, drawn as text in the file.
 - `library/`: the elements that come with the framework, a `.py` and a `.yaml` each, exported by
   its `__init__.py`.
 - `simulation.py`: `Simulation`, the model of a circuit in motion, without cells.
@@ -95,6 +96,9 @@ diagram as a literal block, so definitions made by `import` stay readable.
   cross, so other orders are tried next, and then larger distances. All attempts take time when
   nothing fits, so `route` has to fail fast: it is a plain breadth-first search from the end, and
   turns are counted only among the shortest paths.
+- WireWorld has no state for a comment, so labels are conductors with reserved cells around, which keep
+  electrons away. They are not elements: without ports, one would count as a clock. A label near something
+  is written after all wires, on the sides without pins, as cells there cannot move a pin off the edge.
 - All wires are routed as short as possible first. Then, from the inputs to the outputs, the wire of
   each early signal gets loops (`lengthen`). An even number of steps takes a loop over 4 cells of a
   straight part. An odd number cannot come from such a loop, so one that ends a row lower and takes

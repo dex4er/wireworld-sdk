@@ -3,10 +3,11 @@
 from __future__ import annotations
 
 from collections.abc import Iterator
+from collections.abc import Set as AbstractSet
 from dataclasses import dataclass, field
 from itertools import count, islice, permutations, product
 
-from .grid import Point
+from .grid import Grid, Point
 from .wire import Bounds
 
 # Tried in turn: how far a pin is beside a port that faces its way along the edge, how far
@@ -144,6 +145,25 @@ def placements(
                 spots = _spread([wanted for _, wanted in pins], taken, spacing)
                 along[side] = [(pins[i][0], spot) for i, spot in zip(order, spots, strict=True)]
             yield _on_edges(along, fixed, elements, margin)
+
+
+def beside(cells: Grid, target: Bounds, limits: Bounds, blocked: AbstractSet[Point]) -> Point | None:
+    """The place nearest to the target for cells with their corner at (0, 0), or None."""
+    _, _, right, bottom = cells.bounds()
+    x0, y0, x1, y1 = target
+
+    def distance(at: Point) -> tuple[int, int]:
+        dx, dy = max(x0 - at[0] - right, at[0] - x1, 0), max(y0 - at[1] - bottom, at[1] - y1, 0)
+        off = (2 * at[0] + right - x0 - x1, 2 * at[1] + bottom - y0 - y1)
+        return (dx * dx + dy * dy, off[0] * off[0] + off[1] * off[1])
+
+    places = product(range(limits[0], limits[2] - right + 1), range(limits[1], limits[3] - bottom + 1))
+    # Nothing goes through the text, so all of its rectangle has to be free.
+    area = list(product(range(right + 1), range(bottom + 1)))
+    for x, y in sorted(places, key=distance):
+        if not any((x + dx, y + dy) in blocked for dx, dy in area):
+            return (x, y)
+    return None
 
 
 def _rank(pins: list[Loose], elements: Bounds, gap: int) -> list[tuple[str, int]]:

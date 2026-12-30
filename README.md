@@ -64,6 +64,19 @@ uv run wireworld run circuit.py
 
 Not supported yet: wires that cross, and feedback loops.
 
+### Labels
+
+A label is a letter or a text of 3x5 letters, made of conductors that touch nothing:
+
+```python
+circuit.add_label("A", a)                  # in a free place near a pin, a port or an element
+circuit.add_label("XOR", xor)
+circuit.add_label("HALF\nADDER", (0, -20))  # with its top left corner there
+```
+
+It has the characters of ASCII, in the font [3x5](https://ryhon.itch.io/3x5) by Ryhon. The one near a pin or an element comes after the wires, so it does not
+change them. The wires go around the one with a place of its own.
+
 ### The state at the start
 
 Inputs that are set have an electron in the generation 0. Wires can have electrons too, each one so

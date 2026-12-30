@@ -14,6 +14,7 @@ from wireworld import (
     TimingError,
     render_entity,
 )
+from wireworld.font import write
 from wireworld.golly import bgolly_engine, find_bgolly, read_pattern
 from wireworld.grid import Grid, Point
 from wireworld.library import Delay, Xor
@@ -261,6 +262,47 @@ with subtest('One output to several inputs'):
         return circuit
 
     is_ok(error(nested), None, 'works in another circuit')
+
+with subtest('Labels'):
+
+    def labelled(fixed: bool = False) -> Circuit:
+        circuit = xor_wires()
+        circuit.add_label('XOR', circuit.parts[0])
+        for name, pin in circuit.pins.items():
+            circuit.add_label(name, pin)
+        if fixed:
+            circuit.add_label('IN THE WAY\nOF WIRES', (-60, 0))
+        return circuit
+
+    plain, shape = (make().element.variants[0] for make in (xor_wires, labelled))
+    is_deeply_ok(shape.delay, plain.delay, 'wires stay as they were')
+    is_ok(len(shape.cells) - len(plain.cells), sum(len(write(text)) for text in ('XOR', 'A', 'B', 'Y')), 'letters')
+    is_ok(error(labelled), None, 'works')
+    is_ok(error(lambda: labelled(fixed=True)), None, 'works with one that has its place')
+
+    def outer() -> Circuit:
+        circuit = Circuit('Outer')
+        inner = circuit.add(labelled(), orientation='m180')
+        for name in 'AB':
+            circuit.add_input(name) >> inner.ports[name]
+        inner.Y >> circuit.add_output('Y')
+        circuit.add_label('INNER', inner)
+        return circuit
+
+    is_ok(error(outer), None, 'works in another circuit')
+    circuit = xor_wires()
+    throws_ok(lambda: circuit.add_label('\u017b', circuit.parts[0]), re.compile('no letters'), 'unknown letter')
+    throws_ok(lambda: circuit.add_label(' ', (0, 0)), ValueError, 'nothing to write')
+    throws_ok(lambda: circuit.add_label('A', xor_wires().pins['A']), CircuitError, 'pin of another circuit')
+    throws_ok(lambda: circuit.add_label('A', xor_wires().parts[0]), CircuitError, 'element of another circuit')
+
+    circuit = Circuit('Tight')
+    pin = circuit.add_input('A', at=(0, 0))
+    pin >> circuit.add_output('Y', at=(9, 0))
+    for name, y, facing in (('B', -2, 'N'), ('C', 2, 'S')):
+        circuit.add_input(name, at=(5, y), facing=facing)
+    circuit.add_label('A', pin)
+    throws_ok(lambda: circuit.element, CircuitError, 'pins on all the sides')
 
 with subtest('Mistakes'):
     circuit = Circuit('Wrong')
