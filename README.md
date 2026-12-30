@@ -76,7 +76,7 @@ the one of `B` from `Z`. [example/half-adder](example/half-adder) needs one.
 full adder of two of them, and an adder of 4 bits of four such ones.
 
 [example/flip-flop](example/flip-flop) is a memory of one bit, with signals on long wires that turn it on and off. Its
-comments explain how it works.
+comments explain what such a circuit is for and how it is built.
 
 Not supported yet: feedback loops.
 

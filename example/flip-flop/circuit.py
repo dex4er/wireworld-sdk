@@ -1,25 +1,64 @@
-"""An RS flip-flop: a memory of one bit.
+"""An RS flip-flop, the simplest memory: it keeps one bit.
 
-The gates of the other examples forget: what comes out depends only on what comes in at that moment.
-A flip-flop remembers. A signal on S (set) turns it on, and it stays on long after that signal is gone,
-until another one comes on R (reset).
+A gate has no past. Its output depends only on what is on its inputs now, and when they are gone, so is the
+result. But a computer has to remember: a number to add in the next step, the place in the program, a key
+that was pressed for a moment. A flip-flop is the circuit for that. It has two states, on and off, and stays in
+the one that it was put into for as long as nobody changes it.
 
-How can wires remember anything? An electron that gets into a loop goes around in it for ever, and so the
-loop is the memory: with an electron it is on, without one it is off. Each time the electron goes by the
-way out, a copy of it leaves through Q, which is why Q is not one signal but a row of them.
+It has two inputs, and a short signal on one of them is enough:
 
-- S puts an electron into the loop. When there is one already, both meet at the same place and make one,
-  so a second signal on S changes nothing.
-- R lights three cells in a row beside the loop, in the very moment when the electron goes by. In WireWorld
-  a cell gets an electron only from one or two heads around it, never from three or more, so the electron
-  has no next cell to go to, and it is gone. When the loop is empty, there is nothing to stop.
+    S  R    Q
+    -  -    as it was: this is the memory
+    1  -    1, S is for "set"
+    -  1    0, R is for "reset"
+    1  1    0, reset wins
 
-A Lamp from the other examples is such a loop too, but nothing can put it out. It shows one result, and here
-is a row of them, so there are no lamps: look at the signals on the wires.
+The last row is a matter of design. In the classic flip-flop of two NOR gates, S and R together are forbidden,
+as nobody knows in which state it stays afterwards. This one is always off then.
 
-Everything depends on time. The electron is back at the same place once in 4 generations, or in 6 in the
-larger loop, and a signal on S or R has to come exactly then. So all the signals keep that pace, and time
-goes in slots of 4 or 6 generations.
+What makes it remember is feedback: the output comes back to the input and keeps itself going. With two NOR
+gates, each one holds the other in its state. Here it is a loop of wire with an electron that goes around. S puts
+the electron in, R takes it out, and each time it goes around, a signal comes out on Q.
+
+It is useful as it is, to note that something has happened until someone deals with it: an alarm, a request, a carry.
+With a few gates before it, it becomes a flip-flop that takes a bit when the clock says so. A row of those is
+a register, and many registers are the memory of a computer.
+
+How it is built in WireWorld. This is the one with a loop of 6 cells:
+
+    R # # #
+            #
+          # # #       the gate of R
+            #
+          #   # Q     the loop, where the electron goes
+          #   #       clockwise
+        # # #
+      #   #           the entry of S
+      #
+    S
+
+- The cycle. The electron comes to the same place once in as many generations as the loop has cells. So the flip-flop
+  has a rhythm: Q gives a signal every 6 generations, and signals on S and R have to come in that rhythm too. A
+  loop of 4 is faster. There is none of 5, as in such a small one some cells would touch and make a shortcut.
+
+- The gate of R. A cell lights up when one or two of its neighbours are heads, but not with three. R lights
+  all three cells of the bar just when the electron has to pass below its middle. The next cell of the loop sees
+  too many heads, stays dark, and the electron is gone.
+
+- The entry of S. An electron put into a loop would go both ways, and the two would meet and destroy each
+  other. So S lights three cells at once, one in the loop and two below it. The cell of the loop behind them sees
+  all three and stays dark, and the one ahead sees only one. This leaves one way to go, and it is a diode.
+
+- The timing. S and R have to meet the electron in the same moment, so that R can stop even the one that S has just
+  put in. The straight way from S would be one cell too short, so its wire has a bend.
+
+- The output. Q leaves the loop right behind the gate of R. Before the gate, it would give one signal
+  more after each reset.
+
+- The faster one, with a loop of 4, has a second loop next to the wire of R. An electron that passes the gate lights
+  its bar as well, and a cell needs time before it can light up again. With 6 generations there is enough of it, with
+  4 there is not. The second loop lights the bar in each round a moment earlier, so it is always ready for R. This is why
+  the faster flip-flop is larger, and never quite still.
 """
 
 import sys
@@ -27,9 +66,14 @@ import sys
 from wireworld import Circuit, choose
 from wireworld.library import FlipFlopRS
 
-# What comes in, one character for each slot, from the first one on the left. A "#" is a signal.
+# What happens to it, from left to right. A "#" is a signal.
+#
+# 1. It is off, and S sets it. Q goes on by itself, although S is silent again.
+# 2. R resets it, and Q is silent.
+# 3. S comes twice in a row. The second one changes nothing, as it is on already.
+# 4. R resets it again.
+# 5. S and R come together: it stays off.
 SIGNALS = {
-    # Turned on, then turned on twice in a row, and at last at the same time as it is turned off.
     'S': '..#........##.....#.',
     'R': '.......#.......#..#.',
 }
@@ -37,19 +81,15 @@ SLOTS = len(SIGNALS['S'])
 
 
 def memory(name: str, period: int, variant: int) -> Circuit:
-    """A flip-flop at the end of two long wires, with the signals on their way to it."""
+    """A flip-flop, and the signals on their way to it."""
     circuit = Circuit(name, period=period)
-    # The period alone would choose the variant as well, but later, when the circuit is compiled. With both given,
-    # the places of its ports are known at once, and all the rest can be in line with them.
     flip_flop = circuit.add(FlipFlopRS, at=(0, 0), variant=variant)
     (_, row_s), (_, row_r), (_, row_q) = (port.at for port in (flip_flop.S, flip_flop.R, flip_flop.Q))
 
-    # A signal moves by one cell in each generation, so a wire is a line of time: what is farther from the
-    # flip-flop comes to it later. This is the length that all the slots take.
+    # The signals wait on long wires: the closest one is the first to come.
     length = SLOTS * period
     s = circuit.add_input('S', at=(-length, row_s))
     r = circuit.add_input('R', at=(-length, row_r))
-    # The wire of Q is long only to have more of its signals in the picture.
     q = circuit.add_output('Q', at=(length // 2, row_q))
 
     wires = {'S': s >> flip_flop.S, 'R': r >> flip_flop.R}
@@ -58,7 +98,6 @@ def memory(name: str, period: int, variant: int) -> Circuit:
     for wire_name, wire in wires.items():
         for slot, char in enumerate(SIGNALS[wire_name]):
             if char == '#':
-                # The first slot is the closest to the flip-flop, so the farthest from the pin.
                 wire.put((SLOTS - slot) * period)
 
     for text, place in (('S', s), ('R', r), ('Q', q), ('RS', flip_flop)):
@@ -70,8 +109,6 @@ def result(circuit: Circuit) -> str:
     """What comes out, in the same form as SIGNALS."""
     shape = circuit.element.variants[0]
     assert circuit.period
-    # A signal that is on the pin in the generation 0 comes out after the delay of the circuit. The last slot
-    # is one period ahead of it, the one before two, and so on.
     first = shape.delay['Q'] - SLOTS * circuit.period
     simulation = circuit.simulate()
     simulation.run(shape.delay['Q'] - 1)
@@ -80,14 +117,12 @@ def result(circuit: Circuit) -> str:
 
 
 circuits = [
-    # The same element, but two shapes of it: a loop of 4 cells and one of 6. The first is faster. The second
-    # is smaller, and has no electrons at all when it is off.
+    # The same flip-flop twice: a faster one, with a loop of 4 cells, and a smaller one, with a loop of 6.
     memory('FlipFlopOf4', period=4, variant=0),
     memory('FlipFlopOf6', period=6, variant=1),
 ]
 
 if __name__ == '__main__':
-    # Only the circuits named in the arguments, if there are any.
     circuits = choose(circuits, sys.argv[1:])
     for circuit in circuits:
         print(f'{circuit.name}, a slot has {circuit.period} generations:')

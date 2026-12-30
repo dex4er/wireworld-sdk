@@ -44,7 +44,9 @@ comes in at the top of the next one.
 `example/flip-flop` has pins far from the element, so that a row of signals fits on the wires: a wire of `n` cells holds
 what comes in the next `n` generations.
 
-The examples teach as well, so their comments may tell what a circuit is and how it works, unlike the ones in `src`.
+The examples teach as well, so their comments and READMEs describe the circuit as an electronic one, what it is for and
+how it behaves, and then what in WireWorld and in its construction makes it work. How the script uses the framework is not
+explained there: that is in the main `README.md`.
 
 ## Linting, formatting and types
 

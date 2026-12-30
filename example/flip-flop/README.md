@@ -1,22 +1,27 @@
 # Flip-flop
 
-A memory of one bit. A signal on `S` (set) turns it on, and it stays on until a signal comes on `R` (reset). As long as
-it is on, it sends one signal after another on `Q`. When both come together, `R` wins.
+An RS flip-flop is the simplest memory: it keeps one bit. A gate forgets its result as soon as its inputs are gone,
+while a flip-flop stays on or off until someone changes it.
 
-The memory is an electron that goes around in a loop. The comments in `circuit.py` tell how it gets there and how
-it is stopped.
+| `S` | `R` | `Q`                  |
+| --- | --- | -------------------- |
+|     |     | as it was            |
+| 1   |     | 1, `S` is for set    |
+|     | 1   | 0, `R` is for reset  |
+| 1   | 1   | 0, as the reset wins |
 
-- `FlipFlopOf4` has a loop of 4 cells, for signals each 4 generations.
-- `FlipFlopOf6` has a loop of 6 cells, for signals each 6 generations. It is smaller, and empty when it is off.
+It is good for noting that something has happened, such as an alarm or a request. It is also what registers and the
+memory of a computer are built from.
+
+What it remembers is an electron in a loop. `S` puts it in, `R` takes it out, and as long as it goes around, one
+signal after another comes out on `Q`.
 
 ```bash
 uv run wireworld run circuit.py
 uv run wireworld run --open circuit.py FlipFlopOf6
-uv run wireworld check circuit.py
-uv run wireworld export circuit.py --format png --generations 90
 ```
 
-`run` prints what comes in and what comes out, one character for each period, and `#` is a signal:
+`run` prints what comes in and what comes out, and `#` is a signal:
 
 ```text
 S ..#........##.....#.
@@ -24,5 +29,9 @@ R .......#.......#..#.
 Q ..#####....####.....
 ```
 
-All these signals are on the wires from the start, so in Golly they come to the flip-flop one after another. Run it
-slowly and look at the loop. Then change `SIGNALS` in `circuit.py` and see what the flip-flop makes of it.
+In Golly these signals come to the flip-flop one after another. Run it slowly and look at the loop. Then change
+`SIGNALS` in `circuit.py` and see what the flip-flop makes of it.
+
+There are two of them. `FlipFlopOf6` has a loop of 6 cells, so it works in a rhythm of 6 generations. `FlipFlopOf4` is
+faster, but it needs a second loop to be ready for `R` in time, so it is larger. The comments in `circuit.py` explain how
+both are built.
