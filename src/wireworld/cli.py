@@ -125,8 +125,9 @@ def run(argv: list[str]) -> int:
         for circuit in circuits:
             shape = circuit.element.variants[0]
             delays = ', '.join(f'{name} after {delay}' for name, delay in shape.delay.items())
+            delays = f', {delays} generations' if delays else ''
             loop = f', the longest loop takes {circuit.loop}' if circuit.loop else ''
-            print(f'ok    {circuit.name}: {shape.width}x{shape.height} cells, {delays} generations{loop}')
+            print(f'ok    {circuit.name}: {shape.width}x{shape.height} cells{delays}{loop}')
     except (CircuitError, CollisionError, RouteError, SimulationError) as error:
         print(f'FAIL  {script}: {error}')
         return 1

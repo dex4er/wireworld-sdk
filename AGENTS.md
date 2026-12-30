@@ -62,6 +62,13 @@ what keeps the crossings at two. The faces of the counter are chosen so that eac
 opposite faces never follow each other. The number of ones in a round of the random bits, 7, has no common divisor with 6, or
 some faces would never rest. Its `dice.gif` is made with `--leads 0 -g 1500 --until 2940 --step 14 --scale 3`: signals 6
 apart seem to go forward by 2 cells with such a step.
+`example/kitt` has an element of its own, `Loop`, as a clock with an output at many places. Its electrons are 6 apart, and all the
+exits a multiple of 6 from the start, so its `logic()` counts slots. Both signals of a gate have to meet for the framework, so
+the `delay` of the outputs at the bottom is larger by the difference of the two wires, `LATER`. A change of `WIDTH`, `HEIGHT` or
+`STEP` has to keep all that. All the lamps are inside of the loop, so the circuit has no output, and `check` has nothing to
+compare: only `t/kitt.py`, which looks at the lamps, finds a mistake. With more than 6 electrons the lamps beside the ends may
+not go dark between the way there and the way back. Its `kitt.gif` goes around without a jump, as it has a whole round of 546
+generations: `--leads 0 -g 1092 --until 1624 --step 14 --scale 3`.
 An animation that goes into the repository is made with `export` and then packed with ImageMagick, `magick build/Counter.gif
 -coalesce -layers optimize example/counter/counter.gif`. The pixels stay the same, and the file gets smaller, as it can go back to an
 earlier picture, which `to_gif` does not do.

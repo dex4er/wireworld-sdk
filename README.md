@@ -110,6 +110,9 @@ Give the connection that goes back as the last one, as elements without `at` are
 than one loop, places usually have to be given. [example/pseudo-random](example/pseudo-random) has two of them, and makes
 numbers that look random. [example/dice](example/dice) uses it to roll a die.
 
+A loop can also be the whole circuit: in [example/kitt](example/kitt) a few electrons in a loop make a light that runs
+there and back.
+
 ### Labels
 
 A label is a letter or a text of 3x5 letters, made of conductors that touch nothing:
