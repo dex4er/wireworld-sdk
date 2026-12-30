@@ -3,7 +3,7 @@ from itertools import product
 
 from Pyjo.Test import *
 
-from wireworld import Circuit, Entity, SimulationError, load_element
+from wireworld import Circuit, CircuitError, Entity, Period, load_element
 from wireworld.golly import find_bgolly
 from wireworld.library import Clock, Delay, Nand, Nor, Or, Xor
 from wireworld.project import LIBRARY, find_file, load_class
@@ -59,7 +59,7 @@ with subtest('Or in circuits'):
         gate.Y >> circuit.add_output('Y')
         return circuit
 
-    is_ok(either().element.variants[0].period, 3, 'as fast as a wire')
+    is_ok(either().element.variants[0].period, Period(3), 'as fast as a wire')
     for make in (either, echo):
         for engine in engines:
             check_entity(make, engine=ENGINES[engine])
@@ -114,7 +114,7 @@ with subtest('Nand in circuits'):
         return circuit
 
     def slower() -> Circuit:
-        """not ((A xor B) and C), with a gate that needs more time than the clock of the other."""
+        """not ((A xor B) and C), with a gate that has to be faster than by default."""
         circuit = Circuit('Slower')
         xor, gate = circuit.add(Xor), circuit.add(Nand)
         for name, port in (('A', xor.A), ('B', xor.B), ('C', gate.B)):
@@ -128,7 +128,7 @@ with subtest('Nand in circuits'):
             check_entity(make, engine=ENGINES[engine])
             pass_ok(f'{make.__name__} in {engine}')
     periods = [make().element.variants[0].period for make in (inverter, exclusive, slower)]
-    is_deeply_ok(periods, [4, 4, 8], 'periods are multiples of the one of the clock')
+    is_deeply_ok(periods, [Period(4, 4)] * 3, 'periods are the one of the clock')
 
     delay = inverter().element.variants[0].delay['Y']
     simulation = inverter().simulate()
@@ -142,13 +142,14 @@ with subtest('Nand in circuits'):
     throws_ok(lambda: simulation.run(delay), re.compile('Nand .*not a multiple of 4'), 'signal at a wrong time')
 
     circuit = Circuit('Fast')
-    gate, xor = circuit.add(Nand), circuit.add(Xor)
+    gate, xor = circuit.add(Nand), circuit.add(Xor, variant=0)
     for name, port in (('A', gate.A), ('B', gate.B), ('C', xor.B)):
         circuit.add_input(name) >> port
     gate.Y >> xor.A
     xor.Y >> circuit.add_output('Y')
-    simulation = circuit.simulate()
-    throws_ok(lambda: simulation.run(100), SimulationError, 'an element slower than the clock before it')
+    wanted = re.compile(r'Xor gets signals 4 generations apart, but it works with 5\+')
+    throws_ok(lambda: circuit.element, CircuitError, 'class')
+    throws_ok(lambda: circuit.element, wanted, 'an element slower than the clock before it')
 
 with subtest('Nor in circuits'):
 
@@ -192,7 +193,7 @@ with subtest('Xor for signals that follow fast, in circuits'):
     def fed() -> Circuit:
         """(A nand B) xor (C nor D), with signals in each period of the gates."""
         circuit = Circuit('Fed')
-        first, second, last = circuit.add(Nand), circuit.add(Nor), circuit.add(Xor, variant=1)
+        first, second, last = circuit.add(Nand), circuit.add(Nor), circuit.add(Xor)
         for name, port in (('A', first.A), ('B', first.B), ('C', second.A), ('D', second.B)):
             circuit.add_input(name) >> port
         first.Y >> last.A
@@ -202,9 +203,9 @@ with subtest('Xor for signals that follow fast, in circuits'):
 
     def crossed() -> Circuit:
         """The signals of A and B change places, without wires that cross."""
-        circuit = Circuit('Crossed')
+        circuit = Circuit('Crossed', period=4)
         a, b = circuit.add_input('A'), circuit.add_input('B')
-        middle, upper, lower = (circuit.add(Xor, variant=1) for _ in range(3))
+        middle, upper, lower = (circuit.add(Xor) for _ in range(3))
         for source, port in (
             (a, middle.A),
             (b, middle.B),
@@ -218,7 +219,7 @@ with subtest('Xor for signals that follow fast, in circuits'):
         lower.Y >> circuit.add_output('Z')
         return circuit
 
-    for make, period in ((fed, 4), (crossed, 3)):
+    for make, period in ((fed, Period(4, 4)), (crossed, Period(3))):
         is_ok(make().element.variants[0].period, period, f'period of {make.__name__}')
         for engine in engines:
             check_entity(make, engine=ENGINES[engine])

@@ -2,7 +2,7 @@ import re
 
 from Pyjo.Test import *
 
-from wireworld import Circuit, Entity
+from wireworld import Circuit, Entity, Period
 from wireworld.golly import bgolly_engine, find_bgolly
 from wireworld.library import Clock, Xor
 from wireworld.library.clock import ring
@@ -20,7 +20,9 @@ with subtest('Periods and phases'):
     for period in range(3, 13):
         for first in range(period):
             shape = Clock(period, first).element.variants[0]
-            is_deeply_ok((shape.period, shape.delay), (period, {'Y': first}), f'clock of {period}, {first}')
+            is_deeply_ok(
+                (shape.period, shape.delay), (Period(period, period), {'Y': first}), f'clock of {period}, {first}'
+            )
             check_entity(lambda: Entity(Clock(period, first)))
     pass_ok('WireWorld does the same')
 

@@ -66,6 +66,9 @@ diagram as a literal block, so definitions made by `import` stay readable.
   signal through instead of cancelling it. Whatever connects elements has to equalize the delays.
 - `delay` counts from a head on the input port to a head on the output port. It has to be the same
   for each combination of inputs; `probe` refuses an element where it is not.
+- `period` of a definition is a `Period`, a range. A single number means exactly so many, and with electrons in
+  the diagram it means a clock inside (`Variant.clocked`), which takes signals at multiples of it. A circuit
+  with electrons on its wires has them in the diagram too, but a range, so it is not taken for a clock.
 - `period` depends on the data: the XOR passes with period 3 when only one input is used and fails
   with 4 when the inputs change. That is why the stimulus of `verify` has every combination
   followed by every other one, and why single pulses prove nothing about the period.
@@ -138,10 +141,19 @@ diagram as a literal block, so definitions made by `import` stay readable.
 - Such an element worked before the generation 0 too, so the model starts it early enough for what is on
   its way inside. What left it before is lost, as the wires after it are empty at the start. The first
   outputs of a circuit of such gates are therefore not those of its table of truth.
-- An idle `Nand` or `Nor` gives a signal each period, so what it feeds has to be at least as fast. `Xor`,
-  with its 5, is not, but its second variant is. That one takes 16 generations instead of 4, so it is not the default.
-- Shapes of one logic with different delays or periods are variants of one element, not elements. Nothing
-  chooses between them: `add` takes the first one unless `variant` says another.
+- An idle `Nand` or `Nor` gives a signal each period, so what it feeds has to be at least as fast. The first
+  variant of `Xor`, with its 5, is not, but the second one is. That one takes 16 generations instead of 4, so
+  it is not the default.
+- Shapes of one logic with different delays or periods are variants of one element, not elements.
+  `Circuit._choose` takes for each part the first variant that works with the distance of its signals
+  (`_pace`): the period of the circuit from the pins, the one of its own clock from a clocked element, and the
+  common divisor of what comes in from the others. The period is the smallest one that suits all, and with a
+  clock a fast variant is preferred to a slower circuit. Without a clock nothing sets the pace, so the first
+  variants are kept unless `period` is given.
+- What cannot keep the pace is a `CircuitError` when the circuit is compiled. The simulation still finds
+  signals that are sent, or put on wires, at a wrong time.
+- A nested circuit keeps its variants, as its shape is made when it is added. Only `_pace` looks into it, with
+  the signals of the outer one.
 - Three `Xor` of that variant make a crossing for each period, without wires that cross: with M = A xor B, A xor M is B
   and B xor M is A.
 - `Nand` and `Nor` are made of the same inverter: a loop of 4 cells with one electron, whose way out a signal on the
@@ -157,9 +169,8 @@ diagram as a literal block, so definitions made by `import` stay readable.
 - `run` executes a script as `__main__` and compiles its circuits, without the cells of WireWorld.
   `check` does not run the part under `__main__`, and compares the cells.
 - A circuit with a clock and inputs works only when the signals keep the time of the clock. `check` takes
-  multiples of the period then, and starts the inputs in one of them. The period of the circuit is the
-  largest one of its elements, rounded up to a multiple of all the clocks in it, so a gate slower than the
-  clock is not found before the simulation.
+  multiples of the period then, and starts the inputs in one of them. The period of the
+  circuit is a multiple of all the clocks in it.
 - `check` loads a script again for each run, so that no state is left. This is why circuits are in
   variables of the module, and why its actions belong under `if __name__ == "__main__"`.
 

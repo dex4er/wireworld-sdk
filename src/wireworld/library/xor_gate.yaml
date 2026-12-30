@@ -10,7 +10,7 @@ entity:
       in: [A, B]
       out: [Y]
     delay: 4
-    period: 5
+    period: 5+
   - diagram: |
       ....++++....
       ...++##++++.
@@ -31,4 +31,4 @@ entity:
       in: [A, B]
       out: [Y]
     delay: 16
-    period: 3
+    period: 3+

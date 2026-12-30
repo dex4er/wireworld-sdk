@@ -6,7 +6,7 @@ from collections.abc import Iterable
 from collections.abc import Set as AbstractSet
 from itertools import pairwise
 
-from .element import DIRECTIONS, Element, Port, Variant
+from .element import DIRECTIONS, Element, Period, Port, Variant
 from .grid import CONDUCTOR, HEAD, NEIGHBOURS, TAIL, Grid, Layout, Point
 
 # A head, its tail and the recovering cell: signals cannot follow closer than that.
@@ -86,7 +86,7 @@ class Wire:
             inputs={'A': Port('A', cells[0], outwards(cells[0], cells[min(1, len(cells) - 1)], 'W'))},
             outputs={'Y': Port('Y', cells[-1], outwards(cells[-1], cells[max(-2, -len(cells))], 'E'))},
             delay={'Y': len(cells) - 1},
-            period=WIRE_PERIOD,
+            period=Period(WIRE_PERIOD),
         )
         return Element(type(self).__name__, [variant])
 

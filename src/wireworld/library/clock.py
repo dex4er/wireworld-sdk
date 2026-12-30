@@ -1,4 +1,4 @@
-from wireworld.element import DIRECTIONS, Element, Port, Variant
+from wireworld.element import DIRECTIONS, Element, Period, Port, Variant
 from wireworld.grid import CONDUCTOR, HEAD, TAIL, Grid, Point
 from wireworld.wire import WIRE_PERIOD, around
 
@@ -42,7 +42,7 @@ class Clock:
             inputs={},
             outputs={'Y': Port('Y', move(output), DIRECTIONS['E'])},
             delay={'Y': first},
-            period=period,
+            period=Period(period, period),
         )
         self.element = Element('Clock', [variant])
 

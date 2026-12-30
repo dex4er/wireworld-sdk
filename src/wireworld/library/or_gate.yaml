@@ -8,4 +8,4 @@ entity:
       in: [A, B]
       out: [Y]
     delay: 2
-    period: 3
+    period: 3+

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import re
 from collections.abc import Callable, Iterator
 from dataclasses import dataclass, replace
 from typing import Any, cast
@@ -39,6 +40,41 @@ class Port:
 
 
 @dataclass(frozen=True)
+class Period:
+    """How many generations apart the signals of an element come: at least so many, or up to the most."""
+
+    least: int
+    most: int | None = None
+
+    @classmethod
+    def parse(cls, value: int | str) -> Period:
+        """A number for exactly so many, as 4, or a range, as 5+ and 4-6."""
+        found = re.fullmatch(r'(\d+)(\+|-(\d+))?', str(value))
+        if not found:
+            raise ElementError(f'period must be a number or a range, as 4, 5+ or 4-6, not {value!r}')
+        least = int(found[1])
+        most = None if found[2] == '+' else int(found[3] or least)
+        if least < 1 or (most is not None and most < least):
+            raise ElementError(f'period {value} has nothing in it')
+        return cls(least, most)
+
+    def dump(self) -> int | str:
+        return self.least if self.exact else str(self)
+
+    def __str__(self) -> str:
+        if self.exact:
+            return str(self.least)
+        return f'{self.least}+' if self.most is None else f'{self.least}-{self.most}'
+
+    def __contains__(self, generations: int) -> bool:
+        return self.least <= generations and (self.most is None or generations <= self.most)
+
+    @property
+    def exact(self) -> bool:
+        return self.least == self.most
+
+
+@dataclass(frozen=True)
 class Variant:
     width: int
     height: int
@@ -48,8 +84,20 @@ class Variant:
     outputs: dict[str, Port]
     # Generations from a head on the inputs to a head on the output.
     delay: dict[str, int]
-    # The smallest distance of two consecutive signals, in generations.
-    period: int | None
+    # The distances of signals that it works with, or exactly the one of the clock inside.
+    period: Period | None
+
+    @property
+    def clocked(self) -> bool:
+        """Whether it sends signals by itself. Electrons that are there only at the start do not."""
+        return self.period is not None and self.period.exact and HEAD in self.cells.values()
+
+    def takes(self, generations: int) -> bool:
+        """Whether it works with signals so many generations apart."""
+        if self.period is None:
+            return True
+        # What is a multiple of the clock only leaves some of its slots empty.
+        return generations % self.period.least == 0 if self.clocked else generations in self.period
 
     @property
     def ports(self) -> dict[str, Port]:
@@ -162,7 +210,10 @@ def parse_variant(data: dict[str, Any]) -> Variant:
         delay = dict.fromkeys(outputs, delay)
     if delay.keys() != outputs.keys():
         raise ElementError(f'delay must cover the outputs {list(outputs)}, not {list(delay)}')
-    return Variant(width, height, cells, frozenset(reserved), inputs, outputs, delay, data.get('period'))
+    period = None if data.get('period') is None else Period.parse(data['period'])
+    if period and not inputs and not period.exact:
+        raise ElementError(f'without inputs it is a clock, whose period is one number, not {period}')
+    return Variant(width, height, cells, frozenset(reserved), inputs, outputs, delay, period)
 
 
 def load_element(source: str | File) -> Element:
@@ -201,7 +252,7 @@ def dump_variant(variant: Variant) -> dict[str, Any]:
         'diagram': variant.diagram() + '\n',
         'ports': {'in': ports(variant.inputs), 'out': ports(variant.outputs)},
         'delay': variant.delay,
-        'period': variant.period,
+        'period': variant.period and variant.period.dump(),
     }
     # The short form is enough where the diagram gives the place and the side of each port.
     short = data | {'ports': {'in': list(variant.inputs), 'out': list(variant.outputs)}}

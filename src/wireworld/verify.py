@@ -151,7 +151,7 @@ def verify(variant: Variant, logic: Logic, period: int, engine: Engine = Grid.ru
     """Raise VerifyError unless the outputs fire exactly when logic() and delay say."""
     slots = stimulus(variant)
     before = after = 0
-    if variant.inputs and HEAD in variant.cells.values():
+    if variant.inputs and variant.clocked:
         # Its clock works before the first slot and after the last one too.
         latest = max(variant.delay.values(), default=0)
         before = -(-latest // period)
@@ -201,14 +201,16 @@ def check_entity(make: Callable[[], Entity | Circuit], variant: int = 0, engine:
     shape = make().element.variants[variant]
     if shape.period is None:
         raise VerifyError('no period in the definition')
-    subject = make()
-    if not shape.inputs or (subject.clocked and isinstance(subject, Entity)):
+    least = shape.period.least
+    if not shape.inputs or (shape.clocked and isinstance(make(), Entity)):
         # It keeps its own period.
-        periods = [shape.period]
-    elif subject.clocked:
-        periods = [shape.period * times for times in range(1, SPARE_PERIODS + 1)]
+        periods = [least]
+    elif shape.clocked:
+        periods = [least * times for times in range(1, SPARE_PERIODS + 1)]
     else:
-        periods = [shape.period + longer for longer in range(SPARE_PERIODS)]
+        periods = [period for period in range(least, least + SPARE_PERIODS) if period in shape.period]
+        if shape.period.most is not None:
+            periods = sorted({*periods, shape.period.most})
     for period in periods:
         entity = make()
         if isinstance(entity, Circuit):

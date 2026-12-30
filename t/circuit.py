@@ -10,6 +10,7 @@ from wireworld import (
     Circuit,
     CircuitError,
     Entity,
+    Period,
     RouteError,
     TimingError,
     render_entity,
@@ -58,7 +59,7 @@ def xor3() -> Circuit:
 with subtest('Xor with wires'):
     circuit = xor_wires()
     shape = circuit.element.variants[0]
-    is_deeply_ok((shape.delay, shape.period), ({'Y': 14 + 4 + 12}, 5), 'calculated timing')
+    is_deeply_ok((shape.delay, shape.period), ({'Y': 14 + 4 + 12}, Period(5)), 'calculated timing')
     is_deeply_ok(probe(shape).delay, shape.delay, 'measured delay')
     for a, b in product((False, True), repeat=2):
         circuit.input.update(A=a, B=b)

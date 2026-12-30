@@ -51,7 +51,9 @@ uv run wireworld run circuit.py
   grows downwards, as in Golly. The others are placed around it.
 - `orientation` of `add` turns an element: `r0`, `r90`, `r180`, `r270`, or `m0` to `m270` for its
   mirror image.
-- `variant` of `add` takes another shape of an element that has more of them, `circuit.add(Xor, variant=1)`.
+- An element with several shapes gets the first one that works with the period of its signals. The period comes
+  from the clocks and from gates such as `Nand`. Without them, give it when signals come faster than the first
+  shape takes: `Circuit("Sum", period=4)`. `circuit.add(Xor, variant=1)` takes a shape by its number.
 - Pins find their places when the circuit is compiled: inputs on the left and outputs on the right,
   near the ports that they connect to, unless `facing` says `N`, `E`, `S` or `W`. A pin with a place
   of its own, `circuit.add_input("A", at=(0, 0))`, has to be on the edge of the circuit.
@@ -59,7 +61,8 @@ uv run wireworld run circuit.py
   made longer, with loops and corners. If there is no room for them, the error says
   which signal is early and by how much: give the elements `at`, farther apart. A wire takes as many generations as the
   longer of its two distances, horizontal and vertical.
-- A circuit can be added to another circuit, as an element.
+- A circuit can be added to another circuit, as an element. Its shapes are chosen before that, so give it the
+  `period` of the other one.
 - An output can go to several inputs: `a >> xor.A` and `a >> delay.A` share one wire until they part. An
   input takes one wire only.
 - `NAND` and `NOR` are enough for all the other gates: [example/universal](example/universal) makes them, with
@@ -128,19 +131,19 @@ render_entity(circuit, "xor.png", generations=12)
 
 The elements that come with the framework are in `wireworld.library`:
 
-| Element    | Ports          |                                                                                                  |
-| ---------- | -------------- | ------------------------------------------------------------------------------------------------ |
-| `Xor`      | `A`, `B` → `Y` | exclusive or; `variant=1` is larger and slower to answer, but takes a signal every 3 generations |
-| `Or`       | `A`, `B` → `Y` | or                                                                                               |
-| `Nand`     | `A`, `B` → `Y` | not and, with a clock of 4 generations inside                                                    |
-| `Nor`      | `A`, `B` → `Y` | not or, with a clock of 4 generations inside                                                     |
-| `Delay(n)` | `A` → `Y`      | a signal comes out after `n` generations, `circuit.add(Delay(20), at=(5, 0))`                    |
-| `Clock(n)` | → `Y`          | a signal every `n` generations, at least 3, `Clock(8, first=2)` starts in the generation 2       |
+| Element    | Ports          |                                                                                            |
+| ---------- | -------------- | ------------------------------------------------------------------------------------------ |
+| `Xor`      | `A`, `B` → `Y` | exclusive or; a larger and slower shape is there for signals closer than 5 generations     |
+| `Or`       | `A`, `B` → `Y` | or                                                                                         |
+| `Nand`     | `A`, `B` → `Y` | not and, with a clock of 4 generations inside                                              |
+| `Nor`      | `A`, `B` → `Y` | not or, with a clock of 4 generations inside                                               |
+| `Delay(n)` | `A` → `Y`      | a signal comes out after `n` generations, `circuit.add(Delay(20), at=(5, 0))`              |
+| `Clock(n)` | → `Y`          | a signal every `n` generations, at least 3, `Clock(8, first=2)` starts in the generation 2 |
 
 `Nand` and `Nor` make a signal out of no signal, so they have a clock inside and work in the generations
 0, 4, 8 and so on. Send the signals of a circuit with them at multiples of 4, `simulation.send("A", at=8)`.
 The wires are made equal to their clocks for you. Without signals on the inputs they give one every 4
-generations, which is too fast for `Xor`, so use `circuit.add(Xor, variant=1)` after them.
+generations.
 
 The second shape of `Xor` is by Nyles Heise, taken from the paper on
 [Wireworld++](https://doi.org/10.25088/ComplexSystems.27.1.19), and the one of `Nand` is from the collection of
@@ -162,7 +165,7 @@ entity:
       in: [A, B]
       out: [Y]
     delay: 4
-    period: 5
+    period: 5+
 ```
 
 ```python
@@ -190,10 +193,10 @@ Characters of the diagram:
   (from the top left corner, starting at 0), `A: {at: [2, 0], facing: N}` for a port in a corner
   or inside the diagram.
 - `delay`: generations from the inputs to the output, one number or a mapping `{Y: 4}`.
-- `period`: the smallest distance of two consecutive signals, in generations. For an element with a
-  clock inside it is the period of the clock, and the electrons of the diagram are where they have to be
-  when signals are on the inputs.
-- `entity` is a list for different shapes of the same element. Do not add rotations and mirror
+- `period`: how many generations apart signals can be, `5+` for at least 5, or a range such as `4-6`. An element
+  with a clock inside has a single number, the period of the clock, and the electrons of the diagram are where
+  they have to be when signals are on the inputs.
+- `entity` is a list for different shapes of the same element, with the one to prefer first. Do not add rotations and mirror
   images, they are generated.
 
 ## Commands
@@ -234,7 +237,7 @@ uv run wireworld import gate-XOR.mcl --crop 0,3,5,7 --name Gate -o gate.yaml \
   --in A=1,0 --in B=1,4 --out Y=5,2
 ```
 
-Give `--delay` and `--period` for an element that keeps a state, as they cannot be measured, and
+Give `--delay` and `--period`, such as `5+`, for an element that keeps a state, as they cannot be measured, and
 `--keep-electrons` for one that needs its electrons, such as a clock.
 
 ## Python

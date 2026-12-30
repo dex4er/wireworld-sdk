@@ -12,6 +12,7 @@ from itertools import count
 from typing import TYPE_CHECKING
 
 from .entity import Entity
+from .grid import HEAD
 from .wire import WIRE_PERIOD
 
 if TYPE_CHECKING:
@@ -62,18 +63,20 @@ class Simulation:
                 continue
             if not part.variant.period:
                 raise SimulationError(f'{part.name} has no period in its definition')
-            self._periods[part] = part.variant.period
+            period = self._periods[part] = part.variant.period.least
             # A copy, as an element may keep a state in the object.
             self._entities[part] = copy.deepcopy(part.entity)
             self._owners |= {part.ports[name]: (part, name) for name in part.variant.inputs}
             if not part.variant.inputs:
                 self._owners[part] = (part, None)
                 heappush(self._queue, (0, next(self._order), part))
-            elif part.entity.clocked:
+            elif part.variant.clocked:
                 # It worked before the start, and what comes out of it since then counts.
                 self._owners[part] = (part, None)
-                before = -(-max(part.variant.delay.values(), default=0) // part.variant.period)
-                heappush(self._queue, (-before * part.variant.period, next(self._order), part))
+                before = -(-max(part.variant.delay.values(), default=0) // period)
+                heappush(self._queue, (-before * period, next(self._order), part))
+            elif HEAD in part.variant.cells.values():
+                raise SimulationError(f'{part.name} has electrons at the start, and the model does not know their way')
 
     def _emit(self, source: Endpoint, time: int) -> None:
         for link in self._links.get(source, []):

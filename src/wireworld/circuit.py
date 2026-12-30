@@ -5,10 +5,10 @@ from __future__ import annotations
 from collections.abc import Callable, Iterable, Iterator
 from dataclasses import dataclass, field
 from itertools import pairwise, product
-from math import lcm
+from math import gcd, lcm
 from types import SimpleNamespace
 
-from .element import DIRECTIONS, Element, Port, Variant
+from .element import DIRECTIONS, Element, Period, Port, Variant
 from .entity import Entity, Model, Signals
 from .font import write
 from .grid import CONDUCTOR, HEAD, TAIL, CollisionError, Grid, Layout, Point
@@ -96,6 +96,8 @@ class Part(Placed):
 
     name: str
     entity: Entity | Circuit
+    # The shapes to choose from when the circuit is compiled, and the one that is chosen.
+    shapes: list[Variant]
     variant: Variant
     place: Point | None = None
     ports: dict[str, Endpoint] = field(default_factory=dict[str, Endpoint])
@@ -115,8 +117,12 @@ class Part(Placed):
 class Circuit:
     """A circuit has the interface of an Entity: element, input, output and logic()."""
 
-    def __init__(self, name: str) -> None:
+    def __init__(self, name: str, period: int | None = None) -> None:
+        """The signals of its inputs come each period, which is found when the circuit is compiled without it."""
+        if period is not None and period < WIRE_PERIOD:
+            raise CircuitError(f'signals on a wire are at least {WIRE_PERIOD} generations apart, not {period}')
         self.name = name
+        self.period = period
         self.input = Signals(SimpleNamespace(), ())
         self.output = Signals(SimpleNamespace(), ())
         self.parts: list[Part] = []
@@ -137,11 +143,6 @@ class Circuit:
         return list(self._drivers.values())
 
     @property
-    def clocked(self) -> bool:
-        """Whether an element of it sends signals by itself. The electrons put on the wires do not count."""
-        return any(part.entity.clocked for part in self.parts)
-
-    @property
     def started(self) -> set[tuple[Endpoint, int]]:
         """Where the electrons on the wires get to, and when, once the circuit is compiled."""
         return self._started
@@ -152,21 +153,24 @@ class Circuit:
         self._element = None
 
     def add(
-        self, what: Model | type[Model], at: Point | None = None, orientation: str = 'r0', variant: int = 0
+        self, what: Model | type[Model], at: Point | None = None, orientation: str = 'r0', variant: int | None = None
     ) -> Part:
         """Place an element, given by its class or an object, or a circuit.
 
         The top left corner of its diagram goes to at. Without it, a place is found when the
-        circuit is compiled.
+        circuit is compiled. Without variant, it is the first one that works with the period of the
+        signals that come to it, which is known then as well.
         """
         # A circuit has the interface of an entity already.
         entity = what if isinstance(what, Entity | Circuit) else Entity(what)
         if any(part.entity is entity for part in self.parts) or getattr(entity, '_placed', False):
             raise CircuitError(f'{entity.element.name} is placed already, add another object')
-        shape = entity.element.variants[variant].oriented(orientation)
+        variants = entity.element.variants
+        shapes = [shape.oriented(orientation) for shape in (variants if variant is None else [variants[variant]])]
+        shape = shapes[0]
         same = sum(part.entity.element.name == entity.element.name for part in self.parts)
         name = entity.element.name + (f'-{same + 1}' if same else '')
-        part = Part(name, entity, shape)
+        part = Part(name, entity, shapes, shape)
         for port in shape.ports.values():
             source = port.name in shape.outputs
             part.ports[port.name] = Endpoint(self, f'{name}.{port.name}', None, source)
@@ -276,8 +280,72 @@ class Circuit:
             self._element = Element(self.name, [self._compile()])
         return self._element
 
+    def _choose(self) -> Period:
+        """Find the period of the signals, and the variants that work with it."""
+        clocks = {
+            part: [shape.period.least for shape in part.shapes if shape.period and shape.clocked] for part in self.parts
+        }
+        every = lcm(*(clock for some in clocks.values() for clock in some))
+        # The clocks that have no other variant leave only their multiples.
+        step = lcm(*(some[0] for part, some in clocks.items() if some and len(part.shapes) == 1))
+        slowest = max(
+            [WIRE_PERIOD, *(shape.period.least for part in self.parts for shape in part.shapes if shape.period)]
+        )
+        paces = [self.period] if self.period else range(step, slowest + -slowest % every + 1, step)
+        # A clock gives the pace, so the others have to keep it. Without one the first variants do.
+        attempts = [None] if self.period or any(clocks.values()) else [1, None]
+        error: CircuitError | None = None
+        for count, pace in product(attempts, paces):
+            if pace < WIRE_PERIOD:
+                continue
+            try:
+                self._pace(pace, dict.fromkeys(self.input, pace), {part: part.shapes[:count] for part in self.parts})
+            except CircuitError as failed:
+                error = failed
+                continue
+            if any(part.variant.clocked for part in self.parts):
+                return Period(pace, pace)
+            periods = [part.variant.period for part in self.parts if part.variant.period]
+            ends = [period.most for period in periods if period.most is not None]
+            return Period(max([WIRE_PERIOD, *(period.least for period in periods)]), min(ends, default=None))
+        assert error
+        raise error
+
+    def _pace(self, pace: int, inputs: dict[str, int], shapes: dict[Part, list[Variant]]) -> dict[str, int]:
+        """Follow the signals that come each pace, and return how far apart they are on the outputs.
+
+        Each part takes the first of its shapes that works, or keeps the one that it has.
+        """
+        apart = {self.pins[name]: every for name, every in inputs.items()}
+        for part in self._ordered():
+            given = {name: apart[self._drivers[part.ports[name]].source] for name in part.variant.inputs}
+            if isinstance(part.entity, Circuit):
+                # Its shape is made already.
+                try:
+                    given = part.entity._pace(pace, given, {})
+                except CircuitError as error:
+                    raise CircuitError(f'{part.name}: {error}') from None
+            else:
+                # All the inputs are in time with each other, so nothing is closer than the common divisor.
+                every = gcd(*given.values()) if given else pace
+                options = shapes.get(part, [part.variant])
+                shape = next((shape for shape in options if shape.takes(every)), None)
+                if not shape:
+                    periods = ' or '.join(
+                        f'multiples of {shape.period}' if shape.clocked else str(shape.period) for shape in options
+                    )
+                    raise CircuitError(
+                        f'{part.name} gets signals {every} generations apart, but it works with {periods}'
+                    )
+                part.variant = shape
+                own = shape.period.least if shape.period and shape.clocked else every
+                given = dict.fromkeys(shape.outputs, own)
+            apart |= {part.ports[name]: given[name] for name in part.variant.outputs}
+        return {name: apart[self._drivers[pin].source] for name, pin in self.pins.items() if not pin.source}
+
     def _compile(self) -> Variant:
         ordered = self._ordered()
+        period = self._choose()
         first: ValueError | None = None
         for spots in self._arrangements(ordered):
             for part in self.parts:
@@ -296,7 +364,7 @@ class Circuit:
                 for pin in self._loose:
                     pin.place = places[pin.name]
                 try:
-                    return self._build(ordered, layout.copy())
+                    return self._build(ordered, layout.copy(), period)
                 except (RouteError, TimingError, CollisionError) as error:
                     first = first or error
         assert first
@@ -357,7 +425,7 @@ class Circuit:
         orders = ORDERS // 3 if self._loose_parts else ORDERS
         return placements(loose, fixed, around.bounds(), orders)
 
-    def _build(self, ordered: list[Part], layout: Layout) -> Variant:
+    def _build(self, ordered: list[Part], layout: Layout, period: Period) -> Variant:
         """The shape, with all the pins in their places. It adds them and wires to the layout."""
         for pin, (dx, dy) in self._facings.items():
             # The cells beside the pin keep its wires, inside and outside, apart from others.
@@ -412,9 +480,6 @@ class Circuit:
                 if pin.source is source
             }
 
-        # The signals come at a time of all the clocks, and not faster than any element allows.
-        clock = lcm(*(part.variant.period or 1 for part in self.parts if part.entity.clocked))
-        fastest = max([WIRE_PERIOD, *(part.variant.period or 0 for part in self.parts)])
         return Variant(
             width=x1 - x0 + 1,
             height=y1 - y0 + 1,
@@ -423,7 +488,7 @@ class Circuit:
             inputs=ports(True),
             outputs=ports(False),
             delay=delay,
-            period=fastest + -fastest % clock,
+            period=period,
         )
 
     def _write(self, layout: Layout, cells: Grid, at: Point) -> None:
@@ -531,9 +596,9 @@ class Circuit:
         for part in ordered:
             arrivals = {name: arrival(part.ports[name]) for name in part.variant.inputs}
             latest = max(arrivals.values(), default=0)
-            if part.entity.clocked and part.variant.period:
+            if part.variant.clocked and part.variant.period:
                 # Its clock starts in the generation 0, and the signals have to keep its time.
-                latest += -latest % part.variant.period
+                latest += -latest % part.variant.period.least
             for name, time in arrivals.items():
                 extra = latest - time
                 if not extra:

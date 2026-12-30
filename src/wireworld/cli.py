@@ -56,7 +56,8 @@ wireworld - check elements and circuits, and exchange them with Golly
           --name <name>   Name of the element, defaults to the name of the file
       -o, --output <file>   File for the definition, printed without it
           --out <name=x,y>   Output port, as --in
-          --period <number>   Period of the signals, measured without it
+          --period <range>   Generations between signals, as 5+ or 4-6, or 4 for a clock
+                             inside, measured without it
 
     Options:
       -h, --help   Show this summary
@@ -77,6 +78,7 @@ from Pyjo.Util import extract_usage
 from .circuit import Circuit, CircuitError
 from .element import (
     Element,
+    Period,
     Variant,
     dump_element,
     load_element,
@@ -251,7 +253,7 @@ def import_(argv: list[str]) -> int:
     getopt.option('name=s')
     getopt.option('o|output=s', type=path)
     getopt.option('out=s%', outputs)
-    getopt.option('period=i')
+    getopt.option('period=s', type=Period.parse)
     opts, files = parse(getopt, argv, most=1)
     source = path(files[0])
 
@@ -275,7 +277,7 @@ def import_(argv: list[str]) -> int:
         variant = replace(variant, delay=delay, period=opts.period)
     else:
         found = probe(variant)
-        variant = replace(variant, delay=found.delay, period=opts.period or found.period)
+        variant = replace(variant, delay=found.delay, period=opts.period or Period(found.period))
         for signals in found.table:
             print('  ->  '.join(' '.join(f'{n}={v:d}' for n, v in s.items()) for s in signals))
     name = opts.name or source.basename(f'.{source.extname}')

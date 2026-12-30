@@ -9,7 +9,6 @@ from typing import Any, Protocol
 from Pyjo.File import path
 
 from .element import Element, load_element
-from .grid import HEAD
 
 
 class Model(Protocol):
@@ -69,11 +68,6 @@ class Entity:
         self.element = element
         self.input = Signals(self.instance, element.variants[0].inputs)
         self.output = Signals(self.instance, element.variants[0].outputs)
-
-    @property
-    def clocked(self) -> bool:
-        """Whether it sends signals by itself, without inputs or with electrons that go around inside."""
-        return not self.input or HEAD in self.element.variants[0].cells.values()
 
     def logic(self) -> None:
         self.instance.logic()

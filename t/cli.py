@@ -101,6 +101,8 @@ with subtest('export and import'), tempdir() as directory:
     ok((imported.cells, imported.ports) == (xor.cells, xor.ports), 'same shape')
     is_ok((imported.delay, imported.period), (xor.delay, xor.period), 'same timing')
     is_ok(run(*command)[0], 1, 'a definition is never overwritten')
+    like_ok(run(*command[:-8], '--period', '6-9', *command[-6:])[1], r'period: 6-9', 'range of periods')
+    is_ok(run(*command, '--period', 'fast')[0], 2, 'not a period')
 
 with subtest('export of a circuit'), tempdir() as directory:
     for format in ('rle', 'png', 'yaml'):

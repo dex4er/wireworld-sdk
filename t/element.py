@@ -5,10 +5,11 @@ from Pyjo.File import tempdir
 from Pyjo.Test import *
 from Pyjo.YAML import load
 
-from wireworld import Element, ElementError, Entity, load_element
+from wireworld import Element, ElementError, Entity, Period, load_element
 from wireworld.element import Variant, dump_element, parse_variant
-from wireworld.library import Xor
+from wireworld.library import Nand, Xor
 
+PORTS = {'in': {'A': {'facing': 'W'}}, 'out': {'Y': {'facing': 'E'}}}
 xor = Entity(Xor).element.variants[0]
 
 
@@ -37,6 +38,26 @@ with subtest('Wrong ports'):
         data = {'diagram': diagram, 'ports': ports}
         throws_ok(lambda: parse_variant(data), re.compile(message), message)
     throws_ok(lambda: parse_variant({'diagram': '+', 'ports': {'in': ['A']}}), ElementError, 'class')
+
+with subtest('Period'):
+    for text, period in ((4, Period(4, 4)), ('4', Period(4, 4)), ('5+', Period(5)), ('4-6', Period(4, 6))):
+        is_ok(Period.parse(text), period, f'period {text}')
+        is_ok(str(period), str(text), f'{text} as a text')
+        shape = parse_variant({'diagram': '+A#Y+', 'ports': PORTS, 'delay': 2, 'period': text})
+        is_ok(parse_variant(load(dump_element(Element('Wire', [shape])))['entity'][0]), shape, f'{text} in YAML')
+    is_deeply_ok([n for n in range(10) if n in Period(4, 6)], [4, 5, 6], 'range')
+    is_deeply_ok([n in Period(5) for n in (4, 5, 500)], [False, True, True], 'without an end')
+    wrong: list[Any] = ['', 'fast', '+5', '6-4', '0', -3, 4.5]
+    for text in wrong:
+        throws_ok(lambda: Period.parse(text), ElementError, f'wrong one: {text}')
+    clock = {'diagram': '.@##..\n*...#Y\n.###..', 'ports': {'out': ['Y']}, 'delay': 4}
+    throws_ok(lambda: parse_variant(clock | {'period': '8+'}), re.compile('is a clock'), 'a clock with a range')
+    ok(parse_variant(clock | {'period': 8}).clocked, 'clocked')
+    started = parse_variant({'diagram': '+A#@Y+', 'ports': PORTS, 'delay': 3, 'period': '3+'})
+    ok(not started.clocked, 'electrons of the start are not a clock')
+    is_deeply_ok([n for n in range(1, 14) if xor.takes(n)], list(range(5, 14)), 'taken by an element')
+    nand = Entity(Nand).element.variants[0]
+    is_deeply_ok([n for n in range(1, 14) if nand.takes(n)], [4, 8, 12], 'taken by one with a clock')
 
 with subtest('Orientations'):
     west, east = {'A': {'facing': 'W'}}, {'Y': {'facing': 'E'}}
