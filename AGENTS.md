@@ -62,10 +62,10 @@ what keeps the crossings at two. The faces of the counter are chosen so that eac
 opposite faces never follow each other. The number of ones in a round of the random bits, 7, has no common divisor with 6, or
 some faces would never rest. Its `dice.gif` is made with `--leads 0 -g 1500 --until 2940 --step 14 --scale 3`: signals 6
 apart seem to go forward by 2 cells with such a step.
-`example/kitt` has an element of its own, `Loop`, as a clock with an output at many places. Its electrons are 6 apart, and all the
-exits a multiple of 6 from the start, so its `logic()` counts slots. Both signals of a gate have to meet for the framework, so
-the `delay` of the outputs at the bottom is larger by the difference of the two wires, `LATER`. A change of `WIDTH`, `HEIGHT` or
-`STEP` has to keep all that. All the lamps are inside of the loop, so the circuit has no output, and `check` has nothing to
+`example/kitt` has an element of its own in `loop.py`, a clock with an output at many places, so that `circuit.py` has only the
+circuit. Its electrons are 6 apart, and all the exits a multiple of 6 from the start, so its `logic()` counts periods. Both
+signals of a gate have to meet for the framework, so the `delay` of the outputs at the bottom is larger by the difference of
+the two wires. All the lamps are inside of the loop, so the circuit has no output, and `check` has nothing to
 compare: only `t/kitt.py`, which looks at the lamps, finds a mistake. With more than 6 electrons the lamps beside the ends may
 not go dark between the way there and the way back. Its `kitt.gif` goes around without a jump, as it has a whole round of 546
 generations: `--leads 0 -g 1092 --until 1624 --step 14 --scale 3`.
@@ -82,7 +82,8 @@ how it behaves, and then what in WireWorld and in its construction makes it work
 explained there: that is in the main `README.md`.
 In their functions a blank line separates the logic, which is the elements and the wires between them, from what only shows it,
 the lamps and the labels. Within each of them another one separates the elements that are added from the wires that connect them,
-unless it is a single element with a single wire. The order of the connections may change the ways of the wires, so compare the circuit after such a
+unless it is a single element with a single wire. An element that makes its own cells goes to a file of its own, or its drawing
+hides the circuit. The order of the connections may change the ways of the wires, so compare the circuit after such a
 move.
 The elements of `library/` are described the same way: the docstring of a class tells what the element is for and what
 is special about it in WireWorld, and a comment above each shape how that shape works. Follow the electrons

@@ -30,4 +30,4 @@ uv run wireworld run --open circuit.py
 ```
 
 In Golly, make it fast enough. A whole round takes 546 generations, and the light looks right when it takes one or two
-seconds. The comments in `circuit.py` explain how it is built.
+seconds. The comments in `circuit.py` explain how it is built, and `loop.py` has the counter.
