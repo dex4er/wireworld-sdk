@@ -12,6 +12,11 @@ Golly in both directions.
 This is [a counter of 8 bits](example/counter) made with it, in the moment when it goes from 127 to 128 and then to 129. White
 and blue are the electrons that run along the wires, and the lamps show the number in the binary system.
 
+[![A light runs over eight lamps from the left to the right and back, with a tail behind it](example/kitt/kitt.gif)](example/kitt)
+
+And this is [the scanner of KITT](example/kitt), the car of Knight Rider. A few electrons go around in a loop of wire, and light
+one lamp after another on their way there and back.
+
 ## Installation
 
 You need [uv](https://docs.astral.sh/uv/) and Golly (`brew install --cask golly`), whose `bgolly`
