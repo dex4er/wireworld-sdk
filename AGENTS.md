@@ -202,6 +202,10 @@ and `json`: `Pyjo.GetOpt`, `Pyjo.File` (`path`, `tempdir`), `Pyjo.JSON`,
   why `R` wins and why the wire of `S` is bent inside. The loop of 4 at the side of the variant for 4 lights the bar in each
   period, one generation after a signal on `R` would. Without it the electron that passes lights the bar one generation
   later still, and the bar is not ready for the next signal on `R`.
+- `FlipFlopD` is `FlipFlopRS` with an AND-NOT gate: `S` is `C`, and `R` is "`C` and not `D`". Its `delay` is one period less than
+  the way of the signal through the cells, so what `logic()` gives in a slot is the state from before it. Only an
+  element with a state can do that: a `Delay` of one period does not move a signal to the next slot, as `_equalize` makes
+  the other inputs wait for it. So whatever passes bits from step to step, such as a register or a counter, needs it.
 - A simulation starts with the state that an element had when it was added (`Part.fresh`), as in the cells, and not with what
   `Circuit.logic()` left in it.
 - A `clocked` definition starts in its idle state, so the electrons on their way to the output are in the diagram too. When one
@@ -279,7 +283,7 @@ than the goal.
 
 Not written yet, but the code should not get in the way of it:
 
-- Elements get more complex: other flip-flops, comparators. They keep a state in `self`.
+- Elements get more complex: registers, counters, comparators. They keep a state in `self`.
 - Feedback loops, and a router that adds a `Cross` where wires do not fit without it.
 - An element may bring its own check of whether a circuit makes sense, for example that the delay or
   the skew of its inputs is within the range that it tolerates or requires.

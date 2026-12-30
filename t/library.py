@@ -6,14 +6,14 @@ from Pyjo.Test import *
 
 from wireworld import CONDUCTOR, HEAD, TAIL, Circuit, CircuitError, Entity, Grid, Period
 from wireworld.golly import find_bgolly
-from wireworld.library import And, Clock, Cross, Delay, FlipFlopRS, Lamp, Nand, Nor, Not, Or, Xor
+from wireworld.library import And, Clock, Cross, Delay, FlipFlopD, FlipFlopRS, Lamp, Nand, Nor, Not, Or, Xor
 from wireworld.project import find_element
 from wireworld.verify import ENGINES, bench, check_entity
 
 engines = {name: engine for name, engine in ENGINES.items() if name != 'bgolly' or find_bgolly()}
 
 with subtest('Definitions'):
-    for kind in (And, Cross, FlipFlopRS, Lamp, Nand, Nor, Not, Or, Xor):
+    for kind in (And, Cross, FlipFlopD, FlipFlopRS, Lamp, Nand, Nor, Not, Or, Xor):
         name = kind.__name__
         is_ok(find_element(name), kind, f'{name} is found by its name')
         for variant, engine in product(range(len(Entity(kind).element.variants)), engines):
@@ -316,6 +316,49 @@ with subtest('FlipFlopRS'):
     circuit.logic()
     circuit.input['S'] = False
     is_deeply_ok(circuit.simulate().run(100), {'Q': False}, 'a simulation does not start with the state of logic()')
+
+with subtest('FlipFlopD'):
+    entity = Entity(FlipFlopD)
+    states = []
+    for signals in ('', 'D', 'DC', '', 'D', 'C', '', 'DC', 'DC', 'C', ''):
+        entity.input.update({name: name in signals for name in 'DC'})
+        entity.logic()
+        states.append(entity.output['Q'])
+    is_deeply_ok([int(on) for on in states], [0, 0, 0, 1, 1, 1, 0, 0, 1, 1, 0], 'the new bit is there one period later')
+
+    def shift(period: int, bits: int = 3) -> Circuit:
+        """A shift register: each one takes the bit of the one before it."""
+        circuit = Circuit('Shift', period=period)
+        bit, clock = circuit.add_input('D'), circuit.add_input('C')
+        for _ in range(bits):
+            flip_flop = circuit.add(FlipFlopD)
+            bit >> flip_flop.D
+            clock >> flip_flop.C
+            bit = flip_flop.Q
+        bit >> circuit.add_output('Q')
+        return circuit
+
+    for period in (4, 6):
+        for engine in engines:
+            check_entity(lambda: shift(period), engine=ENGINES[engine])
+            pass_ok(f'shift register with {period} in {engine}')
+
+    # A bit gets to the end with the fourth signal of the clock, however long the clock waits in between.
+    rng = random.Random(2)
+    for period in (4, 6):
+        circuit = shift(period)
+        shape = circuit.element.variants[0]
+        slots = [(rng.random() < 0.5, rng.random() < 0.4) for _ in range(150)]
+        taken = [False] * 3
+        expected = []
+        for number, (d, c) in enumerate(slots):
+            if taken[-1]:
+                expected.append(number * period + shape.delay['Q'])
+            if c:
+                taken = [d, *taken[:-1]]
+        end = (len(slots) - 1) * period + shape.delay['Q']
+        fired = bench(shape, [{'D': d, 'C': c} for d, c in slots], period, end, ENGINES['python']).fired
+        is_deeply_ok(fired['Q'], expected, f'many bits go through the cells, {period} apart')
 
 with subtest('Xor for signals that follow fast, in circuits'):
 
