@@ -7,6 +7,11 @@ A circuit is made of elements of a library, whose shapes are ASCII art, and of w
 routed for you. Both are checked against their logic in a simulator, and patterns are exchanged with
 Golly in both directions.
 
+[![A counter of 8 bits goes from 127 to 128: the carry runs from lamp to lamp](example/counter/counter.gif)](example/counter)
+
+This is [a counter of 8 bits](example/counter) made with it, in the moment when it goes from 127 to 128 and then to 129. White
+and blue are the electrons that run along the wires, and the lamps show the number in the binary system.
+
 ## Installation
 
 You need [uv](https://docs.astral.sh/uv/) and Golly (`brew install --cask golly`), whose `bgolly`

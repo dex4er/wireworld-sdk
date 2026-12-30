@@ -47,6 +47,10 @@ what comes in the next `n` generations.
 clock of 264, so it would take the ones of 4, with a large `And`. `period=6` is not possible, as the clock does not keep it. The
 clock is longer than the way of the carry through all the bits, 36 generations for each, so a change of `STEP` or of the lamps
 may need a longer one. All its outputs face down, so they have to be below the loop of the clock.
+Its `counter.gif`, which the main `README.md` shows as well, has the generations from 33504 to 34056, every second one, as signals 6
+apart seem to go backwards with a larger step. The frames are drawn from `Grid.run` with 4 pixels for a cell and no lines between
+them, with the wires in (154, 90, 30), darker than in Golly, and joined with `magick -delay 5 -loop 0 -layers optimize`. Make it
+again when the circuit changes.
 
 The examples teach as well, so their comments and READMEs describe the circuit as an electronic one, what it is for and
 how it behaves, and then what in WireWorld and in its construction makes it work. How the script uses the framework is not

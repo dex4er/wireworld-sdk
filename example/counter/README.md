@@ -3,6 +3,8 @@
 A counter of 8 bits with a clock inside. It has no input: it counts from 0 to 255 by itself, shows the number on 8 lamps, and
 starts anew.
 
+![The step from 127 to 128, and to 129](counter.gif)
+
 Counters are everywhere. A processor has one to know which instruction is next, a watch counts the vibrations of its crystal
 to get seconds, and a display counts rows and dots. As each bit changes half as often as the one before it, a counter also
 divides the frequency of a clock.
