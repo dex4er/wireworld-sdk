@@ -106,11 +106,13 @@ and `json`: `Pyjo.GetOpt`, `Pyjo.File` (`path`, `tempdir`), `Pyjo.JSON`,
   nothing fits, so `route` has to fail fast: it is a plain breadth-first search from the end, and
   turns are counted only among the shortest paths.
 - The search keeps the cells as bits of one big number (`Field`), so a step of the wave is a few shifts, however
-  many cells it has. Going from cell to cell is slower, even with A*, as most of the time goes to attempts that
-  fail, and these visit all the cells. `Layout.beside` is kept up to date for the same reason.
+  many cells it has. `Grid.run` does the same with the electrons. Going from cell to cell is slower, even with
+  A*, as most of the time goes to attempts that fail, and these visit all the cells. `Layout.beside` is kept up
+  to date for the same reason.
 - WireWorld has no state for a comment, so labels are conductors with reserved cells around, which keep
   electrons away. They are not elements: without ports, one would count as a clock. A label near something
-  is written after all wires, on the sides without pins, as cells there cannot move a pin off the edge.
+  is written after all wires, on the sides without pins, as cells there cannot move a pin off the edge. The one of a
+  pin does not go behind the wire of another pin when there is a place nearby, as it would look like its label.
 - All wires are routed as short as possible first. Then, from the inputs to the outputs, the wire of
   each early signal gets loops (`lengthen`). An even number of steps takes a loop over 4 cells of a
   straight part. An odd number cannot come from such a loop, so one that ends a row lower and takes
@@ -209,8 +211,8 @@ wires are echoes from the element and fail the check.
 
 The number of transitions between combinations of inputs is 4 to the power of the inputs. All of them
 are checked up to 4 inputs, and the same sample of 256 slots above that, so a mistake that only some
-transitions show can pass there. Most cells of a picture are waiting wires, and `Grid.run` follows only
-the electrons.
+transitions show can pass there. The time of `Grid.run` depends on the area of
+the picture, so a circuit with many inputs and a long period takes much longer than in `bgolly`.
 
 ## Golly
 

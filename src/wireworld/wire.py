@@ -2,19 +2,16 @@
 
 from __future__ import annotations
 
-from collections.abc import Iterable, Iterator
+from collections.abc import Iterable
 from collections.abc import Set as AbstractSet
+from functools import cache
 from itertools import pairwise
 
 from .element import DIRECTIONS, Element, Input, Output, Period, Port, Variant
-from .grid import CONDUCTOR, HEAD, NEIGHBOURS, TAIL, Grid, Layout, Point
+from .grid import CONDUCTOR, HEAD, NEIGHBOURS, TAIL, Bounds, Field, Grid, Layout, Point
 
 # A head, its tail and the recovering cell: signals cannot follow closer than that.
 WIRE_PERIOD = 3
-
-
-# The smallest and the largest x and y: x0, y0, x1, y1.
-type Bounds = tuple[int, int, int, int]
 
 # A path from its end back to its start, as nested pairs, with the cells as numbers of a Field.
 type Back = tuple[int, Back | None]
@@ -157,48 +154,6 @@ def obstacles(layout: Layout, start: Point, end: Point) -> set[Point]:
     return layout.beside.union(layout.reserved, layout.cells) - free - ends
 
 
-class Field:
-    """The cells within limits as the bits of a number, so that a wave moves over all of them at once."""
-
-    def __init__(self, limits: Bounds) -> None:
-        self.x0, self.y0, self.x1, self.y1 = limits
-        # One column more, which is never free, keeps the rows apart.
-        self.width = self.x1 - self.x0 + 2
-        self.steps = [dy * self.width + dx for dx, dy in NEIGHBOURS]
-
-    def index(self, point: Point) -> int:
-        return (point[1] - self.y0) * self.width + point[0] - self.x0
-
-    def point(self, index: int) -> Point:
-        y, x = divmod(index, self.width)
-        return (x + self.x0, y + self.y0)
-
-    def inside(self, points: Iterable[Point]) -> list[int]:
-        x0, y0, x1, y1, width = self.x0, self.y0, self.x1, self.y1, self.width
-        return [(y - y0) * width + x - x0 for x, y in points if x0 <= x <= x1 and y0 <= y <= y1]
-
-    def bits(self, points: Iterable[Point], others: bool = False) -> int:
-        """The number with the bits of the points, or of all the others."""
-        # The digits are from the highest bit, so the index counts from the end.
-        rows = self.y1 - self.y0 + 1
-        digits = bytearray((b'0' + b'1' * (self.width - 1) if others else b'0' * self.width) * rows)
-        digit = ord('0' if others else '1')
-        for index in self.inside(points):
-            digits[~index] = digit
-        return int(digits, 2)
-
-    def points(self, bits: int) -> Iterator[Point]:
-        while bits:
-            index = bits.bit_length() - 1
-            bits ^= 1 << index
-            yield self.point(index)
-
-    def wave(self, front: int) -> int:
-        """The front with all the cells around it."""
-        front |= front << 1 | front >> 1
-        return front | front << self.width | front >> self.width
-
-
 def route(layout: Layout, start: Point, end: Point, limits: Bounds | None = None) -> list[Point]:
     """The path of the fastest wire from start to end, with the fewest turns.
 
@@ -328,6 +283,16 @@ def lengthen(
     """
     x0, y0, x1, y1 = limits
 
+    @cache
+    def room(point: Point, up: Point) -> int:
+        """How many cells in a row are free, from the next one."""
+        x, y = point[0] + up[0], point[1] + up[1]
+        free = 0
+        while (x, y) not in blocked and x0 <= x <= x1 and y0 <= y <= y1:
+            x, y = x + up[0], y + up[1]
+            free += 1
+        return free
+
     # The most steps of a loop that is as high as the limits.
     highest = most = 2 * max(x1 - x0, y1 - y0) + 1
     while extra:
@@ -346,6 +311,9 @@ def lengthen(
                 if any(path[i + j] != (xa + j * along[0], ya + j * along[1]) for j in range(span)):
                     continue
                 for up in ((along[1], -along[0]), (-along[1], along[0])):
+                    # Most loops are too high, so look at their sides before they are made.
+                    if min(room(path[i + 1], up), room(path[i + 3], up)) <= steps // 2:
+                        continue
                     cells = loop(steps, path[i], along, up)
                     if any(p in blocked or not (x0 <= p[0] <= x1 and y0 <= p[1] <= y1) for p in cells):
                         continue

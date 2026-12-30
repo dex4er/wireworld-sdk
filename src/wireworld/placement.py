@@ -7,8 +7,7 @@ from collections.abc import Set as AbstractSet
 from dataclasses import dataclass, field
 from itertools import count, islice, permutations, product
 
-from .grid import Grid, Point
-from .wire import Bounds
+from .grid import Bounds, Grid, Point
 
 # Tried in turn: how far a pin is beside a port that faces its way along the edge, how far
 # the pins are from each other, and from the elements. The last one leaves straight parts of
@@ -21,6 +20,9 @@ ORDERS = 24
 # Tried in turn for elements: the distances between columns and between the ones in a column.
 # The wires of pins and the loops of wires have to fit there.
 DISTANCES = ((14, 14), (20, 22), (32, 34))
+
+# How far from its pin a label may be, to be on the same side of other wires.
+LABEL_REACH = 32
 
 
 @dataclass
@@ -147,23 +149,52 @@ def placements(
             yield _on_edges(along, fixed, elements, margin)
 
 
-def beside(cells: Grid, target: Bounds, limits: Bounds, blocked: AbstractSet[Point]) -> Point | None:
-    """The place nearest to the target for cells with their corner at (0, 0), or None."""
+def beside(
+    cells: Grid, target: Bounds, limits: Bounds, blocked: AbstractSet[Point], others: AbstractSet[Point] = frozenset()
+) -> Point | None:
+    """The place nearest to the target for cells with their corner at (0, 0), or None.
+
+    One that is behind cells of others looks like theirs, so it is taken only without another one nearby.
+    """
     _, _, right, bottom = cells.bounds()
     x0, y0, x1, y1 = target
+    # Nothing goes through the text, so all of its rectangle has to be free.
+    area = list(product(range(right + 1), range(bottom + 1)))
 
     def distance(at: Point) -> tuple[int, int]:
         dx, dy = max(x0 - at[0] - right, at[0] - x1, 0), max(y0 - at[1] - bottom, at[1] - y1, 0)
         off = (2 * at[0] + right - x0 - x1, 2 * at[1] + bottom - y0 - y1)
         return (dx * dx + dy * dy, off[0] * off[0] + off[1] * off[1])
 
-    places = product(range(limits[0], limits[2] - right + 1), range(limits[1], limits[3] - bottom + 1))
-    # Nothing goes through the text, so all of its rectangle has to be free.
-    area = list(product(range(right + 1), range(bottom + 1)))
-    for x, y in sorted(places, key=distance):
-        if not any((x + dx, y + dy) in blocked for dx, dy in area):
-            return (x, y)
-    return None
+    def free(within: Bounds) -> Iterator[Point]:
+        xs = range(max(limits[0], within[0]), min(limits[2], within[2]) - right + 1)
+        ys = range(max(limits[1], within[1]), min(limits[3], within[3]) - bottom + 1)
+        for x, y in sorted(product(xs, ys), key=distance):
+            if not any((x + dx, y + dy) in blocked for dx, dy in area):
+                yield (x, y)
+
+    def behind(at: Point) -> bool:
+        """Whether the way from the target to the text goes through cells of others."""
+        start = (min(max(at[0], x0), x1), min(max(at[1], y0), y1))
+        end = (min(max(start[0], at[0]), at[0] + right), min(max(start[1], at[1]), at[1] + bottom))
+        way = [start]
+        steps = max(abs(end[0] - start[0]), abs(end[1] - start[1]))
+        for step in range(1, steps + 1):
+            x, y = (start[i] + round((end[i] - start[i]) * step / steps) for i in (0, 1))
+            # A diagonal step would slip through a diagonal wire.
+            way += [(x, way[-1][1]), (x, y)]
+        return not others.isdisjoint(way)
+
+    # All the places of a large circuit are many, and the nearest one is seldom far.
+    near = (x0 - LABEL_REACH - right, y0 - LABEL_REACH - bottom, x1 + LABEL_REACH + right, y1 + LABEL_REACH + bottom)
+    nearest: Point | None = None
+    for at in free(near):
+        if distance(at)[0] > LABEL_REACH**2:
+            break
+        if not behind(at):
+            return at
+        nearest = nearest or at
+    return nearest or next(free(limits), None)
 
 
 def _rank(pins: list[Loose], elements: Bounds, gap: int) -> list[tuple[str, int]]:

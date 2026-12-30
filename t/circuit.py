@@ -19,6 +19,7 @@ from wireworld.font import write
 from wireworld.golly import bgolly_engine, find_bgolly, read_pattern
 from wireworld.grid import Grid, Point
 from wireworld.library import Delay, Xor
+from wireworld.placement import beside
 from wireworld.project import load_circuits
 from wireworld.verify import Engine, VerifyError, check_entity, probe
 
@@ -310,6 +311,17 @@ with subtest('Labels'):
         sizes.append(size)
     is_deeply_ok(sizes, [len(write('H'))] * 4, 'labels of one pin are apart')
     is_ok(error(lambda: labelled(fixed=True)), None, 'works with one that has its place')
+
+    # Just above there is no room, and what is below is behind another wire.
+    limits = (-40, -40, 40, 40)
+    above = {(x, y) for x in range(-40, 10) for y in range(-40, 0)}
+    below = {(x, 4) for x in range(-40, 41)}
+    taken = above | below | {(x, y) for x in range(-40, 41) for y in (-1, 0, 1, 3, 5)}
+    is_deeply_ok(beside(write('H'), (0, 0, 0, 0), limits, taken), (-1, 6), 'the nearest place')
+    x, y = beside(write('H'), (0, 0, 0, 0), limits, taken, below) or (0, 0)
+    ok(x >= 10 and y < 0, 'a farther one that is not behind another wire')
+    everywhere = taken | {(x, y) for x in range(-40, 41) for y in range(-40, 0)}
+    is_deeply_ok(beside(write('H'), (0, 0, 0, 0), limits, everywhere, below), (-1, 6), 'or behind it after all')
 
     def outer() -> Circuit:
         circuit = Circuit('Outer')
