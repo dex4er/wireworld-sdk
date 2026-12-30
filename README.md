@@ -54,13 +54,15 @@ uv run wireworld run circuit.py
   near the ports that they connect to, unless `facing` says `N`, `E`, `S` or `W`. A pin with a place
   of its own, `circuit.add_input("A", at=(0, 0))`, has to be on the edge of the circuit.
 - The signals of an element have to come in the same generation, so wires that would be too fast are
-  made longer, with loops beside their straight parts. If there is no room for them, the error says
+  made longer, with loops and corners. If there is no room for them, the error says
   which signal is early and by how much: give the elements `at`, farther apart. A wire takes as many generations as the
   longer of its two distances, horizontal and vertical.
 - A circuit can be added to another circuit, as an element.
+- An output can go to several inputs: `a >> xor.A` and `a >> delay.A` share one wire until they part. An
+  input takes one wire only.
 - `circuit.logic()` runs the logic alone, without time, from `circuit.input` to `circuit.output`.
 
-Not supported yet: wires that cross, one output to several inputs, and feedback loops.
+Not supported yet: wires that cross, and feedback loops.
 
 ### The state at the start
 
@@ -72,6 +74,9 @@ circuit.input["A"] = True
 wire = xor.Y >> y
 wire.put(3, 9)
 ```
+
+An electron on the part that several wires share goes to all of them. The first cell or two after the
+place where they part cannot have one, as the wires touch there.
 
 ### Simulation
 

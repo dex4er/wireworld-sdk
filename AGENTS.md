@@ -96,6 +96,17 @@ diagram as a literal block, so definitions made by `import` stay readable.
   each early signal gets loops (`lengthen`). An even number of steps takes a loop over 4 cells of a
   straight part. An odd number cannot come from such a loop, so one that ends a row lower and takes
   5 cells is used once.
+- When no loop fits, a diagonal part goes around a corner instead (`_bend`), which adds up to its own
+  length less one, and may make a straight part for a loop.
+- The wires of one source are a `Net`. A signal goes along it as a wave, and it works exactly when each
+  cell is as many steps from the source as its path says, and has at most two cells one step before it.
+  Then wires may touch where they part, which a branch from a straight wire cannot avoid. `Net` checks
+  this rule, so whatever changes a path has to make a `Net` of all the paths of its source again.
+- `branch` finds a wire that starts along the others. It never delays a signal to share more cells: of
+  the equally fast ways it parts as late as possible. When the wires do not fit or cannot be made equal,
+  the circuit is routed again with `early`, as only the cells after the parting can get loops.
+- An electron next to a parting would get into the other wire backwards, so `Net.electron` refuses it.
+  `Circuit.started` has the arrivals of all the electrons, as one on shared cells comes to many sinks.
 - `lengthen` searches for room and is slow for thousands of steps. `Delay` lays its loops out
   directly in an empty rectangle, so use it for long delays.
 - Wires are routed in the order of the connections and never moved, so an earlier one can block a
@@ -172,6 +183,7 @@ than the goal.
 Not written yet, but the code should not get in the way of it:
 
 - Elements get more complex: flip-flops, comparators. They keep a state in `self`.
-- Crossings, one output for several inputs, and feedback loops.
+- Crossings and feedback loops. Without crossings two gates cannot share both inputs, as in a half
+  adder, when the inputs are on one side and the outputs on the other.
 - An element may bring its own check of whether a circuit makes sense, for example that the delay or
   the skew of its inputs is within the range that it tolerates or requires.

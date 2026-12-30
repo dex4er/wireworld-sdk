@@ -31,7 +31,7 @@ class Simulation:
         self.time = 0
         self._inputs = {name: pin for name, pin in circuit.pins.items() if pin.source}
         self._outputs = {pin: name for name, pin in circuit.pins.items() if not pin.source}
-        self._links: dict[Endpoint, Connection] = {}
+        self._links: dict[Endpoint, list[Connection]] = {}
         # A nested circuit is not simulated apart: its ports lead to its pins and back.
         self._through: dict[Endpoint, Endpoint] = {}
         # The port that a signal comes to, or a part without inputs, which fires by itself.
@@ -44,14 +44,16 @@ class Simulation:
         # The outputs that got a signal, by generation, and how many run_until() has seen.
         self._changes: list[tuple[int, set[str]]] = []
         self._seen = 0
+        self._started: list[tuple[Endpoint, int]] = []
         self._connect(circuit)
-        for link in list(self._links.values()):
-            for step in link.electrons:
-                self._deliver(link.sink, link.delay - step)
+        for sink, time in self._started:
+            self._deliver(sink, time)
         self.send(*(name for name, on in circuit.input.items() if on))
 
     def _connect(self, circuit: Circuit) -> None:
-        self._links |= {link.source: link for link in circuit.connections}
+        self._started += circuit.started
+        for link in circuit.connections:
+            self._links.setdefault(link.source, []).append(link)
         for part in circuit.parts:
             if not isinstance(part.entity, Entity):
                 for name, pin in part.entity.pins.items():
@@ -72,8 +74,8 @@ class Simulation:
                 raise SimulationError(f'{part.name} has inputs and electrons of its own, the model cannot time it')
 
     def _emit(self, source: Endpoint, time: int) -> None:
-        if source in self._links:
-            self._deliver(self._links[source].sink, time + self._links[source].delay)
+        for link in self._links.get(source, []):
+            self._deliver(link.sink, time + link.delay)
 
     def _deliver(self, sink: Endpoint, time: int) -> None:
         if sink in self._through:

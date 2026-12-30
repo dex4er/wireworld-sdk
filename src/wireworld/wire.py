@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from collections.abc import Iterable
 from collections.abc import Set as AbstractSet
+from itertools import pairwise
 
 from .element import DIRECTIONS, Element, Port, Variant
 from .grid import CONDUCTOR, HEAD, NEIGHBOURS, TAIL, Grid, Layout, Point
@@ -93,6 +94,55 @@ class Wire:
         self.Y = self.A
 
 
+class Net:
+    """The wires from one source, which share their cells until they part.
+
+    Paths all start in the source. A signal goes along all of them as a wave, so each cell has
+    its number of steps from the source, whichever path it is on.
+    """
+
+    def __init__(self, paths: list[list[Point]]) -> None:
+        self.paths = paths
+        cells = {point for path in paths for point in path}
+        start = paths[0][0]
+        self.steps = {start: 0}
+        front = [start]
+        while front:
+            reached = {p for point in front for p in around(point) if p in cells and p not in self.steps}
+            self.steps |= dict.fromkeys(reached, self.steps[front[0]] + 1)
+            front = list(reached)
+        if any(self.steps.get(point) != i for path in paths for i, point in enumerate(path)):
+            raise RouteError('the wire is broken or touches itself')
+        # A conductor with three heads around stays a conductor.
+        if any(len(self._beside(point, -1)) > 2 for point in cells):
+            raise RouteError('too many wires meet in one cell')
+
+    def _beside(self, point: Point, further: int) -> set[Point]:
+        step = self.steps[point] + further
+        return {p for p in around(point) if self.steps.get(p) == step}
+
+    def place(self, layout: Layout) -> None:
+        # The ends belong to the elements that the wires join, with cells of theirs around.
+        ends = {end for path in self.paths for end in (path[0], path[-1])}
+        near = {p for point in self.steps for p in around(point)}
+        reserved = near - {p for end in ends for p in around(end)} - self.steps.keys()
+        layout.add(dict.fromkeys(self.steps, CONDUCTOR), reserved, ends)
+
+    def electron(self, path: list[Point], step: int) -> tuple[Point, Point]:
+        """The cells of the head and the tail of an electron so many steps along a path."""
+        if not 1 <= step < len(path):
+            raise ValueError(f'no step {step} on a wire of {len(path) - 1} steps')
+        head, tail = path[step], path[step - 1]
+        # Where wires part they touch, and an electron on one of them would get to the others.
+        if (
+            self._beside(head, -1) != {tail}
+            or self._beside(head, 0)
+            or any(self._beside(after, -1) != {head} for after in self._beside(head, 1))
+        ):
+            raise ValueError(f'step {step} is too close to where the wires part')
+        return head, tail
+
+
 def obstacles(layout: Layout, start: Point, end: Point) -> set[Point]:
     """The cells that a wire from start to end cannot take."""
     # Any conductor of the layout next to the wire would take its signals.
@@ -128,7 +178,11 @@ def route(layout: Layout, start: Point, end: Point, limits: Bounds | None = None
         front = reached
     if start not in steps:
         raise RouteError(f'no way from {start} to {end}')
+    return _walk(start, steps)
 
+
+def _walk(start: Point, steps: dict[Point, int]) -> list[Point]:
+    """The path with the fewest turns, given the steps that are left from each cell."""
     # All the shortest paths step by step: for each cell and the direction the wire came from,
     # the turns until there and the path back.
     ways: dict[tuple[Point, Point | None], tuple[int, Back]] = {(start, None): (0, (start, None))}
@@ -149,6 +203,52 @@ def route(layout: Layout, start: Point, end: Point, limits: Bounds | None = None
         path.append(back[0])
         back = back[1]
     return path[::-1]
+
+
+def branch(
+    layout: Layout, paths: list[list[Point]], end: Point, limits: Bounds | None = None, early: bool = False
+) -> list[Point]:
+    """The path of the fastest wire from the source of paths to end, which starts along them.
+
+    The layout is without paths. Of equally fast ways it takes the one that parts from them as
+    late as possible, or early, which leaves more of the wire to make longer.
+    """
+    x0, y0, x1, y1 = limits or layout.bounds()
+    net = Net(paths)
+    blocked = obstacles(layout, paths[0][0], end) | net.steps.keys()
+    beside = {p for point in net.steps for p in around(point)} - blocked
+
+    # The steps to the end from the cells apart from the paths, and from those beside them,
+    # where the wire can part. Only its first cell is beside the paths.
+    apart: dict[Point, int] = {}
+    parts: list[tuple[int, int, Point, int]] = []
+    front = [end]
+    seen = {end}
+    left = 0
+    while front and (not parts or left < min(parts)[0]):
+        reached: list[Point] = []
+        for point in front:
+            if point in beside:
+                step = min(net.steps[p] for p in around(point) if p in net.steps) + 1
+                parts.append((step + left, step if early else -step, point, left))
+                continue
+            apart[point] = left
+            for after in around(point) - seen - blocked:
+                if x0 <= after[0] <= x1 and y0 <= after[1] <= y1:
+                    seen.add(after)
+                    reached.append(after)
+        front = reached
+        left += 1
+    for _, order, point, left in sorted(parts):
+        step = abs(order)
+        before = next(path[:step] for path in paths if len(path) >= step and path[step - 1] in around(point))
+        path = before + _walk(point, apart | {point: left})
+        try:
+            Net([*paths, path])
+        except RouteError:
+            continue
+        return path
+    raise RouteError(f'no way from {paths[0][0]} to {end}')
 
 
 def loop_span(steps: int) -> int:
@@ -183,6 +283,7 @@ def lengthen(
     """The path made longer by exactly so many steps, or None if there is no room for them.
 
     It gets loops beside its straight parts, that keep within the limits and out of blocked.
+    Without room for them, its diagonal parts go around a corner.
     """
     x0, y0, x1, y1 = limits
 
@@ -221,7 +322,39 @@ def lengthen(
                 most = steps + 1
                 break
         else:
-            if most >= min(extra, highest - 1):
+            if most < min(extra, highest - 1):
+                most = highest
+                continue
+            bent = _bend(path, extra, limits, blocked)
+            if not bent:
                 return None
+            extra -= len(bent) - len(path)
+            path = bent
             most = highest
     return path
+
+
+def _bend(path: list[Point], extra: int, limits: Bounds, blocked: AbstractSet[Point]) -> list[Point] | None:
+    """The path with a diagonal part made longer, by extra steps or by as many as it can be.
+
+    Its first steps go straight, and as many of the last ones, which takes the other way
+    around the corner: up to twice as long, and there may be room for loops there.
+    """
+    x0, y0, x1, y1 = limits
+    steps = [(b[0] - a[0], b[1] - a[1]) for a, b in pairwise(path)]
+    best: list[Point] | None = None
+    for i, (dx, dy) in enumerate(steps):
+        if not dx or not dy:
+            continue
+        length = next((n for n, step in enumerate(steps[i:]) if step != (dx, dy)), len(steps) - i)
+        for more in range(min(extra, length - 1), len(best or path) - len(path), -1):
+            for first, last in (((dx, 0), (0, dy)), ((0, dy), (dx, 0))):
+                cells = [path[i]]
+                for step in [first] * more + [(dx, dy)] * (length - more) + [last] * more:
+                    cells.append((cells[-1][0] + step[0], cells[-1][1] + step[1]))
+                if any(p in blocked or not (x0 <= p[0] <= x1 and y0 <= p[1] <= y1) for p in cells[1:-1]):
+                    continue
+                bent = path[:i] + cells + path[i + length + 1 :]
+                if len(bent) > len(best or path) and not touches_itself(bent):
+                    best = bent
+    return best

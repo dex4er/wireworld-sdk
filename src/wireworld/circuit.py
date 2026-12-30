@@ -4,14 +4,15 @@ from __future__ import annotations
 
 from collections.abc import Callable, Iterable, Iterator
 from dataclasses import dataclass, field
+from itertools import pairwise
 from types import SimpleNamespace
 
 from .element import DIRECTIONS, Element, Port, Variant
 from .entity import Entity, Model, Signals
-from .grid import CONDUCTOR, CollisionError, Grid, Layout, Point
+from .grid import CONDUCTOR, HEAD, TAIL, CollisionError, Grid, Layout, Point
 from .placement import ORDERS, Block, Feed, Loose, arrange, placements
 from .simulation import Simulation
-from .wire import WIRE_PERIOD, Bounds, RouteError, Wire, lengthen, obstacles, route
+from .wire import WIRE_PERIOD, Bounds, Net, RouteError, around, branch, lengthen, obstacles, route
 
 # How far outside of the placed elements a wire may go around them.
 ROUTE_MARGIN = 10
@@ -121,12 +122,19 @@ class Circuit:
         self._loose: list[Endpoint] = []
         self._loose_parts: list[Part] = []
         self._drivers: dict[Endpoint, Connection] = {}
+        # The first signals from the electrons on the wires, by sink and generation.
+        self._started: set[tuple[Endpoint, int]] = set()
         self._element: Element | None = None
         self._placed = False
 
     @property
     def connections(self) -> list[Connection]:
         return list(self._drivers.values())
+
+    @property
+    def started(self) -> set[tuple[Endpoint, int]]:
+        """Where the electrons on the wires get to, and when, once the circuit is compiled."""
+        return self._started
 
     def changed(self) -> None:
         if self._placed:
@@ -193,10 +201,8 @@ class Circuit:
             raise CircuitError(f'{source.name} and {sink.name} are of different circuits')
         if not source.source or sink.source:
             raise CircuitError(f'{source.name} >> {sink.name}: signals go from an output to an input')
-        used = {end for link in self.connections for end in (link.source, link.sink)}
-        for end in (source, sink):
-            if end in used:
-                raise CircuitError(f'{end.name} is connected already, one port takes one wire')
+        if sink in self._drivers:
+            raise CircuitError(f'{sink.name} is connected already, an input takes one wire')
         self.changed()
         self._drivers[sink] = Connection(source, sink)
         return self._drivers[sink]
@@ -297,12 +303,21 @@ class Circuit:
         facings = {part.ports[port.name]: port.facing for part in self.parts for port in part.variant.ports.values()}
         if not self._loose:
             return iter([dict[str, Point]()])
-        ends = {link.source: link.sink for link in self.connections}
-        ends |= {link.sink: link.source for link in self.connections}
+        ends: dict[Endpoint, list[Endpoint]] = {}
+        for link in self.connections:
+            for end, other in ((link.source, link.sink), (link.sink, link.source)):
+                if other in facings:
+                    ends.setdefault(end, []).append(other)
+        # An output fed by an input of the circuit goes the same way as the other wires from it.
+        ends |= {
+            sink: ends.get(link.source, []) for sink, link in self._drivers.items() if link.source in self._facings
+        }
         loose: list[Loose] = []
         for pin in self._loose:
-            port = ends.get(pin)
-            known = port if port in facings else None
+            # Of several ones, the pin goes to the one in the middle.
+            axis = 1 if self._facings[pin][0] else 0
+            ports = sorted(ends.get(pin, []), key=lambda port: port.at[axis])
+            known = ports[len(ports) // 2] if ports else None
             loose.append(
                 Loose(
                     pin.name,
@@ -341,14 +356,20 @@ class Circuit:
             west, east, north, south = (0 if DIRECTIONS[side] in self._facings.values() else margin for side in 'WENS')
             return (x0 - west, y0 - north, x1 + east, y1 + south)
 
-        paths = self._route(layout, [bounds, widen(ROUTE_MARGIN)])
-        delay = self._equalize(ordered, layout, paths, bounds, widen)
-        for link, path in paths.items():
-            try:
-                wire = Wire(path, link.electrons)
-            except ValueError as error:
-                raise CircuitError(f'{link.name}: {error}') from None
-            layout.place(wire.element.variants[0], *wire.at)
+        limits = [bounds, widen(ROUTE_MARGIN)]
+        try:
+            paths = self._route(layout, limits)
+            delay = self._equalize(ordered, layout, paths, bounds, widen)
+        except (RouteError, TimingError):
+            if len({link.source for link in self.connections}) == len(self._drivers):
+                raise
+            # Wires that part early have more cells of their own, to be made longer.
+            paths = self._route(layout, limits, early=True)
+            delay = self._equalize(ordered, layout, paths, bounds, widen)
+        nets = self._nets(paths)
+        for net in nets.values():
+            net.place(layout)
+        self._start(layout, paths, nets)
 
         # Wires can take the sides without pins farther. The other sides stay where the pins
         # are, without the reserved cells of a wire that runs along the edge.
@@ -377,22 +398,57 @@ class Circuit:
             period=max([WIRE_PERIOD, *(part.variant.period or 0 for part in self.parts)]),
         )
 
-    def _route(self, layout: Layout, limits: list[Bounds]) -> dict[Connection, list[Point]]:
-        """The shortest paths, within the first one of the limits that lets a wire through."""
+    def _nets(self, paths: dict[Connection, list[Point]]) -> dict[Endpoint, Net]:
+        shared: dict[Endpoint, list[list[Point]]] = {}
+        for link, path in paths.items():
+            shared.setdefault(link.source, []).append(path)
+        return {source: Net(some) for source, some in shared.items()}
+
+    def _others(self, layout: Layout, paths: dict[Connection, list[Point]], source: Endpoint) -> Layout:
+        """A copy of the layout with the wires from all the other sources."""
         layout = layout.copy()
+        for other, net in self._nets(paths).items():
+            if other is not source:
+                net.place(layout)
+        return layout
+
+    def _start(self, layout: Layout, paths: dict[Connection, list[Point]], nets: dict[Endpoint, Net]) -> None:
+        """Put the electrons on the wires. One before the place where they part goes to all."""
+        self._started = set()
+        for link, path in paths.items():
+            for step in link.electrons:
+                try:
+                    head, tail = nets[link.source].electron(path, step)
+                except ValueError as error:
+                    raise CircuitError(f'{link.name}: {error}') from None
+                layout.cells |= {head: HEAD, tail: TAIL}
+                for other, way in paths.items():
+                    if other.source is link.source and way[step : step + 1] == [head]:
+                        self._started.add((other.sink, other.delay - step))
+        for sink in self._drivers:
+            times = sorted(time for end, time in self._started if end is sink)
+            if any(after - before < WIRE_PERIOD for before, after in pairwise(times)):
+                raise CircuitError(f'{sink.name}: electrons on the wires to it are less than {WIRE_PERIOD} apart')
+
+    def _route(self, layout: Layout, limits: list[Bounds], early: bool = False) -> dict[Connection, list[Point]]:
+        """The shortest paths, within the first one of the limits that lets a wire through."""
         paths: dict[Connection, list[Point]] = {}
         for link in self.connections:
+            others = self._others(layout, paths, link.source)
+            shared = [path for other, path in paths.items() if other.source is link.source]
+            start, end = link.source.at, link.sink.at
             reason = ''
             for limit in limits:
                 try:
-                    paths[link] = route(layout, link.source.at, link.sink.at, limit)
+                    paths[link] = (
+                        branch(others, shared, end, limit, early) if shared else route(others, start, end, limit)
+                    )
                     break
                 except RouteError as error:
                     reason = str(error)
             else:
                 raise RouteError(f'{link.name}: {reason}; move the elements or the pins apart, wires cannot cross yet')
-            wire = Wire(paths[link])
-            layout.place(wire.element.variants[0], *wire.at)
+            Net([*shared, paths[link]]).place(others)
         return paths
 
     def _equalize(
@@ -419,24 +475,29 @@ class Circuit:
                 if not extra:
                     continue
                 link = self._drivers[part.ports[name]]
-                others = layout.copy()
-                for other, path in paths.items():
-                    if other is not link:
-                        wire = Wire(path)
-                        others.place(wire.element.variants[0], *wire.at)
-                blocked = obstacles(others, link.source.at, link.sink.at)
+                path = paths[link]
+                blocked = obstacles(self._others(layout, paths, link.source), link.source.at, link.sink.at)
+                # Only the cells after the last one that touches another wire of the same source
+                # belong to this wire alone.
+                shared = {
+                    p for other in paths if other.source is link.source and other is not link for p in paths[other]
+                }
+                touching = shared.union(*map(around, shared))
+                own = max((i for i, point in enumerate(path) if point in touching), default=0)
+                before = shared.union(path[:own]) - {path[own]}
+                blocked |= before.union(*map(around, before)) | shared
                 # A loop is about half as high as the steps that it adds.
                 for limits in (bounds, widen(extra // 2 + 3)):
-                    longer = lengthen(paths[link], extra, limits, blocked)
+                    longer = lengthen(path[own:], extra, limits, blocked)
                     if longer:
                         break
                 else:
                     raise TimingError(
                         f'{part.name}: {name} comes {extra} too early and there is no room to '
-                        f'make {link.name} longer; it needs a straight part of 6 cells with '
+                        f'make {link.name} longer; it needs a straight or diagonal part with '
                         f'free space beside it'
                     )
-                paths[link] = longer
+                paths[link] = path[:own] + longer
                 arrival(part.ports[name])
             for name, delay in part.variant.delay.items():
                 times[part.ports[name]] = latest + delay

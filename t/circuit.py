@@ -35,6 +35,12 @@ def error(make: Callable[[], Entity | Circuit], engine: Engine = Grid.run) -> st
     return None
 
 
+def run_all(circuit: Circuit) -> dict[str, list[int]]:
+    simulation = circuit.simulate()
+    simulation.run(1000)
+    return simulation.history
+
+
 def xor3() -> Circuit:
     circuit = Circuit('Xor3')
     pins = [circuit.add_input(name, at=(0, y)) for name, y in (('A', 0), ('B', 14), ('C', 24))]
@@ -206,17 +212,67 @@ with subtest('Delay in a circuit'):
     is_ok(error(delayed), None, 'works')
     is_ok(delayed().simulate().run_until(), None, 'silent without a signal')
 
+with subtest('One output to several inputs'):
+
+    def split(*steps: int) -> Circuit:
+        circuit = Circuit('Split')
+        source, xor = circuit.add_input('A'), circuit.add(Xor)
+        source >> xor.A
+        circuit.add_input('B') >> xor.B
+        (source >> circuit.add_output('Same')).put(*steps)
+        for name in ('Y', 'Z'):
+            xor.Y >> circuit.add_output(name)
+        return circuit
+
+    is_ok(error(split), None, 'works')
+    circuit = split()
+    circuit.input['A'] = True
+    circuit.logic()
+    is_deeply_ok(dict(circuit.output), {'Same': True, 'Y': True, 'Z': True}, 'logic')
+    ok(all(circuit.simulate().run_until(**{name: True}) for name in circuit.output), 'simulation')
+
+    circuit = split(1)
+    is_deeply_ok({k: len(v) for k, v in run_all(circuit).items()}, {'Same': 1, 'Y': 1, 'Z': 1}, 'shared electron')
+    is_ok(error(lambda: split(1)), None, 'electron on the shared part works')
+    circuit = split(circuit.connections[2].delay)
+    is_deeply_ok(run_all(circuit), {'Same': [0], 'Y': [], 'Z': []}, 'electron after it')
+
+    def late(generations: int, swap: bool) -> Circuit:
+        circuit = Circuit('Late')
+        source, xor = circuit.add_input('A'), circuit.add(Xor)
+        delay = circuit.add(Delay(generations))
+        source >> delay.A
+        delay.Y >> (xor.A if swap else xor.B)
+        source >> (xor.B if swap else xor.A)
+        xor.Y >> circuit.add_output('Y')
+        return circuit
+
+    for generations, swap in product((1, 9, 20), (False, True)):
+        is_ok(error(lambda: late(generations, swap)), None, f'meets itself after {generations}, {swap}')
+
+    def nested() -> Circuit:
+        circuit = Circuit('Nested')
+        inner = circuit.add(split(1))
+        source = circuit.add_input('A')
+        source >> inner.A
+        circuit.add_input('B') >> inner.B
+        for name in ('Same', 'Y', 'Z'):
+            inner.ports[name] >> circuit.add_output(name)
+        return circuit
+
+    is_ok(error(nested), None, 'works in another circuit')
+
 with subtest('Mistakes'):
     circuit = Circuit('Wrong')
     pin = circuit.add_input('A', at=(0, 0))
-    circuit.add_input('B', at=(0, 14))
+    other = circuit.add_input('B', at=(0, 14))
     xor = circuit.add(Xor, at=(12, 5))
     throws_ok(lambda: circuit.element, re.compile('not connected: Xor.A, Xor.B'), 'loose inputs')
     throws_ok(lambda: xor.A >> pin, re.compile('from an output to an input'), 'direction')
     throws_ok(lambda: xor.C, AttributeError, 'unknown port')
     throws_ok(lambda: circuit.add_input('A', at=(0, 5)), CircuitError, 'the same pin')
     pin >> xor.A
-    throws_ok(lambda: pin >> xor.B, re.compile('A is connected already'), 'two wires')
+    throws_ok(lambda: other >> xor.A, re.compile('Xor.A is connected already'), 'two wires to one input')
     throws_ok(lambda: Circuit('Other').add(Xor, at=(0, 0)).Y >> xor.B, CircuitError, 'other circuit')
     xor.Y >> xor.B
     throws_ok(lambda: circuit.element, re.compile('feedback loops'), 'loop')
