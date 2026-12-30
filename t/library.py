@@ -6,14 +6,28 @@ from Pyjo.Test import *
 
 from wireworld import CONDUCTOR, HEAD, TAIL, Circuit, CircuitError, Entity, Grid, Period
 from wireworld.golly import find_bgolly
-from wireworld.library import And, Clock, Cross, Delay, FlipFlopD, FlipFlopRS, Lamp, Nand, Nor, Not, Or, Xor
+from wireworld.library import (
+    And,
+    Clock,
+    Cross,
+    Delay,
+    FlipFlopD,
+    FlipFlopRS,
+    FlipFlopT,
+    Lamp,
+    Nand,
+    Nor,
+    Not,
+    Or,
+    Xor,
+)
 from wireworld.project import find_element
 from wireworld.verify import ENGINES, bench, check_entity
 
 engines = {name: engine for name, engine in ENGINES.items() if name != 'bgolly' or find_bgolly()}
 
 with subtest('Definitions'):
-    for kind in (And, Cross, FlipFlopD, FlipFlopRS, Lamp, Nand, Nor, Not, Or, Xor):
+    for kind in (And, Cross, FlipFlopD, FlipFlopRS, FlipFlopT, Lamp, Nand, Nor, Not, Or, Xor):
         name = kind.__name__
         is_ok(find_element(name), kind, f'{name} is found by its name')
         for variant, engine in product(range(len(Entity(kind).element.variants)), engines):
@@ -71,6 +85,33 @@ with subtest('Lamp'):
         inside = [state for (_, y), state in grid.run(2000).items() if y > 10]
         ok(sum(state != CONDUCTOR for state in inside) > len(inside) / 3, 'the large ones fill up after one signal')
     throws_ok(lambda: Lamp(0), re.compile('at least 1 ring'), 'no rings')
+
+with subtest('Lamp that goes out'):
+    for rings, generations in ((1, 10), (2, 29), (3, 58), (5, 146)):
+        shape = Entity(Lamp(rings, hold=False)).element.variants[0]
+        for engine in engines:
+            check_entity(lambda: Entity(Lamp(rings, hold=False)), engine=ENGINES[engine])
+            pass_ok(f'{rings} rings in {engine}')
+
+        def glow(signals: int, period: int, time: int) -> list[bool]:
+            """Whether an electron is in the rings, in each generation."""
+            grid = Grid(shape.cells)
+            grid.update({(-x, 1): CONDUCTOR for x in range(1, signals * period + 2)})
+            for number in range(signals):
+                grid[-number * period, 1], grid[-number * period - 1, 1] = HEAD, TAIL
+            seen: list[bool] = []
+            for _ in range(time):
+                seen.append(any(state == HEAD for (_, y), state in grid.items() if y > 1))
+                grid = grid.run(1)
+            return seen
+
+        is_ok(sum(glow(1, 6, 200)), generations, f'{rings} rings: the time after one signal')
+        first = glow(1, 6, 200).index(True)
+        for period in (4, 6):
+            on = glow(10, period, 300)
+            ok(all(on[first : first + 9 * period + generations]), f'{rings} rings: lit by signals {period} apart')
+            ok(not any(on[first + 9 * period + generations :]), 'and dark after them')
+    throws_ok(lambda: Lamp(0, hold=False), re.compile('at least 1 ring'), 'no rings')
 
 with subtest('Or in circuits'):
 
@@ -359,6 +400,49 @@ with subtest('FlipFlopD'):
         end = (len(slots) - 1) * period + shape.delay['Q']
         fired = bench(shape, [{'D': d, 'C': c} for d, c in slots], period, end, ENGINES['python']).fired
         is_deeply_ok(fired['Q'], expected, f'many bits go through the cells, {period} apart')
+
+with subtest('FlipFlopT'):
+    entity = Entity(FlipFlopT)
+    states = []
+    for signal in (0, 1, 0, 0, 1, 1, 1, 0, 1, 0):
+        entity.input['T'] = bool(signal)
+        entity.logic()
+        states.append(entity.output['Q'])
+    is_deeply_ok([int(on) for on in states], [0, 0, 1, 1, 1, 0, 1, 0, 0, 1], 'the new state is there one period later')
+
+    def halves(period: int, bits: int = 2) -> Circuit:
+        """Each digit of a counter, with the carry to the next one."""
+        circuit = Circuit('Halves', period=period)
+        carry = circuit.add_input('T')
+        for _ in range(bits):
+            flip_flop, gate = circuit.add(FlipFlopT), circuit.add(And)
+            carry >> flip_flop.T
+            carry >> gate.A
+            flip_flop.Q >> gate.B
+            carry = gate.Y
+        carry >> circuit.add_output('C')
+        return circuit
+
+    for period in (4, 6):
+        for engine in engines:
+            check_entity(lambda: halves(period), engine=ENGINES[engine])
+            pass_ok(f'every fourth signal with {period} in {engine}')
+
+    # Longer than the check, with signals that follow at once and after long pauses.
+    rng = random.Random(3)
+    for number, period in enumerate((4, 6)):
+        shape = Entity(FlipFlopT).element.variants[number]
+        signals = [rng.random() < (0.5 if slot < 100 else 0.1) for slot in range(200)]
+        entity = Entity(FlipFlopT)
+        expected = []
+        for slot, on in enumerate(signals):
+            entity.input['T'] = on
+            entity.logic()
+            if entity.output['Q']:
+                expected.append(slot * period + shape.delay['Q'])
+        end = (len(signals) - 1) * period + shape.delay['Q']
+        fired = bench(shape, [{'T': on} for on in signals], period, end, ENGINES['python']).fired
+        is_deeply_ok(fired['Q'], expected, f'many signals, {period} apart')
 
 with subtest('Xor for signals that follow fast, in circuits'):
 

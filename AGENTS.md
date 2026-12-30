@@ -206,6 +206,14 @@ and `json`: `Pyjo.GetOpt`, `Pyjo.File` (`path`, `tempdir`), `Pyjo.JSON`,
   the way of the signal through the cells, so what `logic()` gives in a slot is the state from before it. Only an
   element with a state can do that: a `Delay` of one period does not move a signal to the next slot, as `_equalize` makes
   the other inputs wait for it. So whatever passes bits from step to step, such as a register or a counter, needs it.
+- `FlipFlopT` is an XOR of one cell in a loop as long as the period: two heads from `T`, one from the loop. `Q` is the old state,
+  as in `FlipFlopD`, so `And` of `T` and `Q` is a carry. For 6 the way through the cells is as long as the period, so its
+  `delay` is 0. The shape for 6 was found with a SAT solver: the cells and their states in each generation are the
+  variables, and the signals of a row of slots are given. Such a search needs a row where each state is kept for some slots as well, and
+  for 4 also that the idle state repeats itself, or it finds patterns that work only for that row. So check what it gives with a
+  long row of random signals.
+- `Lamp(hold=False)` is the same on both sides of its axis, so the two electrons of a signal come together at the opposite side
+  of each ring. Any cell that breaks this leaves an electron that goes around for ever.
 - A simulation starts with the state that an element had when it was added (`Part.fresh`), as in the cells, and not with what
   `Circuit.logic()` left in it.
 - A `clocked` definition starts in its idle state, so the electrons on their way to the output are in the diagram too. When one

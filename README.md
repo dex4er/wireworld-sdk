@@ -140,20 +140,21 @@ render_entity(circuit, "xor.png", generations=12)
 
 The elements that come with the framework are in `wireworld.library`:
 
-| Element      | Ports               |                                                                                                                |
-| ------------ | ------------------- | -------------------------------------------------------------------------------------------------------------- |
-| `Xor`        | `A`, `B` → `Y`      | exclusive or; a larger and slower shape is there for signals closer than 5 generations                         |
-| `And`        | `A`, `B` → `Y`      | and; made of `Nand` and `Not` for signals closer than 5 generations                                            |
-| `Or`         | `A`, `B` → `Y`      | or                                                                                                             |
-| `Nand`       | `A`, `B` → `Y`      | not and, with a clock of 4 or 6 generations inside                                                             |
-| `Nor`        | `A`, `B` → `Y`      | not or, with a clock of 4 or 6 generations inside                                                              |
-| `Not`        | `A` → `Y`           | not, with a clock of 4 or 6 generations inside                                                                 |
-| `FlipFlopRS` | `S`, `R` → `Q`      | a memory of one bit: `S` sets it, `R` clears it, with a signal each 4 or 6 generations while it is set         |
-| `FlipFlopD`  | `D`, `C` → `Q`      | a memory of one bit that takes the one of `D` when a signal comes on `C`, and shows it from the next period on |
-| `Cross`      | `A`, `B` → `Y`, `Z` | two wires change sides, a large shape made of three `Xor` is there for fast signals                            |
-| `Lamp(n)`    | `A` → `Y`           | a wire with a ring beside it, or `n` of them, which stay lit after the first signal                            |
-| `Delay(n)`   | `A` → `Y`           | a signal comes out after `n` generations, `circuit.add(Delay(20), at=(5, 0))`                                  |
-| `Clock(n)`   | → `Y`               | a signal every `n` generations, at least 3, `Clock(8, first=2)` starts in the generation 2                     |
+| Element      | Ports               |                                                                                                                  |
+| ------------ | ------------------- | ---------------------------------------------------------------------------------------------------------------- |
+| `Xor`        | `A`, `B` → `Y`      | exclusive or; a larger and slower shape is there for signals closer than 5 generations                           |
+| `And`        | `A`, `B` → `Y`      | and; made of `Nand` and `Not` for signals closer than 5 generations                                              |
+| `Or`         | `A`, `B` → `Y`      | or                                                                                                               |
+| `Nand`       | `A`, `B` → `Y`      | not and, with a clock of 4 or 6 generations inside                                                               |
+| `Nor`        | `A`, `B` → `Y`      | not or, with a clock of 4 or 6 generations inside                                                                |
+| `Not`        | `A` → `Y`           | not, with a clock of 4 or 6 generations inside                                                                   |
+| `FlipFlopRS` | `S`, `R` → `Q`      | a memory of one bit: `S` sets it, `R` clears it, with a signal each 4 or 6 generations while it is set           |
+| `FlipFlopD`  | `D`, `C` → `Q`      | a memory of one bit that takes the one of `D` when a signal comes on `C`, and shows it from the next period on   |
+| `FlipFlopT`  | `T` → `Q`           | a memory of one bit that changes with each signal on `T`, and shows the new state from the next period on        |
+| `Cross`      | `A`, `B` → `Y`, `Z` | two wires change sides, a large shape made of three `Xor` is there for fast signals                              |
+| `Lamp(n)`    | `A` → `Y`           | a wire with a ring beside it, or `n` of them, which stay lit after the first signal, or go out with `hold=False` |
+| `Delay(n)`   | `A` → `Y`           | a signal comes out after `n` generations, `circuit.add(Delay(20), at=(5, 0))`                                    |
+| `Clock(n)`   | → `Y`               | a signal every `n` generations, at least 3, `Clock(8, first=2)` starts in the generation 2                       |
 
 `Nand`, `Nor` and `Not` make a signal out of no signal, so they have a clock inside and work in the generations
 0, 4, 8 and so on. Send the signals of a circuit with them at multiples of 4, `simulation.send("A", at=8)`.
@@ -171,18 +172,25 @@ with `period=6`.
 A `FlipFlopD` takes a new bit only with a signal on `C`, the clock, and keeps it until the next one. `Q` still has the old
 bit in that period. So several of them with the same clock can pass bits from one to the next, as a shift register.
 
+A `FlipFlopT` is off at the start, and each signal on `T` turns it on or off. `Q` still has the old state in the period of that
+signal, so an `And` of `T` and `Q` is the carry to the next digit of a counter.
+
 A `Lamp` is for the eyes: put it on the wires of inputs and outputs, and Golly shows at the end what came in and
 what the result is. An electron goes around in the ring of a 1, and the ring of a 0 stays dark. It is never put out,
 so it shows a single result, not a row of them. In a large circuit, `circuit.add(Lamp(3))` with more
 rings is easier to see. Most circuits in [example](example) have them. Gates
 such as `Nand` have signals of their own, also before the first result, so a lamp after them is always lit.
 
+`Lamp(3, hold=False)` goes out by itself, so it shows what is on the wire now. After one signal it is lit for 10 generations
+with 1 ring, 29 with 2 and 58 with 3, and signals that follow in each period keep it lit. Use it for what changes, such as the
+state of a flip-flop.
+
 The second shape of `Xor` is by Nyles Heise and the first one of `Cross` by Karl Scherer, both taken from the
 paper on [Wireworld++](https://doi.org/10.25088/ComplexSystems.27.1.19). The first shape of `And` is a faster variation
 of [the one by Nyles Heise](http://www.heise.ws/fourticklogic.html), and `Nand` and `Not` are from the collection of
 [Jakester](https://jake-ster.itch.io/wireworld). The shapes for a clock of 6 are made with
-[the AND-NOT gate of Quinapalus](https://www.quinapalus.com/wires5.html). `FlipFlopRS` is by Nyles Heise for 4, and
-a variation of [the one of Quinapalus](https://www.quinapalus.com/wires7.html) for 6.
+[the AND-NOT gate of Quinapalus](https://www.quinapalus.com/wires5.html). `FlipFlopRS` and `FlipFlopT` for 4 are by
+Nyles Heise, and `FlipFlopRS` for 6 is a variation of [the one of Quinapalus](https://www.quinapalus.com/wires7.html).
 
 An element is a class with the types of its ports, its shapes and its logic:
 

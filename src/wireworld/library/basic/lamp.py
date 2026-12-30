@@ -32,6 +32,13 @@ class Lamp:
 
     Lamp(3) has 3 rings, to be seen from far away: the small one, and larger ones below it. Each one is lit by the
     ring before it, again and again, so the large ones fill up with electrons.
+
+    Lamp(hold=False) goes out by itself. It shows what is on the wire now, as the lamps of a counter do, and not what
+    has been there once. The signal parts at the top of the ring and goes down both of its sides. At the bottom the
+    two electrons meet, and as none can go where the other has just been, both are gone. So it is lit for 10
+    generations, half of the way around, and one that gets a signal every 6 generations never gets dark. With more
+    rings, the two that meet light the next ring, inside of the one before, and the last ones meet in the middle of
+    all. It takes longer then: 29 generations with 2 rings, and 58 with 3.
     """
 
     A: Input
@@ -39,10 +46,12 @@ class Lamp:
 
     shapes = [Shape(SMALL, delay=8, period='3+')]
 
-    def __init__(self, rings: int = 1) -> None:
+    def __init__(self, rings: int = 1, hold: bool = True) -> None:
         if rings < 1:
             raise ValueError(f'a lamp has at least 1 ring, not {rings}')
-        if rings > 1:
+        if not hold:
+            self.shapes = [fading(rings)]
+        elif rings > 1:
             self.shapes = [large(rings)]
 
     def logic(self) -> None:
@@ -107,6 +116,32 @@ def ring(middle: int, top: int, width: int, height: int) -> list[Point]:
         dx, dy = (end[0] - start[0]) // max(steps, 1), (end[1] - start[1]) // max(steps, 1)
         path += [(start[0] + i * dx, start[1] + i * dy) for i in range(1, steps + 1)]
     return path
+
+
+def fading(rings: int) -> Shape:
+    """Rings around a common centre that are the same on the left and on the right.
+
+    The two electrons of a signal come to the opposite side of a ring together, and there they are gone, or they join
+    into one that goes on to the next ring inside.
+    """
+    outer = 3 * rings
+    middle = outer + 1
+    centre = outer + 4
+    cells = {(x, 1) for x in range(2 * middle + 1)} | {(middle, 2)}
+    # The side that the signal comes from: -1 is the top.
+    side = -1
+    for radius in range(outer, 0, -3):
+        # One cell before the ring, in the place of the one between its halves, so that both get the signal at once.
+        cells |= {(middle, centre + side * (radius + 1))}
+        cut = radius // 3 + 1
+        for x in range(1, radius + 1):
+            y = min(radius, 2 * radius - cut - x)
+            rows = range(radius - cut + 1) if x == radius else [y]
+            cells |= {(middle + i * x, centre + j * y) for i in (-1, 1) for j in (-1, 1) for y in rows}
+        # Where the halves meet, on the way to the next ring.
+        cells |= {(middle, centre - side * (radius - 1))}
+        side = -side
+    return Shape(diagram(cells, 2 * middle), delay=2 * middle, period='3+')
 
 
 def diagram(cells: set[Point], right: int) -> str:

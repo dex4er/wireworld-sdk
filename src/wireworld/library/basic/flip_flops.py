@@ -156,3 +156,75 @@ class FlipFlopD:
         self.Q = self.kept
         if self.C:
             self.kept = self.D
+
+
+class FlipFlopT:
+    """A memory of one bit that changes to the other state with each signal on T.
+
+    T is for toggle, as a switch with a single button: the first press turns the light on, the next one off. With
+    signals that come regularly, it is on every other time, so it works at half of their speed. That makes it the
+    heart of counters and of clocks: one divides by 2, a row of eight by 256. A watch with a crystal of 32768
+    vibrations in a second has fifteen of them to get a single tick.
+
+    Q shows the state from before the signal on T, and the new one from the next period on, as in FlipFlopD. So "T and
+    Q" means that it is just going from 1 to 0, and this is the carry to the next digit of a counter.
+
+    It is an exclusive or with its output brought back to its input, and in WireWorld one cell is enough for that. A
+    cell lights up when one or two of its neighbours are heads, but not with three. What it remembers is an electron
+    in a loop, and T brings two heads next to a cell of this loop:
+
+        off, no T    0 heads    it stays dark        off
+        off, T       2 heads    it lights up         on
+        on, no T     1 head     the electron passes  on
+        on, T        3 heads    it stays dark        off
+    """
+
+    T: Input
+    Q: Output
+
+    shapes = [
+        # The loop of 4 cells with the state is at the right, next to Q. The cell that decides is the one at its top,
+        # with a column of three cells at its left: T lights the two upper ones, and the electron of the loop the
+        # lowest one. The loop at the left has an electron all the time. While the state is off, it lights all
+        # the three in each round, which starts nothing. While it is on, it stops what would run back to T.
+        Shape(
+            """
+            ++++.....
+            T##++....
+            +++#+++..
+            .+####++.
+            .++@+##++
+            ++*++#+#Q
+            +#+@###++
+            ++#++#++.
+            .++++++..
+            """,
+            delay=4,
+            period=4,
+        ),
+        # The loop of 6 cells with the state is at the right, next to Q. T goes around the hole at the left on both
+        # sides. The lower way brings the two heads to the loop. The upper one comes to its top at the same time and
+        # makes three heads there, so that the new electron goes in one direction only. In each round the loop sends
+        # a signal back to the left. It lights all the three cells before T at once, and there it ends.
+        Shape(
+            """
+            .++++..
+            ++##++.
+            +#+##++
+            T#+#+#Q
+            +###+#+
+            ++#+#++
+            .+++++.
+            """,
+            delay=0,
+            period=6,
+        ),
+    ]
+
+    def __init__(self) -> None:
+        self.on = False
+
+    def logic(self) -> None:
+        self.Q = self.on
+        if self.T:
+            self.on = not self.on
