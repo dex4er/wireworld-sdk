@@ -12,6 +12,7 @@ wireworld - check elements and circuits, and exchange them with Golly
       wireworld check circuit.py
       wireworld export circuit.py --format mc
       wireworld export circuit.py --format png --generations 12
+      wireworld export circuit.py --format gif --until 200 --step 2
       wireworld import gate.rle
       wireworld import gate.rle --in A=1,0 --in B=1,4 --out Y=5,2 -o gate.py
 
@@ -39,12 +40,19 @@ wireworld - check elements and circuits, and exchange them with Golly
 
     Options:
           --format <name>   Format of the files: rle or mc for Golly, png for a picture,
-                            text for the diagram alone, as .txt, defaults to rle
+                            gif for an animation, text for the diagram alone, as .txt,
+                            defaults to rle
       -g, --generations <number>   Run the pattern first, defaults to 0
           --leads <number>   Cells of wire added to each port, defaults to 4 for
                              circuits and to 0 for elements
       -o, --output <dir>   Directory for the files, defaults to build
           --orientations   All rotations and flips
+          --scale <number>   Pixels of a cell, defaults to 12 for png and to 4 for gif, with
+                             lines between cells from 6 on
+          --step <number>   Generations from one picture of a gif to the next one, defaults
+                            to 1
+          --until <number>   The last generation of a gif, defaults to the one when a signal
+                             has got through
 
     wireworld import PATTERN
     Make a class of an element of a pattern, .rle or any other format that Golly opens.
@@ -171,6 +179,9 @@ def export(argv: list[str]) -> int:
     getopt.option('leads=i')
     getopt.option('o|output=s', default='build')
     getopt.option('orientations')
+    getopt.option('scale=i')
+    getopt.option('step=i', default=1)
+    getopt.option('until=i')
     opts, files = parse(getopt, argv)
     if opts.generations < 0 or (opts.leads or 0) < 0:
         raise UsageError
@@ -195,7 +206,11 @@ def export(argv: list[str]) -> int:
                 target = output.child(f'{stem}.{FORMATS[opts.format]}')
                 if opts.leads is not None:
                     leads = opts.leads
-                print(write_shape(target, name, shape, signals, leads, opts.generations))
+                print(
+                    write_shape(
+                        target, name, shape, signals, leads, opts.generations, opts.until, opts.step, opts.scale
+                    )
+                )
     return 0
 
 

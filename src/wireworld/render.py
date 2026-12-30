@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from collections.abc import Iterable
+from collections.abc import Iterable, Iterator
 
 from Pyjo.File import File, path
 
@@ -11,10 +11,14 @@ from .element import Variant
 from .entity import Entity
 from .golly import write_pattern
 from .grid import CONDUCTOR, HEAD, TAIL, Grid
-from .image import to_png
+from .image import to_gif, to_png
 
 # The formats with the suffixes of their files.
-FORMATS = {'rle': 'rle', 'mc': 'mc', 'png': 'png', 'text': 'txt'}
+FORMATS = {'rle': 'rle', 'mc': 'mc', 'png': 'png', 'gif': 'gif', 'text': 'txt'}
+
+
+# The least generations of an animation, enough to see a clock work.
+SHORTEST = 24
 
 
 def draw(shape: Variant, signals: Iterable[str] = (), leads: int = 0) -> Grid:
@@ -35,6 +39,14 @@ def draw(shape: Variant, signals: Iterable[str] = (), leads: int = 0) -> Grid:
     return grid
 
 
+def frames(grid: Grid, generations: int, step: int) -> Iterator[Grid]:
+    """The states from the first one on, each a step of generations later."""
+    yield grid
+    for _ in range(step, generations + 1, step):
+        grid = grid.run(step)
+        yield grid
+
+
 def write_shape(
     target: str | File,
     name: str,
@@ -42,15 +54,30 @@ def write_shape(
     signals: Iterable[str] = (),
     leads: int = 0,
     generations: int = 0,
+    until: int | None = None,
+    step: int = 1,
+    scale: int | None = None,
 ) -> File:
     target = path(target)
+    if target.extname != 'gif' and (until is not None or step != 1):
+        raise ValueError('only an animation, .gif, has more generations than one')
+    if target.extname not in ('gif', 'png') and scale is not None:
+        raise ValueError('only a picture, .gif or .png, has a scale')
+    if step < 1 or (scale is not None and scale < 1):
+        raise ValueError('the step and the scale are at least 1')
     if target.extname == 'txt':
         if generations:
             raise ValueError('a diagram has the state of the start only, without generations')
         return target.spew(shape.diagram() + '\n', 'UTF-8')
     grid = draw(shape, signals, leads).run(generations)
     if target.extname == 'png':
-        return target.spew(to_png(grid))
+        return target.spew(to_png(grid, scale or 12))
+    if target.extname == 'gif':
+        if until is None:
+            until = generations + max(SHORTEST, *shape.delay.values())
+        if until < generations:
+            raise ValueError(f'an animation from the generation {generations} cannot end in {until}')
+        return target.spew(b''.join(to_gif(frames(grid, until - generations, step), scale or 4)))
     # The coordinates that import takes: RLE keeps nothing of the empty margin.
     x0, y0, _, _ = grid.bounds()
     ports = (f'{p.name}={p.at[0] - x0},{p.at[1] - y0}' for p in shape.ports.values())
@@ -64,13 +91,18 @@ def render_entity(
     variant: int = 0,
     leads: int = 4,
     generations: int = 0,
+    until: int | None = None,
+    step: int = 1,
+    scale: int | None = None,
 ) -> File:
     """Write an element or a circuit with its inputs that are set, after some generations.
 
-    The suffix of the target is one of FORMATS. A .txt file has the diagram, as in a Shape: with the
+    The suffix of the target is one of FORMATS. A .gif goes on until a later generation, with a picture each
+    step of them. Without until it ends when each output could get its first signal. The scale is the size of a
+    cell of a .gif or .png, in pixels. A .txt file has the diagram, as in a Shape: with the
     electrons on the wires, but neither leads nor the signals of the inputs.
     """
     name = entity.element.name
     signals = [port for port, on in entity.input.items() if on]
     shape = entity.element.variants[variant]
-    return write_shape(target or f'{name}.mc', name, shape, signals, leads, generations)
+    return write_shape(target or f'{name}.mc', name, shape, signals, leads, generations, until, step, scale)

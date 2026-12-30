@@ -20,7 +20,7 @@ The project and its distribution are `wireworld-sdk`, while the package to impor
   from parameters in modules of their own. The ones in `composite` are made of others, in all of their shapes or in some, so
   `composite` imports `basic` and never the other way.
 - `simulation.py`: `Simulation`, the model of a circuit in motion, without cells.
-- `render.py`: files of elements and circuits, `image.py`: PNG.
+- `render.py`: files of elements and circuits, `image.py`: PNG and GIF, without a library for them.
 - `project.py`: loads the scripts of a project, with elements and circuits.
 - `golly.py`: RLE and the calls of `bgolly`.
 - `verify.py`: the test bench: `verify` against `logic()`, `probe` to measure an unknown element.
@@ -47,14 +47,16 @@ what comes in the next `n` generations.
 clock of 264, so it would take the ones of 4, with a large `And`. `period=6` is not possible, as the clock does not keep it. The
 clock is longer than the way of the carry through all the bits, 36 generations for each, so a change of `STEP` or of the lamps
 may need a longer one. All its outputs face down, so they have to be below the loop of the clock.
-Its `counter.gif`, which the main `README.md` shows as well, has the generations from 33504 to 34056, every second one, as signals 6
-apart seem to go backwards with a larger step. The frames are drawn from `Grid.run` with 4 pixels for a cell and no lines between
-them, with the wires in (154, 90, 30), darker than in Golly, and joined with `magick -delay 5 -loop 0 -layers optimize`. Make it
-again when the circuit changes.
+Its `counter.gif`, which the main `README.md` shows as well, can be made again with `wireworld export example/counter/circuit.py --format gif
+--leads 0 -g 33504 --until 34054 --step 2`. Do it when the circuit changes. With signals 6 apart, a larger step
+looks as if they went backwards.
+An animation that goes into the repository is made with `export` and then packed with ImageMagick, `magick build/Counter.gif
+-coalesce -layers optimize example/counter/counter.gif`. The pixels stay the same, and the file gets smaller, as it can go back to an
+earlier picture, which `to_gif` does not do.
 `example/register` has the clock crossing each data wire, and `RIGHT` is what makes it neat: the way of the clock to the next bit
 is as long as the data wire gets longer, so no wire needs loops and all the outputs have the same delay, which the test
 checks. For that `RIGHT` has to be a multiple of 6, and the way down between two crossings not longer than the way to the
-right. Its `register.gif` is made as the one of the counter, from the generations 0 to 440, with 3 pixels for a cell.
+right. Its `register.gif` can be made in the same way, with `--until 438 --step 2 --scale 3`.
 
 The examples teach as well, so their comments and READMEs describe the circuit as an electronic one, what it is for and
 how it behaves, and then what in WireWorld and in its construction makes it work. How the script uses the framework is not

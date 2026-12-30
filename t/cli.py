@@ -147,7 +147,7 @@ with subtest('export and import'), tempdir() as directory:
     is_ok(run(*command, '--period', 'fast')[0], 2, 'not a period')
 
 with subtest('export of a circuit'), tempdir() as directory:
-    for format in ('rle', 'png', 'text'):
+    for format in ('rle', 'png', 'gif', 'text'):
         is_ok(run('export', CIRCUIT, '-o', directory, '--format', format)[0], 0, format)
     is_ok(run('export', CIRCUIT, '-o', directory, '-g', '76')[0], 0, '76 generations')
     grid = read_pattern(directory.child('XorWires.rle'))

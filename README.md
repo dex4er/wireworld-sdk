@@ -137,12 +137,13 @@ with the clock that it has inside.
 
 ### Files
 
-`render_entity` writes the format of the suffix: `.mc` and `.rle` for Golly, `.png` for a picture and
+`render_entity` writes the format of the suffix: `.mc` and `.rle` for Golly, `.png` for a picture, `.gif` for an animation and
 `.txt` for the diagram alone, as in a `Shape`.
 
 ```python
 render_entity(circuit, "xor.mc")
 render_entity(circuit, "xor.png", generations=12)
+render_entity(circuit, "xor.gif", generations=12, until=60, step=2, scale=4)
 ```
 
 ## An element
@@ -297,11 +298,12 @@ uv run wireworld run --open --name FullAdder circuit.py
 uv run wireworld check Xor
 uv run wireworld check circuit.py
 
-# Write files into build: rle, mc, png or text, which is the diagram alone
+# Write files into build: rle, mc, png, gif or text, which is the diagram alone
 uv run wireworld export Xor --orientations
 uv run wireworld export circuit.py --format mc
 uv run wireworld export Xor --format text
 uv run wireworld export circuit.py --format png --generations 12
+uv run wireworld export circuit.py --format gif --generations 12 --until 60 --step 2 --scale 4
 ```
 
 What comes after the script are arguments of its own. With `choose`, a script makes only the circuits that they name,
