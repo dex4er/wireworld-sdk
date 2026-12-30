@@ -24,10 +24,14 @@ SMALL = """
 class Lamp:
     """A wire with a ring beside it, which shows whether a signal has gone through.
 
-    The first signal puts an electron into the ring, where it stays. The next ones never put it out.
+    A signal is gone in a moment, and it is hard to see what a circuit has answered. So the first signal puts an
+    electron into the ring, and it goes around there for ever. It is the simplest memory: an Or with its output
+    brought back to one of its inputs. Nothing puts it out, not even the next signals: for that there is a flip-flop.
+
     The ring is only for the eyes, so logic() knows nothing of it.
 
-    Lamp(3) has 3 rings, to be seen from far away: the small one, and larger ones below it.
+    Lamp(3) has 3 rings, to be seen from far away: the small one, and larger ones below it. Each one is lit by the
+    ring before it, again and again, so the large ones fill up with electrons.
     """
 
     A: Input
@@ -48,8 +52,8 @@ class Lamp:
 def large(rings: int) -> Shape:
     """The small ring, and all the others around a common centre below it.
 
-    Each ring gets a signal whenever an electron of the one before passes, so they fill up with electrons.
-    That is why the small one is first: a ring next to the wire would have only one for each signal.
+    Each ring gets a signal whenever an electron of the one before passes, so they fill up with electrons. That is why
+    the small one is first: a ring next to the wire would have only one for each signal.
     """
     # From the outermost one. They get smaller by the room for the way into the next one. A ring as long as
     # twice the small one would take only two electrons, always at the same places, so 8 is not 9.

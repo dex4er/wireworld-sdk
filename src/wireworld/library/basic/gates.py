@@ -1,11 +1,37 @@
+"""The basic gates.
+
+A signal is an electron on a wire: 1 when it comes, 0 when it does not. All these gates are made with one rule of
+WireWorld: a cell gets the electron when one or two of its neighbours are heads, and stays dark when there are three
+or more. So the usual part of a gate is a bar of three cells next to a wire:
+
+- When only one or two cells of the bar light up, the signal goes on.
+- When all three do, the wire behind them stays dark. A second signal that lights the missing cell is
+  therefore a way to stop the first one.
+- A signal that comes into the middle of a bar from its side lights all of it, and so it cannot go back or
+  into another wire on the same side. This makes the bar a diode as well.
+"""
+
 from wireworld.element import Input, Output, Shape
 
 
 class Not:
+    """Y is 1 when A is 0, and 0 when A is 1.
+
+    The inverter. It turns "there is" into "there is not", which no combination of And and Or can do, and so it is
+    what makes a set of gates complete: with And and Not, or with Or and Not, any logic can be built.
+
+    In WireWorld it is harder than it looks, as 0 is no electron at all, and a wire cannot make one from nothing. So
+    there has to be a source inside: a loop with an electron that goes around and sends a signal to Y in each round. A
+    signal on A has only to stop it. The price is a rhythm: A is read once in a round, as long as the loop, and Y
+    gives a signal in every round without A, also when nobody asks.
+    """
+
     A: Input
     Y: Output
 
     shapes = [
+        # A loop of 4 cells, the shortest one. It touches a bar of three cells and lights two of them in each round,
+        # and they light the way to Y. A signal on A lights the third one at the same time, and Y stays dark.
         Shape(
             """
             ..+++.
@@ -20,6 +46,8 @@ class Not:
             delay=5,
             period=4,
         ),
+        # A loop of 6 cells. Its signal goes up past the middle of a bar, to Y. A lights the whole bar at that moment
+        # and stops it. It is an AND-NOT gate, "the loop and not A".
         Shape(
             """
             +++++++
@@ -42,11 +70,21 @@ class Not:
 
 
 class Or:
+    """Y is 1 when A or B is 1, or both.
+
+    It joins two wires into one: whoever sends a signal, it gets to Y. In electronics the wires cannot be simply
+    joined, as one output would work against the other. In WireWorld they can, but then a signal from A would also run
+    back along the wire of B.
+    """
+
     A: Input
     B: Input
     Y: Output
 
     shapes = [
+        # This is what the bar is for. A signal from A or B lights all of it, so the other input sees three heads and
+        # stays dark, while Y, at the end of the bar, sees only one. Two signals at once light the same bar, and give
+        # one signal.
         Shape(
             """
             ++A++
@@ -63,11 +101,25 @@ class Or:
 
 
 class Xor:
+    """Y is 1 when A and B are different.
+
+    The exclusive or: one or the other, but not both. It is the last digit of a sum of two bits, as 1 + 1 is 10, and
+    so it is in the heart of every adder. It also compares two bits, tells whether the number of ones is odd (the
+    parity, which finds errors in memory and in transmission), and inverts a signal on demand: A xor 1 is not A.
+
+    In electronics it is a costly gate, four Nand when it is made of these. In WireWorld it is natural, as electrons
+    that meet stop each other.
+    """
+
     A: Input
     B: Input
     Y: Output
 
     shapes = [
+        # A lights a bar at the top and B one at the bottom, and between them and Y there are three cells in a column.
+        # One signal lights two of them, and Y gets it. Two signals light all three, and Y stays dark. The bars keep a
+        # signal from going back to the other input. It works for signals at least 5 generations apart, as its cells
+        # need time to get ready again.
         Shape(
             """
             ++A++++
@@ -79,6 +131,10 @@ class Xor:
             delay=4,
             period='5+',
         ),
+        # For signals that follow faster. It is made of two AND-NOT gates. In the middle A and B are joined as in Or,
+        # and this "A or B" goes both up and down. A goes also around the top, and B around the bottom, to meet it at
+        # a bar. What passes at the top is "A or B, but not A", so only B, and at the bottom only A. At the end both
+        # are joined.
         Shape(
             """
             ....++++....
@@ -107,11 +163,22 @@ class Xor:
 
 
 class Nand:
+    """Y is 0 only when both A and B are 1.
+
+    It is And with a Not after it, and it is enough for everything: any other gate can be made of Nand alone. Not is a
+    Nand with one signal on both inputs, And is a Nand and such a Not, and so on up to a whole computer. In silicon it
+    is also cheaper than And, and that is why many chips are full of them.
+
+    As Not, it has to give 1 for no signals at all, so it has its own source of electrons and its own rhythm.
+    """
+
     A: Input
     B: Input
     Y: Output
 
     shapes = [
+        # "Not both" is the same as "not A, or not B". So there are two inverters of Not, one for each input, and
+        # their outputs meet in the bar of an Or in the middle. Y is silent only when both of them are stopped.
         Shape(
             """
             ..+++.
@@ -131,6 +198,7 @@ class Nand:
             delay=5,
             period=4,
         ),
+        # The same, of two inverters with loops of 6 cells.
         Shape(
             """
             ..++++.
@@ -162,11 +230,22 @@ class Nand:
 
 
 class Nor:
+    """Y is 1 only when both A and B are 0.
+
+    It is Or with a Not after it. As Nand, it is enough to make any other gate: the computer that took people to the
+    Moon, the Apollo Guidance Computer, was built of Nor gates only. Two of them that hold each other are the classic
+    flip-flop.
+
+    As Not, it gives 1 for no signals at all, so it has its own source of electrons and its own rhythm.
+    """
+
     A: Input
     B: Input
     Y: Output
 
     shapes = [
+        # "Neither" needs only one inverter: A and B are joined first, in the bar of an Or at the left, and any of
+        # them stops the loop of 4 cells as in Not.
         Shape(
             """
             ++..+++.
@@ -181,6 +260,7 @@ class Nor:
             delay=7,
             period=4,
         ),
+        # The same, with a loop of 6 cells.
         Shape(
             """
             ++........

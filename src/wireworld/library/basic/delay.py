@@ -6,9 +6,15 @@ from wireworld.wire import Wire, loop, loop_span
 
 
 class Delay(Wire):
-    """A wire folded into a small rectangle, with A on its left side and Y on the right.
+    """A signal comes out on Y so many generations after it came on A. Delay(20) takes 20 generations.
 
-    Delay(20) takes 20 generations.
+    Signals work together only when they meet, and one that has a shorter way has to wait for the other. A delay also
+    keeps a signal for later: what is on its way inside is remembered, and early computers had their memory in such
+    delay lines, of mercury.
+
+    A signal in WireWorld moves by one cell in each generation, always, so the only way to delay it is a longer wire.
+    Here it is folded into a small rectangle, with A on its left side and Y on the right. The folds keep a free cell
+    between them, as a signal would jump over otherwise.
     """
 
     def __init__(self, generations: int) -> None:

@@ -4,9 +4,17 @@ from wireworld.wire import WIRE_PERIOD, around
 
 
 class Clock:
-    """A signal on Y every so many generations, from an electron that goes around a loop.
+    """A signal on Y every so many generations. The first one is there in the generation given as first.
 
-    The first signal is on Y in the generation first.
+    The clock gives a digital circuit its rhythm. Signals take different time to go through different gates, and the
+    clock tells when all of them are ready and the next step can begin. Real ones have a crystal of quartz that
+    vibrates.
+
+    In WireWorld it is the simplest thing that lives: a loop of wire with an electron that goes around for ever. It
+    passes the same place once in as many generations as the loop has cells, and each time a copy of it leaves on Y.
+
+    A loop of 3 or 5 cells is not possible: its cells would touch across, and the electron would take a shortcut. So
+    for these periods the loop is twice as long and has two electrons.
     """
 
     Y: Output
@@ -16,8 +24,6 @@ class Clock:
             raise ValueError(f'a clock takes at least {WIRE_PERIOD} generations, not {period}')
         if not 0 <= first < period:
             raise ValueError(f'the first signal comes in a generation from 0 to {period - 1}, not {first}')
-        # A loop of 5 cells would touch itself, and one of 3 has no room inside, so they are twice
-        # as long, with two electrons.
         cells = ring(2 * period if period in (3, 5) else period)
         width = max(x for x, _ in cells) + 1
         # Beside the first cell of the ring only.
@@ -53,8 +59,8 @@ class Clock:
 def ring(length: int) -> list[Point]:
     """The cells of a loop in the order of the signal, clockwise from the top of the right side.
 
-    It is a rectangle without its corners, which has an even number of cells. One corner is cut
-    deeper when the number is odd.
+    It is a rectangle without its corners, which has an even number of cells. One corner is cut deeper when the number
+    is odd.
     """
     sides = (length + 1) // 2 + 4
     height = sides // 2

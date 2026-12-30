@@ -47,6 +47,9 @@ what comes in the next `n` generations.
 The examples teach as well, so their comments and READMEs describe the circuit as an electronic one, what it is for and
 how it behaves, and then what in WireWorld and in its construction makes it work. How the script uses the framework is not
 explained there: that is in the main `README.md`.
+The elements of `library/` are described the same way: the docstring of a class tells what the element is for and what
+is special about it in WireWorld, and a comment above each shape how that shape works. Follow the electrons
+generation by generation before you write one, as the diagrams are easy to misread.
 
 ## Linting, formatting and types
 
