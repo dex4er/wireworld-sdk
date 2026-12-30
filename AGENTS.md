@@ -41,6 +41,10 @@ from this repository. The tests run its files.
 `Circuit`, so the full adder chooses the shape and `period` is given only once. Its `four_bits.py` does the same with
 the full adder. The order of the pins there keeps wires from crossing: a carry leaves at the bottom of an adder and
 comes in at the top of the next one.
+`example/flip-flop` has pins far from the element, so that a row of signals fits on the wires: a wire of `n` cells holds
+what comes in the next `n` generations.
+
+The examples teach as well, so their comments may tell what a circuit is and how it works, unlike the ones in `src`.
 
 ## Linting, formatting and types
 

@@ -75,6 +75,9 @@ the one of `B` from `Z`. [example/half-adder](example/half-adder) needs one.
 [example/full-adder](example/full-adder) makes a half adder an element of the project, with `Composite`, and builds a
 full adder of two of them, and an adder of 4 bits of four such ones.
 
+[example/flip-flop](example/flip-flop) is a memory of one bit, with signals on long wires that turn it on and off. Its
+comments explain how it works.
+
 Not supported yet: feedback loops.
 
 ### Labels
@@ -167,7 +170,7 @@ with `period=6`.
 A `Lamp` is for the eyes: put it on the wires of inputs and outputs, and Golly shows at the end what came in and
 what the result is. An electron goes around in the ring of a 1, and the ring of a 0 stays dark. It is never put out,
 so it shows a single result, not a row of them. In a large circuit, `circuit.add(Lamp(3))` with more
-rings is easier to see. The circuits in [example](example) have them. Gates
+rings is easier to see. Most circuits in [example](example) have them. Gates
 such as `Nand` have signals of their own, also before the first result, so a lamp after them is always lit.
 
 The second shape of `Xor` is by Nyles Heise and the first one of `Cross` by Karl Scherer, both taken from the
