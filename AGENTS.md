@@ -37,6 +37,8 @@ the files of the repository from their own place, so they run from any directory
 from this repository. The tests run its files.
 `example/universal` makes all the gates of `Nand` and of `Nor`. None of them needs wires that cross.
 `example/half-adder` does, and it shows one function that makes a small circuit and a fast one, by `period`.
+`example/full-adder` has the half adder as a `Composite` with a shape for each period, in place of a nested
+`Circuit`, so the full adder chooses the shape and `period` is given only once.
 
 ## Linting, formatting and types
 

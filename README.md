@@ -72,6 +72,9 @@ uv run wireworld run circuit.py
 Wires do not cross by themselves. Put a `Cross` where two of them have to: the signal of `A` goes on from `Y`, and
 the one of `B` from `Z`. [example/half-adder](example/half-adder) needs one.
 
+[example/full-adder](example/full-adder) makes a half adder an element of the project, with `Composite`, and builds a
+full adder of two of them.
+
 Not supported yet: feedback loops.
 
 ### Labels
