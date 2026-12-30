@@ -56,6 +56,12 @@ the first bit gets its tick about 100 generations later, and the lamps show wron
 in the middle for the same reason, and the test checks how long each number is on the lamps. Its name is not `random`, as
 `t/random.py` would hide the module of Python from all the tests. Its `pseudo-random.gif` is made with `--leads 0 -g 1000
 --until 1528 --step 2 --scale 3`.
+`example/dice` is made of nested circuits, as each of them could be placed on its own then. `at` of a nested circuit is the corner of
+its shape, so a change of its inside may move it. The order of the bits in `die` and of the pins between it and the lamps is
+what keeps the crossings at two. The faces of the counter are chosen so that each gate needs only neighbouring bits, and
+opposite faces never follow each other. The number of ones in a round of the random bits, 7, has no common divisor with 6, or
+some faces would never rest. Its `dice.gif` is made with `--leads 0 -g 1500 --until 2940 --step 14 --scale 3`: signals 6
+apart seem to go forward by 2 cells with such a step.
 An animation that goes into the repository is made with `export` and then packed with ImageMagick, `magick build/Counter.gif
 -coalesce -layers optimize example/counter/counter.gif`. The pixels stay the same, and the file gets smaller, as it can go back to an
 earlier picture, which `to_gif` does not do.

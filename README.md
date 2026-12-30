@@ -108,7 +108,7 @@ faster is a `TimingError`, while for signals from the outside it is up to you.
 
 Give the connection that goes back as the last one, as elements without `at` are placed along the others. With more
 than one loop, places usually have to be given. [example/pseudo-random](example/pseudo-random) has two of them, and makes
-numbers that look random.
+numbers that look random. [example/dice](example/dice) uses it to roll a die.
 
 ### Labels
 
