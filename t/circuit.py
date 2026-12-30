@@ -278,6 +278,25 @@ with subtest('Labels'):
     is_deeply_ok(shape.delay, plain.delay, 'wires stay as they were')
     is_ok(len(shape.cells) - len(plain.cells), sum(len(write(text)) for text in ('XOR', 'A', 'B', 'Y')), 'letters')
     is_ok(error(labelled), None, 'works')
+
+    circuit = Circuit('Close')
+    pin = circuit.add_input('A')
+    pin >> circuit.add_output('Y')
+    for _ in range(4):
+        circuit.add_label('H', pin)
+    # The cells of a letter are at most 2 apart, and the ones of two labels more than 3.
+    shape = circuit.element.variants[0]
+    left = {p for p in shape.cells if p[1] != shape.ports['A'].at[1]}
+    sizes: list[int] = []
+    while left:
+        front = {left.pop()}
+        size = 0
+        while front:
+            size += len(front)
+            front = {p for p in left if any(max(abs(p[0] - q[0]), abs(p[1] - q[1])) <= 3 for q in front)}
+            left -= front
+        sizes.append(size)
+    is_deeply_ok(sizes, [len(write('H'))] * 4, 'labels of one pin are apart')
     is_ok(error(lambda: labelled(fixed=True)), None, 'works with one that has its place')
 
     def outer() -> Circuit:

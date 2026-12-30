@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from collections.abc import Callable, Iterable, Iterator
 from dataclasses import dataclass, field
-from itertools import pairwise
+from itertools import pairwise, product
 from types import SimpleNamespace
 
 from .element import DIRECTIONS, Element, Port, Variant
@@ -17,6 +17,8 @@ from .wire import WIRE_PERIOD, Bounds, Net, RouteError, around, branch, lengthen
 
 # How far outside of the placed elements a wire may go around them.
 ROUTE_MARGIN = 10
+# The empty cells between two labels, more than between two letters.
+LABEL_SPACING = 3
 
 
 class CircuitError(ValueError):
@@ -421,19 +423,32 @@ class Circuit:
 
     def _label(self, layout: Layout, widen: Callable[[int], Bounds]) -> None:
         """Write the labels of elements and pins. The wires are there already, so none is in the way."""
+        # The cells too close to another label, which would read as one word with it.
+        taken: set[Point] = set()
+
+        def take(cells: Grid, at: Point) -> None:
+            _, _, right, bottom = cells.bounds()
+            xs = range(at[0] - LABEL_SPACING, at[0] + right + LABEL_SPACING + 1)
+            ys = range(at[1] - LABEL_SPACING, at[1] + bottom + LABEL_SPACING + 1)
+            taken.update(product(xs, ys))
+
+        for text, at in self._labels:
+            if isinstance(at, tuple):
+                take(write(text), at)
         for text, at in self._labels:
             if isinstance(at, tuple):
                 continue
             x, y = at.at
             size = (at.variant.width, at.variant.height) if isinstance(at, Part) else (1, 1)
             cells = write(text)
-            blocked = layout.reserved.union(layout.cells, *map(around, layout.cells))
+            blocked = layout.reserved.union(layout.cells, taken, *map(around, layout.cells))
             # There is room for all of it on each side without pins.
             limits = widen(max(cells.bounds()) + 3 + ROUTE_MARGIN)
             place = beside(cells, (x, y, x + size[0] - 1, y + size[1] - 1), limits, blocked)
             if not place:
                 raise CircuitError(f'no room for the label {text!r} of {at.name}, give it a place')
             self._write(layout, cells, place)
+            take(cells, place)
 
     def _nets(self, paths: dict[Connection, list[Point]]) -> dict[Endpoint, Net]:
         shared: dict[Endpoint, list[list[Point]]] = {}
