@@ -76,7 +76,7 @@ earlier picture, which `to_gif` does not do.
 longer is a `TimingError` of the clock. The places were found by trying many at random, with the smallest `Circuit.loop`: with
 the half adder of `example/full-adder`, which is placed for looks, it is above 250. `Carry` leaves behind the gate and not
 from the flip-flop, as the wire of the clock encloses that one. A, B and the clock have to come to the adder together, and the
-router has little room there, so the clock stands right above its input. The numbers of `show` make the lamps light
+router has little room there, so the clock stands right above its input. The numbers of `tap` make the lamps light
 together, which the test checks, and depend on the wires to them. With more `BITS` the loops get higher, so they and the lamps
 need other places. Its `serial-adder.gif` has two rounds and goes around without a jump: `--leads 0 -g 1080 --until 2152 --step 8
 --scale 3`.
@@ -273,6 +273,10 @@ and `json`: `Pyjo.GetOpt`, `Pyjo.File` (`path`, `tempdir`), `Pyjo.JSON`,
   of each ring. Any cell that breaks this leaves an electron that goes around for ever.
 - A simulation starts with the state that an element had when it was added (`Part.fresh`), as in the cells, and not with what
   `Circuit.logic()` left in it.
+- `Memory` is a loop with an electron for each 1, folded so that each pair of rows holds the same number of bits. Its logic counts the
+  periods from the generation 0, as nothing else tells which bit comes. `delay` of a tap is below the period, and the whole periods
+  go to `logic()` as an older bit: at the start this one is already on its way in the loop, while the framework takes a signal with a
+  longer delay as one that has not left yet. An exit right behind a turn leaves from the turn, or it lights up one generation late.
 - A `clocked` definition starts in its idle state, so the electrons on their way to the output are in the diagram too. When one
   is on the port itself, `at` gives the place of the port, as in `Not` for 6.
 - Signals closer than the `period` are refused with a `SimulationError`, as nothing says what the

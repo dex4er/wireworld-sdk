@@ -33,8 +33,9 @@ out bit by bit anyway. Later many pocket calculators worked with one digit at a 
 
 How it is built in WireWorld:
 
-- The numbers. Each one goes around in a loop of wire of its own, which is described in memory.py. Nothing uses them up, so the
-  adder begins anew every 5 ticks, for ever.
+- The numbers. Each one goes around in a loop of wire of its own. It holds all the bits at once, as a signal needs time to get
+  from one place to another. The loop is folded so that a bit takes two rows, and all of them stand in one column. Nothing uses
+  them up, so the adder begins anew every 5 ticks, for ever.
 
 - The full adder is made of two half adders. The first one adds A and B, and the second one adds the carry to the result. At
   most one of them has a carry, so an Or is enough to join both.
@@ -55,10 +56,8 @@ How it is built in WireWorld:
   four show one column of the addition at the same time.
 """
 
-from memory import Memory
-
 from wireworld import Circuit
-from wireworld.library import And, Clock, Cross, FlipFlopD, Lamp, Or, Xor
+from wireworld.library import And, Clock, Cross, FlipFlopD, Lamp, Memory, Or, Xor
 
 FIRST, SECOND = 11, 14
 # One more than the numbers have, for the last carry.
@@ -128,13 +127,13 @@ def demonstration(name: str) -> Circuit:
 
     # The elements. The second number is upside down, so that both have their lowest bit next to the adder.
     clock = circuit.add(Clock(TICK), at=(-4, -34), orientation='m270')
-    a = circuit.add(Memory(FIRST, BITS, TICK, show=99), at=(-62, 14))
-    b = circuit.add(Memory(SECOND, BITS, TICK, show=108), at=(-62, 51), orientation='m180')
+    a = circuit.add(Memory(FIRST, BITS, TICK, tap=99), at=(-62, 14))
+    b = circuit.add(Memory(SECOND, BITS, TICK, tap=108), at=(-62, 51), orientation='m180')
     adder = circuit.add(serial_adder('Adder'), at=(0, 0))
 
     # The connections between them.
-    a.Bit >> adder.A
-    b.Bit >> adder.B
+    a.Q >> adder.A
+    b.Q >> adder.B
     clock.Y >> adder.C
 
     # What shows it: a lamp for each row of the addition.
@@ -143,8 +142,8 @@ def demonstration(name: str) -> Circuit:
     lamp_carry = circuit.add(Lamp(3, hold=False), at=(-29, -14), orientation='r270')
     lamp_s = circuit.add(Lamp(3, hold=False), at=(88, 11))
 
-    a.Show >> lamp_a.A
-    b.Show >> lamp_b.A
+    a.Tap >> lamp_a.A
+    b.Tap >> lamp_b.A
     adder.Carry >> lamp_carry.A
     adder.S >> lamp_s.A
     adder.S >> circuit.add_output('S', at=(112, 40))

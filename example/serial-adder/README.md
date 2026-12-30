@@ -31,4 +31,4 @@ after the fifth one the addition begins anew.
 To add other numbers, change `FIRST` and `SECOND` in `circuit.py`. They can have up to 4 bits. The adder itself
 takes numbers of any length, and only the loops would have to be longer.
 
-The comments in `circuit.py` explain how it is built, and the ones in `memory.py` how a wire can keep a number.
+The comments in `circuit.py` explain how it is built.
