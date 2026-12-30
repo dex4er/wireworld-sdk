@@ -51,6 +51,10 @@ Its `counter.gif`, which the main `README.md` shows as well, has the generations
 apart seem to go backwards with a larger step. The frames are drawn from `Grid.run` with 4 pixels for a cell and no lines between
 them, with the wires in (154, 90, 30), darker than in Golly, and joined with `magick -delay 5 -loop 0 -layers optimize`. Make it
 again when the circuit changes.
+`example/register` has the clock crossing each data wire, and `RIGHT` is what makes it neat: the way of the clock to the next bit
+is as long as the data wire gets longer, so no wire needs loops and all the outputs have the same delay, which the test
+checks. For that `RIGHT` has to be a multiple of 6, and the way down between two crossings not longer than the way to the
+right. Its `register.gif` is made as the one of the counter, from the generations 0 to 440, with 3 pixels for a cell.
 
 The examples teach as well, so their comments and READMEs describe the circuit as an electronic one, what it is for and
 how it behaves, and then what in WireWorld and in its construction makes it work. How the script uses the framework is not
@@ -299,7 +303,7 @@ than the goal.
 
 Not written yet, but the code should not get in the way of it:
 
-- Elements get more complex: registers, counters, comparators. They keep a state in `self`.
+- Elements get more complex: comparators, and registers and counters as elements of the library. They keep a state in `self`.
 - Feedback loops, and a router that adds a `Cross` where wires do not fit without it.
 - An element may bring its own check of whether a circuit makes sense, for example that the delay or
   the skew of its inputs is within the range that it tolerates or requires.

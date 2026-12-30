@@ -85,6 +85,8 @@ comments explain what such a circuit is for and how it is built.
 
 [example/counter](example/counter) counts to 255 by itself and shows the number on 8 lamps.
 
+[example/register](example/register) keeps a number of 4 bits, which it takes from the wires when the clock says so.
+
 Not supported yet: feedback loops.
 
 ### Labels
