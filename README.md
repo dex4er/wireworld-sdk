@@ -110,10 +110,11 @@ render_entity(circuit, "xor.png", generations=12)
 
 The elements that come with the framework are in `wireworld.library`:
 
-| Element    | Ports          |                                                                               |
-| ---------- | -------------- | ----------------------------------------------------------------------------- |
-| `Xor`      | `A`, `B` → `Y` | exclusive or                                                                  |
-| `Delay(n)` | `A` → `Y`      | a signal comes out after `n` generations, `circuit.add(Delay(20), at=(5, 0))` |
+| Element    | Ports          |                                                                                            |
+| ---------- | -------------- | ------------------------------------------------------------------------------------------ |
+| `Xor`      | `A`, `B` → `Y` | exclusive or                                                                               |
+| `Delay(n)` | `A` → `Y`      | a signal comes out after `n` generations, `circuit.add(Delay(20), at=(5, 0))`              |
+| `Clock(n)` | → `Y`          | a signal every `n` generations, at least 3, `Clock(8, first=2)` starts in the generation 2 |
 
 An element is a pair of files: `xor.yaml` with its shape and `xor.py` with its logic, in a class
 called as the `name` of the definition.

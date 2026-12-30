@@ -76,7 +76,10 @@ diagram as a literal block, so definitions made by `import` stay readable.
   part of another circuit. `Circuit.add` must not wrap it in an `Entity`: the signals would be set on
   attributes that its `logic()` does not read.
 - An object with the attribute `element` makes its shape itself, one without it has a YAML file.
-  `Wire` and `Delay` are the examples to follow for other elements with parameters.
+  `Wire`, `Delay` and `Clock` are the examples to follow for other elements with parameters.
+- `Clock` is a loop with as many cells as generations. No loop of 5 cells keeps from touching itself, so
+  it is made of 10 with two electrons, and the one of 3 of 6. Its `delay` is the generation of the first
+  signal, so the wires of a gate are made equal for the signal that starts with the clock.
 - A signal moves to any of the 8 neighbours in one generation, so the delay of a wire is its number
   of steps, `max(dx, dy)` without obstacles. A corner of 90 degrees would be cut by the signal, which
   is why `Wire` refuses a path that touches itself. A shortest path never does.
@@ -132,6 +135,9 @@ diagram as a literal block, so definitions made by `import` stay readable.
   `electrons` drops the compiled shape; anything new that changes a circuit has to call `changed()`.
 - `run` executes a script as `__main__` and compiles its circuits, without the cells of WireWorld.
   `check` does not run the part under `__main__`, and compares the cells.
+- A circuit with a clock and inputs works only when the signals keep the time of the clock. `check` takes
+  multiples of the period then, and starts the inputs in one of them. The period of the circuit is the
+  largest one of its elements, so a gate slower than the clock is not found before the simulation.
 - `check` loads a script again for each run, so that no state is left. This is why circuits are in
   variables of the module, and why its actions belong under `if __name__ == "__main__"`.
 

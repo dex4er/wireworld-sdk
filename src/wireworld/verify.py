@@ -171,6 +171,8 @@ def verify_circuit(circuit: Circuit, period: int, engine: Engine = Grid.run) -> 
     start = 0
     if HEAD in variant.cells.values():
         start = max(variant.delay.values(), default=0) + period
+        # The inputs keep the time of the clocks, which count from the generation 0.
+        start += -start % period
     for number, slot in enumerate(slots):
         simulation.send(*(name for name, on in slot.items() if on), at=start + number * period)
 
@@ -181,19 +183,34 @@ def verify_circuit(circuit: Circuit, period: int, engine: Engine = Grid.run) -> 
     compare(variant, slots, period, start, expect, engine)
 
 
+def has_clock(entity: Entity | Circuit) -> bool:
+    """Whether there is an element without inputs in it, which sends signals by itself."""
+    if isinstance(entity, Circuit):
+        return any(has_clock(part.entity) for part in entity.parts)
+    return not entity.input
+
+
 def check_entity(make: Callable[[], Entity | Circuit], variant: int = 0, engine: Engine = Grid.run) -> None:
     """Verify an element or a circuit with its period and with a few longer ones.
+
+    With a clock inside, the longer ones are its multiples, or the signals would miss it.
 
     It is made anew for each period, so that no state is left from the one before.
     """
     shape = make().element.variants[variant]
     if shape.period is None:
         raise VerifyError('no period in the definition')
-    # An element without inputs keeps its own period.
-    for longer in range(SPARE_PERIODS if shape.inputs else 1):
+    if not shape.inputs:
+        # It keeps its own period.
+        periods = [shape.period]
+    elif has_clock(make()):
+        periods = [shape.period * times for times in range(1, SPARE_PERIODS + 1)]
+    else:
+        periods = [shape.period + longer for longer in range(SPARE_PERIODS)]
+    for period in periods:
         entity = make()
         if isinstance(entity, Circuit):
-            verify_circuit(entity, shape.period + longer, engine)
+            verify_circuit(entity, period, engine)
             continue
 
         def logic(inputs: Inputs, entity: Entity = entity) -> Outputs:
@@ -201,7 +218,7 @@ def check_entity(make: Callable[[], Entity | Circuit], variant: int = 0, engine:
             entity.logic()
             return dict(entity.output)
 
-        verify(entity.element.variants[variant], logic, shape.period + longer, engine)
+        verify(entity.element.variants[variant], logic, period, engine)
 
 
 @dataclass
