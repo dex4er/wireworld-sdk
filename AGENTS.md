@@ -43,6 +43,10 @@ the full adder. The order of the pins there keeps wires from crossing: a carry l
 comes in at the top of the next one.
 `example/flip-flop` has pins far from the element, so that a row of signals fits on the wires: a wire of `n` cells holds
 what comes in the next `n` generations.
+`example/counter` chooses the variants of 6 itself, as `Circuit._choose` takes the smallest period: all of them work with the
+clock of 264, so it would take the ones of 4, with a large `And`. `period=6` is not possible, as the clock does not keep it. The
+clock is longer than the way of the carry through all the bits, 36 generations for each, so a change of `STEP` or of the lamps
+may need a longer one. All its outputs face down, so they have to be below the loop of the clock.
 
 The examples teach as well, so their comments and READMEs describe the circuit as an electronic one, what it is for and
 how it behaves, and then what in WireWorld and in its construction makes it work. How the script uses the framework is not
