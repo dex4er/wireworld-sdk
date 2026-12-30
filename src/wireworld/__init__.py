@@ -1,4 +1,4 @@
-from .circuit import Circuit, CircuitError, Connection, TimingError
+from .circuit import Circuit, CircuitError, Connection, Endpoint, TimingError
 from .element import Element, ElementError, Port, Variant, load_element
 from .entity import Entity
 from .grid import CONDUCTOR, EMPTY, HEAD, TAIL, CollisionError, Grid, Layout
@@ -17,6 +17,7 @@ __all__ = [
     'Connection',
     'Element',
     'ElementError',
+    'Endpoint',
     'Entity',
     'Grid',
     'Layout',

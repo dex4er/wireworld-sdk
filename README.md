@@ -61,6 +61,8 @@ uv run wireworld run circuit.py
 - A circuit can be added to another circuit, as an element.
 - An output can go to several inputs: `a >> xor.A` and `a >> delay.A` share one wire until they part. An
   input takes one wire only.
+- `NAND` and `NOR` are enough for all the other gates: [example/universal](example/universal) makes them, with
+  functions that take signals and return a signal.
 - `circuit.logic()` runs the logic alone, without time, from `circuit.input` to `circuit.output`.
 
 Not supported yet: wires that cross, and feedback loops.

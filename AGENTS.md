@@ -33,6 +33,7 @@ the files of the repository from their own place, so they run from any directory
 
 `example/xor` is a project to start from, with a `pyproject.toml` of its own that takes the framework
 from this repository. The tests run its files.
+`example/universal` makes all the gates of `Nand` and of `Nor`. None of them needs wires that cross.
 
 ## Linting, formatting and types
 

@@ -1,0 +1,25 @@
+# All gates of NAND and NOR
+
+`NAND` alone is enough to make any other gate, and so is `NOR`.
+
+- `nand.py`: `NOT`, `AND`, `OR`, `NOR`, `XOR` and `XNOR` made of `Nand`.
+- `nor.py`: `NOT`, `OR`, `AND`, `NAND`, `XNOR` and `XOR` made of `Nor`.
+- `mixed.py`: `AND` and `OR` made of one gate of each kind.
+- `gates.py`: what they share. A gate is a function there, which takes signals and returns a signal, so
+  others are made as in `not_(nand(a, b))`.
+
+```bash
+uv run wireworld run nand.py
+uv run wireworld check nand.py nor.py mixed.py
+uv run wireworld export nand.py --format mc
+uv run wireworld export nand.py --format png
+```
+
+`run` prints the tables of truth, taken from the simulation:
+
+```text
+NandXor  gates: 4   00 -> 0,  01 -> 1,  10 -> 1,  11 -> 0
+```
+
+The gates work in the generations 0, 4, 8 and so on, and the first right value comes to `Y` after the delay
+that `run` prints. What comes before it is from the wires that were empty at the start.

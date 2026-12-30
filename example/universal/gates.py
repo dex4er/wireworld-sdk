@@ -1,0 +1,44 @@
+from collections.abc import Callable
+from itertools import product
+
+from wireworld import Circuit, Endpoint
+from wireworld.library import Nand, Nor
+
+
+def nand(a: Endpoint, b: Endpoint) -> Endpoint:
+    gate = a.circuit.add(Nand)
+    a >> gate.A
+    b >> gate.B
+    a.circuit.add_label('NAND', gate)
+    return gate.Y
+
+
+def nor(a: Endpoint, b: Endpoint) -> Endpoint:
+    gate = a.circuit.add(Nor)
+    a >> gate.A
+    b >> gate.B
+    a.circuit.add_label('NOR', gate)
+    return gate.Y
+
+
+def build(name: str, function: Callable[..., Endpoint], inputs: str = 'AB') -> Circuit:
+    """A circuit of a function that takes the signals of the inputs and returns the one of the output."""
+    circuit = Circuit(name)
+    pins = [circuit.add_input(pin) for pin in inputs]
+    output = circuit.add_output('Y')
+    function(*pins) >> output
+    for pin in (*pins, output):
+        circuit.add_label(pin.name, pin)
+    return circuit
+
+
+def show(*circuits: Circuit) -> None:
+    """Print the tables of truth, taken from the simulation."""
+    for circuit in circuits:
+        delay = circuit.element.variants[0].delay['Y']
+        rows: list[str] = []
+        for values in product((False, True), repeat=len(circuit.input)):
+            circuit.input.update(zip(circuit.input, values, strict=True))
+            result = circuit.simulate().run(delay)['Y']
+            rows.append(f'{"".join(str(int(value)) for value in values)} -> {int(result)}')
+        print(f'{circuit.name:8} gates: {len(circuit.parts)}   {",  ".join(rows)}')
