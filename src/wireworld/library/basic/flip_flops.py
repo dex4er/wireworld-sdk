@@ -99,6 +99,9 @@ class FlipFlopD:
     C: Input
     Q: Output
 
+    # Q does not depend on the signals of the same period, so it can come back to the inputs through gates.
+    registered = True
+
     shapes = [
         # Two gates with a loop of 4 cells beside each: the upper left one is for D, and the other for R of the
         # flip-flop. The loops keep both gates ready for signals that follow so fast, as in FlipFlopRS.
@@ -181,6 +184,9 @@ class FlipFlopT:
 
     T: Input
     Q: Output
+
+    # Q does not depend on the signals of the same period, so it can come back to the inputs through gates.
+    registered = True
 
     shapes = [
         # The loop of 4 cells with the state is at the right, next to Q. The cell that decides is the one at its top,

@@ -362,7 +362,7 @@ with subtest('Mistakes'):
     throws_ok(lambda: other >> xor.A, re.compile('Xor.A is connected already'), 'two wires to one input')
     throws_ok(lambda: Circuit('Other').add(Xor, at=(0, 0)).Y >> xor.B, CircuitError, 'other circuit')
     xor.Y >> xor.B
-    throws_ok(lambda: circuit.element, re.compile('feedback loops'), 'loop')
+    throws_ok(lambda: circuit.element, re.compile('loop without a memory.*Xor'), 'loop')
 
     circuit = xor_wires()
     circuit.add_input('C', at=(5, 7))

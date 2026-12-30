@@ -190,6 +190,17 @@ and `json`: `Pyjo.GetOpt`, `Pyjo.File` (`path`, `tempdir`), `Pyjo.JSON`,
   signals that are sent, or put on wires, at a wrong time.
 - A nested circuit keeps its variants, as its shape is made when it is added. Only `_pace` looks into it, with
   the signals of the outer one.
+- A feedback loop is cut where the output of a `registered` element comes back (`Circuit._returns`): what it gives in a slot does
+  not depend on the inputs of that slot, so all the others can be ordered after it. All such connections within a loop are cut,
+  also from one flip-flop to the next one, as each cut makes the way that has to be done between two ticks shorter. Only for the
+  arrangement of elements just the connection that closes a loop is left out (`_closing`), or they would all be in one column.
+- The signal that comes back cannot meet the others in the same slot, as it needs time. It comes some periods later, in time
+  with them, and that is right as long as the memory has not changed in the meantime. `Circuit.loop` is the
+  time for that, and it is exact: one period less gives wrong results, which the tests check. `Circuit.logic()` is one slot without
+  time, so it is the circuit with ticks far enough apart. The simulation has the real times, so it agrees with the cells for faster
+  ones as well.
+- Elements that get only what comes back have no slot of their own to keep, so `_equalize` starts them as late as what they meet
+  allows (`free`). Without it a loop would be longer by the way of the clock to the flip-flop.
 - `Composite` makes a shape of a circuit. Unlike a circuit that is a part of another one, which the simulation
   goes into, it is an element with its own `logic()`, delay and period, and `check` compares it with that logic.
   So it can have variants next to a `Shape`, and a composite with a clock is taken after it has worked for a
@@ -306,6 +317,6 @@ than the goal.
 Not written yet, but the code should not get in the way of it:
 
 - Elements get more complex: comparators, and registers and counters as elements of the library. They keep a state in `self`.
-- Feedback loops, and a router that adds a `Cross` where wires do not fit without it.
+- A router that adds a `Cross` where wires do not fit without it.
 - An element may bring its own check of whether a circuit makes sense, for example that the delay or
   the skew of its inputs is within the range that it tolerates or requires.

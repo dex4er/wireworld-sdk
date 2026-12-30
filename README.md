@@ -87,7 +87,26 @@ comments explain what such a circuit is for and how it is built.
 
 [example/register](example/register) keeps a number of 4 bits, which it takes from the wires when the clock says so.
 
-Not supported yet: feedback loops.
+### Loops
+
+The output of a circuit can come back to its input when there is a memory on the way that shows its old state in the period of
+a signal, as `FlipFlopD` and `FlipFlopT` do. This one changes with each signal on `C`:
+
+```python
+toggle = Circuit("Toggle")
+flip_flop, inverter = toggle.add(FlipFlopD), toggle.add(Not)
+toggle.add_input("C") >> flip_flop.C
+inverter.Y >> flip_flop.D
+flip_flop.Q >> inverter.A
+flip_flop.Q >> toggle.add_output("Q")
+```
+
+The new state needs time to go around the loop, so the signals on `C` cannot come faster than that. `toggle.loop` tells
+how many generations they have to be apart, 80 here, and `wireworld run` prints it. A `Clock` in the circuit that is
+faster is a `TimingError`, while for signals from the outside it is up to you.
+
+Give the connection that goes back as the last one, as elements without `at` are placed along the others. With more
+than one loop, places usually have to be given.
 
 ### Labels
 
@@ -274,6 +293,8 @@ Characters of the diagram:
   name or a cell with an electron give the place, `at={"Carry": (2, 0)}`, from the top left corner, starting
   at 0. For a port in a corner or inside the diagram give the side of its wire, `facing={"A": "N"}`.
 - `delay`: generations from the inputs to the output, one number or one for each output, `{"Y": 4}`.
+- `registered = True` in the class, next to `shapes`, says that the outputs do not depend on the signals of the same period, so
+  that a loop can go through the element. `wireworld check` compares it with `logic()`.
 - `period`: how many generations apart signals can be, `"5+"` for at least 5, or a range such as `"4-6"`. An element
   with a clock inside has a single number, the period of the clock, and the electrons of the diagram are where
   they have to be when signals are on the inputs.

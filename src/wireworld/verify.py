@@ -226,8 +226,14 @@ def check_entity(make: Callable[[], Entity | Circuit], variant: int = 0, engine:
             continue
 
         def logic(inputs: Inputs, subject: Entity = subject) -> Outputs:
+            before = subject.copy()
             subject.input.update(inputs)
             subject.logic()
+            if subject.registered:
+                before.input.update(dict.fromkeys(inputs, False))
+                before.logic()
+                if before.output != subject.output:
+                    raise VerifyError(f'it is registered, but its outputs depend on the inputs of the slot: {inputs}')
             return dict(subject.output)
 
         verify(subject.element.variants[variant], logic, period, engine)

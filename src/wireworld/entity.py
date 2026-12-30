@@ -68,6 +68,11 @@ class Entity:
     def logic(self) -> None:
         self.instance.logic()
 
+    @property
+    def registered(self) -> bool:
+        """Whether its outputs do not depend on the signals of the same slot, so that a loop can go through it."""
+        return getattr(self.instance, 'registered', False)
+
     def copy(self) -> Entity:
         """One with a state of its own, which logic() may keep in the object. The definition is shared."""
         return copy.deepcopy(self, {id(self.element): self.element})

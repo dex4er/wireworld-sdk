@@ -105,6 +105,10 @@ class Part(Placed):
     # The element before any logic(), as a simulation starts with the state that is in the cells.
     fresh: Entity | None = None
 
+    @property
+    def registered(self) -> bool:
+        return isinstance(self.entity, Entity) and self.entity.registered
+
     def move(self, at: Point) -> None:
         self.place = at
         for name, port in self.variant.ports.items():
@@ -115,6 +119,29 @@ class Part(Placed):
             return self.__dict__['ports'][name]
         except KeyError:
             raise AttributeError(f'no such port: {name}') from None
+
+
+class Ways:
+    """Which elements lead to which ones, over any number of others."""
+
+    def __init__(self, links: Iterable[tuple[Part, Part]]) -> None:
+        self._next: dict[Part, set[Part]] = {}
+        for source, target in links:
+            self.add(source, target)
+
+    def add(self, source: Part, target: Part) -> None:
+        self._next.setdefault(source, set()).add(target)
+
+    def lead(self, start: Part, goal: Part) -> bool:
+        seen, waiting = {start}, [start]
+        while waiting:
+            part = waiting.pop()
+            if part is goal:
+                return True
+            new = self._next.get(part, set[Part]()) - seen
+            seen |= new
+            waiting += new
+        return False
 
 
 class Circuit:
@@ -140,6 +167,10 @@ class Circuit:
         self._started: set[tuple[Endpoint, int]] = set()
         self._element: Element | None = None
         self._placed = False
+        self._late: set[Endpoint] | None = None
+        self._loop = 0
+        # How far apart the signals of each source are.
+        self._apart: dict[Endpoint, int] = {}
 
     @property
     def connections(self) -> list[Connection]:
@@ -150,10 +181,21 @@ class Circuit:
         """Where the electrons on the wires get to, and when, once the circuit is compiled."""
         return self._started
 
+    @property
+    def loop(self) -> int:
+        """How many generations the longest feedback loop takes, or 0 without one.
+
+        What the memories in the loops keep can change only so often, or the old state is still on its way when it
+        is needed. So this is the shortest time from one signal of their clock to the next one.
+        """
+        assert self.element  # compiled, so the ways are known
+        return max([self._loop, *(part.entity.loop for part in self.parts if isinstance(part.entity, Circuit))])
+
     def changed(self) -> None:
         if self._placed:
             raise CircuitError(f'{self.name} is a part of another circuit, it cannot change now')
         self._element = None
+        self._late = None
 
     def add(
         self, what: Model | type[Model], at: Point | None = None, orientation: str = 'r0', variant: int | None = None
@@ -235,13 +277,48 @@ class Circuit:
         self._drivers[sink] = Connection(source, sink)
         return self._drivers[sink]
 
-    def _ordered(self) -> list[Part]:
-        """The parts from the inputs to the outputs, each one after those that drive it."""
+    def _returns(self) -> set[Endpoint]:
+        """The inputs of elements where a loop is cut: a registered output comes back there."""
+        if self._late is None:
+            links = self._links()
+            ways = Ways((source, target) for source, target, _ in links)
+            self._late = {sink for source, target, sink in links if source.registered and ways.lead(target, source)}
+        return self._late
+
+    def _closing(self) -> set[Endpoint]:
+        """The ones of them that close a loop with the connections made before, so there the way back begins."""
+        late = self._returns()
+        links = self._links()
+        ways = Ways((source, target) for source, target, sink in links if sink not in late)
+        closing: set[Endpoint] = set()
+        for source, target, sink in links:
+            if sink in late and ways.lead(target, source):
+                closing.add(sink)
+            else:
+                ways.add(source, target)
+        return closing
+
+    def _links(self) -> list[tuple[Part, Part, Endpoint]]:
+        """The connections between elements, with the port where each one ends."""
+        owners = {port: part for part in self.parts for port in part.ports.values()}
+        return [
+            (owners[link.source], owners[sink], sink)
+            for sink, link in self._drivers.items()
+            if link.source in owners and sink in owners
+        ]
+
+    def _ordered(self, cut: set[Endpoint] | None = None) -> list[Part]:
+        """The parts from the inputs to the outputs, each one after those that drive it.
+
+        A loop starts after its memory, whose output is there before the signals of the slot come, or at the
+        inputs given as cut.
+        """
         sinks = [p.ports[name] for p in self.parts for name in p.variant.inputs]
         sinks += [pin for pin in self.pins.values() if not pin.source]
         loose = [sink.name for sink in sinks if sink not in self._drivers]
         if loose:
             raise CircuitError(f'not connected: {", ".join(loose)}')
+        cut = self._returns() if cut is None else cut
         known = {pin for pin in self.pins.values() if pin.source}
         waiting = list(self.parts)
         ordered: list[Part] = []
@@ -249,11 +326,16 @@ class Circuit:
             ready = [
                 part
                 for part in waiting
-                if all(self._drivers[part.ports[name]].source in known for name in part.variant.inputs)
+                if all(
+                    part.ports[name] in cut or self._drivers[part.ports[name]].source in known
+                    for name in part.variant.inputs
+                )
             ]
             if not ready:
                 names = ', '.join(part.name for part in waiting)
-                raise CircuitError(f'feedback loops are not supported yet: {names}')
+                raise CircuitError(
+                    f'a feedback loop without a memory that keeps a bit for the next period, as FlipFlopD: {names}'
+                )
             for part in ready:
                 waiting.remove(part)
                 known |= {part.ports[name] for name in part.variant.outputs}
@@ -262,6 +344,13 @@ class Circuit:
 
     def logic(self) -> None:
         values = {pin: self.input[name] for name, pin in self.pins.items() if pin.source}
+        returned = {self._drivers[sink].source for sink in self._returns()}
+        for part in self.parts:
+            if isinstance(part.entity, Entity) and returned.intersection(part.ports.values()):
+                # What it gives does not depend on its inputs, so a copy tells it before they are known.
+                before = part.entity.copy()
+                before.logic()
+                values |= {part.ports[name]: before.output[name] for name in part.variant.outputs}
         for part in self._ordered():
             for name in part.variant.inputs:
                 part.entity.input[name] = values[self._drivers[part.ports[name]].source]
@@ -321,7 +410,21 @@ class Circuit:
 
         Each part takes the first of its shapes that works, or keeps the one that it has.
         """
-        apart = {self.pins[name]: every for name, every in inputs.items()}
+        returned = {self._drivers[sink].source for sink in self._returns()}
+        # What comes back in a loop is known only after going around it, and then it may be closer.
+        guess = dict.fromkeys(returned, pace)
+        while True:
+            apart = self._apart = self._follow(pace, inputs, shapes, guess)
+            found = {source: gcd(apart[source], guess[source]) for source in returned}
+            if found == guess:
+                return {name: apart[self._drivers[pin].source] for name, pin in self.pins.items() if not pin.source}
+            guess = found
+
+    def _follow(
+        self, pace: int, inputs: dict[str, int], shapes: dict[Part, list[Variant]], returned: dict[Endpoint, int]
+    ) -> dict[Endpoint, int]:
+        """How far apart the signals are on each source, when those that come back are as given."""
+        apart = {self.pins[name]: every for name, every in inputs.items()} | returned
         for part in self._ordered():
             given = {name: apart[self._drivers[part.ports[name]].source] for name in part.variant.inputs}
             if isinstance(part.entity, Circuit):
@@ -346,13 +449,13 @@ class Circuit:
                 own = shape.period.least if shape.period and shape.clocked else every
                 given = dict.fromkeys(shape.outputs, own)
             apart |= {part.ports[name]: given[name] for name in part.variant.outputs}
-        return {name: apart[self._drivers[pin].source] for name, pin in self.pins.items() if not pin.source}
+        return apart
 
     def _compile(self) -> Variant:
         ordered = self._ordered()
         period = self._choose()
         first: ValueError | None = None
-        for spots in self._arrangements(ordered):
+        for spots in self._arrangements():
             for part in self.parts:
                 part.move(spots[part.name])
             try:
@@ -379,18 +482,20 @@ class Circuit:
             f'no places found for what has no at: {first}; give it at, or another facing or orientation'
         ) from None
 
-    def _arrangements(self, ordered: list[Part]) -> Iterable[dict[str, Point]]:
+    def _arrangements(self) -> Iterable[dict[str, Point]]:
         if not self._loose_parts:
             return [{part.name: part.at for part in self.parts}]
         blocks: dict[Part, Block] = {}
         owners = {port: (part, name) for part in self.parts for name, port in part.ports.items()}
-        for part in ordered:
+        # The way back of a loop goes around, so it does not tell where an element should be.
+        closing = self._closing()
+        for part in self._ordered(closing):
             shape = part.variant
             at = None if part in self._loose_parts else part.at
             block = blocks[part] = Block(part.name, shape.width, shape.height, at)
             for name, port in shape.inputs.items():
                 source = self._drivers[part.ports[name]].source
-                if source in owners:
+                if source in owners and part.ports[name] not in closing:
                     driver, output = owners[source]
                     place = driver.variant.outputs[output].at
                     block.feeds.append(Feed(blocks[driver], place, port.at, port.facing))
@@ -601,50 +706,104 @@ class Circuit:
         """Make wires longer, so that the signals of each element meet, and return the delays."""
         times = {pin: 0 for pin in self.pins.values() if pin.source}
         nets = self._nets(paths)
+        late = self._returns()
+        self._loop = 0
 
         def arrival(sink: Endpoint) -> int:
             link = self._drivers[sink]
             link.delay = len(paths[link]) - 1
             return times[link.source] + link.delay
 
+        def delay_by(extra: int, part: Part, name: str) -> None:
+            """Make the wire to an input longer."""
+            link = self._drivers[part.ports[name]]
+            path = paths[link]
+            blocked = obstacles(self._others(layout, nets, link.source), link.source.at, link.sink.at)
+            # Only the cells after the last one that touches another wire of the same source
+            # belong to this wire alone.
+            shared = {p for other in paths if other.source is link.source and other is not link for p in paths[other]}
+            touching = shared.union(*map(around, shared))
+            own = max((i for i, point in enumerate(path) if point in touching), default=0)
+            before = shared.union(path[:own]) - {path[own]}
+            blocked |= before.union(*map(around, before)) | shared
+            # A loop is about half as high as the steps that it adds.
+            for limits in (bounds, widen(extra // 2 + 3)):
+                longer = lengthen(path[own:], extra, limits, blocked)
+                if longer:
+                    break
+            else:
+                raise TimingError(
+                    f'{part.name}: {name} comes {extra} too early and there is no room to '
+                    f'make {link.name} longer; it needs a straight or diagonal part with '
+                    f'free space beside it'
+                )
+            paths[link] = path[:own] + longer
+            nets[link.source] = Net([some for other, some in paths.items() if other.source is link.source])
+            arrival(part.ports[name])
+
+        owners = {port: part for part in self.parts for port in part.ports.values()}
+        beat = lcm(*(part.variant.period.least for part in self.parts if part.registered and part.variant.period))
+        starts: dict[Part, int] = {}
+        # The elements that get only what comes back in loops, and those after them. They can start any number of
+        # periods later, all of a group together, until something else needs their signals at a certain time.
+        free: dict[Part, set[Part]] = {}
         for part in ordered:
-            arrivals = {name: arrival(part.ports[name]) for name in part.variant.inputs}
+            inputs = [part.ports[name] for name in part.variant.inputs]
+            feeders = {owners.get(self._drivers[sink].source) for sink in inputs if sink not in late}
+            groups = [free[feeder] for feeder in feeders if feeder in free]
+            latest = max((arrival(sink) for sink in inputs if sink not in late), default=0)
+            for group in groups:
+                ends = [
+                    arrival(sink)
+                    for sink in inputs
+                    if sink not in late and owners.get(self._drivers[sink].source) in group
+                ]
+                wait = (latest - max(ends)) // beat * beat
+                for member in group:
+                    starts[member] += wait
+                    for name in member.variant.outputs:
+                        times[member.ports[name]] += wait
+            if inputs and all(feeder in free for feeder in feeders):
+                together = {part}.union(*groups)
+                free |= dict.fromkeys(together, together)
+            else:
+                for member in set[Part]().union(*groups):
+                    del free[member]
+            arrivals = {name: arrival(part.ports[name]) for name in part.variant.inputs if part.ports[name] not in late}
             latest = max(arrivals.values(), default=0)
             if part.variant.clocked and part.variant.period:
                 # Its clock starts in the generation 0, and the signals have to keep its time.
                 latest += -latest % part.variant.period.least
             for name, time in arrivals.items():
-                extra = latest - time
-                if not extra:
-                    continue
-                link = self._drivers[part.ports[name]]
-                path = paths[link]
-                blocked = obstacles(self._others(layout, nets, link.source), link.source.at, link.sink.at)
-                # Only the cells after the last one that touches another wire of the same source
-                # belong to this wire alone.
-                shared = {
-                    p for other in paths if other.source is link.source and other is not link for p in paths[other]
-                }
-                touching = shared.union(*map(around, shared))
-                own = max((i for i, point in enumerate(path) if point in touching), default=0)
-                before = shared.union(path[:own]) - {path[own]}
-                blocked |= before.union(*map(around, before)) | shared
-                # A loop is about half as high as the steps that it adds.
-                for limits in (bounds, widen(extra // 2 + 3)):
-                    longer = lengthen(path[own:], extra, limits, blocked)
-                    if longer:
-                        break
-                else:
-                    raise TimingError(
-                        f'{part.name}: {name} comes {extra} too early and there is no room to '
-                        f'make {link.name} longer; it needs a straight or diagonal part with '
-                        f'free space beside it'
-                    )
-                paths[link] = path[:own] + longer
-                nets[link.source] = Net([some for other, some in paths.items() if other.source is link.source])
-                arrival(part.ports[name])
+                if time != latest:
+                    delay_by(latest - time, part, name)
+            starts[part] = latest
             for name, delay in part.variant.delay.items():
                 times[part.ports[name]] = latest + delay
+        for part in ordered:
+            for name in part.variant.inputs:
+                sink = part.ports[name]
+                if sink not in late:
+                    continue
+                period = owners[self._drivers[sink].source].variant.period
+                assert period
+                # It may come some periods later, as the memory gives the same bit in all of them, but in time with
+                # the other signals.
+                behind = arrival(sink) - starts[part]
+                extra = -behind if behind < 0 else -behind % period.least
+                if extra:
+                    delay_by(extra, part, name)
+                self._loop = max(self._loop, behind + extra + period.least)
+        for part in {owners[self._drivers[sink].source] for sink in late}:
+            # A clock of its own may be too fast. One from the outside is not known.
+            ticks = max(
+                (self._apart[self._drivers[part.ports[name]].source] for name in part.variant.inputs), default=0
+            )
+            if part.variant.period and part.variant.period.least < ticks < self._loop:
+                raise TimingError(
+                    f'{part.name} gets signals each {ticks} generations, but the way around its loop takes '
+                    f'{self._loop}; it needs a slower clock or shorter wires'
+                )
         return {name: arrival(pin) for name, pin in self.pins.items() if not pin.source}
 
 
