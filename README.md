@@ -36,6 +36,7 @@ a >> xor.A
 b >> xor.B
 xor.Y >> y
 
+circuit.add_label("XOR", xor)
 circuit.input["A"] = True
 render_entity(circuit, "xor.mc")
 ```
@@ -126,11 +127,12 @@ The elements that come with the framework are in `wireworld.library`:
 | Element    | Ports          |                                                                                            |
 | ---------- | -------------- | ------------------------------------------------------------------------------------------ |
 | `Xor`      | `A`, `B` → `Y` | exclusive or                                                                               |
+| `Or`       | `A`, `B` → `Y` | or                                                                                         |
 | `Delay(n)` | `A` → `Y`      | a signal comes out after `n` generations, `circuit.add(Delay(20), at=(5, 0))`              |
 | `Clock(n)` | → `Y`          | a signal every `n` generations, at least 3, `Clock(8, first=2)` starts in the generation 2 |
 
-An element is a pair of files: `xor.yaml` with its shape and `xor.py` with its logic, in a class
-called as the `name` of the definition.
+An element is a pair of files: `xor_gate.yaml` with its shape and `xor_gate.py` with its logic, in a
+class called as the `name` of the definition.
 
 ```yaml
 name: Xor

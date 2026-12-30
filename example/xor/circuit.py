@@ -12,6 +12,12 @@ a >> xor.A
 b >> xor.B
 xor.Y >> y
 
+# The labels do not change the circuit.
+circuit.add_label('A', a)
+circuit.add_label('B', b)
+circuit.add_label('XOR', xor)
+circuit.add_label('Y', y)
+
 # The state at the start: a signal comes to A.
 circuit.input['A'] = True
 

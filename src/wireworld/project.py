@@ -17,7 +17,11 @@ LIBRARY = curfile().sibling('library')
 def find_file(name: str) -> File:
     """A file of the project, or an element of the library by its name, as Xor."""
     file = path(name)
-    return file if file.extname else LIBRARY.child(f'{file.basename().lower()}.yaml')
+    if file.extname:
+        return file
+    stem = file.basename().lower()
+    gate = LIBRARY.child(f'{stem}_gate.yaml')
+    return gate if gate.exists else LIBRARY.child(f'{stem}.yaml')
 
 
 def twin(source: str | File, extension: str) -> File:

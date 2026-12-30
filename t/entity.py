@@ -8,7 +8,7 @@ from wireworld.golly import find_bgolly, read_pattern
 from wireworld.library import Xor
 from wireworld.project import load_module
 
-EXAMPLE = curfile().dirname().sibling('example', 'xor', 'gate.py')
+EXAMPLE = curfile().dirname().sibling('example', 'xor', 'xor_gate.py')
 
 with subtest('Signals'):
     e = Entity(Xor)
@@ -18,7 +18,7 @@ with subtest('Signals'):
     is_deeply_ok(dict(Entity(Xor).input), {'A': False, 'B': False}, 'not shared by instances')
     throws_ok(lambda: e.input.update(C=True), KeyError, 'unknown port')
 
-with subtest('example/xor/gate.py'):
+with subtest('example/xor/xor_gate.py'):
     if not find_bgolly():
         plan(skip_all='bgolly is not installed')
     with tempdir() as directory, contextlib.chdir(directory):

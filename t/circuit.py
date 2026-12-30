@@ -77,7 +77,7 @@ with subtest('Rendered pattern'), tempdir() as directory:
     grid = read_pattern(render_entity(circuit, directory.child('xor.rle')))
     heads = [p for p, state in grid.run(30).items() if state == HEAD]
     # Wires of 4 cells are added on each side of the circuit.
-    is_deeply_ok(heads, [(34, 7)], 'the head is on Y after the delay')
+    is_deeply_ok(heads, [(34, 13)], 'the head is on Y after the delay')
 
 with subtest('Two gates'):
     is_ok(error(xor3), None, 'works')

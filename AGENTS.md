@@ -15,7 +15,8 @@ The project and its distribution are `wireworld-sdk`, while the package to impor
 - `circuit.py`: `Circuit`, which joins placed elements with wires and compiles them to an element.
 - `font.py`: the 3x5 letters of labels, drawn as text in the file.
 - `library/`: the elements that come with the framework, a `.py` and a `.yaml` each, exported by
-  its `__init__.py`.
+  its `__init__.py`. The files of gates end with `_gate`, as `or.py` and `and.py` could not be imported,
+  and `find_file` finds them by the name of the class.
 - `simulation.py`: `Simulation`, the model of a circuit in motion, without cells.
 - `render.py`: files of elements and circuits, `image.py`: PNG.
 - `project.py`: loads the files of a project: definitions with their classes, scripts with circuits.

@@ -13,7 +13,7 @@ from wireworld.golly import find_bgolly, read_pattern
 from wireworld.library import Xor
 from wireworld.project import load_circuits
 
-XOR = curfile().dirname().sibling('src', 'wireworld', 'library', 'xor.yaml')
+XOR = curfile().dirname().sibling('src', 'wireworld', 'library', 'xor_gate.yaml')
 CIRCUIT = curfile().dirname().sibling('example', 'xor', 'circuit.py')
 xor = Entity(Xor).element.variants[0]
 
@@ -32,7 +32,7 @@ with subtest('run the example'):
         code, output = run('run', CIRCUIT)
     is_ok(code, 0, 'exit code')
     like_ok(output, r'Y gets a signal in the generation 30', 'the script itself runs')
-    like_ok(output, r'ok    XorWires: 31x17 cells, Y after 30 generations', 'summary')
+    like_ok(output, r'ok    XorWires: 31x23 cells, Y after 30 generations', 'summary')
 
 with subtest('run'), tempdir() as directory:
 
@@ -107,7 +107,7 @@ with subtest('export of a circuit'), tempdir() as directory:
         is_ok(run('export', CIRCUIT, '-o', directory, '--format', format)[0], 0, format)
     is_ok(run('export', CIRCUIT, '-o', directory, '-g', '30')[0], 0, '30 generations')
     grid = read_pattern(directory.child('XorWires.rle'))
-    is_deeply_ok([p for p, s in grid.items() if s == HEAD], [(34, 7)], 'the head is on Y')
+    is_deeply_ok([p for p, s in grid.items() if s == HEAD], [(34, 13)], 'the head is on Y')
     is_deeply_ok(directory.child('XorWires.png').slurp()[:8], b'\x89PNG\r\n\x1a\n', 'picture')
     definition = load_element(directory.child('XorWires.yaml')).variants[0]
     ok(definition == load_circuits(CIRCUIT)[0].element.variants[0], 'the definition is the same')
