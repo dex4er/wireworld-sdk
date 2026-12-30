@@ -72,6 +72,14 @@ generations: `--leads 0 -g 1092 --until 1624 --step 14 --scale 3`.
 An animation that goes into the repository is made with `export` and then packed with ImageMagick, `magick build/Counter.gif
 -coalesce -layers optimize example/counter/counter.gif`. The pixels stay the same, and the file gets smaller, as it can go back to an
 earlier picture, which `to_gif` does not do.
+`example/serial-adder` has a loop of exactly one `TICK`, so any change of the places in `serial_adder` or `half_adder` that makes it
+longer is a `TimingError` of the clock. The places were found by trying many at random, with the smallest `Circuit.loop`: with
+the half adder of `example/full-adder`, which is placed for looks, it is above 250. `Carry` leaves behind the gate and not
+from the flip-flop, as the wire of the clock encloses that one. A, B and the clock have to come to the adder together, and the
+router has little room there, so the clock stands right above its input. The numbers of `show` make the lamps light
+together, which the test checks, and depend on the wires to them. With more `BITS` the loops get higher, so they and the lamps
+need other places. Its `serial-adder.gif` has two rounds and goes around without a jump: `--leads 0 -g 1080 --until 2152 --step 8
+--scale 3`.
 `example/register` has the clock crossing each data wire, and `RIGHT` is what makes it neat: the way of the clock to the next bit
 is as long as the data wire gets longer, so no wire needs loops and all the outputs have the same delay, which the test
 checks. For that `RIGHT` has to be a multiple of 6, and the way down between two crossings not longer than the way to the

@@ -115,6 +115,9 @@ Give the connection that goes back as the last one, as elements without `at` are
 than one loop, places usually have to be given. [example/pseudo-random](example/pseudo-random) has two of them, and makes
 numbers that look random. [example/dice](example/dice) uses it to roll a die.
 
+[example/serial-adder](example/serial-adder) adds two numbers bit by bit, with one full adder and a flip-flop that keeps the
+carry. The numbers go around in loops of wire.
+
 A loop can also be the whole circuit: in [example/kitt](example/kitt) a few electrons in a loop make a light that runs
 there and back.
 
