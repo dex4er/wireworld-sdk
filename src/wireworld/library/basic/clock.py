@@ -42,6 +42,7 @@ class Clock:
             outputs={'Y': Port('Y', move(output), DIRECTIONS['E'])},
             delay={'Y': first},
             period=Period(period, period),
+            clocked=True,
         )
         self.element = Element('Clock', [variant])
 

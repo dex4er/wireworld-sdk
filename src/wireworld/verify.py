@@ -29,6 +29,8 @@ MIN_PERIOD = 3
 MAX_PERIOD = 24
 # Signals farther apart than the period have to work too.
 SPARE_PERIODS = 4
+# Slots without signals in which an element has to keep its state.
+PAUSE = 4
 
 ENGINES: dict[str, Engine] = {'python': Grid.run, 'bgolly': bgolly_engine}
 
@@ -119,6 +121,10 @@ def stimulus(variant: Variant) -> list[Inputs]:
     while unused[current]:
         current = unused[current].pop()
         slots.append(every[current])
+    if variant.clocked:
+        # It may have a memory, so each combination comes after a pause as well, in both orders.
+        for inputs in every + every[::-1]:
+            slots += [inputs, *[every[0]] * PAUSE]
     return slots
 
 

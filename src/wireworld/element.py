@@ -84,13 +84,10 @@ class Variant:
     outputs: dict[str, Port]
     # Generations from a head on the inputs to a head on the output.
     delay: dict[str, int]
-    # The distances of signals that it works with, or exactly the one of the clock inside.
+    # The distances of signals that it works with, or exactly the one that it keeps itself.
     period: Period | None
-
-    @property
-    def clocked(self) -> bool:
-        """Whether it sends signals by itself. Electrons that are there only at the start do not."""
-        return self.period is not None and self.period.exact and HEAD in self.cells.values()
+    # Whether it works in each period, with or without signals, as one with a clock or a memory inside.
+    clocked: bool = False
 
     def takes(self, generations: int) -> bool:
         """Whether it works with signals so many generations apart."""
@@ -221,6 +218,7 @@ class Shape:
             {name: ports[name] for name in outputs},
             delay,
             period,
+            clocked=period is not None and period.exact,
         )
 
 

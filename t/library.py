@@ -1,3 +1,4 @@
+import random
 import re
 from itertools import product
 
@@ -5,14 +6,14 @@ from Pyjo.Test import *
 
 from wireworld import CONDUCTOR, HEAD, TAIL, Circuit, CircuitError, Entity, Grid, Period
 from wireworld.golly import find_bgolly
-from wireworld.library import And, Clock, Cross, Delay, Lamp, Nand, Nor, Not, Or, Xor
+from wireworld.library import And, Clock, Cross, Delay, FlipFlopRS, Lamp, Nand, Nor, Not, Or, Xor
 from wireworld.project import find_element
-from wireworld.verify import ENGINES, check_entity
+from wireworld.verify import ENGINES, bench, check_entity
 
 engines = {name: engine for name, engine in ENGINES.items() if name != 'bgolly' or find_bgolly()}
 
 with subtest('Definitions'):
-    for kind in (And, Cross, Lamp, Nand, Nor, Not, Or, Xor):
+    for kind in (And, Cross, FlipFlopRS, Lamp, Nand, Nor, Not, Or, Xor):
         name = kind.__name__
         is_ok(find_element(name), kind, f'{name} is found by its name')
         for variant, engine in product(range(len(Entity(kind).element.variants)), engines):
@@ -250,6 +251,71 @@ with subtest('Gates with the clock of 6 in circuits'):
         for engine in engines:
             check_entity(make, engine=ENGINES[engine])
             pass_ok(f'{name} in {engine}')
+
+with subtest('FlipFlopRS'):
+    entity = Entity(FlipFlopRS)
+    states: list[bool] = []
+    for signals in ('', 'S', '', '', 'S', 'R', '', 'R', 'S', '', 'SR', '', 'SR'):
+        entity.input.update({name: name in signals for name in 'SR'})
+        entity.logic()
+        states.append(entity.output['Q'])
+    is_deeply_ok([int(on) for on in states], [0, 1, 1, 1, 1, 0, 0, 0, 1, 1, 0, 0, 0], 'logic')
+
+    def kept(period: int | None = None) -> Circuit:
+        """It alone, with wires."""
+        circuit = Circuit('Kept', period=period)
+        latch = circuit.add(FlipFlopRS)
+        for name in 'SR':
+            circuit.add_input(name) >> latch.ports[name]
+        latch.Q >> circuit.add_output('Q')
+        return circuit
+
+    def guarded(period: int) -> Circuit:
+        """A and B together set it, and it is cleared when C does not come."""
+        circuit = Circuit('Guarded', period=period)
+        both, missing, latch = (circuit.add(kind) for kind in (And, Not, FlipFlopRS))
+        for name, port in (('A', both.A), ('B', both.B), ('C', missing.A)):
+            circuit.add_input(name) >> port
+        both.Y >> latch.S
+        missing.Y >> latch.R
+        latch.Q >> circuit.add_output('Q')
+        return circuit
+
+    is_ok(kept().element.variants[0].period, Period(4, 4), 'the faster one by default')
+    for period in (4, 6):
+        ok(kept(period).element.variants[0].clocked, f'a circuit with it works in each period of {period}')
+        for engine in engines:
+            check_entity(lambda: kept(period), engine=ENGINES[engine])
+            pass_ok(f'works with {period} in {engine}')
+            check_entity(lambda: guarded(period), engine=ENGINES[engine])
+            pass_ok(f'after gates with {period} in {engine}')
+
+    # Longer than the check, with many ways to come to each state.
+    rng = random.Random(1)
+    for period in (4, 6):
+        circuit = kept(period)
+        shape = circuit.element.variants[0]
+        slots = [(rng.random() < 0.3, rng.random() < 0.3) for _ in range(150)]
+        entity = Entity(FlipFlopRS)
+        expected: list[int] = []
+        simulation = circuit.simulate()
+        for number, (s, r) in enumerate(slots):
+            entity.input.update(S=s, R=r)
+            entity.logic()
+            if entity.output['Q']:
+                expected.append(number * period + shape.delay['Q'])
+            simulation.send(*(name for name, on in (('S', s), ('R', r)) if on), at=number * period)
+        end = (len(slots) - 1) * period + shape.delay['Q']
+        simulation.run(end)
+        is_deeply_ok(simulation.history['Q'], expected, f'the model of many signals, {period} apart')
+        fired = bench(shape, [{'S': s, 'R': r} for s, r in slots], period, end, ENGINES['python']).fired
+        is_deeply_ok(fired['Q'], expected, 'and the cells')
+
+    circuit = kept(6)
+    circuit.input['S'] = True
+    circuit.logic()
+    circuit.input['S'] = False
+    is_deeply_ok(circuit.simulate().run(100), {'Q': False}, 'a simulation does not start with the state of logic()')
 
 with subtest('Xor for signals that follow fast, in circuits'):
 

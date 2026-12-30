@@ -4,13 +4,14 @@ from Pyjo.Test import *
 
 from wireworld import Entity, Grid, Shape, Variant
 from wireworld.golly import bgolly_engine, find_bgolly
-from wireworld.library import Xor
+from wireworld.library import FlipFlopRS, Xor
 from wireworld.verify import (
     Engine,
     Inputs,
     Logic,
     Outputs,
     VerifyError,
+    check_entity,
     combinations,
     find_period,
     probe,
@@ -66,6 +67,23 @@ with subtest('Failures are detected'):
     broken = Shape(BROKEN, delay=4).variant(['A', 'B'], ['Y'])
     like_ok(error(broken, logic, 6), r'unexpected signal', 'wrong shape')
     ok(error(xor, logic, 4), 'too short period')
+
+with subtest('Memory'):
+
+    class Forgetful(FlipFlopRS):
+        """It keeps its state for one slot only."""
+
+        def __init__(self) -> None:
+            self.age = 0
+
+        def logic(self) -> None:
+            self.age = 0 if self.S else self.age + 1
+            self.Q = self.age < 2 and not self.R
+
+    for variant in range(2):
+        check_entity(lambda: Entity(FlipFlopRS), variant)
+        pass_ok(f'variant {variant} keeps its state')
+        throws_ok(lambda: check_entity(lambda: Entity(Forgetful), variant), VerifyError, 'another one does not')
 
 with subtest('Measurement'):
     found = probe(xor)

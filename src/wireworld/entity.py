@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import copy
 from collections.abc import Iterable, Iterator, MutableMapping
 from typing import Any, Protocol
 
@@ -66,3 +67,7 @@ class Entity:
 
     def logic(self) -> None:
         self.instance.logic()
+
+    def copy(self) -> Entity:
+        """One with a state of its own, which logic() may keep in the object. The definition is shared."""
+        return copy.deepcopy(self, {id(self.element): self.element})

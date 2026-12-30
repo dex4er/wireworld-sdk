@@ -72,9 +72,10 @@ and `json`: `Pyjo.GetOpt`, `Pyjo.File` (`path`, `tempdir`), `Pyjo.JSON`,
   signal through instead of cancelling it. Whatever connects elements has to equalize the delays.
 - `delay` counts from a head on the input port to a head on the output port. It has to be the same
   for each combination of inputs; `probe` refuses an element where it is not.
-- `period` of a definition is a `Period`, a range. A single number means exactly so many, and with electrons in
-  the diagram it means a clock inside (`Variant.clocked`), which takes signals at multiples of it. A circuit
-  with electrons on its wires has them in the diagram too, but a range, so it is not taken for a clock.
+- `period` of a definition is a `Period`, a range. A single number means that the element works in each period of
+  so many generations (`Variant.clocked`), as one with a clock or a memory inside, and takes signals at multiples of
+  it. `clocked` is a field of its own, as electrons do not tell: a flip-flop has none when it is off, and
+  a circuit has some on its wires. A circuit is `clocked` when one of its parts is.
 - `period` depends on the data: the XOR passes with period 3 when only one input is used and fails
   with 4 when the inputs change. That is why the stimulus of `verify` has every combination
   followed by every other one, and why single pulses prove nothing about the period.
@@ -142,9 +143,9 @@ and `json`: `Pyjo.GetOpt`, `Pyjo.File` (`path`, `tempdir`), `Pyjo.JSON`,
 - `Simulation` keeps a queue of arrivals of signals and calls `logic()` when some come to an element.
   So its cost depends on the number of signals, not on cells or generations. `Circuit.logic()` is
   simpler still: one slot, without time.
-- An element answers only to signals. Without one it does nothing, as a passive pattern of WireWorld
+- An element that is not `clocked` answers only to signals. Without one it does nothing, as a passive pattern of WireWorld
   cannot make an electron. An element without inputs fires each period, as a clock.
-- An element with both inputs and electrons, such as `Nand` and `Nor`, is `clocked`: `logic()` is called each period,
+- An element with inputs that is `clocked`, such as `Nand` and `FlipFlopRS`, has its `logic()` called each period,
   with or without signals. All of them have the same phase, a slot starts at each multiple of the period,
   so electrons in a definition are placed for a signal on the inputs in the generation 0. `_equalize`
   makes the inputs come at such a multiple, which is why no element has a phase of its own to set.
@@ -186,6 +187,14 @@ and `json`: `Pyjo.GetOpt`, `Pyjo.File` (`path`, `tempdir`), `Pyjo.JSON`,
 - An element gets variants for both 4 and 6, unless a range covers them. 4 is taken when everything works with it, as the
   smallest period wins, and 6 lets `Xor`, `And` and `Cross` keep their small shapes. A clock of 6 comes
   second in `shapes`, so that a part keeps the faster one when a multiple of both, such as 12, is asked for.
+- `FlipFlopRS` is a loop as long as the period. An electron comes into it through a bar of 3 cells, one of them in the
+  loop, which lets it go in one direction only, and a bar as in `Not` stops it. The output leaves the loop behind that
+  bar, or a signal on `R` would show one period late. Both signals meet the electron in the same generation, which is
+  why `R` wins and why the wire of `S` is bent inside. The loop of 4 at the side of the variant for 4 lights the bar in each
+  period, one generation after a signal on `R` would. Without it the electron that passes lights the bar one generation
+  later still, and the bar is not ready for the next signal on `R`.
+- A simulation starts with the state that an element had when it was added (`Part.fresh`), as in the cells, and not with what
+  `Circuit.logic()` left in it.
 - A `clocked` definition starts in its idle state, so the electrons on their way to the output are in the diagram too. When one
   is on the port itself, `at` gives the place of the port, as in `Not` for 6.
 - Signals closer than the `period` are refused with a `SimulationError`, as nothing says what the
@@ -227,6 +236,9 @@ passed it `i` generations ago, so one run gives the whole history. This is what 
 returns only the final state, do the same check as the built-in simulator. Heads left on the input
 wires are echoes from the element and fail the check.
 
+A `clocked` element may have a memory, so each combination comes also after a pause of 4 slots, except in the
+sample below. A loop that loses its state later than that is not found.
+
 The number of transitions between combinations of inputs is 4 to the power of the inputs. All of them
 are checked up to 4 inputs, and the same sample of 256 slots above that, so a mistake that only some
 transitions show can pass there. The time of `Grid.run` depends on the area of
@@ -258,7 +270,7 @@ than the goal.
 
 Not written yet, but the code should not get in the way of it:
 
-- Elements get more complex: flip-flops, comparators. They keep a state in `self`.
+- Elements get more complex: other flip-flops, comparators. They keep a state in `self`.
 - Feedback loops, and a router that adds a `Cross` where wires do not fit without it.
 - An element may bring its own check of whether a circuit makes sense, for example that the delay or
   the skew of its inputs is within the range that it tolerates or requires.

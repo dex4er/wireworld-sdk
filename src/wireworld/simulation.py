@@ -6,7 +6,6 @@ number of signals and not on the size of the circuit or on the generations betwe
 
 from __future__ import annotations
 
-import copy
 from heapq import heappop, heappush
 from itertools import count
 from typing import TYPE_CHECKING
@@ -64,8 +63,7 @@ class Simulation:
             if not part.variant.period:
                 raise SimulationError(f'{part.name} has no period in its definition')
             period = self._periods[part] = part.variant.period.least
-            # A copy, as an element may keep a state in the object.
-            self._entities[part] = copy.deepcopy(part.entity)
+            self._entities[part] = (part.fresh or part.entity).copy()
             self._owners |= {part.ports[name]: (part, name) for name in part.variant.inputs}
             if not part.variant.inputs:
                 self._owners[part] = (part, None)

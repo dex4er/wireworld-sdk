@@ -102,6 +102,8 @@ class Part(Placed):
     variant: Variant
     place: Point | None = None
     ports: dict[str, Endpoint] = field(default_factory=dict[str, Endpoint])
+    # The element before any logic(), as a simulation starts with the state that is in the cells.
+    fresh: Entity | None = None
 
     def move(self, at: Point) -> None:
         self.place = at
@@ -171,7 +173,7 @@ class Circuit:
         shape = shapes[0]
         same = sum(part.entity.element.name == entity.element.name for part in self.parts)
         name = entity.element.name + (f'-{same + 1}' if same else '')
-        part = Part(name, entity, shapes, shape)
+        part = Part(name, entity, shapes, shape, fresh=entity.copy() if isinstance(entity, Entity) else None)
         for port in shape.ports.values():
             source = port.name in shape.outputs
             part.ports[port.name] = Endpoint(self, f'{name}.{port.name}', None, source)
@@ -492,6 +494,7 @@ class Circuit:
             outputs=ports(False),
             delay=delay,
             period=period,
+            clocked=any(part.variant.clocked for part in self.parts),
         )
 
     def _write(self, layout: Layout, cells: Grid, at: Point) -> None:

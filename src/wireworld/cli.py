@@ -278,11 +278,12 @@ def import_(argv: list[str]) -> int:
     variant = cut_variant(cells, inputs, outputs)
     if opts.delay is not None:
         delay = dict.fromkeys(outputs, opts.delay)
-        variant = replace(variant, delay=delay, period=opts.period)
+        variant = replace(variant, delay=delay, period=opts.period, clocked=bool(opts.period and opts.period.exact))
         logic = ["raise NotImplementedError('what it does with its inputs')"]
     else:
         found = probe(variant)
-        variant = replace(variant, delay=found.delay, period=opts.period or Period(found.period))
+        period = opts.period or Period(found.period)
+        variant = replace(variant, delay=found.delay, period=period, clocked=period.exact)
         logic = write_logic(found.table)
         for signals in found.table:
             print('  ->  '.join(' '.join(f'{n}={v:d}' for n, v in s.items()) for s in signals))
