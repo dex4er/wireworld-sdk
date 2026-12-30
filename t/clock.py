@@ -5,7 +5,7 @@ from Pyjo.Test import *
 from wireworld import Circuit, Entity, Period
 from wireworld.golly import bgolly_engine, find_bgolly
 from wireworld.library import Clock, Xor
-from wireworld.library.clock import ring
+from wireworld.library.basic.clock import ring
 from wireworld.verify import Engine, check_entity
 from wireworld.wire import touches_itself
 

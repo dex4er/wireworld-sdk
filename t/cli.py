@@ -13,7 +13,7 @@ from wireworld.golly import find_bgolly, read_pattern
 from wireworld.library import Xor
 from wireworld.project import load_circuits, load_subjects
 
-GATES = curfile().dirname().sibling('src', 'wireworld', 'library', 'gates.py')
+GATES = curfile().dirname().sibling('src', 'wireworld', 'library', 'basic', 'gates.py')
 CIRCUIT = curfile().dirname().sibling('example', 'xor', 'circuit.py')
 xor = Entity(Xor).element.variants[0]
 

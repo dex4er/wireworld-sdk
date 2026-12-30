@@ -3,11 +3,11 @@
 from __future__ import annotations
 
 import re
-from collections.abc import Callable, Iterator, Mapping
+from collections.abc import Callable, Iterator, Mapping, Sequence
 from dataclasses import dataclass, field, replace
 from keyword import iskeyword
 from textwrap import dedent
-from typing import Annotated, get_type_hints
+from typing import Annotated, Protocol, get_type_hints
 
 from .grid import CONDUCTOR, HEAD, TAIL, Grid, Point
 
@@ -231,7 +231,13 @@ def edges(at: Point, width: int, height: int) -> list[str]:
     return [side for side, there in touches.items() if there]
 
 
-def define(what: object, shapes: list[Shape]) -> Element:
+class Form(Protocol):
+    """What the list shapes of a class has: a Shape, or a Composite of other elements."""
+
+    def variant(self, inputs: list[str], outputs: list[str]) -> Variant: ...
+
+
+def define(what: object, shapes: Sequence[Form]) -> Element:
     """The element of a class, or of its object, with the ports that it declares as Input and Output."""
     kind = what if isinstance(what, type) else type(what)
     hints = get_type_hints(kind, include_extras=True)

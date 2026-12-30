@@ -15,8 +15,10 @@ The project and its distribution are `wireworld-sdk`, while the package to impor
 - `placement.py`: places for the elements and the pins without `at`.
 - `circuit.py`: `Circuit`, which joins placed elements with wires and compiles them to an element.
 - `font.py`: the 3x5 letters of labels, drawn as text in the file.
-- `library/`: the elements that come with the framework, exported by its `__init__.py`. Gates, which have shapes,
-  are in `gates.py`, and the ones that make their cells from parameters have modules of their own.
+- `library/`: the elements that come with the framework, exported by its `__init__.py`. The ones in `basic`
+  have cells of their own: gates with diagrams in `gates.py`, and those that make their cells from parameters
+  in modules of their own. The ones in `composite` are made of others, in all of their shapes or in some, so
+  `composite` imports `basic` and never the other way.
 - `simulation.py`: `Simulation`, the model of a circuit in motion, without cells.
 - `render.py`: files of elements and circuits, `image.py`: PNG.
 - `project.py`: loads the scripts of a project, with elements and circuits.
@@ -153,8 +155,12 @@ and `json`: `Pyjo.GetOpt`, `Pyjo.File` (`path`, `tempdir`), `Pyjo.JSON`,
   signals that are sent, or put on wires, at a wrong time.
 - A nested circuit keeps its variants, as its shape is made when it is added. Only `_pace` looks into it, with
   the signals of the outer one.
-- Three `Xor` of that variant make a crossing for each period, without wires that cross: with M = A xor B, A xor M is B
-  and B xor M is A.
+- `Composite` makes a shape of a circuit. Unlike a circuit that is a part of another one, which the simulation
+  goes into, it is an element with its own `logic()`, delay and period, and `check` compares it with that logic.
+  So it can have variants next to a `Shape`, and a composite with a clock is taken after it has worked for a
+  while (`settled`): the electrons of its idle state are in its cells, as in the diagram of `Nand`.
+- `Cross` has a small shape for a period of 5 and more. For the 4 of `Nand` it is made of three `Xor` of the
+  fast variant: with M = A xor B, A xor M is B and B xor M is A. The router does not add crossings itself.
 - `Nand` and `Nor` are made of the same inverter: a loop of 4 cells with one electron, whose way out a signal on the
   input closes for one round. `Nand` joins the outputs of two, `Nor` joins the inputs of one.
 - Signals closer than the `period` are refused with a `SimulationError`, as nothing says what the
@@ -223,7 +229,6 @@ than the goal.
 Not written yet, but the code should not get in the way of it:
 
 - Elements get more complex: flip-flops, comparators. They keep a state in `self`.
-- Crossings and feedback loops. Without crossings two gates cannot share both inputs, as in a half
-  adder, when the inputs are on one side and the outputs on the other.
+- Feedback loops, and a router that adds a `Cross` where wires do not fit without it.
 - An element may bring its own check of whether a circuit makes sense, for example that the delay or
   the skew of its inputs is within the range that it tolerates or requires.

@@ -5,14 +5,14 @@ from Pyjo.Test import *
 
 from wireworld import Circuit, CircuitError, Entity, Period
 from wireworld.golly import find_bgolly
-from wireworld.library import Clock, Delay, Nand, Nor, Or, Xor
+from wireworld.library import Clock, Cross, Delay, Nand, Nor, Or, Xor
 from wireworld.project import find_element
 from wireworld.verify import ENGINES, check_entity
 
 engines = {name: engine for name, engine in ENGINES.items() if name != 'bgolly' or find_bgolly()}
 
 with subtest('Definitions'):
-    for kind in (Nand, Nor, Or, Xor):
+    for kind in (Cross, Nand, Nor, Or, Xor):
         name = kind.__name__
         is_ok(find_element(name), kind, f'{name} is found by its name')
         for variant, engine in product(range(len(Entity(kind).element.variants)), engines):
@@ -201,33 +201,9 @@ with subtest('Xor for signals that follow fast, in circuits'):
         last.Y >> circuit.add_output('Y')
         return circuit
 
-    def crossed() -> Circuit:
-        """The signals of A and B change places, without wires that cross."""
-        circuit = Circuit('Crossed', period=4)
-        a, b = circuit.add_input('A'), circuit.add_input('B')
-        middle, upper, lower = (circuit.add(Xor) for _ in range(3))
-        for source, port in (
-            (a, middle.A),
-            (b, middle.B),
-            (a, upper.A),
-            (middle.Y, upper.B),
-            (middle.Y, lower.A),
-            (b, lower.B),
-        ):
-            source >> port
-        upper.Y >> circuit.add_output('Y')
-        lower.Y >> circuit.add_output('Z')
-        return circuit
-
-    for make, period in ((fed, Period(4, 4)), (crossed, Period(3))):
-        is_ok(make().element.variants[0].period, period, f'period of {make.__name__}')
-        for engine in engines:
-            check_entity(make, engine=ENGINES[engine])
-            pass_ok(f'{make.__name__} in {engine}')
-    circuit = crossed()
-    for a, b in product((False, True), repeat=2):
-        circuit.input.update(A=a, B=b)
-        circuit.logic()
-        is_deeply_ok(dict(circuit.output), {'Y': b, 'Z': a}, f'crossing of {a} and {b}')
+    is_ok(fed().element.variants[0].period, Period(4, 4), 'period')
+    for engine in engines:
+        check_entity(fed, engine=ENGINES[engine])
+        pass_ok(f'works in {engine}')
 
 done_testing()

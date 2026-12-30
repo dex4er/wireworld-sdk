@@ -69,7 +69,10 @@ uv run wireworld run circuit.py
   functions that take signals and return a signal.
 - `circuit.logic()` runs the logic alone, without time, from `circuit.input` to `circuit.output`.
 
-Not supported yet: wires that cross, and feedback loops.
+Wires do not cross by themselves. Put a `Cross` where two of them have to: the signal of `A` goes on from `Y`, and
+the one of `B` from `Z`.
+
+Not supported yet: feedback loops.
 
 ### Labels
 
@@ -131,14 +134,15 @@ render_entity(circuit, "xor.png", generations=12)
 
 The elements that come with the framework are in `wireworld.library`:
 
-| Element    | Ports          |                                                                                            |
-| ---------- | -------------- | ------------------------------------------------------------------------------------------ |
-| `Xor`      | `A`, `B` → `Y` | exclusive or; a larger and slower shape is there for signals closer than 5 generations     |
-| `Or`       | `A`, `B` → `Y` | or                                                                                         |
-| `Nand`     | `A`, `B` → `Y` | not and, with a clock of 4 generations inside                                              |
-| `Nor`      | `A`, `B` → `Y` | not or, with a clock of 4 generations inside                                               |
-| `Delay(n)` | `A` → `Y`      | a signal comes out after `n` generations, `circuit.add(Delay(20), at=(5, 0))`              |
-| `Clock(n)` | → `Y`          | a signal every `n` generations, at least 3, `Clock(8, first=2)` starts in the generation 2 |
+| Element    | Ports               |                                                                                            |
+| ---------- | ------------------- | ------------------------------------------------------------------------------------------ |
+| `Xor`      | `A`, `B` → `Y`      | exclusive or; a larger and slower shape is there for signals closer than 5 generations     |
+| `Or`       | `A`, `B` → `Y`      | or                                                                                         |
+| `Nand`     | `A`, `B` → `Y`      | not and, with a clock of 4 generations inside                                              |
+| `Nor`      | `A`, `B` → `Y`      | not or, with a clock of 4 generations inside                                               |
+| `Cross`    | `A`, `B` → `Y`, `Z` | two wires change sides, a large shape made of three `Xor` is there for fast signals        |
+| `Delay(n)` | `A` → `Y`           | a signal comes out after `n` generations, `circuit.add(Delay(20), at=(5, 0))`              |
+| `Clock(n)` | → `Y`               | a signal every `n` generations, at least 3, `Clock(8, first=2)` starts in the generation 2 |
 
 `Nand` and `Nor` make a signal out of no signal, so they have a clock inside and work in the generations
 0, 4, 8 and so on. Send the signals of a circuit with them at multiples of 4, `simulation.send("A", at=8)`.
@@ -176,6 +180,35 @@ class Xor:
 
     def logic(self) -> None:
         self.Y = self.A != self.B
+```
+
+An element can be made of others too. Its shape is a function that returns a circuit with the same ports:
+
+```python
+from wireworld import Circuit, Composite, Input, Output
+from wireworld.library import Nand, Nor
+
+
+def of_nand_and_nor() -> Circuit:
+    circuit = Circuit("AndOfNandAndNor")
+    first, last = circuit.add(Nand), circuit.add(Nor)
+    circuit.add_input("A") >> first.A
+    circuit.add_input("B") >> first.B
+    first.Y >> last.A
+    first.Y >> last.B
+    last.Y >> circuit.add_output("Y")
+    return circuit
+
+
+class And:
+    A: Input
+    B: Input
+    Y: Output
+
+    shapes = [Composite(of_nand_and_nor)]
+
+    def logic(self) -> None:
+        self.Y = self.A and self.B
 ```
 
 Characters of the diagram:

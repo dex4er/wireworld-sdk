@@ -1,10 +1,10 @@
 """Elements to use in circuits.
 
-Each one is a class here, with its shapes or with the code that makes them.
+The basic ones have cells of their own, from a diagram or from the code that makes them. The composite
+ones are made of others, in all of their shapes or in some of them.
 """
 
-from .clock import Clock
-from .delay import Delay
-from .gates import Nand, Nor, Or, Xor
+from .basic import Clock, Delay, Nand, Nor, Or, Xor
+from .composite import Cross
 
-__all__ = ['Clock', 'Delay', 'Nand', 'Nor', 'Or', 'Xor']
+__all__ = ['Clock', 'Cross', 'Delay', 'Nand', 'Nor', 'Or', 'Xor']

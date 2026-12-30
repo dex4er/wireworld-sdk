@@ -3,12 +3,13 @@
 from __future__ import annotations
 
 from collections.abc import Callable, Iterable, Iterator
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
+from functools import cache
 from itertools import pairwise, product
 from math import gcd, lcm
 from types import SimpleNamespace
 
-from .element import DIRECTIONS, Element, Period, Port, Variant
+from .element import DIRECTIONS, Element, ElementError, Period, Port, Variant
 from .entity import Entity, Model, Signals
 from .font import write
 from .grid import CONDUCTOR, HEAD, TAIL, CollisionError, Grid, Layout, Point
@@ -631,3 +632,40 @@ class Circuit:
             for name, delay in part.variant.delay.items():
                 times[part.ports[name]] = latest + delay
         return {name: arrival(pin) for name, pin in self.pins.items() if not pin.source}
+
+
+@dataclass(frozen=True)
+class Composite:
+    """A shape made of other elements, by a function that returns a circuit with the ports of the class.
+
+    It becomes an element as any other, with the logic() of its class in place of the ones inside.
+    """
+
+    build: Callable[[], Circuit]
+
+    def variant(self, inputs: list[str], outputs: list[str]) -> Variant:
+        shape = settled(self.build)
+        for names, ports in ((inputs, shape.inputs), (outputs, shape.outputs)):
+            if set(names) != ports.keys():
+                raise ElementError(f'the circuit has the ports {list(ports)} in place of {names}')
+        ports = shape.ports
+        return replace(
+            shape, inputs={name: ports[name] for name in inputs}, outputs={name: ports[name] for name in outputs}
+        )
+
+
+@cache
+def settled(build: Callable[[], Circuit]) -> Variant:
+    """The shape of a circuit that has worked for a while, so that its first signals are right already."""
+    shape = build().element.variants[0]
+    if HEAD not in shape.cells.values():
+        return shape
+    if not shape.clocked or not shape.period:
+        raise ElementError('the wires inside have electrons at the start, which logic() does not know of')
+    period = shape.period.least
+    # The signals from the start of the wires are at the end by then.
+    rounds = 2 * max(shape.delay.values(), default=0) // period + 2
+    cells = shape.cells.run(rounds * period)
+    if cells != cells.run(period):
+        raise ElementError('the circuit does not settle without signals')
+    return replace(shape, cells=cells)
