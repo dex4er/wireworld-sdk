@@ -5,9 +5,10 @@ from dataclasses import replace
 
 from Pyjo.Test import *
 
-from wireworld import Circuit, Element, Input, Output, Period, SimulationError
-from wireworld.library import Clock, Delay, Nand, Xor
-from wireworld.verify import check_entity
+from wireworld import Circuit, Element, Entity, Input, Output, Period, SimulationError
+from wireworld.golly import find_bgolly
+from wireworld.library import And, Clock, Cross, Delay, FlipFlopD, Memory, Nand, Or, Xor
+from wireworld.verify import ENGINES, check_entity
 
 
 def gate(what: type, period: int | None = None, name: str = 'Gate', variant: int | None = None) -> Circuit:
@@ -75,6 +76,29 @@ with subtest('Clocks give the pace'):
 
     is_ok(chosen(slow(None))[1], Period(6, 6), 'a slower clock for a slow element')
     is_ok(chosen(slow(0))[1], Period(8, 8), 'every second slot with the fast one only')
+
+with subtest('Outputs that need an input'):
+    is_deeply_ok(Entity(And).needs, {'Y': {'A', 'B'}}, 'both')
+    is_deeply_ok(Entity(Or).needs, {'Y': set[str]()}, 'any of them')
+    is_deeply_ok(Entity(Cross).needs, {'Y': {'A'}, 'Z': {'B'}}, 'each one its own')
+    is_deeply_ok(Entity(FlipFlopD).needs, {'Q': set[str]()}, 'none with a memory')
+
+    def fed(gate: type) -> Circuit:
+        """A slow signal and a fast one into a gate, and what comes out into an element that takes only slow ones."""
+        circuit = Circuit('Fed')
+        one, last = circuit.add(gate), circuit.add(Memory(0, 3, 12, write=True))
+        circuit.add(Clock(12)).Y >> one.A
+        circuit.add(Clock(6)).Y >> one.B
+        one.Y >> last.D
+        circuit.add_input('W') >> last.W
+        last.Q >> circuit.add_output('Q')
+        return circuit
+
+    for name, engine in ENGINES.items():
+        if name != 'bgolly' or find_bgolly():
+            check_entity(lambda: fed(And), engine=engine)
+            pass_ok(f'And lets through only the slow ones in {name}')
+    throws_ok(lambda: fed(Or).element, re.compile('Memory gets signals 6 generations apart'), 'Or all of them')
 
 with subtest('Other ranges'):
 

@@ -4,9 +4,14 @@ from __future__ import annotations
 
 import copy
 from collections.abc import Iterable, Iterator, MutableMapping
+from functools import cached_property
+from itertools import product
 from typing import Any, Protocol
 
 from .element import Element, define
+
+# With more inputs than that, nobody asks which of them an output needs.
+MOST_INPUTS = 6
 
 
 class Model(Protocol):
@@ -72,6 +77,37 @@ class Entity:
     def registered(self) -> bool:
         """Whether its outputs do not depend on the signals of the same slot, so that a loop can go through it."""
         return getattr(self.instance, 'registered', False)
+
+    @property
+    def moving(self) -> bool:
+        """Whether it gives another bit in each period, so a signal that comes back later finds another place there."""
+        return getattr(self.instance, 'moving', False)
+
+    @cached_property
+    def needs(self) -> dict[str, frozenset[str]]:
+        """The inputs without which each output is always silent, as both of an AND.
+
+        There are none for an element that remembers something, as its output may come from an earlier signal.
+        """
+        names = list(self.input)
+        nothing = dict.fromkeys(self.output, frozenset[str]())
+        if len(names) > MOST_INPUTS:
+            return nothing
+        needs = dict.fromkeys(self.output, frozenset(names))
+        ports = {*self.input, *self.output}
+
+        def state(entity: Entity) -> dict[str, Any]:
+            return {name: value for name, value in vars(entity.instance).items() if name not in ports}
+
+        for signals in product((False, True), repeat=len(names)):
+            trial = self.copy()
+            trial.input.update(zip(names, signals, strict=True))
+            trial.logic()
+            if state(trial) != state(self):
+                return nothing
+            present = {name for name, on in trial.input.items() if on}
+            needs |= {name: needs[name] & present for name, on in trial.output.items() if on}
+        return needs
 
     def copy(self) -> Entity:
         """One with a state of its own, which logic() may keep in the object. The definition is shared."""

@@ -109,6 +109,10 @@ class Part(Placed):
     def registered(self) -> bool:
         return isinstance(self.entity, Entity) and self.entity.registered
 
+    @property
+    def moving(self) -> bool:
+        return isinstance(self.entity, Entity) and self.entity.moving
+
     def move(self, at: Point) -> None:
         self.place = at
         for name, port in self.variant.ports.items():
@@ -446,8 +450,15 @@ class Circuit:
                         f'{part.name} gets signals {every} generations apart, but it works with {periods}'
                     )
                 part.variant = shape
-                own = shape.period.least if shape.period and shape.clocked else every
-                given = dict.fromkeys(shape.outputs, own)
+                if shape.period and shape.clocked:
+                    given = dict.fromkeys(shape.outputs, shape.period.least)
+                else:
+                    # An output that needs a signal of some input cannot be faster than this input.
+                    needs = part.entity.needs
+                    given = {
+                        name: lcm(*(given[needed] for needed in needs[name])) if needs[name] else every
+                        for name in shape.outputs
+                    }
             apart |= {part.ports[name]: given[name] for name in part.variant.outputs}
         return apart
 
@@ -785,7 +796,8 @@ class Circuit:
                 sink = part.ports[name]
                 if sink not in late:
                     continue
-                period = owners[self._drivers[sink].source].variant.period
+                memory = owners[self._drivers[sink].source]
+                period = memory.variant.period
                 assert period
                 # It may come some periods later, as the memory gives the same bit in all of them, but in time with
                 # the other signals.
@@ -793,13 +805,14 @@ class Circuit:
                 extra = -behind if behind < 0 else -behind % period.least
                 if extra:
                     delay_by(extra, part, name)
-                self._loop = max(self._loop, behind + extra + period.least)
+                if not memory.moving:
+                    self._loop = max(self._loop, behind + extra + period.least)
         for part in {owners[self._drivers[sink].source] for sink in late}:
             # A clock of its own may be too fast. One from the outside is not known.
             ticks = max(
                 (self._apart[self._drivers[part.ports[name]].source] for name in part.variant.inputs), default=0
             )
-            if part.variant.period and part.variant.period.least < ticks < self._loop:
+            if not part.moving and part.variant.period and part.variant.period.least < ticks < self._loop:
                 raise TimingError(
                     f'{part.name} gets signals each {ticks} generations, but the way around its loop takes '
                     f'{self._loop}; it needs a slower clock or shorter wires'

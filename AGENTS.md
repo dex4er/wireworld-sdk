@@ -218,6 +218,9 @@ and `json`: `Pyjo.GetOpt`, `Pyjo.File` (`path`, `tempdir`), `Pyjo.JSON`,
   clock a fast variant is preferred to a slower circuit. Without a clock nothing sets the pace, so the first
   variants are kept unless `period` is given. A clock counts when it is in the first variant of an element: `And`
   has one only for fast signals, so it does not make a circuit fast.
+- An output is not faster than an input without which it is always silent (`Entity.needs`, tried out with `logic()`). So what an `And`
+  lets through with a slow clock counts as slow, also when its other input is a flip-flop that gives a signal in each period. An
+  element with a state has no such inputs, as its output may come from an earlier signal.
 - What cannot keep the pace is a `CircuitError` when the circuit is compiled. The simulation still finds
   signals that are sent, or put on wires, at a wrong time.
 - A nested circuit keeps its variants, as its shape is made when it is added. Only `_pace` looks into it, with
@@ -280,11 +283,13 @@ and `json`: `Pyjo.GetOpt`, `Pyjo.File` (`path`, `tempdir`), `Pyjo.JSON`,
 - `Memory(write=True)` is `FlipFlopD` with its loop cut open at the gates, so its two sets of gates (`GATES`) are the ones of the two shapes
   there, for 4 and for everything longer. In the one for 4 the turn is a cell longer than in the flip-flop, or the rows
   that come and go would touch, and the way of `W` to the lower bar is a cell shorter for that. Electrons near the gates light cells beside the
-  loop, so these have to be in the start state too (`beside`). `Q` leaves before the gates and `Tap` behind them. A tap in the same
+  loop, so these have to be in the start state too (`beside`). `Q` leaves before the gates and `Tap` behind them,
+  on the outer side or at a turn at the right (`turns`), of which there is one for each pair of rows. A tap in the same
   period as the write would depend on `D`, so it would not be `registered`, and that is why the first ones are refused.
 - What a `Memory` gets is written where its loop is at that moment. So a bit that comes `k` periods later, through wires or through gates,
-  gets `k` places higher, also in a feedback loop: it does not repeat its bit as a flip-flop does, and `Circuit.loop` says nothing about it. The
-  simulation has the real times, so it agrees with the cells.
+  gets `k` places higher, also in a feedback loop: it does not repeat its bit as a flip-flop does. Its attribute `moving` says
+  that, and keeps such a loop out of `Circuit.loop`, as no clock has to wait for it. The simulation has the real times, so it agrees with
+  the cells.
 - A `Memory` with `write` and a long period makes `check` slow, as the test bench has wires for all the slots. In `t/memory.py`
   such ones run in `bgolly` only.
 - A `clocked` definition starts in its idle state, so the electrons on their way to the output are in the diagram too. When one

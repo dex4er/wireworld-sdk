@@ -59,7 +59,12 @@ with subtest('Taps'):
                 continue
             check_entity(lambda: Entity(Memory(0b10110101 % 2**bits, bits, period, tap)))
         ok(tap > bits * period // 4, f'{tap - 1} taps of {bits} bits every {period} generations')
-        like_ok(error, re.compile(f'from 1 to {tap - 1} generations'), 'and the message says so')
+        like_ok(error, re.compile(f'can be 1 to {tap - 1} '), 'and the message says so')
+        # The other turns at the right.
+        inner = [other for other in readable(bits, period).taps if other > tap]
+        for other in inner:
+            check_entity(lambda: Entity(Memory(0b10110101 % 2**bits, bits, period, other)))
+        pass_ok(f'and {len(inner)} at the turns')
 
 with subtest('Write'):
     for bits, period in SIZES:
@@ -98,7 +103,8 @@ with subtest('Write'):
     for bits, period in ((8, 4), (8, 6), (3, 40)):
         taps = writable(bits, period).taps
         # All of them in a small loop, and some of each side in a large one.
-        for tap in [*taps][:: len(taps) // 15 + 1]:
+        turns = [tap for tap, side in taps.items() if side == 'E']
+        for tap in {*[*taps][:: len(taps) // 15 + 1], *turns}:
             check_entity(lambda: Entity(Memory(0b10110101 % 2**bits, bits, period, tap, write=True)), engine=fastest)
         pass_ok(f'{len(taps)} taps of {bits} bits every {period} generations')
 
@@ -118,8 +124,8 @@ with subtest('Wrong ones'):
     throws_ok(lambda: Memory(1, 3, 5), re.compile('even number of cells'), 'an odd loop')
     throws_ok(lambda: Memory(1, 5, 3, write=True), re.compile('at least 4 generations'), 'too fast to be written')
     throws_ok(lambda: Memory(1, 2, 4, tap=3, write=True), re.compile('no place for a tap'), 'a tap where the gates are')
-    throws_ok(lambda: Memory(1, 8, 6, tap=30, write=True), re.compile('from 15 to 27 or from 46 to 46'), 'a gap')
-    throws_ok(lambda: Memory(1, 5, 6, tap=0), re.compile('a tap can be from 1'), 'a tap on Q itself')
+    throws_ok(lambda: Memory(1, 8, 6, tap=30, write=True), re.compile('15 to 27 or 29 or 46 generations'), 'a gap')
+    throws_ok(lambda: Memory(1, 5, 6, tap=0), re.compile('a tap can be 1 to'), 'a tap on Q itself')
 
 with subtest('With other elements'):
     for period in (4, 6):
@@ -175,6 +181,7 @@ with subtest('Loop through gates'):
         xor.Y >> memory.D
         memory.Q >> xor.B
         memory.Q >> circuit.add_output('Q', at=(60, 30))
+        is_ok(circuit.loop, 0, 'the memory goes on, so it does not wait for the loop')
         for name, engine in engines.items():
             check_entity(lambda: circuit, engine=engine)
             pass_ok(f'a bit every {period} generations in {name}')

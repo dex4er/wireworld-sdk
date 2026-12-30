@@ -41,13 +41,16 @@ class Memory:
         |  +--->-----+
         +------<-----+----> Q
 
-    A tap is a second wire that leaves the loop further on, on its outer side. Real delay lines have taps too, to get the
-    same signal at different times.
+    A tap is a second wire that leaves the loop further on, on its outer side or at one of the turns at the right. Real
+    delay lines have taps too, to get the same signal at different times.
 
     The one that can be written is a FlipFlopD with a longer loop. A flip-flop has room for a single electron, so it keeps
     one bit. Here its loop is cut open, and the long one is put in between. The gates stay as they are: each bit has to pass
     them once in a round, and there it can be stopped, and a new one can start in its place.
     """
+
+    # Each period has a bit of its own, so what comes back late is for another one.
+    moving = True
 
     D: Input
     W: Input
@@ -119,8 +122,10 @@ def draw(loop: Loop, number: int, bits: int, period: int, tap: int | None) -> Va
                 raise ValueError('there is no place for a tap in such a short loop')
             first = [steps for steps in loop.taps if steps - 1 not in loop.taps]
             last = [steps for steps in loop.taps if steps + 1 not in loop.taps]
-            where = ' or '.join(f'from {least} to {most}' for least, most in zip(first, last, strict=True))
-            raise ValueError(f'a tap can be {where} generations after Q, not {tap}')
+            spans = (
+                f'{least} to {most}' if least < most else f'{least}' for least, most in zip(first, last, strict=True)
+            )
+            raise ValueError(f'a tap can be {" or ".join(spans)} generations after Q, not {tap}')
         exits['Tap'] = (loop.delay + tap, loop.taps[tap])
     ports = {name: (point, DIRECTIONS['W']) for name, point in loop.inputs.items()}
     for name, (steps, side) in exits.items():
@@ -184,6 +189,11 @@ def fold(rows: int, width: int, shorter: int) -> list[Point]:
     return way
 
 
+def turns(way: list[Point]) -> set[int]:
+    """The indexes of the cells right behind the turns at the right side, where a wire can leave as well."""
+    return {i for i in range(len(way)) if way[i - 2][0] < way[i - 1][0] > way[i][0]}
+
+
 # Only for reading.
 
 
@@ -207,6 +217,7 @@ def readable(bits: int, period: int) -> Loop:
     last = length - origin + way.index((width - 1 - (shorter if rows == 2 else 0), 0))
     around_it = {tap: way[(origin + tap) % length] for tap in range(1, last + 1)}
     taps = {tap: 'S' if y == bottom else 'N' if y == 0 else 'W' for tap, (_, y) in around_it.items()}
+    taps |= dict.fromkeys(sorted((index - origin) % length for index in turns(way) - {origin}), 'E')
     return Loop(way, origin, 0, 'E', taps)
 
 
@@ -315,6 +326,8 @@ def writable(bits: int, period: int) -> Loop:
     origin = (last - gates.time) % length
     _, top, right, bottom = Grid(dict.fromkeys(way[last + 1 :], CONDUCTOR)).bounds()
 
+    behind_turns = turns(way)
+
     def side(steps: int) -> str | None:
         """Where a wire can leave the loop, so many generations after the origin."""
         index = (origin + steps) % length
@@ -325,7 +338,7 @@ def writable(bits: int, period: int) -> Loop:
             return 'S'
         if y == top and x >= gates.right:
             return 'N'
-        return 'E' if x == right and rows == 2 else None
+        return 'E' if index in behind_turns or (x == right and rows == 2) else None
 
     sides = {steps: found for steps in range(gates.time + length) if (found := side(steps))}
     # Before the gates, but after they have done with the bit in the round before.
