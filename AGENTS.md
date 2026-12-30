@@ -50,6 +50,12 @@ may need a longer one. All its outputs face down, so they have to be below the l
 Its `counter.gif`, which the main `README.md` shows as well, can be made again with `wireworld export example/counter/circuit.py --format gif
 --leads 0 -g 33504 --until 34054 --step 2`. Do it when the circuit changes. With signals 6 apart, a larger step
 looks as if they went backwards.
+`example/pseudo-random` has two feedback loops. Its `Xor` and `Not` stand at the start of the register, as what leaves them
+has to come in time with the tick, while the wires to them may be late by any number of periods. With them at the other end
+the first bit gets its tick about 100 generations later, and the lamps show wrong numbers for most of the time. The clock is
+in the middle for the same reason, and the test checks how long each number is on the lamps. Its name is not `random`, as
+`t/random.py` would hide the module of Python from all the tests. Its `pseudo-random.gif` is made with `--leads 0 -g 1000
+--until 1528 --step 2 --scale 3`.
 An animation that goes into the repository is made with `export` and then packed with ImageMagick, `magick build/Counter.gif
 -coalesce -layers optimize example/counter/counter.gif`. The pixels stay the same, and the file gets smaller, as it can go back to an
 earlier picture, which `to_gif` does not do.

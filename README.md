@@ -106,7 +106,8 @@ how many generations they have to be apart, 80 here, and `wireworld run` prints 
 faster is a `TimingError`, while for signals from the outside it is up to you.
 
 Give the connection that goes back as the last one, as elements without `at` are placed along the others. With more
-than one loop, places usually have to be given.
+than one loop, places usually have to be given. [example/pseudo-random](example/pseudo-random) has two of them, and makes
+numbers that look random.
 
 ### Labels
 
