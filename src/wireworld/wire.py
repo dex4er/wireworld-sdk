@@ -2,11 +2,12 @@
 
 from __future__ import annotations
 
+from collections.abc import Iterable
 from heapq import heappop, heappush
 from itertools import count
 
 from .element import DIRECTIONS, Element, Port, Variant
-from .grid import CONDUCTOR, NEIGHBOURS, Grid, Layout, Point
+from .grid import CONDUCTOR, HEAD, NEIGHBOURS, TAIL, Grid, Layout, Point
 
 # A head, its tail and the recovering cell: signals cannot follow closer than that.
 WIRE_PERIOD = 3
@@ -21,17 +22,24 @@ def around(point: Point) -> set[Point]:
 
 
 class Wire:
-    """A wire along the cells of a path, from A to Y."""
+    """A wire along the cells of a path, from A to Y.
+
+    Electrons are numbers of steps from A, at least 1: the tail is one step behind the head.
+    """
 
     A: bool
     Y: bool
 
-    def __init__(self, path: list[Point]) -> None:
+    def __init__(self, path: list[Point], electrons: Iterable[int] = ()) -> None:
         for i, point in enumerate(path):
             touching = [j for j, other in enumerate(path) if other in around(point) or other == point]
             if touching != [j for j in (i - 1, i, i + 1) if 0 <= j < len(path)]:
                 raise RouteError(f"the wire is broken or touches itself at {point}")
         self.path = path
+        self.electrons = tuple(electrons)
+        for step in self.electrons:
+            if not 1 <= step < len(path):
+                raise ValueError(f"no step {step} on a wire of {len(path) - 1} steps")
         # Where the top left corner of the element is, in the coordinates of the path.
         self.at = (min(x for x, _ in path) - 1, min(y for _, y in path) - 1)
 
@@ -42,6 +50,11 @@ class Wire:
         ends = around(cells[0]) | around(cells[-1])
         reserved = {p for cell in cells for p in around(cell)} - ends - set(cells)
 
+        states = Grid(dict.fromkeys(cells, CONDUCTOR))
+        for step in self.electrons:
+            states[cells[step]] = HEAD
+            states[cells[step - 1]] = TAIL
+
         def outwards(end: Point, inner: Point, default: str) -> Point:
             dx, dy = end[0] - inner[0], end[1] - inner[1]
             return (dx, 0) if dx else (0, dy) if dy else DIRECTIONS[default]
@@ -49,7 +62,7 @@ class Wire:
         variant = Variant(
             width=max(x for x, _ in cells) + 2,
             height=max(y for _, y in cells) + 2,
-            cells=Grid(dict.fromkeys(cells, CONDUCTOR)),
+            cells=states,
             reserved=frozenset(reserved),
             inputs={"A": Port("A", cells[0], outwards(cells[0], cells[min(1, len(cells) - 1)], "W"))},
             outputs={"Y": Port("Y", cells[-1], outwards(cells[-1], cells[max(-2, -len(cells))], "E"))},

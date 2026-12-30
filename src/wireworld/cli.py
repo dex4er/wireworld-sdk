@@ -1,27 +1,36 @@
 """
-wireworld - check the library, and exchange its elements with Golly
-===================================================================
+wireworld - check elements and circuits, and exchange them with Golly
+=====================================================================
 ::
 
     Usage: wireworld COMMAND [OPTIONS]
 
-      wireworld check xor.yaml
-      wireworld export xor.yaml --format mc
+      wireworld check Xor
+      wireworld check circuit.py
+      wireworld export circuit.py --format mc
+      wireworld export circuit.py --format png --generations 12
       wireworld import gate.rle
       wireworld import gate.rle --in A=1,0 --in B=1,4 --out Y=5,2 -o gate.yaml
 
-    wireworld check ELEMENT.yaml...
-    Run elements against their logic().
+    A FILE is a definition of an element, a .yaml, the name of an element of the
+    library, as Xor, or a .py script with circuits in its variables.
+
+    wireworld check FILE...
+    Run elements against their logic(), and circuits against their simulation.
 
     Options:
           --engine <name>   Only this engine, python or bgolly, can be repeated
 
-    wireworld export ELEMENT.yaml...
-    Write elements as patterns for Golly.
+    wireworld export FILE...
+    Write elements and circuits as patterns, definitions or pictures.
 
     Options:
-          --format <name>   Format of the files, rle or mc, defaults to rle
-      -o, --output <dir>   Directory for the files, defaults to build/golly
+          --format <name>   Format of the files: rle or mc for Golly, yaml for a definition
+                            of an element, png for a picture, defaults to rle
+      -g, --generations <number>   Run the pattern first, defaults to 0
+          --leads <number>   Cells of wire added to each port, defaults to 4 for
+                             circuits and to 0 for elements
+      -o, --output <dir>   Directory for the files, defaults to build
           --orientations   All rotations and flips
 
     wireworld import PATTERN
@@ -46,12 +55,15 @@ wireworld - check the library, and exchange its elements with Golly
 from __future__ import annotations
 
 import sys
+from collections.abc import Callable
 from dataclasses import replace
+from functools import partial
 
 from Pyjo.File import path
 from Pyjo.GetOpt import GetOpt, format_usage
 from Pyjo.Util import extract_usage
 
+from .circuit import Circuit, CircuitError
 from .element import (
     Element,
     Variant,
@@ -59,9 +71,12 @@ from .element import (
     load_element,
     parse_variant,
 )
-from .entity import Entity, load_class
-from .golly import find_bgolly, read_pattern, write_pattern
+from .entity import Entity
+from .golly import find_bgolly, read_pattern
 from .grid import CONDUCTOR, EMPTY, NEIGHBOURS, Grid
+from .project import find_file, load_circuits, load_class
+from .render import FORMATS, write_shape
+from .simulation import SimulationError
 from .verify import ENGINES, VerifyError, check_entity, probe
 
 
@@ -83,42 +98,63 @@ def check(argv: list[str]) -> int:
     if "bgolly" not in engines:
         print("note: checked without bgolly", file=sys.stderr)
     failures = 0
-    for file in files:
-        element = load_element(file)
-        cls = load_class(file, element.name)
-        for number in range(len(element.variants)):
+    for file in map(find_file, files):
+        # What to check: its name, a function that makes it anew, and the variant.
+        subjects: list[tuple[str, Callable[[], Entity | Circuit], int]] = []
+        if file.extname == "py":
+            for number, circuit in enumerate(load_circuits(file)):
+                make = partial(lambda file, number: load_circuits(file)[number], file, number)
+                subjects.append((circuit.name, make, 0))
+        else:
+            element = load_element(file)
+            make = partial(Entity, load_class(file, element.name), element)
+            for number in range(len(element.variants)):
+                subjects.append((f"{element.name} variant {number}", make, number))
+        for name, make, number in subjects:
             for engine in engines:
-                label = f"{element.name} variant {number} ({engine})"
                 try:
-                    check_entity(lambda: Entity(cls, element), number, ENGINES[engine])
-                    print(f"ok    {label}")
-                except VerifyError as error:
+                    check_entity(make, number, ENGINES[engine])
+                    print(f"ok    {name} ({engine})")
+                except (VerifyError, CircuitError, SimulationError) as error:
                     failures += 1
-                    print(f"FAIL  {label}: {error}")
+                    print(f"FAIL  {name} ({engine}): {error}")
     return 1 if failures else 0
 
 
 def export(argv: list[str]) -> int:
     getopt = GetOpt()
-    getopt.option("format=s", choices=["rle", "mc"], default="rle")
-    getopt.option("o|output=s", default="build/golly")
+    getopt.option("format=s", choices=list(FORMATS), default="rle")
+    getopt.option("g|generations=i", default=0)
+    getopt.option("leads=i")
+    getopt.option("o|output=s", default="build")
     getopt.option("orientations")
     opts, files = parse(getopt, argv)
+    if opts.generations < 0 or (opts.leads or 0) < 0:
+        raise UsageError
     output = path(opts.output).make_path()
-    for file in files:
-        element = load_element(file)
-        for number, variant in enumerate(element.variants):
-            shapes = variant.orientations() if opts.orientations else [("r0", variant)]
-            for orientation, shape in shapes:
-                stem = element.name
-                if len(element.variants) > 1:
-                    stem += f"-{number}"
-                if opts.orientations:
-                    stem += f"-{orientation}"
+    for file in map(find_file, files):
+        # The shapes to write, with the inputs that have a signal.
+        subjects: list[tuple[str, Variant, list[str]]] = []
+        if file.extname == "py":
+            leads = 4
+            for circuit in load_circuits(file):
+                signals = [name for name, on in circuit.input.items() if on]
+                subjects.append((circuit.name, circuit.element.variants[0], signals))
+        else:
+            leads = 0
+            element = load_element(file)
+            for number, variant in enumerate(element.variants):
+                suffix = f"-{number}" if len(element.variants) > 1 else ""
+                subjects.append((element.name + suffix, variant, []))
+        for name, variant, signals in subjects:
+            shapes = [(name, variant)]
+            if opts.orientations:
+                shapes = [(f"{name}-{turn}", shape) for turn, shape in variant.orientations()]
+            for stem, shape in shapes:
                 target = output.child(f"{stem}.{opts.format}")
-                ports = ", ".join(f"{p.name} {p.at[0]},{p.at[1]}" for p in shape.ports.values())
-                write_pattern(target, shape.cells, [stem, f"ports: {ports}"])
-                print(target)
+                if opts.leads is not None:
+                    leads = opts.leads
+                print(write_shape(target, name, shape, signals, leads, opts.generations))
     return 0
 
 

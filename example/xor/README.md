@@ -2,5 +2,12 @@
 
 A project to start from. Copy the directory, and set the path of `wireworld` in `pyproject.toml`.
 
-- `circuit.py`: a XOR gate with wires. `uv run circuit.py` writes `XorWires.mc` for Golly.
+- `circuit.py`: a XOR gate with wires. `uv run circuit.py` simulates it and writes `XorWires.mc`.
 - `gate.py`: the gate alone, with a signal on one of its inputs.
+
+```bash
+uv run wireworld check circuit.py
+uv run wireworld export circuit.py --format mc
+uv run wireworld export circuit.py --format png --generations 12
+uv run wireworld export circuit.py --format yaml
+```

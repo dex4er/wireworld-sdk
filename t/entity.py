@@ -4,9 +4,9 @@ from Pyjo.File import curfile, tempdir
 from Pyjo.Test import *
 
 from wireworld import HEAD, Entity
-from wireworld.entity import load_module
 from wireworld.golly import find_bgolly, read_pattern
 from wireworld.library import Xor
+from wireworld.project import load_module
 
 EXAMPLE = curfile().dirname().sibling("example", "xor", "gate.py")
 

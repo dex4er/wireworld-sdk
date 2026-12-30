@@ -97,7 +97,10 @@ class Layout:
         )
         if clashes:
             raise CollisionError(f"cells already taken or reserved: {sorted(clashes)}")
-        self.cells.update(cells)
+        # At a shared port the electron stays, whichever of the two brought it.
+        for point, state in cells.items():
+            if state != CONDUCTOR or point not in self.cells:
+                self.cells[point] = state
         self.reserved |= reserved
         self._ports |= ports
 

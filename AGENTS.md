@@ -11,11 +11,14 @@ How the project works and why. Usage is in [README.md](README.md).
 - `circuit.py`: `Circuit`, which joins placed elements with wires and compiles them to an element.
 - `library/`: the elements that come with the framework, a `.py` and a `.yaml` each, exported by
   its `__init__.py`.
+- `simulation.py`: `Simulation`, the model of a circuit in motion, without cells.
+- `render.py`: files of elements and circuits, `image.py`: PNG.
+- `project.py`: loads the files of a project: definitions with their classes, scripts with circuits.
 - `golly.py`: RLE and the calls of `bgolly`.
 - `verify.py`: the test bench: `verify` against `logic()`, `probe` to measure an unknown element.
 - `cli.py`: `wireworld check | export | import`.
 
-Commands: `uv run pyjo-prove -r -j 4 t`, `uv run wireworld check src/wireworld/library/*.yaml`.
+Commands: `uv run pyjo-prove -r -j 4 t`, `uv run wireworld check Xor`.
 Subtests that need `bgolly` are skipped without it, so look for skips before you call a change verified.
 
 Tests are TAP scripts in `t`, written with `Pyjo.Test` of
@@ -63,6 +66,25 @@ diagram as a literal block, so definitions made by `import` stay readable.
 - The delay of a circuit is calculated from its parts. `verify` compares it with the simulation, so
   a mistake in the calculation does not pass.
 
+## Simulation
+
+- `Simulation` keeps a queue of arrivals of signals and calls `logic()` when some come to an element.
+  So its cost depends on the number of signals, not on cells or generations. `Circuit.logic()` is
+  simpler still: one slot, without time.
+- An element answers only to signals. Without one it does nothing, as a passive pattern of WireWorld
+  cannot make an electron. An element without inputs fires each period, as a clock. One with both
+  inputs and electrons of its own, such as a NOT, would need a phase, and is refused.
+- Signals closer than the `period` are refused with a `SimulationError`, as nothing says what the
+  pattern does then. This is stricter than WireWorld, where some of them work.
+- `verify_circuit` compares the cells with the simulation, so it checks both the wiring and the model.
+  `verify` compares an element with its `logic()`.
+- Electrons of wires are a part of the shape of a circuit, so they are in its definition. Signals of
+  inputs are not: they are added when a pattern or a picture is drawn.
+- A circuit placed in another one is frozen, since its shape was taken when it was added. Setting
+  `electrons` drops the compiled shape; anything new that changes a circuit has to call `changed()`.
+- `check` loads a script again for each run, so that no state is left. This is why circuits are in
+  variables of the module, and why its actions belong under `if __name__ == "__main__"`.
+
 ## Ports
 
 - A port is a single cell. The direction of its wire comes from the edge of the diagram, and the
@@ -93,6 +115,10 @@ wires are echoes from the element and fail the check.
   around the conductors again.
 
 ## Direction
+
+The first phase is a library of simple logic elements (gates) and passive ones (wires, delays). The
+final goal is a computer: CPU, memory, I/O and a display. There is no hurry, the way matters more
+than the goal.
 
 Not written yet, but the code should not get in the way of it:
 

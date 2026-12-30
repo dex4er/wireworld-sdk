@@ -1,0 +1,135 @@
+import re
+
+from Pyjo.File import curfile, tempdir
+from Pyjo.Test import *
+
+from wireworld import (
+    HEAD,
+    TAIL,
+    Circuit,
+    CircuitError,
+    Element,
+    SimulationError,
+    load_element,
+)
+from wireworld.element import parse_variant
+from wireworld.project import load_circuits
+from wireworld.render import render_entity
+from wireworld.verify import check_entity
+
+EXAMPLE = curfile().dirname().sibling("example", "xor", "circuit.py")
+
+
+def xor_wires(**inputs):
+    circuit = load_circuits(EXAMPLE)[0]
+    circuit.input.update({"A": False, "B": False} | inputs)
+    return circuit
+
+
+class Clock:
+    """An element without inputs, which has a signal every 8 generations."""
+
+    Y: bool
+
+    def __init__(self):
+        diagram = ".@##..\n*...#Y\n.###.."
+        shape = {"diagram": diagram, "ports": {"out": ["Y"]}, "delay": 4, "period": 8}
+        self.element = Element("Clock", [parse_variant(shape)])
+
+    def logic(self):
+        self.Y = True
+
+
+with subtest("State after some generations"):
+    simulation = xor_wires(A=True).simulate()
+    is_deeply_ok(simulation.run(29), {"Y": False}, "generation 29")
+    is_deeply_ok(simulation.run(1), {"Y": True}, "generation 30")
+    is_deeply_ok(simulation.run(1), {"Y": False}, "generation 31")
+    is_deeply_ok(simulation.history, {"Y": [30]}, "history")
+    is_deeply_ok(xor_wires(A=True, B=True).simulate().run(30), {"Y": False}, "both inputs")
+
+with subtest("Until an output changes"):
+    simulation = xor_wires(A=True).simulate()
+    simulation.send("B", at=20)
+    simulation.send("A", "B", at=40)
+    is_ok(simulation.run_until(Y=True), 30, "first signal")
+    is_ok(simulation.time, 30, "it stops there")
+    is_ok(simulation.run_until(5), None, "limit")
+    is_ok(simulation.time, 35, "time after the limit")
+    is_ok(simulation.run_until(), 50, "next signal")
+    is_ok(simulation.run_until(), None, "nothing more")
+    throws_ok(lambda: simulation.run_until(Z=True), re.compile("no such output: Z"), "output")
+    throws_ok(lambda: simulation.send("Z"), re.compile("no such input: Z"), "input")
+    throws_ok(lambda: simulation.send("A", at=0), re.compile("generation 0 is over"), "past")
+
+with subtest("Electrons on wires"):
+
+    def started():
+        circuit = xor_wires()
+        a, b, y = circuit.connections
+        a.put(4)
+        b.put(4, 9)
+        y.put(12)
+        return circuit
+
+    # B alone comes after 5 generations, A and B together after 10.
+    circuit = started()
+    simulation = circuit.simulate()
+    simulation.run(100)
+    is_deeply_ok(simulation.history, {"Y": [0, 14 - 9 + 4 + 12]}, "history of the model")
+    is_ok(circuit.simulate().run_until(), 0, "the first one is on the output at the start")
+    states = list(circuit.element.variants[0].cells.values())
+    is_deeply_ok((states.count(HEAD), states.count(TAIL)), (4, 4), "whole electrons in the shape")
+    check_entity(started)
+    pass_ok("WireWorld does the same")
+    with tempdir() as directory:
+        file = render_entity(circuit, directory.child("started.yaml"))
+        ok(load_element(file).variants[0] == circuit.element.variants[0], "definition")
+
+    circuit.connections[2].electrons = ()
+    ok(circuit.simulate().run_until() > 0, "taken away from a compiled circuit")
+    throws_ok(lambda: xor_wires().connections[0].put(4, 6), re.compile("3 apart"), "too close")
+    throws_ok(lambda: xor_wires().connections[0].put(0), CircuitError, "on the source")
+    long = xor_wires()
+    long.connections[0].put(15)
+    throws_ok(lambda: long.element, re.compile("A >> Xor.A: no step 15"), "behind the end")
+
+with subtest("Signals that an element cannot take"):
+    simulation = xor_wires(A=True).simulate()
+    simulation.send("B", at=2)
+    throws_ok(lambda: simulation.run(20), SimulationError, "class")
+    simulation = xor_wires(A=True).simulate()
+    simulation.send("B", at=2)
+    throws_ok(lambda: simulation.run(20), re.compile("Xor .* 14 and 16.* at least 5"), "message")
+
+with subtest("Nested circuit"):
+
+    def nested():
+        circuit = Circuit("Nested")
+        first = xor_wires()
+        first.connections[1].put(3)
+        inner = circuit.add(first, at=(10, 0), orientation="m180")
+        for name in "AB":
+            circuit.add_input(name, at=(0, inner.ports[name].at[1])) >> inner.ports[name]
+        inner.Y >> circuit.add_output("Y", at=(50, inner.Y.at[1]))
+        return circuit
+
+    is_ok(nested().simulate().run_until(), 14 - 3 + 4 + 12 + 10, "electron of the inner one")
+    check_entity(nested)
+    pass_ok("WireWorld does the same")
+
+with subtest("Clock"):
+
+    def clocked():
+        circuit = Circuit("Clocked")
+        clock = circuit.add(Clock, at=(0, 0))
+        clock.Y >> circuit.add_output("Y", at=(12, 1))
+        return circuit
+
+    simulation = clocked().simulate()
+    simulation.run(40)
+    is_deeply_ok(simulation.history, {"Y": [11, 19, 27, 35]}, "endless signals")
+    check_entity(clocked)
+    pass_ok("WireWorld does the same")
+
+done_testing()

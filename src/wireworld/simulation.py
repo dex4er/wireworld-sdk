@@ -1,0 +1,172 @@
+"""Simulation of a circuit as a model: signals that move between calls of logic().
+
+It knows only when signals arrive, not the cells of WireWorld, so its time depends on the
+number of signals and not on the size of the circuit or on the generations between them.
+"""
+
+from __future__ import annotations
+
+import copy
+from heapq import heappop, heappush
+from itertools import count
+from typing import TYPE_CHECKING
+
+from .grid import CONDUCTOR
+from .wire import WIRE_PERIOD
+
+if TYPE_CHECKING:
+    from .circuit import Circuit, Connection, Endpoint, Part
+    from .entity import Entity
+
+
+class SimulationError(ValueError):
+    pass
+
+
+class Simulation:
+    """It starts with the inputs of the circuit that are set and the electrons on its wires."""
+
+    def __init__(self, circuit: Circuit) -> None:
+        assert circuit.element  # compiled, so the delays of the wires are known
+        self.time = 0
+        self._inputs = {name: pin for name, pin in circuit.pins.items() if pin.source}
+        self._outputs = {pin: name for name, pin in circuit.pins.items() if not pin.source}
+        self._links: dict[Endpoint, Connection] = {}
+        # A nested circuit is not simulated apart: its ports lead to its pins and back.
+        self._through: dict[Endpoint, Endpoint] = {}
+        self._owners: dict[Endpoint, tuple[Part, str]] = {}
+        self._entities: dict[Part, Entity] = {}
+        self._last: dict[Part | Endpoint, int] = {}
+        self._order = count()
+        self._queue: list[tuple[int, int, Endpoint | Part]] = []
+        # The outputs that got a signal, by generation, and how many run_until() has seen.
+        self._changes: list[tuple[int, set[str]]] = []
+        self._seen = 0
+        self._connect(circuit)
+        for link in list(self._links.values()):
+            for step in link.electrons:
+                self._deliver(link.sink, link.delay - step)
+        self.send(*(name for name, on in circuit.input.items() if on))
+
+    def _connect(self, circuit: Circuit) -> None:
+        self._links |= {link.source: link for link in circuit.connections}
+        for part in circuit.parts:
+            if hasattr(part.entity, "parts"):
+                for name, pin in part.entity.pins.items():
+                    outer = part.ports[name]
+                    self._through |= {outer: pin} if pin.source else {pin: outer}
+                self._connect(part.entity)
+                continue
+            # A copy, as an element may keep a state in the object.
+            self._entities[part] = copy.deepcopy(part.entity)
+            self._owners |= {part.ports[name]: (part, name) for name in part.variant.inputs}
+            if not part.variant.inputs:
+                heappush(self._queue, (0, next(self._order), part))
+            elif set(part.variant.cells.values()) != {CONDUCTOR}:
+                raise SimulationError(
+                    f"{part.name} has inputs and electrons of its own, the model cannot time it"
+                )
+
+    def _emit(self, source: Endpoint, time: int) -> None:
+        if source in self._links:
+            self._deliver(self._links[source].sink, time + self._links[source].delay)
+
+    def _deliver(self, sink: Endpoint, time: int) -> None:
+        if sink in self._through:
+            self._emit(self._through[sink], time)
+        else:
+            heappush(self._queue, (time, next(self._order), sink))
+
+    def _meet(self, what: Part | Endpoint, time: int, period: int) -> None:
+        if what in self._last and time - self._last[what] < period:
+            raise SimulationError(
+                f"{what.name} gets signals in the generations {self._last[what]} and {time}, "
+                f"they have to be at least {period} apart"
+            )
+        self._last[what] = time
+
+    def _process(self) -> None:
+        """All that happens in the generation of the next event."""
+        time = self._queue[0][0]
+        changed: set[str] = set()
+        arrived: dict[Part, set[str]] = {}
+        while self._queue and self._queue[0][0] == time:
+            _, _, target = heappop(self._queue)
+            if target in self._outputs:
+                self._meet(target, time, WIRE_PERIOD)
+                changed.add(self._outputs[target])
+            elif target in self._owners:
+                part, name = self._owners[target]
+                arrived.setdefault(part, set()).add(name)
+            else:  # an element without inputs, such as a clock
+                arrived[target] = set()
+                heappush(self._queue, (time + target.variant.period, next(self._order), target))
+        for part, names in arrived.items():
+            self._meet(part, time, part.variant.period)
+            entity = self._entities[part]
+            entity.input.update({name: name in names for name in entity.input})
+            entity.logic()
+            for name, delay in part.variant.delay.items():
+                if entity.output[name]:
+                    self._emit(part.ports[name], time + delay)
+        if changed:
+            self._changes.append((time, changed))
+
+    def _process_until(self, time: int) -> None:
+        while self._queue and self._queue[0][0] <= time:
+            self._process()
+
+    def send(self, *names: str, at: int | None = None) -> None:
+        """Put signals on inputs, now or in a later generation."""
+        at = self.time if at is None else at
+        if at < self.time:
+            raise SimulationError(f"generation {at} is over, it is {self.time} now")
+        for name in names:
+            if name not in self._inputs:
+                raise SimulationError(f"no such input: {name}")
+            self._emit(self._inputs[name], at)
+
+    @property
+    def output(self) -> dict[str, bool]:
+        """The outputs that have an electron on them in this very generation."""
+        self._process_until(self.time)
+        now = {name for time, names in self._changes if time == self.time for name in names}
+        return {name: name in now for name in self._outputs.values()}
+
+    @property
+    def history(self) -> dict[str, list[int]]:
+        """The generations in which each output got an electron, until now."""
+        self._process_until(self.time)
+        return {
+            name: [t for t, names in self._changes if name in names and t <= self.time]
+            for name in self._outputs.values()
+        }
+
+    def run(self, generations: int) -> dict[str, bool]:
+        """Go forward by a number of generations and return the outputs of the last one."""
+        self.time += generations
+        output = self.output
+        self._seen = len(self._changes)
+        return output
+
+    def run_until(self, limit: int = 10_000, /, **wanted: bool) -> int | None:
+        """Go forward until outputs get electrons, and return the generation, or None.
+
+        Without arguments any output will do. With them, as Sum=True, Carry=False, it stops
+        in the first generation with a signal in which all these outputs are as wanted.
+        """
+        unknown = wanted.keys() - self._outputs.values()
+        if unknown:
+            raise SimulationError(f"no such output: {', '.join(sorted(unknown))}")
+        end = self.time + limit
+        while True:
+            while self._seen < len(self._changes):
+                time, names = self._changes[self._seen]
+                self._seen += 1
+                if all((name in names) == bool(value) for name, value in wanted.items()):
+                    self.time = time
+                    return time
+            if not self._queue or self._queue[0][0] > end:
+                self.time = end
+                return None
+            self._process()

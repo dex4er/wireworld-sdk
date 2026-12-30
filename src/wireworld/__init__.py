@@ -1,7 +1,9 @@
-from .circuit import Circuit, CircuitError, TimingError
+from .circuit import Circuit, CircuitError, Connection, TimingError
 from .element import Element, ElementError, Port, Variant, load_element
-from .entity import Entity, render_entity
+from .entity import Entity
 from .grid import CONDUCTOR, EMPTY, HEAD, TAIL, CollisionError, Grid, Layout
+from .render import render_entity
+from .simulation import Simulation, SimulationError
 from .wire import RouteError, Wire
 
 __all__ = [
@@ -12,6 +14,7 @@ __all__ = [
     "Circuit",
     "CircuitError",
     "CollisionError",
+    "Connection",
     "Element",
     "ElementError",
     "Entity",
@@ -19,6 +22,8 @@ __all__ = [
     "Layout",
     "Port",
     "RouteError",
+    "Simulation",
+    "SimulationError",
     "TimingError",
     "Variant",
     "Wire",

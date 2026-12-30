@@ -1,0 +1,75 @@
+"""Files made of elements and circuits: patterns for Golly, pictures and definitions."""
+
+from __future__ import annotations
+
+from collections.abc import Iterable
+
+from Pyjo.File import File, path
+
+from .circuit import Circuit
+from .element import Element, Variant, dump_element
+from .entity import Entity
+from .golly import write_pattern
+from .grid import CONDUCTOR, HEAD, TAIL, Grid
+from .image import to_png
+
+FORMATS = ("rle", "mc", "yaml", "png")
+
+
+def draw(shape: Variant, signals: Iterable[str] = (), leads: int = 0) -> Grid:
+    """The cells of a shape with leads cells of wire on each port, and signals on inputs.
+
+    The heads start on the ports, so an output fires in the generation of its delay.
+    """
+    grid = Grid(shape.cells)
+    for port in shape.ports.values():
+        for i in range(1, leads + 1):
+            grid[port.at[0] + i * port.facing[0], port.at[1] + i * port.facing[1]] = CONDUCTOR
+    for name in signals:
+        port = shape.inputs[name]
+        grid[port.at] = HEAD
+        # Nothing is behind the head without a lead, so it needs no tail to go forward.
+        if leads:
+            grid[port.at[0] + port.facing[0], port.at[1] + port.facing[1]] = TAIL
+    return grid
+
+
+def write_shape(
+    target: str | File,
+    name: str,
+    shape: Variant,
+    signals: Iterable[str] = (),
+    leads: int = 0,
+    generations: int = 0,
+) -> File:
+    target = path(target)
+    if target.extname == "yaml":
+        if generations:
+            raise ValueError("a definition has the state of the start only, without generations")
+        return target.spew(dump_element(Element(name, [shape])), "UTF-8")
+    grid = draw(shape, signals, leads).run(generations)
+    if target.extname == "png":
+        return target.spew(to_png(grid))
+    # The coordinates that import takes: RLE keeps nothing of the empty margin.
+    x0, y0, _, _ = grid.bounds()
+    ports = (f"{p.name}={p.at[0] - x0},{p.at[1] - y0}" for p in shape.ports.values())
+    write_pattern(target, grid, [name, f"ports: {' '.join(ports)}"])
+    return target
+
+
+def render_entity(
+    entity: Entity | Circuit,
+    target: str | File | None = None,
+    variant: int = 0,
+    leads: int = 4,
+    generations: int = 0,
+) -> File:
+    """Write an element or a circuit with its inputs that are set, after some generations.
+
+    The suffix of the target is one of FORMATS. A .yaml file is a definition: it has the
+    electrons on the wires, but neither leads nor the signals of the inputs.
+    """
+    name = entity.element.name
+    signals = [port for port, on in entity.input.items() if on]
+    shape = entity.element.variants[variant]
+    return write_shape(target or f"{name}.mc", name, shape, signals, leads, generations)

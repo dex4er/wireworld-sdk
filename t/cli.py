@@ -4,11 +4,14 @@ import io
 from Pyjo.File import curfile, tempdir
 from Pyjo.Test import *
 
-from wireworld import Entity, load_element
+from wireworld import HEAD, Entity, load_element
 from wireworld.cli import main
+from wireworld.golly import read_pattern
 from wireworld.library import Xor
+from wireworld.project import load_circuits
 
 XOR = curfile().dirname().sibling("src", "wireworld", "library", "xor.yaml")
+CIRCUIT = curfile().dirname().sibling("example", "xor", "circuit.py")
 xor = Entity(Xor).element.variants[0]
 
 
@@ -23,6 +26,10 @@ with subtest("check"):
     code, output = run("check", XOR)
     is_ok(code, 0, "exit code")
     like_ok(output, r"ok    Xor variant 0 \(python\)", "result")
+    is_ok(run("check", "Xor")[1], output, "by the name in the library")
+    code, output = run("check", CIRCUIT)
+    is_ok(code, 0, "exit code of a circuit")
+    like_ok(output, r"ok    XorWires \(python\)", "result of a circuit")
 
 with subtest("export and import"), tempdir() as directory:
     code, _ = run("export", XOR, "-o", directory, "--orientations")
@@ -39,6 +46,18 @@ with subtest("export and import"), tempdir() as directory:
     ok((imported.cells, imported.ports) == (xor.cells, xor.ports), "same shape")
     is_ok((imported.delay, imported.period), (xor.delay, xor.period), "same timing")
     is_ok(run(*command)[0], 1, "a definition is never overwritten")
+
+with subtest("export of a circuit"), tempdir() as directory:
+    for format in ("rle", "png", "yaml"):
+        is_ok(run("export", CIRCUIT, "-o", directory, "--format", format)[0], 0, format)
+    is_ok(run("export", CIRCUIT, "-o", directory, "-g", "30")[0], 0, "30 generations")
+    grid = read_pattern(directory.child("XorWires.rle"))
+    is_deeply_ok([p for p, s in grid.items() if s == HEAD], [(34, 7)], "the head is on Y")
+    is_deeply_ok(directory.child("XorWires.png").slurp()[:8], b"\x89PNG\r\n\x1a\n", "picture")
+    definition = load_element(directory.child("XorWires.yaml")).variants[0]
+    ok(definition == load_circuits(CIRCUIT)[0].element.variants[0], "the definition is the same")
+    code, output = run("export", CIRCUIT, "-o", directory, "--format", "yaml", "-g", "1")
+    is_ok(code, 1, "no definition after generations")
 
 with subtest("usage"):
     code, output = run("--help")

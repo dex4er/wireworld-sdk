@@ -55,9 +55,48 @@ uv run circuit.py
   one is early and by how much: move its pin away. A wire takes as many generations as the longer of
   its two distances, horizontal and vertical.
 - A circuit can be added to another circuit, as an element.
-- `circuit.logic()` runs the logic alone, from `circuit.input` to `circuit.output`.
+- `circuit.logic()` runs the logic alone, without time, from `circuit.input` to `circuit.output`.
 
 Not supported yet: wires that cross, one output to several inputs, and feedback loops.
+
+### The state at the start
+
+Inputs that are set have an electron in the generation 0. Wires can have electrons too, each one so
+many steps after its source:
+
+```python
+circuit.input["A"] = True
+wire = xor.Y >> y
+wire.put(3, 9)
+```
+
+### Simulation
+
+`simulate()` runs the model in Python, without the cells of WireWorld:
+
+```python
+simulation = circuit.simulate()
+simulation.run(30)                # {"Y": True}, the outputs after 30 generations
+simulation.history                # {"Y": [30]}, when each output got an electron
+
+simulation = circuit.simulate()
+simulation.send("B", at=20)       # a signal in a later generation
+simulation.run_until(Y=True)      # 30, stops when Y gets an electron
+simulation.run_until()            # 50, stops at a signal on any output
+simulation.run_until(1000)        # None, nothing in the next 1000 generations
+```
+
+It raises a `SimulationError` when signals come to an element closer than its `period`.
+
+### Files
+
+`render_entity` writes the format of the suffix: `.mc` and `.rle` for Golly, `.png` for a picture and
+`.yaml` for a definition, which makes an element of a circuit.
+
+```python
+render_entity(circuit, "xor.mc")
+render_entity(circuit, "xor.png", generations=12)
+```
 
 ## An element
 
@@ -113,13 +152,19 @@ Characters of the diagram:
 
 ## Commands
 
-```bash
-# Run elements against their logic, in the built-in simulator and in bgolly
-uv run wireworld check src/wireworld/library/xor.yaml
+A file is a definition of an element (`.yaml`), the name of an element of the library, such as `Xor`,
+or a script with circuits in its variables (`.py`).
 
-# Write patterns for Golly into build/golly
-uv run wireworld export src/wireworld/library/xor.yaml
-uv run wireworld export src/wireworld/library/xor.yaml --format mc --orientations
+```bash
+# Run elements against their logic, and circuits against their simulation,
+# in the built-in simulator of WireWorld and in bgolly
+uv run wireworld check Xor
+uv run wireworld check circuit.py
+
+# Write files into build: rle, mc, yaml or png
+uv run wireworld export Xor --orientations
+uv run wireworld export circuit.py --format mc
+uv run wireworld export circuit.py --format png --generations 12
 ```
 
 To make a definition of a pattern from Golly, print it first and find the ports. The one below

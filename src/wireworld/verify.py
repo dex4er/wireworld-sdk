@@ -5,15 +5,12 @@ from __future__ import annotations
 from collections.abc import Callable
 from dataclasses import dataclass, field, replace
 from itertools import product
-from typing import TYPE_CHECKING
 
+from .circuit import Circuit
 from .element import Variant
 from .entity import Entity
 from .golly import bgolly_engine
 from .grid import CONDUCTOR, HEAD, TAIL, Grid, Point
-
-if TYPE_CHECKING:
-    from .circuit import Circuit
 
 type Engine = Callable[[Grid, int], Grid]
 type Inputs = dict[str, bool]
@@ -45,7 +42,14 @@ class Bench:
     echoes: dict[str, int] = field(default_factory=dict)
 
 
-def bench(variant: Variant, slots: list[Inputs], period: int, time: int, engine: Engine) -> Bench:
+def bench(
+    variant: Variant,
+    slots: list[Inputs],
+    period: int,
+    time: int,
+    engine: Engine,
+    start: int = 0,
+) -> Bench:
     """Run the signals of slots, one slot each period, and read the outputs up to time.
 
     Everything is in the picture from the start: the electrons of the later slots wait on
@@ -68,8 +72,8 @@ def bench(variant: Variant, slots: list[Inputs], period: int, time: int, engine:
         for name, value in slot.items():
             if value:
                 wire = lead(name)
-                grid[wire[number * period]] = HEAD
-                grid[wire[number * period + 1]] = TAIL
+                grid[wire[start + number * period]] = HEAD
+                grid[wire[start + number * period + 1]] = TAIL
     grid = engine(grid, time)
     # A head i cells away from the port was on it i generations ago.
     fired = {
@@ -100,24 +104,65 @@ def stimulus(variant: Variant) -> list[Inputs]:
     return slots
 
 
-def verify(variant: Variant, logic: Logic, period: int, engine: Engine = Grid.run) -> None:
-    """Raise VerifyError unless the outputs fire exactly when logic() and delay say."""
-    slots = stimulus(variant)
+def compare(
+    variant: Variant,
+    slots: list[Inputs],
+    period: int,
+    start: int,
+    expect: Callable[[int], dict[str, list[int]]],
+    engine: Engine,
+) -> None:
+    """Raise VerifyError unless the outputs fire in the generations that expect(time) gives.
+
+    The slots begin in the generation start and time is the one when the run is over.
+    """
     latest = max(variant.delay.values(), default=0)
-    time = (len(slots) - 1) * period + latest + (SETTLE if variant.inputs else 0)
-    values = [logic(slot) for slot in slots]
-    result = bench(variant, slots, period, time, engine)
-    for name, delay in variant.delay.items():
-        expected = [n * period + delay for n, out in enumerate(values) if out[name]]
-        if result.fired[name] != expected:
-            wrong = min(set(expected) ^ set(result.fired[name]))
-            kind = "missing" if wrong in expected else "unexpected"
+    time = start + (len(slots) - 1) * period + latest + (SETTLE if variant.inputs else 0)
+    expected = expect(time)
+    result = bench(variant, slots, period, time, engine, start)
+    for name in variant.outputs:
+        if result.fired[name] != expected[name]:
+            wrong = min(set(expected[name]) ^ set(result.fired[name]))
+            kind = "missing" if wrong in expected[name] else "unexpected"
             raise VerifyError(
-                f"output {name}, period {period}: {kind} signal in generation {wrong} "
-                f"(slot {(wrong - delay) // period})"
+                f"output {name}, period {period}: {kind} signal in generation {wrong}"
             )
     if result.echoes:
         raise VerifyError(f"period {period}: electrons sent back to inputs {result.echoes}")
+
+
+def verify(variant: Variant, logic: Logic, period: int, engine: Engine = Grid.run) -> None:
+    """Raise VerifyError unless the outputs fire exactly when logic() and delay say."""
+    slots = stimulus(variant)
+    values = [logic(slot) for slot in slots]
+
+    def expect(time: int) -> dict[str, list[int]]:
+        return {
+            name: [n * period + delay for n, out in enumerate(values) if out[name]]
+            for name, delay in variant.delay.items()
+        }
+
+    compare(variant, slots, period, 0, expect, engine)
+
+
+def verify_circuit(circuit: Circuit, period: int, engine: Engine = Grid.run) -> None:
+    """Raise VerifyError unless the outputs fire exactly when the simulation of the model says."""
+    variant = circuit.element.variants[0]
+    slots = stimulus(variant)
+    circuit.input.update(dict.fromkeys(circuit.input, False))
+    simulation = circuit.simulate()
+    # Let the electrons that the circuit starts with go first.
+    start = 0
+    if HEAD in variant.cells.values():
+        start = max(variant.delay.values(), default=0) + period
+    for number, slot in enumerate(slots):
+        simulation.send(*(name for name, on in slot.items() if on), at=start + number * period)
+
+    def expect(time: int) -> dict[str, list[int]]:
+        simulation.run(time)
+        return simulation.history
+
+    compare(variant, slots, period, start, expect, engine)
 
 
 def check_entity(
@@ -127,18 +172,22 @@ def check_entity(
 
     It is made anew for each period, so that no state is left from the one before.
     """
-    period = make().element.variants[variant].period
-    if period is None:
+    shape = make().element.variants[variant]
+    if shape.period is None:
         raise VerifyError("no period in the definition")
-    for longer in range(SPARE_PERIODS):
+    # An element without inputs keeps its own period.
+    for longer in range(SPARE_PERIODS if shape.inputs else 1):
         entity = make()
+        if isinstance(entity, Circuit):
+            verify_circuit(entity, shape.period + longer, engine)
+            continue
 
-        def logic(inputs: Inputs, entity: Entity | Circuit = entity) -> Outputs:
+        def logic(inputs: Inputs, entity: Entity = entity) -> Outputs:
             entity.input.update(inputs)
             entity.logic()
             return dict(entity.output)
 
-        verify(entity.element.variants[variant], logic, period + longer, engine)
+        verify(entity.element.variants[variant], logic, shape.period + longer, engine)
 
 
 @dataclass

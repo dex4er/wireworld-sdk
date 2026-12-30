@@ -12,14 +12,17 @@ from wireworld import (
     TimingError,
     render_entity,
 )
-from wireworld.entity import load_module
 from wireworld.golly import bgolly_engine, find_bgolly, read_pattern
 from wireworld.grid import Grid
 from wireworld.library import Xor
+from wireworld.project import load_circuits
 from wireworld.verify import VerifyError, check_entity, probe
 
 EXAMPLE = curfile().dirname().sibling("example", "xor", "circuit.py")
-xor_wires = load_module(EXAMPLE).xor_wires
+
+
+def xor_wires():
+    return load_circuits(EXAMPLE)[0]
 
 
 def error(make, engine=Grid.run):
@@ -61,7 +64,7 @@ with subtest("Xor with wires in bgolly"):
 
 with subtest("Rendered pattern"), tempdir() as directory:
     circuit = xor_wires()
-    circuit.input["B"] = True
+    circuit.input.update(A=False, B=True)
     grid = read_pattern(render_entity(circuit, directory.child("xor.rle")))
     heads = [p for p, state in grid.run(30).items() if state == HEAD]
     # Wires of 4 cells are added on each side of the circuit.
@@ -85,6 +88,10 @@ with subtest("A circuit is an element of another one"):
         return circuit
 
     is_ok(error(nested), None, "works")
+    inner = xor_wires()
+    Circuit("Outer").add(inner, at=(0, 0))
+    throws_ok(lambda: Circuit("Outer").add(inner, at=(0, 0)), CircuitError, "placed twice")
+    throws_ok(lambda: inner.add_input("C", at=(0, 7)), CircuitError, "changed after that")
 
 with subtest("Timing"):
     circuit = Circuit("Skewed")

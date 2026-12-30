@@ -191,11 +191,13 @@ def dump_element(element: Element) -> str:
 def dump_variant(variant: Variant) -> dict[str, Any]:
     facings = {vector: side for side, vector in DIRECTIONS.items()}
 
+    def place(port: Port) -> str | list[int]:
+        # The letter is not in the diagram where an electron is on the port.
+        lettered = len(port.name) == 1 and variant.cells[port.at] == CONDUCTOR
+        return port.name if lettered else list(port.at)
+
     def ports(some: dict[str, Port]) -> dict[str, Any]:
-        return {
-            p.name: {"at": p.name if len(p.name) == 1 else list(p.at), "facing": facings[p.facing]}
-            for p in some.values()
-        }
+        return {p.name: {"at": place(p), "facing": facings[p.facing]} for p in some.values()}
 
     data: dict[str, Any] = {
         "diagram": variant.diagram() + "\n",
