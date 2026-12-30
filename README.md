@@ -105,10 +105,10 @@ render_entity(circuit, "xor.png", generations=12)
 
 The elements that come with the framework are in `wireworld.library`:
 
-| Element | Ports | |
-| --- | --- | --- |
-| `Xor` | `A`, `B` → `Y` | exclusive or |
-| `Delay(n)` | `A` → `Y` | a signal comes out after `n` generations, `circuit.add(Delay(20), at=(5, 0))` |
+| Element    | Ports          |                                                                               |
+| ---------- | -------------- | ----------------------------------------------------------------------------- |
+| `Xor`      | `A`, `B` → `Y` | exclusive or                                                                  |
+| `Delay(n)` | `A` → `Y`      | a signal comes out after `n` generations, `circuit.add(Delay(20), at=(5, 0))` |
 
 An element is a pair of files: `xor.yaml` with its shape and `xor.py` with its logic, in a class
 called as the `name` of the definition.
@@ -141,14 +141,14 @@ class Xor:
 
 Characters of the diagram:
 
-| Character | Cell |
-| --- | --- |
+| Character    | Cell                                 |
+| ------------ | ------------------------------------ |
 | `.` or space | anything, another element may use it |
-| `+` | has to stay empty |
-| `#` | conductor |
-| `@` | electron head |
-| `*` | electron tail |
-| any other | conductor, with a name for a port |
+| `+`          | has to stay empty                    |
+| `#`          | conductor                            |
+| `@`          | electron head                        |
+| `*`          | electron tail                        |
+| any other    | conductor, with a name for a port    |
 
 - `ports`: a list of the letters from the diagram, or a mapping: `A: [2, 0]` for coordinates
   (from the top left corner, starting at 0), `A: {at: [2, 0], facing: N}` for a port in a corner

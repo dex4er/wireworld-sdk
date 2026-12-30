@@ -15,6 +15,9 @@ WIRE_PERIOD = 3
 # The smallest and the largest x and y: x0, y0, x1, y1.
 type Bounds = tuple[int, int, int, int]
 
+# A path from its end back to its start, as nested pairs.
+type Back = tuple[Point, Back | None]
+
 
 class RouteError(ValueError):
     pass
@@ -30,8 +33,7 @@ def touches_itself(path: list[Point]) -> bool:
     if len(index) != len(path):
         return True
     return any(
-        {index[p] for p in around(point) if p in index}
-        != {j for j in (i - 1, i + 1) if 0 <= j < len(path)}
+        {index[p] for p in around(point) if p in index} != {j for j in (i - 1, i + 1) if 0 <= j < len(path)}
         for point, i in index.items()
     )
 
@@ -47,12 +49,12 @@ class Wire:
 
     def __init__(self, path: list[Point], electrons: Iterable[int] = ()) -> None:
         if touches_itself(path):
-            raise RouteError("the wire is broken or touches itself")
+            raise RouteError('the wire is broken or touches itself')
         self.path = path
         self.electrons = tuple(electrons)
         for step in self.electrons:
             if not 1 <= step < len(path):
-                raise ValueError(f"no step {step} on a wire of {len(path) - 1} steps")
+                raise ValueError(f'no step {step} on a wire of {len(path) - 1} steps')
         # The ends belong to the elements that the wire joins, with cells of theirs around.
         ends = around(path[0]) | around(path[-1])
         self._reserved = {p for cell in path for p in around(cell)} - ends - set(path)
@@ -80,9 +82,9 @@ class Wire:
             height=self.size[1],
             cells=states,
             reserved=frozenset(reserved),
-            inputs={"A": Port("A", cells[0], outwards(cells[0], cells[min(1, len(cells) - 1)], "W"))},
-            outputs={"Y": Port("Y", cells[-1], outwards(cells[-1], cells[max(-2, -len(cells))], "E"))},
-            delay={"Y": len(cells) - 1},
+            inputs={'A': Port('A', cells[0], outwards(cells[0], cells[min(1, len(cells) - 1)], 'W'))},
+            outputs={'Y': Port('Y', cells[-1], outwards(cells[-1], cells[max(-2, -len(cells))], 'E'))},
+            delay={'Y': len(cells) - 1},
             period=WIRE_PERIOD,
         )
         return Element(type(self).__name__, [variant])
@@ -100,9 +102,7 @@ def obstacles(layout: Layout, start: Point, end: Point) -> set[Point]:
     return blocked - {start, end}
 
 
-def route(
-    layout: Layout, start: Point, end: Point, limits: Bounds | None = None
-) -> list[Point]:
+def route(layout: Layout, start: Point, end: Point, limits: Bounds | None = None) -> list[Point]:
     """The path of the fastest wire from start to end, with the fewest turns.
 
     A signal moves to any of the 8 neighbours in one generation, so diagonals are as good as
@@ -116,7 +116,7 @@ def route(
     steps = {end: 0}
     front = [end]
     while front and start not in steps:
-        reached = []
+        reached: list[Point] = []
         for x, y in front:
             for dx, dy in NEIGHBOURS:
                 point = (x + dx, y + dy)
@@ -127,11 +127,10 @@ def route(
                     reached.append(point)
         front = reached
     if start not in steps:
-        raise RouteError(f"no way from {start} to {end}")
+        raise RouteError(f'no way from {start} to {end}')
 
     # All the shortest paths step by step: for each cell and the direction the wire came from,
-    # the turns until there and the path back, as nested pairs.
-    type Back = tuple[Point, Back | None]
+    # the turns until there and the path back.
     ways: dict[tuple[Point, Point | None], tuple[int, Back]] = {(start, None): (0, (start, None))}
     for left in range(steps[start] - 1, -1, -1):
         further: dict[tuple[Point, Point | None], tuple[int, Back]] = {}
@@ -145,7 +144,7 @@ def route(
                     further[after, step] = (count, (after, back))
         ways = further
     back: Back | None = min(ways.values(), key=lambda way: way[0])[1]
-    path = []
+    path: list[Point] = []
     while back:
         path.append(back[0])
         back = back[1]
@@ -175,10 +174,7 @@ def loop(steps: int, start: Point, along: Point = (1, 0), up: Point = (0, -1)) -
         shape += [(3, i) for i in range(height, -1, -1)] + [(4, -1)]
     else:
         shape += [(3, i) for i in range(height, 0, -1)]
-    return [
-        (start[0] + a * along[0] + u * up[0], start[1] + a * along[1] + u * up[1])
-        for a, u in shape
-    ]
+    return [(start[0] + a * along[0] + u * up[0], start[1] + a * along[1] + u * up[1]) for a, u in shape]
 
 
 def lengthen(
@@ -205,15 +201,11 @@ def lengthen(
                 if (abs(xb - xa), abs(yb - ya)) not in ((span, 0), (0, span)):
                     continue
                 along = ((xb - xa) // span, (yb - ya) // span)
-                if any(
-                    path[i + j] != (xa + j * along[0], ya + j * along[1]) for j in range(span)
-                ):
+                if any(path[i + j] != (xa + j * along[0], ya + j * along[1]) for j in range(span)):
                     continue
                 for up in ((along[1], -along[0]), (-along[1], along[0])):
                     cells = loop(steps, path[i], along, up)
-                    if any(
-                        p in blocked or not (x0 <= p[0] <= x1 and y0 <= p[1] <= y1) for p in cells
-                    ):
+                    if any(p in blocked or not (x0 <= p[0] <= x1 and y0 <= p[1] <= y1) for p in cells):
                         continue
                     # The loop is right in itself. It may touch only the ends of the straight
                     # part, whose cells between them are not there any more.

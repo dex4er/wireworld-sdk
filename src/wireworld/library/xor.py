@@ -3,5 +3,5 @@ class Xor:
     B: bool
     Y: bool
 
-    def logic(self):
+    def logic(self) -> None:
         self.Y = bool(self.A) != bool(self.B)

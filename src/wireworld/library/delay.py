@@ -13,13 +13,10 @@ class Delay(Wire):
 
     def __init__(self, generations: int) -> None:
         if generations < 1:
-            raise ValueError(f"a delay takes at least 1 generation, not {generations}")
+            raise ValueError(f'a delay takes at least 1 generation, not {generations}')
         # Wires take at most half of the cells, so a smaller square cannot be enough.
-        for width in count(max(2, isqrt(2 * generations) - 2)):
-            path = fold(generations, width)
-            if path:
-                break
-        super().__init__(path)
+        widths = count(max(2, isqrt(2 * generations) - 2))
+        super().__init__(next(filter(None, (fold(generations, width) for width in widths))))
 
 
 def fold(generations: int, width: int) -> list[Point] | None:

@@ -1,4 +1,5 @@
 import re
+from collections.abc import Callable
 from itertools import product
 
 from Pyjo.File import curfile, tempdir
@@ -8,24 +9,25 @@ from wireworld import (
     HEAD,
     Circuit,
     CircuitError,
+    Entity,
     RouteError,
     TimingError,
     render_entity,
 )
 from wireworld.golly import bgolly_engine, find_bgolly, read_pattern
-from wireworld.grid import Grid
+from wireworld.grid import Grid, Point
 from wireworld.library import Delay, Xor
 from wireworld.project import load_circuits
-from wireworld.verify import VerifyError, check_entity, probe
+from wireworld.verify import Engine, VerifyError, check_entity, probe
 
-EXAMPLE = curfile().dirname().sibling("example", "xor", "circuit.py")
+EXAMPLE = curfile().dirname().sibling('example', 'xor', 'circuit.py')
 
 
-def xor_wires():
+def xor_wires() -> Circuit:
     return load_circuits(EXAMPLE)[0]
 
 
-def error(make, engine=Grid.run):
+def error(make: Callable[[], Entity | Circuit], engine: Engine = Grid.run) -> str | None:
     try:
         check_entity(make, engine=engine)
     except VerifyError as e:
@@ -33,201 +35,201 @@ def error(make, engine=Grid.run):
     return None
 
 
-def xor3():
-    circuit = Circuit("Xor3")
-    pins = [circuit.add_input(name, at=(0, y)) for name, y in (("A", 0), ("B", 14), ("C", 24))]
+def xor3() -> Circuit:
+    circuit = Circuit('Xor3')
+    pins = [circuit.add_input(name, at=(0, y)) for name, y in (('A', 0), ('B', 14), ('C', 24))]
     first = circuit.add(Xor, at=(12, 5))
     second = circuit.add(Xor, at=(28, 10))
     pins[0] >> first.A
     pins[1] >> first.B
     first.Y >> second.A
     pins[2] >> second.B
-    second.Y >> circuit.add_output("Y", at=(44, 12))
+    second.Y >> circuit.add_output('Y', at=(44, 12))
     return circuit
 
 
-with subtest("Xor with wires"):
+with subtest('Xor with wires'):
     circuit = xor_wires()
     shape = circuit.element.variants[0]
-    is_deeply_ok((shape.delay, shape.period), ({"Y": 14 + 4 + 12}, 5), "calculated timing")
-    is_deeply_ok(probe(shape).delay, shape.delay, "measured delay")
+    is_deeply_ok((shape.delay, shape.period), ({'Y': 14 + 4 + 12}, 5), 'calculated timing')
+    is_deeply_ok(probe(shape).delay, shape.delay, 'measured delay')
     for a, b in product((False, True), repeat=2):
         circuit.input.update(A=a, B=b)
         circuit.logic()
-        is_ok(circuit.output["Y"], a != b, f"logic of {a:d} and {b:d}")
-    is_ok(error(xor_wires), None, "the simulation does what the logic says")
+        is_ok(circuit.output['Y'], a != b, f'logic of {a:d} and {b:d}')
+    is_ok(error(xor_wires), None, 'the simulation does what the logic says')
 
-with subtest("Xor with wires in bgolly"):
+with subtest('Xor with wires in bgolly'):
     if not find_bgolly():
-        plan(skip_all="bgolly is not installed")
-    is_ok(error(xor_wires, bgolly_engine), None, "works")
+        plan(skip_all='bgolly is not installed')
+    is_ok(error(xor_wires, bgolly_engine), None, 'works')
 
-with subtest("Rendered pattern"), tempdir() as directory:
+with subtest('Rendered pattern'), tempdir() as directory:
     circuit = xor_wires()
     circuit.input.update(A=False, B=True)
-    grid = read_pattern(render_entity(circuit, directory.child("xor.rle")))
+    grid = read_pattern(render_entity(circuit, directory.child('xor.rle')))
     heads = [p for p, state in grid.run(30).items() if state == HEAD]
     # Wires of 4 cells are added on each side of the circuit.
-    is_deeply_ok(heads, [(34, 7)], "the head is on Y after the delay")
+    is_deeply_ok(heads, [(34, 7)], 'the head is on Y after the delay')
 
-with subtest("Two gates"):
-    is_ok(error(xor3), None, "works")
+with subtest('Two gates'):
+    is_ok(error(xor3), None, 'works')
     circuit = xor3()
     circuit.input.update(A=True, B=True, C=True)
     circuit.logic()
-    is_ok(circuit.output["Y"], True, "logic")
+    is_ok(circuit.output['Y'], True, 'logic')
 
-with subtest("A circuit is an element of another one"):
+with subtest('A circuit is an element of another one'):
 
-    def nested():
-        circuit = Circuit("Nested")
-        inner = circuit.add(xor_wires(), at=(10, 0), orientation="m180")
-        for name in "AB":
+    def nested() -> Circuit:
+        circuit = Circuit('Nested')
+        inner = circuit.add(xor_wires(), at=(10, 0), orientation='m180')
+        for name in 'AB':
             circuit.add_input(name, at=(0, inner.ports[name].at[1])) >> inner.ports[name]
-        inner.Y >> circuit.add_output("Y", at=(50, inner.Y.at[1]))
+        inner.Y >> circuit.add_output('Y', at=(50, inner.Y.at[1]))
         return circuit
 
-    is_ok(error(nested), None, "works")
+    is_ok(error(nested), None, 'works')
     inner = xor_wires()
-    Circuit("Outer").add(inner, at=(0, 0))
-    throws_ok(lambda: Circuit("Outer").add(inner, at=(0, 0)), CircuitError, "placed twice")
-    throws_ok(lambda: inner.add_input("C", at=(0, 7)), CircuitError, "changed after that")
+    Circuit('Outer').add(inner, at=(0, 0))
+    throws_ok(lambda: Circuit('Outer').add(inner, at=(0, 0)), CircuitError, 'placed twice')
+    throws_ok(lambda: inner.add_input('C', at=(0, 7)), CircuitError, 'changed after that')
 
-with subtest("Wires are made longer until the signals meet"):
+with subtest('Wires are made longer until the signals meet'):
 
-    def skewed(y=14):
-        circuit = Circuit("Skewed")
+    def skewed(y: int = 14) -> Circuit:
+        circuit = Circuit('Skewed')
         xor = circuit.add(Xor, at=(12, 5))
-        circuit.add_input("A", at=(0, 0)) >> xor.A
-        circuit.add_input("B", at=(14, y), facing="S") >> xor.B
-        xor.Y >> circuit.add_output("Y", at=(30, 7))
+        circuit.add_input('A', at=(0, 0)) >> xor.A
+        circuit.add_input('B', at=(14, y), facing='S') >> xor.B
+        xor.Y >> circuit.add_output('Y', at=(30, 7))
         return circuit
 
     circuit = skewed()
-    is_deeply_ok(circuit.element.variants[0].delay, {"Y": 30}, "delay of the longest way")
-    is_deeply_ok([link.delay for link in circuit.connections], [14, 14, 12], "delays of wires")
-    is_ok(error(skewed), None, "works")
-    throws_ok(lambda: skewed(11).element, TimingError, "class of the error without room")
-    throws_ok(lambda: skewed(11).element, re.compile("Xor: B comes 12 too early"), "message")
+    is_deeply_ok(circuit.element.variants[0].delay, {'Y': 30}, 'delay of the longest way')
+    is_deeply_ok([link.delay for link in circuit.connections], [14, 14, 12], 'delays of wires')
+    is_ok(error(skewed), None, 'works')
+    throws_ok(lambda: skewed(11).element, TimingError, 'class of the error without room')
+    throws_ok(lambda: skewed(11).element, re.compile('Xor: B comes 12 too early'), 'message')
 
-with subtest("Pins without a place"):
+with subtest('Pins without a place'):
 
-    def loose(**options):
-        circuit = Circuit("Loose")
-        xor = circuit.add(Xor, at=(0, 0), **options)
-        a, b = circuit.add_input("A"), circuit.add_input("B")
+    def loose(orientation: str = 'r0') -> Circuit:
+        circuit = Circuit('Loose')
+        xor = circuit.add(Xor, at=(0, 0), orientation=orientation)
+        a, b = circuit.add_input('A'), circuit.add_input('B')
         a >> xor.A
         b >> xor.B
-        xor.Y >> circuit.add_output("Y")
+        xor.Y >> circuit.add_output('Y')
         return circuit
 
     circuit = loose()
-    is_ok(circuit.pins["A"].at, None, "no place before the circuit is compiled")
-    is_ok(error(loose), None, "works")
+    throws_ok(lambda: circuit.pins['A'].at, re.compile('A has no place until'), 'before it is compiled')
+    is_ok(error(loose), None, 'works')
     shape = circuit.element.variants[0]
-    is_deeply_ok({p.at[0] for p in shape.inputs.values()}, {0}, "inputs on the left edge")
-    is_ok(shape.outputs["Y"].at[0], shape.width - 1, "output on the right edge")
+    is_deeply_ok({p.at[0] for p in shape.inputs.values()}, {0}, 'inputs on the left edge')
+    is_ok(shape.outputs['Y'].at[0], shape.width - 1, 'output on the right edge')
     places = {name: pin.at for name, pin in circuit.pins.items()}
-    ok(places["A"][1] < places["B"][1], "in the order of the ports")
-    flipped = loose(orientation="m180")
-    ok(flipped.element and flipped.pins["A"].at[1] > flipped.pins["B"].at[1], "also when flipped")
+    ok(places['A'][1] < places['B'][1], 'in the order of the ports')
+    flipped = loose(orientation='m180')
+    ok(flipped.element and flipped.pins['A'].at[1] > flipped.pins['B'].at[1], 'also when flipped')
 
-    def three():
-        circuit = Circuit("Three")
+    def three() -> Circuit:
+        circuit = Circuit('Three')
         first, second = circuit.add(Xor, at=(0, 0)), circuit.add(Xor, at=(20, 3))
         # Declared in an order that would make the wires cross.
-        for name, port in (("C", second.B), ("B", first.B), ("A", first.A)):
+        for name, port in (('C', second.B), ('B', first.B), ('A', first.A)):
             circuit.add_input(name) >> port
         first.Y >> second.A
-        second.Y >> circuit.add_output("Y")
+        second.Y >> circuit.add_output('Y')
         return circuit
 
-    is_ok(error(three), None, "a pin goes around those of nearer elements")
+    is_ok(error(three), None, 'a pin goes around those of nearer elements')
 
-    def mixed():
-        circuit = Circuit("Mixed")
+    def mixed() -> Circuit:
+        circuit = Circuit('Mixed')
         xor = circuit.add(Xor, at=(0, 0))
-        circuit.add_input("A", at=(-20, 0)) >> xor.A
-        circuit.add_input("B", facing="S") >> xor.B
-        xor.Y >> circuit.add_output("Y")
+        circuit.add_input('A', at=(-20, 0)) >> xor.A
+        circuit.add_input('B', facing='S') >> xor.B
+        xor.Y >> circuit.add_output('Y')
         return circuit
 
     circuit = mixed()
-    is_ok(error(mixed), None, "works with a fixed pin and another side")
-    ok(circuit.element and circuit.pins["A"].at == (-20, 0), "the fixed pin stays")
-    ok(circuit.pins["B"].at[1] > 9, "the other one is below")
+    is_ok(error(mixed), None, 'works with a fixed pin and another side')
+    ok(circuit.element and circuit.pins['A'].at == (-20, 0), 'the fixed pin stays')
+    ok(circuit.pins['B'].at[1] > 9, 'the other one is below')
 
-    circuit = Circuit("Impossible")
-    pins = [circuit.add_input("A", at=(0, 0)), circuit.add_input("B", at=(0, 6))]
-    outputs = [circuit.add_output("Y", at=(20, 6)), circuit.add_output("Z", at=(20, 0))]
+    circuit = Circuit('Impossible')
+    pins = [circuit.add_input('A', at=(0, 0)), circuit.add_input('B', at=(0, 6))]
+    outputs = [circuit.add_output('Y', at=(20, 6)), circuit.add_output('Z', at=(20, 0))]
     pins[0] >> outputs[0]
     pins[1] >> outputs[1]
-    circuit.add_input("C") >> circuit.add_output("X")
-    throws_ok(lambda: circuit.element, re.compile("no places found .* cross"), "message")
+    circuit.add_input('C') >> circuit.add_output('X')
+    throws_ok(lambda: circuit.element, re.compile('no places found .* cross'), 'message')
 
-with subtest("Elements without a place"):
+with subtest('Elements without a place'):
 
-    def parity(**first):
-        circuit = Circuit("Parity")
-        left, right, last = circuit.add(Xor, **first), circuit.add(Xor), circuit.add(Xor)
-        for name, port in zip("ABCD", (left.A, left.B, right.A, right.B)):
+    def parity(at: Point | None = None) -> Circuit:
+        circuit = Circuit('Parity')
+        left, right, last = circuit.add(Xor, at=at), circuit.add(Xor), circuit.add(Xor)
+        for name, port in zip('ABCD', (left.A, left.B, right.A, right.B), strict=True):
             circuit.add_input(name) >> port
         left.Y >> last.A
         right.Y >> last.B
-        last.Y >> circuit.add_output("Y")
+        last.Y >> circuit.add_output('Y')
         return circuit
 
     circuit = parity()
-    is_ok(circuit.parts[0].at, None, "no place before the circuit is compiled")
-    is_ok(circuit.parts[0].A.at, None, "nor its ports")
-    is_ok(error(parity), None, "works")
+    throws_ok(lambda: circuit.parts[0].at, re.compile('Xor has no place until'), 'before it is compiled')
+    throws_ok(lambda: circuit.parts[0].A.at, CircuitError, 'nor its ports')
+    is_ok(error(parity), None, 'works')
     circuit.element
     left, right, last = (part.at for part in circuit.parts)
-    ok(left[0] == right[0] < last[0], "columns")
-    ok(left[1] < last[1] < right[1], "the last one between those that feed it")
+    ok(left[0] == right[0] < last[0], 'columns')
+    ok(left[1] < last[1] < right[1], 'the last one between those that feed it')
 
     circuit = parity(at=(100, 50))
-    is_ok(error(lambda: parity(at=(100, 50))), None, "works around a fixed one")
+    is_ok(error(lambda: parity(at=(100, 50))), None, 'works around a fixed one')
     circuit.element
-    is_deeply_ok(circuit.parts[0].at, (100, 50), "the fixed one stays")
+    is_deeply_ok(circuit.parts[0].at, (100, 50), 'the fixed one stays')
 
-with subtest("Delay in a circuit"):
+with subtest('Delay in a circuit'):
 
-    def delayed():
-        circuit = Circuit("Delayed")
+    def delayed() -> Circuit:
+        circuit = Circuit('Delayed')
         delay = circuit.add(Delay(20), at=(5, 0))
-        circuit.add_input("A", at=(0, delay.A.at[1])) >> delay.A
-        delay.Y >> circuit.add_output("Y", at=(20, delay.Y.at[1]))
+        circuit.add_input('A', at=(0, delay.A.at[1])) >> delay.A
+        delay.Y >> circuit.add_output('Y', at=(20, delay.Y.at[1]))
         return circuit
 
-    is_ok(delayed().element.variants[0].delay["Y"], 20 + 5 + 20 - delayed().parts[0].Y.at[0], "sum")
-    is_ok(error(delayed), None, "works")
-    is_ok(delayed().simulate().run_until(), None, "silent without a signal")
+    is_ok(delayed().element.variants[0].delay['Y'], 20 + 5 + 20 - delayed().parts[0].Y.at[0], 'sum')
+    is_ok(error(delayed), None, 'works')
+    is_ok(delayed().simulate().run_until(), None, 'silent without a signal')
 
-with subtest("Mistakes"):
-    circuit = Circuit("Wrong")
-    a = circuit.add_input("A", at=(0, 0))
-    b = circuit.add_input("B", at=(0, 14))
+with subtest('Mistakes'):
+    circuit = Circuit('Wrong')
+    pin = circuit.add_input('A', at=(0, 0))
+    circuit.add_input('B', at=(0, 14))
     xor = circuit.add(Xor, at=(12, 5))
-    throws_ok(lambda: circuit.element, re.compile("not connected: Xor.A, Xor.B"), "loose inputs")
-    throws_ok(lambda: xor.A >> a, re.compile("from an output to an input"), "direction")
-    throws_ok(lambda: xor.C, AttributeError, "unknown port")
-    throws_ok(lambda: circuit.add_input("A", at=(0, 5)), CircuitError, "the same pin")
-    a >> xor.A
-    throws_ok(lambda: a >> xor.B, re.compile("A is connected already"), "two wires")
-    throws_ok(lambda: Circuit("Other").add(Xor, at=(0, 0)).Y >> xor.B, CircuitError, "other circuit")
+    throws_ok(lambda: circuit.element, re.compile('not connected: Xor.A, Xor.B'), 'loose inputs')
+    throws_ok(lambda: xor.A >> pin, re.compile('from an output to an input'), 'direction')
+    throws_ok(lambda: xor.C, AttributeError, 'unknown port')
+    throws_ok(lambda: circuit.add_input('A', at=(0, 5)), CircuitError, 'the same pin')
+    pin >> xor.A
+    throws_ok(lambda: pin >> xor.B, re.compile('A is connected already'), 'two wires')
+    throws_ok(lambda: Circuit('Other').add(Xor, at=(0, 0)).Y >> xor.B, CircuitError, 'other circuit')
     xor.Y >> xor.B
-    throws_ok(lambda: circuit.element, re.compile("feedback loops"), "loop")
+    throws_ok(lambda: circuit.element, re.compile('feedback loops'), 'loop')
 
     circuit = xor_wires()
-    circuit.add_input("C", at=(5, 7))
-    throws_ok(lambda: circuit.element, re.compile("C .* on the edge"), "pin inside")
+    circuit.add_input('C', at=(5, 7))
+    throws_ok(lambda: circuit.element, re.compile('C .* on the edge'), 'pin inside')
 
-    circuit = Circuit("Crossed")
-    a = circuit.add_input("A", at=(0, 0))
-    b = circuit.add_input("B", at=(0, 5))
-    a >> circuit.add_output("Y", at=(20, 5))
-    b >> circuit.add_output("Z", at=(20, 0))
-    throws_ok(lambda: circuit.element, RouteError, "wires that would cross")
+    circuit = Circuit('Crossed')
+    a = circuit.add_input('A', at=(0, 0))
+    b = circuit.add_input('B', at=(0, 5))
+    a >> circuit.add_output('Y', at=(20, 5))
+    b >> circuit.add_output('Z', at=(20, 0))
+    throws_ok(lambda: circuit.element, RouteError, 'wires that would cross')
 
 done_testing()

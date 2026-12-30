@@ -11,12 +11,12 @@ from heapq import heappop, heappush
 from itertools import count
 from typing import TYPE_CHECKING
 
+from .entity import Entity
 from .grid import CONDUCTOR
 from .wire import WIRE_PERIOD
 
 if TYPE_CHECKING:
     from .circuit import Circuit, Connection, Endpoint, Part
-    from .entity import Entity
 
 
 class SimulationError(ValueError):
@@ -34,7 +34,9 @@ class Simulation:
         self._links: dict[Endpoint, Connection] = {}
         # A nested circuit is not simulated apart: its ports lead to its pins and back.
         self._through: dict[Endpoint, Endpoint] = {}
-        self._owners: dict[Endpoint, tuple[Part, str]] = {}
+        # The port that a signal comes to, or a part without inputs, which fires by itself.
+        self._owners: dict[Endpoint | Part, tuple[Part, str | None]] = {}
+        self._periods: dict[Part, int] = {}
         self._entities: dict[Part, Entity] = {}
         self._last: dict[Part | Endpoint, int] = {}
         self._order = count()
@@ -51,21 +53,23 @@ class Simulation:
     def _connect(self, circuit: Circuit) -> None:
         self._links |= {link.source: link for link in circuit.connections}
         for part in circuit.parts:
-            if hasattr(part.entity, "parts"):
+            if not isinstance(part.entity, Entity):
                 for name, pin in part.entity.pins.items():
                     outer = part.ports[name]
                     self._through |= {outer: pin} if pin.source else {pin: outer}
                 self._connect(part.entity)
                 continue
+            if not part.variant.period:
+                raise SimulationError(f'{part.name} has no period in its definition')
+            self._periods[part] = part.variant.period
             # A copy, as an element may keep a state in the object.
             self._entities[part] = copy.deepcopy(part.entity)
             self._owners |= {part.ports[name]: (part, name) for name in part.variant.inputs}
             if not part.variant.inputs:
+                self._owners[part] = (part, None)
                 heappush(self._queue, (0, next(self._order), part))
             elif set(part.variant.cells.values()) != {CONDUCTOR}:
-                raise SimulationError(
-                    f"{part.name} has inputs and electrons of its own, the model cannot time it"
-                )
+                raise SimulationError(f'{part.name} has inputs and electrons of its own, the model cannot time it')
 
     def _emit(self, source: Endpoint, time: int) -> None:
         if source in self._links:
@@ -80,8 +84,8 @@ class Simulation:
     def _meet(self, what: Part | Endpoint, time: int, period: int) -> None:
         if what in self._last and time - self._last[what] < period:
             raise SimulationError(
-                f"{what.name} gets signals in the generations {self._last[what]} and {time}, "
-                f"they have to be at least {period} apart"
+                f'{what.name} gets signals in the generations {self._last[what]} and {time}, '
+                f'they have to be at least {period} apart'
             )
         self._last[what] = time
 
@@ -95,14 +99,15 @@ class Simulation:
             if target in self._outputs:
                 self._meet(target, time, WIRE_PERIOD)
                 changed.add(self._outputs[target])
-            elif target in self._owners:
-                part, name = self._owners[target]
-                arrived.setdefault(part, set()).add(name)
-            else:  # an element without inputs, such as a clock
-                arrived[target] = set()
-                heappush(self._queue, (time + target.variant.period, next(self._order), target))
+                continue
+            part, name = self._owners[target]
+            names = arrived.setdefault(part, set())
+            if name is None:
+                heappush(self._queue, (time + self._periods[part], next(self._order), part))
+            else:
+                names.add(name)
         for part, names in arrived.items():
-            self._meet(part, time, part.variant.period)
+            self._meet(part, time, self._periods[part])
             entity = self._entities[part]
             entity.input.update({name: name in names for name in entity.input})
             entity.logic()
@@ -120,10 +125,10 @@ class Simulation:
         """Put signals on inputs, now or in a later generation."""
         at = self.time if at is None else at
         if at < self.time:
-            raise SimulationError(f"generation {at} is over, it is {self.time} now")
+            raise SimulationError(f'generation {at} is over, it is {self.time} now')
         for name in names:
             if name not in self._inputs:
-                raise SimulationError(f"no such input: {name}")
+                raise SimulationError(f'no such input: {name}')
             self._emit(self._inputs[name], at)
 
     @property
@@ -157,7 +162,7 @@ class Simulation:
         """
         unknown = wanted.keys() - self._outputs.values()
         if unknown:
-            raise SimulationError(f"no such output: {', '.join(sorted(unknown))}")
+            raise SimulationError(f'no such output: {", ".join(sorted(unknown))}')
         end = self.time + limit
         while True:
             while self._seen < len(self._changes):

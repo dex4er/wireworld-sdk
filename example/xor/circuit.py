@@ -1,21 +1,21 @@
 from wireworld import Circuit, render_entity
 from wireworld.library import Xor
 
-circuit = Circuit("XorWires")
+circuit = Circuit('XorWires')
 
-a = circuit.add_input("A")
-b = circuit.add_input("B")
+a = circuit.add_input('A')
+b = circuit.add_input('B')
 xor = circuit.add(Xor)
-y = circuit.add_output("Y")
+y = circuit.add_output('Y')
 
 a >> xor.A
 b >> xor.B
 xor.Y >> y
 
 # The state at the start: a signal comes to A.
-circuit.input["A"] = True
+circuit.input['A'] = True
 
-if __name__ == "__main__":
+if __name__ == '__main__':
     simulation = circuit.simulate()
-    print(f"Y gets a signal in the generation {simulation.run_until(Y=True)}")
-    print(render_entity(circuit, "XorWires.mc"))
+    print(f'Y gets a signal in the generation {simulation.run_until(Y=True)}')
+    print(render_entity(circuit, 'XorWires.mc'))

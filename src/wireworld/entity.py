@@ -4,11 +4,17 @@ from __future__ import annotations
 
 import inspect
 from collections.abc import Iterable, Iterator, MutableMapping
-from typing import Any
+from typing import Any, Protocol
 
 from Pyjo.File import path
 
 from .element import Element, load_element
+
+
+class Model(Protocol):
+    """What the class of an element has to have. Its ports are attributes, which are bool."""
+
+    def logic(self) -> None: ...
 
 
 class Signals(MutableMapping[str, bool]):
@@ -26,7 +32,7 @@ class Signals(MutableMapping[str, bool]):
 
     def _check(self, name: str) -> str:
         if name not in self._names:
-            raise KeyError(f"no such port: {name}")
+            raise KeyError(f'no such port: {name}')
         return name
 
     def __getitem__(self, name: str) -> bool:
@@ -36,7 +42,7 @@ class Signals(MutableMapping[str, bool]):
         setattr(self._instance, self._check(name), bool(value))
 
     def __delitem__(self, name: str) -> None:
-        raise TypeError("ports cannot be removed")
+        raise TypeError('ports cannot be removed')
 
     def __iter__(self) -> Iterator[str]:
         return iter(self._names)
@@ -52,18 +58,16 @@ class Entity:
     from parameters, or the YAML file of the same name next to the module of the class.
     """
 
-    def __init__(self, what: Any, element: Element | None = None) -> None:
-        self.instance = what() if isinstance(what, type) else what
+    def __init__(self, what: Model | type[Model], element: Element | None = None) -> None:
+        self.instance: Model = what() if isinstance(what, type) else what
         if element is None:
-            element = getattr(self.instance, "element", None)
+            element = getattr(self.instance, 'element', None)
         if element is None:
             source = path(inspect.getfile(type(self.instance)))
-            element = load_element(source.sibling(f"{source.basename('.py')}.yaml"))
+            element = load_element(source.sibling(f'{source.basename(".py")}.yaml'))
         self.element = element
         self.input = Signals(self.instance, element.variants[0].inputs)
         self.output = Signals(self.instance, element.variants[0].outputs)
 
     def logic(self) -> None:
         self.instance.logic()
-
-

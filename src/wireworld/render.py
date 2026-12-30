@@ -13,7 +13,7 @@ from .golly import write_pattern
 from .grid import CONDUCTOR, HEAD, TAIL, Grid
 from .image import to_png
 
-FORMATS = ("rle", "mc", "yaml", "png")
+FORMATS = ('rle', 'mc', 'yaml', 'png')
 
 
 def draw(shape: Variant, signals: Iterable[str] = (), leads: int = 0) -> Grid:
@@ -43,17 +43,17 @@ def write_shape(
     generations: int = 0,
 ) -> File:
     target = path(target)
-    if target.extname == "yaml":
+    if target.extname == 'yaml':
         if generations:
-            raise ValueError("a definition has the state of the start only, without generations")
-        return target.spew(dump_element(Element(name, [shape])), "UTF-8")
+            raise ValueError('a definition has the state of the start only, without generations')
+        return target.spew(dump_element(Element(name, [shape])), 'UTF-8')
     grid = draw(shape, signals, leads).run(generations)
-    if target.extname == "png":
+    if target.extname == 'png':
         return target.spew(to_png(grid))
     # The coordinates that import takes: RLE keeps nothing of the empty margin.
     x0, y0, _, _ = grid.bounds()
-    ports = (f"{p.name}={p.at[0] - x0},{p.at[1] - y0}" for p in shape.ports.values())
-    write_pattern(target, grid, [name, f"ports: {' '.join(ports)}"])
+    ports = (f'{p.name}={p.at[0] - x0},{p.at[1] - y0}' for p in shape.ports.values())
+    write_pattern(target, grid, [name, f'ports: {" ".join(ports)}'])
     return target
 
 
@@ -72,4 +72,4 @@ def render_entity(
     name = entity.element.name
     signals = [port for port, on in entity.input.items() if on]
     shape = entity.element.variants[variant]
-    return write_shape(target or f"{name}.mc", name, shape, signals, leads, generations)
+    return write_shape(target or f'{name}.mc', name, shape, signals, leads, generations)

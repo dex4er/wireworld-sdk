@@ -32,6 +32,23 @@ the files of the repository from their own place, so they run from any directory
 `example/xor` is a project to start from, with a `pyproject.toml` of its own that takes the framework
 from this repository. The tests run its files.
 
+## Linting, formatting and types
+
+[Trunk](https://docs.trunk.io) runs the tools of `.trunk/trunk.yaml`, a subset of the configuration of
+Pyjoyment: ruff and pyright for Python, Biome for Markdown, JSON and YAML, taplo, yamllint.
+
+- `trunk fmt --all`, and `trunk check --all --no-fix`. Without `--fix` or `--no-fix` it waits for an
+  answer. Any `trunk` command installs git hooks, which format on a commit and check on a push.
+- pyright needs `.venv`, so run `uv sync` before it in a new clone.
+- Pyright is in its strict mode for everything, the tests as well. An empty list or dictionary needs a
+  type (`paths: list[Point] = []`), and so does each parameter and result of a function.
+- The package has `py.typed`, so the types are a part of its interface. `Model` in `entity.py` is what
+  the class of an element has to have.
+- `Part.at` and `Endpoint.at` are never `None`: they raise a `CircuitError` until a place is found. The
+  attribute `place` is the one that may be `None`.
+- pyright takes a variable of a module as the union of all that is assigned to it, when a lambda reads
+  it. In a test, a new name helps.
+
 ## Libraries
 
 [Pyjoyment](https://github.com/pyjoyment/Pyjoyment) is the only dependency, for the runtime and the

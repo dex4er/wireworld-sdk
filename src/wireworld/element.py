@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from collections.abc import Callable, Iterator
 from dataclasses import dataclass, replace
-from typing import Any
+from typing import Any, cast
 
 import Pyjo.Exception
 from Pyjo.File import File, path
@@ -12,17 +12,17 @@ from Pyjo.YAML import dump, load
 
 from .grid import CONDUCTOR, HEAD, TAIL, Grid, Point
 
-DIRECTIONS: dict[str, Point] = {"N": (0, -1), "E": (1, 0), "S": (0, 1), "W": (-1, 0)}
+DIRECTIONS: dict[str, Point] = {'N': (0, -1), 'E': (1, 0), 'S': (0, 1), 'W': (-1, 0)}
 
 ORIENTATIONS: dict[str, Callable[[Point], Point]] = {
-    "r0": lambda p: (p[0], p[1]),
-    "r90": lambda p: (-p[1], p[0]),
-    "r180": lambda p: (-p[0], -p[1]),
-    "r270": lambda p: (p[1], -p[0]),
-    "m0": lambda p: (-p[0], p[1]),
-    "m90": lambda p: (-p[1], -p[0]),
-    "m180": lambda p: (p[0], -p[1]),
-    "m270": lambda p: (p[1], p[0]),
+    'r0': lambda p: (p[0], p[1]),
+    'r90': lambda p: (-p[1], p[0]),
+    'r180': lambda p: (-p[0], -p[1]),
+    'r270': lambda p: (p[1], -p[0]),
+    'm0': lambda p: (-p[0], p[1]),
+    'm90': lambda p: (-p[1], -p[0]),
+    'm180': lambda p: (p[0], -p[1]),
+    'm270': lambda p: (p[1], p[0]),
 }
 
 
@@ -69,7 +69,7 @@ class Variant:
         def ports(before: dict[str, Port]) -> dict[str, Port]:
             return {n: Port(n, move(p.at), turn(p.facing)) for n, p in before.items()}
 
-        swap = orientation in ("r90", "r270", "m90", "m270")
+        swap = orientation in ('r90', 'r270', 'm90', 'm270')
         return replace(
             self,
             width=self.height if swap else self.width,
@@ -89,14 +89,12 @@ class Variant:
 
         def char(point: Point) -> str:
             if self.cells.get(point) == CONDUCTOR:
-                return letters.get(point, "#")
+                return letters.get(point, '#')
             if point in self.cells:
-                return {HEAD: "@", TAIL: "*"}[self.cells[point]]
-            return "+" if point in self.reserved else "."
+                return {HEAD: '@', TAIL: '*'}[self.cells[point]]
+            return '+' if point in self.reserved else '.'
 
-        return "\n".join(
-            "".join(char((x, y)) for x in range(self.width)) for y in range(self.height)
-        )
+        return '\n'.join(''.join(char((x, y)) for x in range(self.width)) for y in range(self.height))
 
 
 @dataclass(frozen=True)
@@ -106,86 +104,86 @@ class Element:
 
 
 def parse_variant(data: dict[str, Any]) -> Variant:
-    lines = str(data["diagram"]).rstrip("\n").split("\n")
+    lines = str(data['diagram']).rstrip('\n').split('\n')
     cells = Grid()
     reserved: set[Point] = set()
     letters: dict[str, list[Point]] = {}
     for y, line in enumerate(lines):
         for x, char in enumerate(line):
-            if char in " .":
+            if char in ' .':
                 continue
-            if char == "+":
+            if char == '+':
                 reserved.add((x, y))
                 continue
-            cells[x, y] = {"@": HEAD, "*": TAIL}.get(char, CONDUCTOR)
-            if char not in "@*#":
+            cells[x, y] = {'@': HEAD, '*': TAIL}.get(char, CONDUCTOR)
+            if char not in '@*#':
                 letters.setdefault(char, []).append((x, y))
     width, height = max(map(len, lines)), len(lines)
 
     def port(name: str, spec: Any) -> Port:
-        facing = None
+        facing: str | None = None
         if isinstance(spec, dict):
-            facing = spec.get("facing")
-            spec = spec.get("at", name)
+            options = cast(dict[str, Any], spec)
+            facing = options.get('facing')
+            spec = options.get('at', name)
         if isinstance(spec, str):
             found = letters.get(spec, [])
             if len(found) != 1:
                 raise ElementError(
-                    f"port {name}: {spec!r} must mark exactly one cell of the diagram, "
-                    f"it marks {len(found)}"
+                    f'port {name}: {spec!r} must mark exactly one cell of the diagram, it marks {len(found)}'
                 )
             at = found[0]
         else:
-            at = (spec[0], spec[1])
+            at = (int(spec[0]), int(spec[1]))
         if at not in cells:
-            raise ElementError(f"port {name}: no conductor at {list(at)}")
+            raise ElementError(f'port {name}: no conductor at {list(at)}')
         if facing is None:
-            edges = {"N": at[1] == 0, "E": at[0] == width - 1}
-            edges |= {"S": at[1] == height - 1, "W": at[0] == 0}
+            edges = {'N': at[1] == 0, 'E': at[0] == width - 1}
+            edges |= {'S': at[1] == height - 1, 'W': at[0] == 0}
             sides = [side for side, touches in edges.items() if touches]
             if len(sides) != 1:
-                where = "in a corner" if sides else "inside the diagram"
-                raise ElementError(f"port {name} is {where}: give its facing (N, E, S or W)")
+                where = 'in a corner' if sides else 'inside the diagram'
+                raise ElementError(f'port {name} is {where}: give its facing (N, E, S or W)')
             facing = sides[0]
         if facing not in DIRECTIONS:
-            raise ElementError(f"port {name}: facing must be N, E, S or W, not {facing!r}")
+            raise ElementError(f'port {name}: facing must be N, E, S or W, not {facing!r}')
         return Port(name, at, DIRECTIONS[facing])
 
-    def ports(specs: Any) -> dict[str, Port]:
-        if isinstance(specs, list):
-            specs = {name: name for name in specs}
-        return {str(name): port(str(name), spec) for name, spec in (specs or {}).items()}
+    def ports(specs: list[str] | dict[str, Any] | None) -> dict[str, Port]:
+        named: dict[str, Any] = {name: name for name in specs} if isinstance(specs, list) else specs or {}
+        return {str(name): port(str(name), spec) for name, spec in named.items()}
 
-    declared = data.get("ports") or {}
-    inputs, outputs = ports(declared.get("in")), ports(declared.get("out"))
+    declared: dict[str, Any] = data.get('ports') or {}
+    inputs, outputs = ports(declared.get('in')), ports(declared.get('out'))
     if inputs.keys() & outputs.keys():
-        raise ElementError(f"both input and output: {sorted(inputs.keys() & outputs.keys())}")
-    delay = data.get("delay", {})
+        raise ElementError(f'both input and output: {sorted(inputs.keys() & outputs.keys())}')
+    delay = data.get('delay', {})
     if isinstance(delay, int):
         delay = dict.fromkeys(outputs, delay)
     if delay.keys() != outputs.keys():
-        raise ElementError(f"delay must cover the outputs {list(outputs)}, not {list(delay)}")
-    return Variant(
-        width, height, cells, frozenset(reserved), inputs, outputs, delay, data.get("period")
-    )
+        raise ElementError(f'delay must cover the outputs {list(outputs)}, not {list(delay)}')
+    return Variant(width, height, cells, frozenset(reserved), inputs, outputs, delay, data.get('period'))
 
 
 def load_element(source: str | File) -> Element:
+    text = path(source).slurp('UTF-8')
+    if text is None:
+        raise ElementError(f'{source}: not in UTF-8')
     try:
-        data = load(path(source).slurp("UTF-8"))
+        data = load(text)
     except Pyjo.Exception.object as error:
-        raise ElementError(f"{source}: {str(error).strip()}") from None
-    variants = []
-    for number, entry in enumerate(data["entity"]):
+        raise ElementError(f'{source}: {str(error).strip()}') from None
+    variants: list[Variant] = []
+    for number, entry in enumerate(data['entity']):
         try:
             variants.append(parse_variant(entry))
         except ElementError as error:
-            raise ElementError(f"{source}: variant {number}: {error}") from None
-    return Element(data["name"], variants)
+            raise ElementError(f'{source}: variant {number}: {error}') from None
+    return Element(data['name'], variants)
 
 
 def dump_element(element: Element) -> str:
-    return dump({"name": element.name, "entity": [dump_variant(v) for v in element.variants]})
+    return dump({'name': element.name, 'entity': [dump_variant(v) for v in element.variants]})
 
 
 def dump_variant(variant: Variant) -> dict[str, Any]:
@@ -197,18 +195,18 @@ def dump_variant(variant: Variant) -> dict[str, Any]:
         return port.name if lettered else list(port.at)
 
     def ports(some: dict[str, Port]) -> dict[str, Any]:
-        return {p.name: {"at": place(p), "facing": facings[p.facing]} for p in some.values()}
+        return {p.name: {'at': place(p), 'facing': facings[p.facing]} for p in some.values()}
 
     data: dict[str, Any] = {
-        "diagram": variant.diagram() + "\n",
-        "ports": {"in": ports(variant.inputs), "out": ports(variant.outputs)},
-        "delay": variant.delay,
-        "period": variant.period,
+        'diagram': variant.diagram() + '\n',
+        'ports': {'in': ports(variant.inputs), 'out': ports(variant.outputs)},
+        'delay': variant.delay,
+        'period': variant.period,
     }
     # The short form is enough where the diagram gives the place and the side of each port.
-    short = data | {"ports": {"in": list(variant.inputs), "out": list(variant.outputs)}}
+    short = data | {'ports': {'in': list(variant.inputs), 'out': list(variant.outputs)}}
     if len(set(variant.delay.values())) == 1:
-        data["delay"] = short["delay"] = next(iter(variant.delay.values()))
+        data['delay'] = short['delay'] = next(iter(variant.delay.values()))
     try:
         if parse_variant(short) == variant:
             return short

@@ -30,7 +30,7 @@ MAX_PERIOD = 24
 # Signals farther apart than the period have to work too.
 SPARE_PERIODS = 4
 
-ENGINES: dict[str, Engine] = {"python": Grid.run, "bgolly": bgolly_engine}
+ENGINES: dict[str, Engine] = {'python': Grid.run, 'bgolly': bgolly_engine}
 
 
 class VerifyError(AssertionError):
@@ -42,7 +42,7 @@ class Bench:
     """What a run has shown: when each output fired, and electrons sent back to the inputs."""
 
     fired: dict[str, list[int]]
-    echoes: dict[str, int] = field(default_factory=dict)
+    echoes: dict[str, int] = field(default_factory=dict[str, int])
 
 
 def bench(
@@ -69,7 +69,7 @@ def bench(
     for port in variant.ports:
         wire = lead(port)[1:]
         if grid.keys() & set(wire):
-            raise VerifyError(f"the wire of port {port} runs into the element")
+            raise VerifyError(f'the wire of port {port} runs into the element')
         grid.update(dict.fromkeys(wire, CONDUCTOR))
     for number, slot in enumerate(slots):
         for name, value in slot.items():
@@ -89,7 +89,7 @@ def bench(
 
 def combinations(variant: Variant) -> list[Inputs]:
     names = list(variant.inputs)
-    return [dict(zip(names, bits)) for bits in product((False, True), repeat=len(names))]
+    return [dict(zip(names, bits, strict=True)) for bits in product((False, True), repeat=len(names))]
 
 
 def stimulus(variant: Variant) -> list[Inputs]:
@@ -141,12 +141,10 @@ def compare(
     for name in variant.outputs:
         if result.fired[name] != expected[name]:
             wrong = min(set(expected[name]) ^ set(result.fired[name]))
-            kind = "missing" if wrong in expected[name] else "unexpected"
-            raise VerifyError(
-                f"output {name}, period {period}: {kind} signal in generation {wrong}"
-            )
+            kind = 'missing' if wrong in expected[name] else 'unexpected'
+            raise VerifyError(f'output {name}, period {period}: {kind} signal in generation {wrong}')
     if result.echoes:
-        raise VerifyError(f"period {period}: electrons sent back to inputs {result.echoes}")
+        raise VerifyError(f'period {period}: electrons sent back to inputs {result.echoes}')
 
 
 def verify(variant: Variant, logic: Logic, period: int, engine: Engine = Grid.run) -> None:
@@ -183,16 +181,14 @@ def verify_circuit(circuit: Circuit, period: int, engine: Engine = Grid.run) -> 
     compare(variant, slots, period, start, expect, engine)
 
 
-def check_entity(
-    make: Callable[[], Entity | Circuit], variant: int = 0, engine: Engine = Grid.run
-) -> None:
+def check_entity(make: Callable[[], Entity | Circuit], variant: int = 0, engine: Engine = Grid.run) -> None:
     """Verify an element or a circuit with its period and with a few longer ones.
 
     It is made anew for each period, so that no state is left from the one before.
     """
     shape = make().element.variants[variant]
     if shape.period is None:
-        raise VerifyError("no period in the definition")
+        raise VerifyError('no period in the definition')
     # An element without inputs keeps its own period.
     for longer in range(SPARE_PERIODS if shape.inputs else 1):
         entity = make()
@@ -220,22 +216,20 @@ class Probe:
 def probe(variant: Variant, engine: Engine = Grid.run) -> Probe:
     time = 4 * (variant.width + variant.height) + SETTLE
     delay: dict[str, int] = {}
-    table = []
+    table: list[tuple[Inputs, Outputs]] = []
     for inputs in combinations(variant):
         result = bench(variant, [inputs], MIN_PERIOD, time, engine)
         on = [name for name, value in inputs.items() if value]
         if result.echoes:
-            raise VerifyError(f"inputs {on}: electrons sent back to {result.echoes}")
+            raise VerifyError(f'inputs {on}: electrons sent back to {result.echoes}')
         for name, fired in result.fired.items():
             if len(fired) > 1:
-                raise VerifyError(f"inputs {on}: output {name} fires more than once: {fired}")
+                raise VerifyError(f'inputs {on}: output {name} fires more than once: {fired}')
             if fired and delay.setdefault(name, fired[0]) != fired[0]:
-                raise VerifyError(
-                    f"output {name}: delay depends on the inputs, {delay[name]} or {fired[0]}"
-                )
+                raise VerifyError(f'output {name}: delay depends on the inputs, {delay[name]} or {fired[0]}')
         table.append((inputs, {name: bool(fired) for name, fired in result.fired.items()}))
     if delay.keys() != variant.outputs.keys():
-        raise VerifyError(f"never fires: {sorted(variant.outputs.keys() - delay.keys())}")
+        raise VerifyError(f'never fires: {sorted(variant.outputs.keys() - delay.keys())}')
 
     timed = replace(variant, delay=delay)
     return Probe(delay, table, find_period(timed, lambda i: next(o for t, o in table if t == i)))
@@ -251,5 +245,5 @@ def find_period(variant: Variant, logic: Logic) -> int:
             break
         smallest = period
     if smallest is None:
-        raise VerifyError(f"does not work even with the period {MAX_PERIOD}")
+        raise VerifyError(f'does not work even with the period {MAX_PERIOD}')
     return smallest

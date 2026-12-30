@@ -40,7 +40,7 @@ class Block:
     width: int
     height: int
     at: Point | None
-    feeds: list[Feed] = field(default_factory=list)
+    feeds: list[Feed] = field(default_factory=list[Feed])
 
 
 def arrange(blocks: list[Block]) -> Iterator[dict[str, Point]]:
@@ -80,14 +80,12 @@ def arrange(blocks: list[Block]) -> Iterator[dict[str, Point]]:
             if block.feeds:
                 x = across + max(places[f.source][0] + f.source.width for f in block.feeds)
                 rows = [
-                    places[f.source][1] + f.output[1] - f.input[1] - f.facing[1] * SETTINGS[0][0]
-                    for f in block.feeds
+                    places[f.source][1] + f.output[1] - f.input[1] - f.facing[1] * SETTINGS[0][0] for f in block.feeds
                 ]
             elif followers:
                 x = min(places[f.source][0] for f in followers) - across - block.width
                 rows = [
-                    places[f.source][1] + f.input[1] + f.facing[1] * SETTINGS[0][0] - f.output[1]
-                    for f in followers
+                    places[f.source][1] + f.input[1] + f.facing[1] * SETTINGS[0][0] - f.output[1] for f in followers
                 ]
             else:
                 # Below those that come before it in its column, or above those that come after.
@@ -104,18 +102,20 @@ def arrange(blocks: list[Block]) -> Iterator[dict[str, Point]]:
                     ways = (-1,)
             y = sum(rows) // len(rows)
 
-            def free(y: int) -> bool:
-                return all(
-                    x + block.width + across // 2 <= ox
-                    or ox + other.width + across // 2 <= x
-                    or y + block.height + down <= oy
-                    or oy + other.height + down <= y
-                    for other, (ox, oy) in places.items()
-                )
-
-            steps = (y + i * way for i in count() for way in ways)
-            places[block] = (x, next(filter(free, steps)))
+            steps = ((x, y + i * way) for i in count() for way in ways)
+            places[block] = next(at for at in steps if _is_free(block, at, places, across, down))
         yield {block.name: place for block, place in places.items()}
+
+
+def _is_free(block: Block, at: Point, places: dict[Block, Point], across: int, down: int) -> bool:
+    x, y = at
+    return all(
+        x + block.width + across // 2 <= ox
+        or ox + other.width + across // 2 <= x
+        or y + block.height + down <= oy
+        or oy + other.height + down <= y
+        for other, (ox, oy) in places.items()
+    )
 
 
 @dataclass(frozen=True)
@@ -138,18 +138,18 @@ def placements(
         orders = product(*(_orders(len(pins)) for pins in ranked.values()))
         for chosen in islice(orders, most):
             along: dict[Point, list[tuple[str, int]]] = {}
-            for (side, pins), order in zip(ranked.items(), chosen):
+            for (side, pins), order in zip(ranked.items(), chosen, strict=True):
                 axis = 1 if side[0] else 0
                 taken = [at[axis] for at, facing in fixed if facing == side]
                 spots = _spread([wanted for _, wanted in pins], taken, spacing)
-                along[side] = [(pins[i][0], spot) for i, spot in zip(order, spots)]
+                along[side] = [(pins[i][0], spot) for i, spot in zip(order, spots, strict=True)]
             yield _on_edges(along, fixed, elements, margin)
 
 
 def _rank(pins: list[Loose], elements: Bounds, gap: int) -> list[tuple[str, int]]:
     """The pins of a side in the order of the places they want along it."""
     x0, y0, x1, y1 = elements
-    ranked = []
+    ranked: list[tuple[int, int, str]] = []
     for pin in pins:
         axis = 1 if pin.facing[0] else 0
         if pin.port is None:
@@ -190,7 +190,7 @@ def _spread(wanted: list[int], taken: list[int], spacing: int) -> list[int]:
             spot += 1
         spots.append(spot)
     # Pushed only forwards until now, so move them back by the half of it.
-    back = sum(spot - want for spot, want in zip(spots, wanted)) // len(wanted)
+    back = sum(spot - want for spot, want in zip(spots, wanted, strict=True)) // len(wanted)
     centred = [spot - back for spot in spots]
     return centred if clear(centred) else spots
 

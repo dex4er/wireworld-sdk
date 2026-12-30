@@ -11,25 +11,25 @@ from Pyjo.File import File, curfile, path
 
 from .circuit import Circuit
 
-LIBRARY = curfile().sibling("library")
+LIBRARY = curfile().sibling('library')
 
 
 def find_file(name: str) -> File:
     """A file of the project, or an element of the library by its name, as Xor."""
     file = path(name)
-    return file if file.extname else LIBRARY.child(f"{file.basename().lower()}.yaml")
+    return file if file.extname else LIBRARY.child(f'{file.basename().lower()}.yaml')
 
 
 def twin(source: str | File, extension: str) -> File:
     """The file with the same name and another extension."""
     source = path(source)
-    return source.sibling(f"{source.basename(f'.{source.extname}')}.{extension}")
+    return source.sibling(f'{source.basename(f".{source.extname}")}.{extension}')
 
 
 def load_module(source: str | File) -> ModuleType:
     source = path(source).to_abs()
     # A name of its own, as circuit.py of a project may be the name of another module.
-    name = f"wireworld_project_{source.basename('.py')}"
+    name = f'wireworld_project_{source.basename(".py")}'
     spec = importlib.util.spec_from_file_location(name, source)
     assert spec and spec.loader
     module = importlib.util.module_from_spec(spec)
@@ -46,7 +46,7 @@ def load_module(source: str | File) -> ModuleType:
 
 def load_class(definition: str | File, name: str) -> type:
     """The class of a definition: the one called name in the .py file next to the .yaml."""
-    return getattr(load_module(twin(definition, "py")), name)
+    return getattr(load_module(twin(definition, 'py')), name)
 
 
 def run_script(source: str | File, args: list[str]) -> list[Circuit]:
@@ -55,7 +55,7 @@ def run_script(source: str | File, args: list[str]) -> list[Circuit]:
     argv, sys.argv = sys.argv, [str(source), *args]
     sys.path.insert(0, str(path(script).dirname()))
     try:
-        return _circuits(runpy.run_path(script, run_name="__main__"))
+        return _circuits(runpy.run_path(script, run_name='__main__'))
     finally:
         sys.path.pop(0)
         sys.argv = argv
@@ -69,5 +69,5 @@ def load_circuits(source: str | File) -> list[Circuit]:
     """The circuits in the variables of a script, made anew by each call."""
     circuits = _circuits(vars(load_module(source)))
     if not circuits:
-        raise ValueError(f"{source}: no variable of the module is a Circuit")
+        raise ValueError(f'{source}: no variable of the module is a Circuit')
     return circuits

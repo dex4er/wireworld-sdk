@@ -55,10 +55,7 @@ class Grid(dict[Point, int]):
 
     def __str__(self) -> str:
         x0, y0, x1, y1 = self.bounds()
-        return "\n".join(
-            "".join(".@*#"[self.get((x, y), EMPTY)] for x in range(x0, x1 + 1))
-            for y in range(y0, y1 + 1)
-        )
+        return '\n'.join(''.join('.@*#'[self.get((x, y), EMPTY)] for x in range(x0, x1 + 1)) for y in range(y0, y1 + 1))
 
 
 class Layout:
@@ -92,7 +89,7 @@ class Layout:
             | ((cells.keys() & self.cells.keys()) - (ports & self._ports))
         )
         if clashes:
-            raise CollisionError(f"cells already taken or reserved: {sorted(clashes)}")
+            raise CollisionError(f'cells already taken or reserved: {sorted(clashes)}')
         # At a shared port the electron stays, whichever of the two brought it.
         for point, state in cells.items():
             if state != CONDUCTOR or point not in self.cells:
