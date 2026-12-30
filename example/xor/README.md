@@ -1,6 +1,6 @@
 # XOR
 
-A project to start from. Copy the directory, and set the path of `wireworld` in `pyproject.toml`.
+A project to start from. Copy the directory, and set the path of `wireworld-sdk` in `pyproject.toml`.
 
 - `circuit.py`: a XOR gate with wires. `uv run circuit.py` simulates it and writes `XorWires.mc`.
 - `gate.py`: the gate alone, with a signal on one of its inputs.

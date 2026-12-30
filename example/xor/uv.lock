@@ -12,7 +12,7 @@ wheels = [
 ]
 
 [[package]]
-name = "wireworld"
+name = "wireworld-sdk"
 version = "0.1.0"
 source = { editable = "../../" }
 dependencies = [
@@ -27,8 +27,8 @@ name = "xor-example"
 version = "0.1.0"
 source = { virtual = "." }
 dependencies = [
-    { name = "wireworld" },
+    { name = "wireworld-sdk" },
 ]
 
 [package.metadata]
-requires-dist = [{ name = "wireworld", editable = "../../" }]
+requires-dist = [{ name = "wireworld-sdk", editable = "../../" }]

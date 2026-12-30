@@ -2,6 +2,9 @@
 
 How the project works and why. Usage is in [README.md](README.md).
 
+The project and its distribution are `wireworld-sdk`, while the package to import and the command are
+`wireworld`.
+
 ## Modules
 
 - `grid.py`: sparse `Grid` with the simulator, and `Layout`, which places elements and enforces `+`.

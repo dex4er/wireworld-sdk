@@ -1,4 +1,4 @@
-# wireworld
+# wireworld-sdk
 
 A compiler of logic circuits written in Python to [WireWorld](https://en.wikipedia.org/wiki/Wireworld)
 patterns, which run in [Golly](https://golly.sourceforge.io/).
@@ -205,3 +205,10 @@ e.logic()
 print(e.output["Y"])  # True
 render_entity(e, "xor.mc")  # with an electron on A
 ```
+
+## Copyright and license
+
+Copyright (C) 2026, Piotr Roszatycki <piotr.roszatycki@gmail.com>.
+
+This program is free software, you can redistribute it and/or modify it under the terms of the
+[Artistic License version 2.0](LICENSE).

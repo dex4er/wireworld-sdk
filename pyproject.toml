@@ -1,8 +1,11 @@
 [project]
-name = "wireworld"
+name = "wireworld-sdk"
 version = "0.1.0"
 description = "Compiler of logic circuits written in Python to WireWorld patterns for Golly"
 readme = "README.md"
+license = "Artistic-2.0"
+license-files = ["LICENSE"]
+authors = [{ name = "Piotr Roszatycki", email = "piotr.roszatycki@gmail.com" }]
 requires-python = ">=3.12"
 dependencies = [
     "pyjoyment>=0.7.1",
@@ -10,6 +13,9 @@ dependencies = [
 
 [project.scripts]
 wireworld = "wireworld.cli:main"
+
+[project.urls]
+Repository = "https://github.com/dex4er/wireworld-sdk"
 
 [build-system]
 requires = ["hatchling"]
