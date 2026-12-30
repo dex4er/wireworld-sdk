@@ -1,3 +1,32 @@
+"""A half adder: it adds two bits.
+
+    A  B    Carry  Sum
+    0  0      0     0      0 + 0 =  0
+    0  1      0     1      0 + 1 =  1
+    1  0      0     1      1 + 0 =  1
+    1  1      1     0      1 + 1 = 10, which is 2 in binary
+
+This is where logic becomes arithmetic. Two columns of the table are two gates that we know: Sum is XOR, and Carry is
+AND. So a machine that knows nothing about numbers can add them.
+
+It is only a half, as it has no place for a carry from the digit before. It can add the lowest digits, and for the
+others two such halves make a full adder: see example/full-adder.
+
+How it is built in WireWorld:
+
+- The crossing. Both gates need both inputs. With the inputs on one side and the outputs on the other, a wire of A has
+  to get to the other side of a wire of B. In a real circuit it goes over it, on another layer. WireWorld is flat, so
+  there is a special element for that, which is larger than the gates themselves: CROSS.
+
+- The time. A signal that goes through the crossing is later than one that goes straight to the gate. The straight
+  wires have loops to make up for it, so that both signals of a gate meet.
+
+- Two versions. In the first one a new sum can start every 5 generations. The second one takes one every 4, in the
+  rhythm of NAND and NOR, but gates for such dense signals are more complicated. So it is much larger, and each answer
+  takes longer, although more of them come in the same time. This choice, between a quick answer and many answers,
+  comes back in every processor.
+"""
+
 import sys
 from itertools import product
 
@@ -19,7 +48,6 @@ def half_adder(name: str, period: int | None = None) -> Circuit:
     cross, xor, both = circuit.add(Cross), circuit.add(Xor), circuit.add(And)
     total, carry = circuit.add_output('Sum'), circuit.add_output('Carry')
 
-    # Both gates need both inputs, so one wire of A has to cross one of B.
     shown_a, shown_b = lamp(a), lamp(b)
     shown_a >> xor.A
     shown_a >> cross.A
@@ -40,19 +68,18 @@ def half_adder(name: str, period: int | None = None) -> Circuit:
         ('CARRY', carry),
     ):
         circuit.add_label(text, place)
-    # The state at the start: 1 + 1.
+    # 1 + 1, so the lamp of the carry will be lit, and the one of the sum will not.
     circuit.input.update(A=True, B=True)
     return circuit
 
 
 circuits = [
     half_adder('HalfAdder'),
-    # For signals each 4 generations it is made of other shapes of the same elements.
+    # For sums that follow every 4 generations.
     half_adder('ClockedHalfAdder', period=4),
 ]
 
 if __name__ == '__main__':
-    # Only the circuits named in the arguments, if there are any.
     circuits = choose(circuits, sys.argv[1:])
     for circuit in circuits:
         shape = circuit.element.variants[0]

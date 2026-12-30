@@ -1,3 +1,25 @@
+"""A full adder: it adds two bits and the carry from the digit before.
+
+On paper we add from the right, digit by digit, and each time there may be something to carry to the next one. So a
+digit needs three inputs, A, B and the carry that comes in, and two outputs, its own digit and the carry that goes on.
+The largest sum is 1 + 1 + 1 = 11, which is 3 in binary, so one carry is always enough.
+
+It is made of two half adders. The first one adds A and B, the second one adds the carry to their sum. Any of them may
+give a carry, but never both: when the first one does, its sum is 0, and with 0 the second one has nothing to carry.
+So a simple OR joins the two carries.
+
+How it is built in WireWorld:
+
+- Wires that cross are expensive, so the order of inputs matters. With the carry above A and B, the only crossings are
+  the ones inside of the half adders.
+
+- The second half adder has to wait for the first one. So the wire of the carry that comes in is as long as the whole
+  way of A and B through the first half adder, and its electron arrives together with their sum.
+
+- As the half adder, it comes in two versions: a small one, for sums that follow every 5 generations, and a larger one
+  for every 4, in the rhythm of NAND and NOR.
+"""
+
 import sys
 from functools import partial
 from itertools import product
@@ -22,7 +44,7 @@ def half_adder(period: int | None = None) -> Circuit:
 
 
 class HalfAdder:
-    """A + B. As an element, it is used like a gate, and each circuit takes the shape for its period."""
+    """A + B: Sum is their XOR, and Carry is their AND. It is described in example/half-adder."""
 
     A: Input
     B: Input
@@ -50,7 +72,6 @@ def full_adder(name: str, period: int | None = None, lamps: bool = False) -> Cir
         return lamp(signal) if lamps else signal
 
     circuit = Circuit(name, period=period)
-    # In this order from the top, no wires have to cross outside of the half adders.
     carry_in, a, b = (circuit.add_input(pin) for pin in ('CarryIn', 'A', 'B'))
     first, second, either = circuit.add(HalfAdder), circuit.add(HalfAdder), circuit.add(Or)
     total, carry = circuit.add_output('Sum'), circuit.add_output('Carry')
@@ -60,7 +81,6 @@ def full_adder(name: str, period: int | None = None, lamps: bool = False) -> Cir
     show(carry_in) >> second.A
     first.Sum >> second.B
     show(second.Sum) >> total
-    # Never both of them: with a carry of the first one, its sum is 0.
     second.Carry >> either.A
     first.Carry >> either.B
     show(either.Y) >> carry
@@ -76,19 +96,18 @@ def full_adder(name: str, period: int | None = None, lamps: bool = False) -> Cir
         ('CARRY', carry),
     ):
         circuit.add_label(text, place)
-    # The state at the start: 1 + 1 + 1.
+    # 1 + 1 + 1, so all the lamps will be lit.
     circuit.input.update(A=True, B=True, CarryIn=True)
     return circuit
 
 
 circuits = [
     full_adder('FullAdder', lamps=True),
-    # For signals each 4 generations it is made of other shapes of the same elements.
+    # For sums that follow every 4 generations.
     full_adder('ClockedFullAdder', period=4, lamps=True),
 ]
 
 if __name__ == '__main__':
-    # Only the circuits named in the arguments, if there are any.
     circuits = choose(circuits, sys.argv[1:])
     for circuit in circuits:
         shape = circuit.element.variants[0]

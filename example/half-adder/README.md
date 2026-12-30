@@ -3,12 +3,21 @@
 It adds two bits: `Sum` is `A` xor `B`, and `Carry` is `A` and `B`. Both gates need both inputs, so two wires
 have to cross, which is what `Cross` is for.
 
+| `A` | `B` | `Carry` | `Sum` |
+| --- | --- | ------- | ----- |
+| 0   | 0   | 0       | 0     |
+| 0   | 1   | 0       | 1     |
+| 1   | 0   | 0       | 1     |
+| 1   | 1   | 1       | 0     |
+
+This is where logic becomes arithmetic. It is only a half, as it has no place for a carry from the digit before: two of
+them make a [full adder](../full-adder).
+
 `circuit.py` has it twice, made by the same function:
 
 - `HalfAdder` takes signals 5 or more generations apart.
-- `ClockedHalfAdder` has `period=4`, so other shapes of the same elements are chosen. The one of `And` has a
-  clock inside, and signals have to keep its time. The circuit is larger and takes longer to answer, but it works together with
-  `Nand`, `Nor` and `Not`, which have the same clock.
+- `ClockedHalfAdder` takes them every 4 generations, in the rhythm of `Nand`, `Nor` and `Not`. More sums come in the same
+  time, but the circuit is larger, and each of them takes longer.
 
 ```bash
 uv run wireworld run circuit.py

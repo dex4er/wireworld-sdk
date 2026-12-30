@@ -1,3 +1,9 @@
+"""What the circuits of nand.py, nor.py and mixed.py share.
+
+A gate is a function here: it takes signals and returns a signal. So a circuit reads as a formula:
+not_(nand(a, b)) is a NAND gate with an inverter behind it.
+"""
+
 from collections.abc import Callable
 from itertools import product
 
@@ -33,7 +39,8 @@ def build(name: str, function: Callable[..., Endpoint], inputs: str = 'AB') -> C
     circuit = Circuit(name)
     pins = [circuit.add_input(pin) for pin in inputs]
     output = circuit.add_output('Y')
-    # Not on the output: the gates send signals without any inputs too, so a lamp there would always be lit.
+    # There is a lamp on each input, but none on the output. NAND and NOR give 1 for no signals at all, and they do so
+    # again and again, also before the answer comes, so a lamp there would always be lit.
     function(*map(lamp, pins)) >> output
     for pin in (*pins, output):
         circuit.add_label(pin.name, pin)

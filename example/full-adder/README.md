@@ -1,6 +1,10 @@
 # Full adder
 
-It adds two bits and the carry of a lower position: two half adders, and an `Or` for their carries.
+It adds two bits and the carry of a lower position, as we do on paper, digit by digit. It is made of two half adders, and an
+`Or` for their carries, as there is never more than one.
+
+Four of them in a row add numbers from 0 to 15. The carry goes through them one after another like a wave, so this is called
+a ripple-carry adder.
 
 `circuit.py` has:
 

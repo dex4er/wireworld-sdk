@@ -1,6 +1,7 @@
 # All gates of NAND and NOR
 
-`NAND` alone is enough to make any other gate, and so is `NOR`.
+`NAND` alone is enough to make any other gate, and so is `NOR`. So a whole computer can be built of one kind of
+part, as the Apollo Guidance Computer was of `NOR`. The price is time: each gate on the way adds its own delay.
 
 - `nand.py`: `NOT`, `AND`, `OR`, `NOR`, `XOR` and `XNOR` made of `Nand`.
 - `nor.py`: `NOT`, `OR`, `AND`, `NAND`, `XNOR` and `XOR` made of `Nor`.

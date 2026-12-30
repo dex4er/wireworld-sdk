@@ -1,9 +1,9 @@
 """An RS flip-flop, the simplest memory: it keeps one bit.
 
-A gate has no past. Its output depends only on what is on its inputs now, and when they are gone, so is the
-result. But a computer has to remember: a number to add in the next step, the place in the program, a key
-that was pressed for a moment. A flip-flop is the circuit for that. It has two states, on and off, and stays in
-the one that it was put into for as long as nobody changes it.
+A gate has no past. Its output depends only on what is on its inputs now, and when they are gone, so is the result.
+But a computer has to remember: a number to add in the next step, the place in the program, a key that was pressed for
+a moment. A flip-flop is the circuit for that. It has two states, on and off, and stays in the one that it was put
+into for as long as nobody changes it.
 
 It has two inputs, and a short signal on one of them is enough:
 
@@ -13,16 +13,16 @@ It has two inputs, and a short signal on one of them is enough:
     -  1    0, R is for "reset"
     1  1    0, reset wins
 
-The last row is a matter of design. In the classic flip-flop of two NOR gates, S and R together are forbidden,
-as nobody knows in which state it stays afterwards. This one is always off then.
+The last row is a matter of design. In the classic flip-flop of two NOR gates, S and R together are forbidden, as
+nobody knows in which state it stays afterwards. This one is always off then.
 
-What makes it remember is feedback: the output comes back to the input and keeps itself going. With two NOR
-gates, each one holds the other in its state. Here it is a loop of wire with an electron that goes around. S puts
-the electron in, R takes it out, and each time it goes around, a signal comes out on Q.
+What makes it remember is feedback: the output comes back to the input and keeps itself going. With two NOR gates,
+each one holds the other in its state. Here it is a loop of wire with an electron that goes around. S puts the
+electron in, R takes it out, and each time it goes around, a signal comes out on Q.
 
 It is useful as it is, to note that something has happened until someone deals with it: an alarm, a request, a carry.
-With a few gates before it, it becomes a flip-flop that takes a bit when the clock says so. A row of those is
-a register, and many registers are the memory of a computer.
+With a few gates before it, it becomes a flip-flop that takes a bit when the clock says so. A row of those is a
+register, and many registers are the memory of a computer.
 
 How it is built in WireWorld. This is the one with a loop of 6 cells:
 
@@ -38,27 +38,27 @@ How it is built in WireWorld. This is the one with a loop of 6 cells:
     S
 
 - The cycle. The electron comes to the same place once in as many generations as the loop has cells. So the flip-flop
-  has a rhythm: Q gives a signal every 6 generations, and signals on S and R have to come in that rhythm too. A
-  loop of 4 is faster. There is none of 5, as in such a small one some cells would touch and make a shortcut.
+  has a rhythm: Q gives a signal every 6 generations, and signals on S and R have to come in that rhythm too. A loop
+  of 4 is faster. There is none of 5, as in such a small one some cells would touch and make a shortcut.
 
-- The gate of R. A cell lights up when one or two of its neighbours are heads, but not with three. R lights
-  all three cells of the bar just when the electron has to pass below its middle. The next cell of the loop sees
-  too many heads, stays dark, and the electron is gone.
+- The gate of R. A cell lights up when one or two of its neighbours are heads, but not with three. R lights all three
+  cells of the bar just when the electron has to pass below its middle. The next cell of the loop sees too many heads,
+  stays dark, and the electron is gone.
 
-- The entry of S. An electron put into a loop would go both ways, and the two would meet and destroy each
-  other. So S lights three cells at once, one in the loop and two below it. The cell of the loop behind them sees
-  all three and stays dark, and the one ahead sees only one. This leaves one way to go, and it is a diode.
+- The entry of S. An electron put into a loop would go both ways, and the two would meet and destroy each other. So S
+  lights three cells at once, one in the loop and two below it. The cell of the loop behind them sees all three and
+  stays dark, and the one ahead sees only one. This leaves one way to go, and it is a diode.
 
 - The timing. S and R have to meet the electron in the same moment, so that R can stop even the one that S has just
   put in. The straight way from S would be one cell too short, so its wire has a bend.
 
-- The output. Q leaves the loop right behind the gate of R. Before the gate, it would give one signal
-  more after each reset.
+- The output. Q leaves the loop right behind the gate of R. Before the gate, it would give one signal more after each
+  reset.
 
 - The faster one, with a loop of 4, has a second loop next to the wire of R. An electron that passes the gate lights
   its bar as well, and a cell needs time before it can light up again. With 6 generations there is enough of it, with
-  4 there is not. The second loop lights the bar in each round a moment earlier, so it is always ready for R. This is why
-  the faster flip-flop is larger, and never quite still.
+  4 there is not. The second loop lights the bar in each round a moment earlier, so it is always ready for R. This is
+  why the faster flip-flop is larger, and never quite still.
 """
 
 import sys

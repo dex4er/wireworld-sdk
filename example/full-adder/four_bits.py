@@ -1,3 +1,28 @@
+"""An adder of two numbers of 4 bits, from 0 to 15.
+
+It is the addition on paper: one full adder for each digit, from the lowest one, and the carry of each goes to the
+next. The last carry is the fifth bit of the result, as 15 + 15 is 30. In a processor that has only 4 bits for a
+number, this carry is the overflow.
+
+It is called a ripple-carry adder, as the carry goes through it like a wave, and that is its weakness. The last digit
+is not known until the carries of all the others are, so each further bit adds to the time. 15 + 1 shows it best:
+there the carry is born in the lowest digit and goes through all of them. Fast processors have additional gates that
+calculate the carries ahead (carry-lookahead).
+
+How it is built in WireWorld:
+
+- A carry leaves at the bottom of an adder and comes in at the top of the next one, below it. So no wires cross
+  between the digits, however many there are.
+
+- The digits of the result do not leave together. S0 is the first one, and each next one is later by the way of the
+  carry. In electronics the time depends on the numbers. Here it does not, as the way is always the same: a carry of 0
+  is the place where an electron would be.
+
+- A new addition can start every 5 generations, although a result of the small adder takes about a thousand. All those
+  that have started are on their way at the same time, one behind the other, as on a production line. In processors it
+  is called a pipeline.
+"""
+
 import sys
 from functools import partial
 
@@ -37,7 +62,6 @@ def adder(name: str, period: int | None = None) -> Circuit:
         a, b = circuit.add_input(f'A{bit}'), circuit.add_input(f'B{bit}')
         one = circuit.add(FullAdder)
         total = circuit.add_output(f'S{bit}')
-        # It leaves at the bottom and comes in at the top of the next one, so no wires cross.
         carry >> one.CarryIn
         lamp(a, RINGS) >> one.A
         lamp(b, RINGS) >> one.B
@@ -48,7 +72,7 @@ def adder(name: str, period: int | None = None) -> Circuit:
     last = circuit.add_output('Carry')
     lamp(carry, RINGS) >> last
     circuit.add_label('CARRY', last)
-    # The state at the start, where the carry goes through all the bits.
+    # Here the carry goes through all the bits.
     put(circuit, 15, 1)
     return circuit
 
@@ -71,7 +95,6 @@ def result(circuit: Circuit) -> int:
 circuits = [adder('Adder'), adder('ClockedAdder', period=4)]
 
 if __name__ == '__main__':
-    # Only the circuits named in the arguments, if there are any.
     circuits = choose(circuits, sys.argv[1:])
     for circuit in circuits:
         print(f'{circuit.name}, a result each {circuit.element.variants[0].period} generations:')

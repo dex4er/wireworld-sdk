@@ -1,6 +1,9 @@
 # XOR
 
-A project to start from. Copy the directory, and set the path of `wireworld-sdk` in `pyproject.toml`.
+`XOR` is 1 when its inputs are different, as the light on a staircase with a switch at each end. It gives the last digit of
+a sum, and it tells whether two bits differ. In WireWorld it is made of electrons that stop each other when they meet.
+
+This is also a project to start from. Copy the directory, and set the path of `wireworld-sdk` in `pyproject.toml`.
 
 - `circuit.py`: a XOR gate with wires, labels and lamps, which are the rings that stay lit after a signal. It simulates itself and writes `XorWires.mc`.
 - `xor_gate.py`: the gate alone, with a signal on one of its inputs. It prints the output from `logic()` and
