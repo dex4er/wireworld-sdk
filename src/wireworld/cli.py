@@ -5,6 +5,7 @@ wireworld - check elements and circuits, and exchange them with Golly
 
     Usage: wireworld COMMAND [OPTIONS]
 
+      wireworld run circuit.py
       wireworld check Xor
       wireworld check circuit.py
       wireworld export circuit.py --format mc
@@ -14,6 +15,11 @@ wireworld - check elements and circuits, and exchange them with Golly
 
     A FILE is a definition of an element, a .yaml, the name of an element of the
     library, as Xor, or a .py script with circuits in its variables.
+
+    wireworld run SCRIPT [ARGUMENTS]
+    Run a .py script, and compile the circuits in its variables: it shows whether the
+    elements and the wires fit and the signals meet. Use check to compare them with
+    WireWorld.
 
     wireworld check FILE...
     Run elements against their logic(), and circuits against their simulation.
@@ -55,6 +61,7 @@ wireworld - check elements and circuits, and exchange them with Golly
 from __future__ import annotations
 
 import sys
+import traceback
 from collections.abc import Callable
 from dataclasses import replace
 from functools import partial
@@ -73,11 +80,12 @@ from .element import (
 )
 from .entity import Entity
 from .golly import find_bgolly, read_pattern
-from .grid import CONDUCTOR, EMPTY, NEIGHBOURS, Grid
-from .project import find_file, load_circuits, load_class
+from .grid import CONDUCTOR, EMPTY, NEIGHBOURS, CollisionError, Grid
+from .project import find_file, load_circuits, load_class, run_script
 from .render import FORMATS, write_shape
 from .simulation import SimulationError
 from .verify import ENGINES, VerifyError, check_entity, probe
+from .wire import RouteError
 
 
 class UsageError(Exception):
@@ -90,6 +98,24 @@ def parse(getopt: GetOpt, argv: list[str], most: int | None = None):
     if not opts or not argv or (most and len(argv) > most):
         raise UsageError
     return opts, argv
+
+
+def run(argv: list[str]) -> int:
+    if not argv or argv[0].startswith("-"):
+        raise UsageError
+    try:
+        for circuit in run_script(argv[0], argv[1:]):
+            shape = circuit.element.variants[0]
+            delays = ", ".join(f"{name} after {delay}" for name, delay in shape.delay.items())
+            print(f"ok    {circuit.name}: {shape.width}x{shape.height} cells, {delays} generations")
+    except (CircuitError, CollisionError, RouteError, SimulationError) as error:
+        print(f"FAIL  {argv[0]}: {error}")
+        return 1
+    except Exception:
+        # A mistake in the script, whose place matters.
+        traceback.print_exc()
+        return 1
+    return 0
 
 
 def check(argv: list[str]) -> int:
@@ -251,12 +277,13 @@ def import_(argv: list[str]) -> int:
     return 0
 
 
-COMMANDS = {"check": check, "export": export, "import": import_}
+COMMANDS = {"run": run, "check": check, "export": export, "import": import_}
 
 
 def main(argv: list[str] | None = None) -> int:
     argv = list(sys.argv[1:] if argv is None else argv)
-    if {"-h", "--help"} & set(argv):
+    # What comes after a script are arguments of its own.
+    if {"-h", "--help"} & set(argv[:2] if argv[:1] == ["run"] else argv):
         print(format_usage(extract_usage(__file__)), end="")
         return 0
     try:

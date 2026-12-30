@@ -20,7 +20,7 @@ The project and its distribution are `wireworld-sdk`, while the package to impor
 - `project.py`: loads the files of a project: definitions with their classes, scripts with circuits.
 - `golly.py`: RLE and the calls of `bgolly`.
 - `verify.py`: the test bench: `verify` against `logic()`, `probe` to measure an unknown element.
-- `cli.py`: `wireworld check | export | import`.
+- `cli.py`: `wireworld run | check | export | import`.
 
 Commands: `uv run pyjo-prove -r -j 4 t`, `uv run wireworld check Xor`.
 Subtests that need `bgolly` are skipped without it, so look for skips before you call a change verified.
@@ -102,6 +102,8 @@ diagram as a literal block, so definitions made by `import` stay readable.
   inputs are not: they are added when a pattern or a picture is drawn.
 - A circuit placed in another one is frozen, since its shape was taken when it was added. Setting
   `electrons` drops the compiled shape; anything new that changes a circuit has to call `changed()`.
+- `run` executes a script as `__main__` and compiles its circuits, without the cells of WireWorld.
+  `check` does not run the part under `__main__`, and compares the cells.
 - `check` loads a script again for each run, so that no state is left. This is why circuits are in
   variables of the module, and why its actions belong under `if __name__ == "__main__"`.
 

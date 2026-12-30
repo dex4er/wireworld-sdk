@@ -42,7 +42,7 @@ render_entity(circuit, "xor.mc")
 
 ```bash
 cd example/xor
-uv run circuit.py
+uv run wireworld run circuit.py
 ```
 
 - Elements find their places when the circuit is compiled, in columns from the inputs to the outputs.
@@ -164,6 +164,9 @@ A file is a definition of an element (`.yaml`), the name of an element of the li
 or a script with circuits in its variables (`.py`).
 
 ```bash
+# Run a script and see whether its circuits compile
+uv run wireworld run circuit.py
+
 # Run elements against their logic, and circuits against their simulation,
 # in the built-in simulator of WireWorld and in bgolly
 uv run wireworld check Xor

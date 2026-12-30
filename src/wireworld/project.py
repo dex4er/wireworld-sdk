@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import importlib.util
+import runpy
 import sys
 from types import ModuleType
 
@@ -48,10 +49,25 @@ def load_class(definition: str | File, name: str) -> type:
     return getattr(load_module(twin(definition, "py")), name)
 
 
+def run_script(source: str | File, args: list[str]) -> list[Circuit]:
+    """Run a script as Python does, and return the circuits in its variables."""
+    script = str(path(source).to_abs())
+    argv, sys.argv = sys.argv, [str(source), *args]
+    sys.path.insert(0, str(path(script).dirname()))
+    try:
+        return _circuits(runpy.run_path(script, run_name="__main__"))
+    finally:
+        sys.path.pop(0)
+        sys.argv = argv
+
+
+def _circuits(variables: dict[str, object]) -> list[Circuit]:
+    return list(dict.fromkeys(v for v in variables.values() if isinstance(v, Circuit)))
+
+
 def load_circuits(source: str | File) -> list[Circuit]:
     """The circuits in the variables of a script, made anew by each call."""
-    values = vars(load_module(source)).values()
-    circuits = list(dict.fromkeys(v for v in values if isinstance(v, Circuit)))
+    circuits = _circuits(vars(load_module(source)))
     if not circuits:
         raise ValueError(f"{source}: no variable of the module is a Circuit")
     return circuits

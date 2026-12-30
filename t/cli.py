@@ -6,7 +6,7 @@ from Pyjo.Test import *
 
 from wireworld import HEAD, Entity, load_element
 from wireworld.cli import main
-from wireworld.golly import read_pattern
+from wireworld.golly import find_bgolly, read_pattern
 from wireworld.library import Xor
 from wireworld.project import load_circuits
 
@@ -21,6 +21,33 @@ def run(*args):
         code = main([str(arg) for arg in args])
     return code, output.getvalue()
 
+
+with subtest("run the example"):
+    if not find_bgolly():
+        plan(skip_all="bgolly is not installed")
+    with tempdir() as directory, contextlib.chdir(directory):
+        code, output = run("run", CIRCUIT)
+    is_ok(code, 0, "exit code")
+    like_ok(output, r"Y gets a signal in the generation 30", "the script itself runs")
+    like_ok(output, r"ok    XorWires: 31x17 cells, Y after 30 generations", "summary")
+
+with subtest("run"), tempdir() as directory:
+
+    def script(text):
+        return directory.child("script.py").spew(text, "UTF-8")
+
+    text = "from wireworld import Circuit\nfrom wireworld.library import Xor\n"
+    text += "import sys\nprint(sys.argv[1:])\ncircuit = Circuit('Bad')\n"
+    code, output = run("run", script(text + "circuit.add(Xor)\n"), "--help", "x")
+    is_ok(code, 1, "exit code of a circuit that does not compile")
+    like_ok(output, r"FAIL .*not connected: Xor.A, Xor.B", "its error")
+    like_ok(output, r"\['--help', 'x'\]", "arguments of the script")
+
+    code, output = run("run", script("a = 1\nb = a / 0\n"))
+    is_ok(code, 1, "exit code of a mistake in the script")
+    like_ok(output, r"line 2", "place of the mistake")
+    is_ok(run("run")[0], 2, "usage without a script")
+    is_ok(run("run", "nope.py")[0], 1, "missing script")
 
 with subtest("check"):
     code, output = run("check", XOR)
