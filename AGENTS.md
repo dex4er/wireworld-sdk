@@ -152,8 +152,8 @@ and `json`: `Pyjo.GetOpt`, `Pyjo.File` (`path`, `tempdir`), `Pyjo.JSON`,
 - Such an element worked before the generation 0 too, so the model starts it early enough for what is on
   its way inside. What left it before is lost, as the wires after it are empty at the start. The first
   outputs of a circuit of such gates are therefore not those of its table of truth.
-- An idle `Nand`, `Nor` or `Not` gives a signal each period, so what it feeds has to be at least as fast. The first
-  variant of `Xor`, with its 5, is not, but the second one is. That one takes 16 generations instead of 4, so
+- An idle `Nand`, `Nor` or `Not` gives a signal each period, so what it feeds has to be at least as fast. With the clock
+  of 4 the first variant of `Xor`, with its 5, is not, but the second one is. That one takes 16 generations instead of 4, so
   it is not the default.
 - Shapes of one logic with different delays or periods are variants of one element, not elements.
   `Circuit._choose` takes for each part the first variant that works with the distance of its signals
@@ -180,6 +180,14 @@ and `json`: `Pyjo.GetOpt`, `Pyjo.File` (`path`, `tempdir`), `Pyjo.JSON`,
 - `Not`, `Nand` and `Nor` are made of the same inverter: a loop of 4 cells with one electron, whose way out a signal on the
   input closes for one round. `Not` is one of it, `Nand` joins the outputs of two,
   `Nor` joins the inputs of one.
+- The variants of these gates for 6 are a loop of 6 cells whose signal passes the middle of a bar of 3 cells. A signal on
+  the input lights the whole bar at that moment, and a cell with more than two heads around stays dark. The signal
+  of the loop does not get back to the input for the same reason: it lights the whole bar as well.
+- An element gets variants for both 4 and 6, unless a range covers them. 4 is taken when everything works with it, as the
+  smallest period wins, and 6 lets `Xor`, `And` and `Cross` keep their small shapes. A clock of 6 comes
+  second in `shapes`, so that a part keeps the faster one when a multiple of both, such as 12, is asked for.
+- A `clocked` definition starts in its idle state, so the electrons on their way to the output are in the diagram too. When one
+  is on the port itself, `at` gives the place of the port, as in `Not` for 6.
 - Signals closer than the `period` are refused with a `SimulationError`, as nothing says what the
   pattern does then. This is stricter than WireWorld, where some of them work.
 - `verify_circuit` compares the cells with the simulation, so it checks both the wiring and the model.

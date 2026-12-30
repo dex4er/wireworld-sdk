@@ -142,9 +142,9 @@ The elements that come with the framework are in `wireworld.library`:
 | `Xor`      | `A`, `B` → `Y`      | exclusive or; a larger and slower shape is there for signals closer than 5 generations     |
 | `And`      | `A`, `B` → `Y`      | and; made of `Nand` and `Not` for signals closer than 5 generations                        |
 | `Or`       | `A`, `B` → `Y`      | or                                                                                         |
-| `Nand`     | `A`, `B` → `Y`      | not and, with a clock of 4 generations inside                                              |
-| `Nor`      | `A`, `B` → `Y`      | not or, with a clock of 4 generations inside                                               |
-| `Not`      | `A` → `Y`           | not, with a clock of 4 generations inside                                                  |
+| `Nand`     | `A`, `B` → `Y`      | not and, with a clock of 4 or 6 generations inside                                         |
+| `Nor`      | `A`, `B` → `Y`      | not or, with a clock of 4 or 6 generations inside                                          |
+| `Not`      | `A` → `Y`           | not, with a clock of 4 or 6 generations inside                                             |
 | `Cross`    | `A`, `B` → `Y`, `Z` | two wires change sides, a large shape made of three `Xor` is there for fast signals        |
 | `Lamp(n)`  | `A` → `Y`           | a wire with a ring beside it, or `n` of them, which stay lit after the first signal        |
 | `Delay(n)` | `A` → `Y`           | a signal comes out after `n` generations, `circuit.add(Delay(20), at=(5, 0))`              |
@@ -155,6 +155,10 @@ The elements that come with the framework are in `wireworld.library`:
 The wires are made equal to their clocks for you. Without signals on the inputs they give one every 4
 generations.
 
+With `Circuit("Sum", period=6)` they have a clock of 6 generations, and signals come at multiples of 6. They
+follow each other more slowly, but `Xor`, `And` and `Cross` have their small shapes then, so a circuit with them is much
+smaller and its result is ready sooner. The clock of 6 is taken without `period` too, when something in the circuit does not work with 4.
+
 A `Lamp` is for the eyes: put it on the wires of inputs and outputs, and Golly shows at the end what came in and
 what the result is. An electron goes around in the ring of a 1, and the ring of a 0 stays dark. It is never put out,
 so it shows a single result, not a row of them. In a large circuit, `circuit.add(Lamp(3))` with more
@@ -164,7 +168,8 @@ such as `Nand` have signals of their own, also before the first result, so a lam
 The second shape of `Xor` is by Nyles Heise and the first one of `Cross` by Karl Scherer, both taken from the
 paper on [Wireworld++](https://doi.org/10.25088/ComplexSystems.27.1.19). The first shape of `And` is a faster variation
 of [the one by Nyles Heise](http://www.heise.ws/fourticklogic.html), and `Nand` and `Not` are from the collection of
-[Jakester](https://jake-ster.itch.io/wireworld).
+[Jakester](https://jake-ster.itch.io/wireworld). The shapes for a clock of 6 are made with
+[the AND-NOT gate of Quinapalus](https://www.quinapalus.com/wires5.html).
 
 An element is a class with the types of its ports, its shapes and its logic:
 

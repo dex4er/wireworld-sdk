@@ -112,9 +112,9 @@ with subtest('Nand in circuits'):
         gate.Y >> circuit.add_output('Y')
         return circuit
 
-    def exclusive() -> Circuit:
+    def exclusive(period: int | None = None) -> Circuit:
         """A xor B of four gates."""
-        circuit = Circuit('Exclusive')
+        circuit = Circuit('Exclusive', period=period)
         a, b = circuit.add_input('A'), circuit.add_input('B')
         first, upper, lower, last = (circuit.add(Nand) for _ in range(4))
         for source, port in (
@@ -178,7 +178,7 @@ with subtest('Nand in circuits'):
     throws_ok(lambda: simulation.run(delay), re.compile('Nand .*not a multiple of 4'), 'signal at a wrong time')
 
     circuit = Circuit('Fast')
-    gate, xor = circuit.add(Nand), circuit.add(Xor, variant=0)
+    gate, xor = circuit.add(Nand, variant=0), circuit.add(Xor, variant=0)
     for name, port in (('A', gate.A), ('B', gate.B), ('C', xor.B)):
         circuit.add_input(name) >> port
     gate.Y >> xor.A
@@ -201,9 +201,9 @@ with subtest('Nor in circuits'):
         last.Y >> circuit.add_output('Y')
         return circuit
 
-    def mixed() -> Circuit:
+    def mixed(period: int | None = None) -> Circuit:
         """A and B, of one gate of each kind."""
-        circuit = Circuit('Mixed')
+        circuit = Circuit('Mixed', period=period)
         first, last = circuit.add(Nand), circuit.add(Nor)
         for name, port in (('A', first.A), ('B', first.B)):
             circuit.add_input(name) >> port
@@ -223,6 +223,33 @@ with subtest('Nor in circuits'):
         for engine in engines:
             check_entity(make, engine=ENGINES[engine])
             pass_ok(f'{make.__name__} in {engine}')
+
+with subtest('Gates with the clock of 6 in circuits'):
+
+    def small() -> Circuit:
+        """not A xor (A and B), where the shapes for 5 and more are enough."""
+        circuit = Circuit('Small', period=6)
+        gate, both, last = circuit.add(Not), circuit.add(And), circuit.add(Xor)
+        a, b = circuit.add_input('A'), circuit.add_input('B')
+        a >> gate.A
+        a >> both.A
+        b >> both.B
+        gate.Y >> last.A
+        both.Y >> last.B
+        last.Y >> circuit.add_output('Y')
+        return circuit
+
+    circuit = small()
+    is_ok(circuit.element.variants[0].period, Period(6, 6), 'period')
+    is_deeply_ok(
+        [part.variant.period for part in circuit.parts],
+        [Period(6, 6), Period(5), Period(5)],
+        'small shapes of the others',
+    )
+    for name, make in (('exclusive', lambda: exclusive(6)), ('mixed', lambda: mixed(6)), ('small', small)):
+        for engine in engines:
+            check_entity(make, engine=ENGINES[engine])
+            pass_ok(f'{name} in {engine}')
 
 with subtest('Xor for signals that follow fast, in circuits'):
 

@@ -33,9 +33,11 @@ with subtest('Period of a circuit'):
     is_deeply_ok(chosen(gate(Xor, variant=1)), ([Period(3)], Period(3)), 'chosen by hand')
     is_deeply_ok(chosen(gate(Nand, 8)), ([Period(4, 4)], Period(8, 8)), 'a multiple of the clock')
     throws_ok(lambda: gate(Xor, 4, variant=0).element, re.compile('4 generations apart, .* works with 5'), 'too fast')
-    throws_ok(lambda: gate(Nand, 6).element, re.compile('6 generations apart, .* multiples of 4'), 'not of the clock')
+    is_deeply_ok(chosen(gate(Nand, 6)), ([Period(6, 6)], Period(6, 6)), 'another clock')
+    wanted = re.compile('7 generations apart, .* multiples of 4 or multiples of 6')
+    throws_ok(lambda: gate(Nand, 7).element, wanted, 'not of any clock')
     throws_ok(lambda: Circuit('Fast', period=2), re.compile('at least 3 generations'), 'too fast for a wire')
-    for period in (4, 8):
+    for period in (4, 6, 8):
         check_entity(lambda: gate(Nand, period))
         pass_ok(f'works with {period}')
 
@@ -54,20 +56,25 @@ with subtest('Clocks give the pace'):
 
     is_deeply_ok(chosen(clocked(4)), ([Period(3), Period(4, 4), Period(4, 4)], Period(4, 4)), 'the same')
     is_deeply_ok(chosen(clocked(8)), ([Period(5), Period(4, 4), Period(8, 8)], Period(8, 8)), 'slower clock')
-    wanted = re.compile('Nand gets signals 6 generations apart|Nand gets signals 2 generations apart')
-    throws_ok(lambda: clocked(6).element, wanted, 'clocks that do not go together')
+    is_deeply_ok(chosen(clocked(6)), ([Period(5), Period(6, 6), Period(6, 6)], Period(6, 6)), 'a gate for the clock')
+    throws_ok(lambda: clocked(5).element, re.compile('Nand gets signals'), 'clocks that do not go together')
     throws_ok(lambda: clocked(4, variant=0).element, re.compile('Xor gets signals 4 .* works with 5'), 'by hand')
-    for period in (4, 8):
+    for period in (4, 6, 8):
         check_entity(lambda: clocked(period))
         pass_ok(f'works with a clock of {period}')
 
-    circuit = Circuit('Slow')
-    xor, nand = circuit.add(Xor, variant=0), circuit.add(Nand)
-    for name, port in (('A', xor.A), ('B', xor.B), ('C', nand.B)):
-        circuit.add_input(name) >> port
-    xor.Y >> nand.A
-    nand.Y >> circuit.add_output('Y')
-    is_ok(circuit.element.variants[0].period, Period(8, 8), 'every second slot for a slow element')
+    def slow(variant: int | None) -> Circuit:
+        """An element slower than the fastest clock of the gate after it."""
+        circuit = Circuit('Slow')
+        xor, nand = circuit.add(Xor, variant=0), circuit.add(Nand, variant=variant)
+        for name, port in (('A', xor.A), ('B', xor.B), ('C', nand.B)):
+            circuit.add_input(name) >> port
+        xor.Y >> nand.A
+        nand.Y >> circuit.add_output('Y')
+        return circuit
+
+    is_ok(chosen(slow(None))[1], Period(6, 6), 'a slower clock for a slow element')
+    is_ok(chosen(slow(0))[1], Period(8, 8), 'every second slot with the fast one only')
 
 with subtest('Other ranges'):
 
@@ -96,17 +103,19 @@ with subtest('Other ranges'):
 
 with subtest('Nested circuits'):
 
-    def outer(period: int | None) -> Circuit:
+    def outer(period: int | None, variant: int | None = None) -> Circuit:
         """A circuit made for a period, after a gate with a clock."""
         circuit = Circuit('Outer')
-        first, inner = circuit.add(Nand), circuit.add(gate(Xor, period, 'Inner'))
+        first, inner = circuit.add(Nand, variant=variant), circuit.add(gate(Xor, period, 'Inner'))
         for name, port in (('A', first.A), ('B', first.B), ('C', inner.B)):
             circuit.add_input(name) >> port
         first.Y >> inner.A
         inner.Y >> circuit.add_output('Y')
         return circuit
 
-    throws_ok(lambda: outer(None).element, re.compile('Inner: Xor gets signals 4 generations'), 'made for slower ones')
+    wanted = re.compile('Inner: Xor gets signals 4 generations')
+    throws_ok(lambda: outer(None, variant=0).element, wanted, 'made for slower ones')
+    is_ok(chosen(outer(None))[1], Period(6, 6), 'the gate before it is slower then')
     check_entity(lambda: outer(4))
     pass_ok('made for the period of the gate')
 
