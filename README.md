@@ -130,13 +130,14 @@ The elements that come with the framework are in `wireworld.library`:
 | `Xor`      | `A`, `B` → `Y` | exclusive or                                                                               |
 | `Or`       | `A`, `B` → `Y` | or                                                                                         |
 | `Nand`     | `A`, `B` → `Y` | not and, with a clock of 4 generations inside                                              |
+| `Nor`      | `A`, `B` → `Y` | not or, with a clock of 4 generations inside                                               |
 | `Delay(n)` | `A` → `Y`      | a signal comes out after `n` generations, `circuit.add(Delay(20), at=(5, 0))`              |
 | `Clock(n)` | → `Y`          | a signal every `n` generations, at least 3, `Clock(8, first=2)` starts in the generation 2 |
 
-`Nand` makes a signal out of no signal, so it has a clock inside and works in the generations 0, 4, 8
-and so on. Send the signals of a circuit with it at multiples of 4, `simulation.send("A", at=8)`. The
-wires are made equal to its clock for you. It gives a signal every 4 generations as long as an input is
-off, which is too fast for `Xor`.
+`Nand` and `Nor` make a signal out of no signal, so they have a clock inside and work in the generations
+0, 4, 8 and so on. Send the signals of a circuit with them at multiples of 4, `simulation.send("A", at=8)`.
+The wires are made equal to their clocks for you. Without signals on the inputs they give one every 4
+generations, which is too fast for `Xor`.
 
 An element is a pair of files: `xor_gate.yaml` with its shape and `xor_gate.py` with its logic, in a
 class called as the `name` of the definition.

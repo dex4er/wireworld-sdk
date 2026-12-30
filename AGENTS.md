@@ -129,16 +129,18 @@ diagram as a literal block, so definitions made by `import` stay readable.
   simpler still: one slot, without time.
 - An element answers only to signals. Without one it does nothing, as a passive pattern of WireWorld
   cannot make an electron. An element without inputs fires each period, as a clock.
-- An element with both inputs and electrons, such as `Nand`, is `clocked`: `logic()` is called each period,
+- An element with both inputs and electrons, such as `Nand` and `Nor`, is `clocked`: `logic()` is called each period,
   with or without signals. All of them have the same phase, a slot starts at each multiple of the period,
   so electrons in a definition are placed for a signal on the inputs in the generation 0. `_equalize`
   makes the inputs come at such a multiple, which is why no element has a phase of its own to set.
   A signal at another time is refused.
 - Such an element worked before the generation 0 too, so the model starts it early enough for what is on
   its way inside. What left it before is lost, as the wires after it are empty at the start. The first
-  outputs of a circuit of `Nand` are therefore not those of its table of truth.
-- An idle `Nand` gives a signal each period, so what it feeds has to be at least as fast. `Xor`, with its
-  5, is not.
+  outputs of a circuit of such gates are therefore not those of its table of truth.
+- An idle `Nand` or `Nor` gives a signal each period, so what it feeds has to be at least as fast. `Xor`,
+  with its 5, is not.
+- Both are made of the same inverter: a loop of 4 cells with one electron, whose way out a signal on the
+  input closes for one round. `Nand` joins the outputs of two, `Nor` joins the inputs of one.
 - Signals closer than the `period` are refused with a `SimulationError`, as nothing says what the
   pattern does then. This is stricter than WireWorld, where some of them work.
 - `verify_circuit` compares the cells with the simulation, so it checks both the wiring and the model.

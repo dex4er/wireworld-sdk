@@ -1,0 +1,16 @@
+name: Nor
+entity:
+  - diagram: |
+      ++..+++.
+      A++++@++
+      +#+@*+#+
+      ###@+#++
+      +#+@**+.
+      B+++@+++
+      ++.++##Y
+      ....++++
+    ports:
+      in: [A, B]
+      out: [Y]
+    delay: 7
+    period: 4

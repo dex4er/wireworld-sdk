@@ -5,7 +5,7 @@ from Pyjo.Test import *
 
 from wireworld import Circuit, Entity, SimulationError
 from wireworld.golly import find_bgolly
-from wireworld.library import Clock, Delay, Nand, Or, Xor
+from wireworld.library import Clock, Delay, Nand, Nor, Or, Xor
 from wireworld.project import LIBRARY, find_file, load_class
 from wireworld.verify import ENGINES, check_entity
 
@@ -22,6 +22,7 @@ with subtest('Definitions'):
 with subtest('Tables of truth'):
     for gate, table in (
         (Nand, [True, True, True, False]),
+        (Nor, [True, False, False, False]),
         (Or, [False, True, True, True]),
         (Xor, [False, True, True, False]),
     ):
@@ -147,5 +148,42 @@ with subtest('Nand in circuits'):
     xor.Y >> circuit.add_output('Y')
     simulation = circuit.simulate()
     throws_ok(lambda: simulation.run(100), SimulationError, 'an element slower than the clock before it')
+
+with subtest('Nor in circuits'):
+
+    def both() -> Circuit:
+        """A and B, of three gates."""
+        circuit = Circuit('Both')
+        last = circuit.add(Nor)
+        for name, port in (('A', last.A), ('B', last.B)):
+            gate, source = circuit.add(Nor), circuit.add_input(name)
+            source >> gate.A
+            source >> gate.B
+            gate.Y >> port
+        last.Y >> circuit.add_output('Y')
+        return circuit
+
+    def mixed() -> Circuit:
+        """A and B, of one gate of each kind."""
+        circuit = Circuit('Mixed')
+        first, last = circuit.add(Nand), circuit.add(Nor)
+        for name, port in (('A', first.A), ('B', first.B)):
+            circuit.add_input(name) >> port
+        first.Y >> last.A
+        first.Y >> last.B
+        last.Y >> circuit.add_output('Y')
+        return circuit
+
+    for make in (both, mixed):
+        circuit = make()
+        found = []
+        for a, b in product((False, True), repeat=2):
+            circuit.input.update(A=a, B=b)
+            circuit.logic()
+            found.append(circuit.output['Y'])
+        is_deeply_ok(found, [False, False, False, True], f'{make.__name__} is an and')
+        for engine in engines:
+            check_entity(make, engine=ENGINES[engine])
+            pass_ok(f'{make.__name__} in {engine}')
 
 done_testing()
