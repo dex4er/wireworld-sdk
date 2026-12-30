@@ -1,21 +1,29 @@
+import random
 import re
 
 from Pyjo.Test import *
 
 from wireworld import Circuit, Entity, Period
 from wireworld.golly import find_bgolly
-from wireworld.library import FlipFlopT, Memory, Xor
-from wireworld.library.basic.memory import fold
-from wireworld.verify import ENGINES, check_entity
+from wireworld.library import Clock, FlipFlopT, Memory, Xor
+from wireworld.library.basic.memory import readable, writable
+from wireworld.verify import ENGINES, Inputs, bench, check_entity
 from wireworld.wire import touches_itself
 
+# For what takes long.
+fastest = ENGINES['bgolly' if find_bgolly() else 'python']
 engines = {name: engine for name, engine in ENGINES.items() if name != 'bgolly' or find_bgolly()}
 
+# Bits and periods, small loops and large ones, with one bit in a pair of rows and with many.
+SIZES = [(2, 4), (4, 4), (8, 4), (3, 5), (12, 5), (2, 6), (5, 6), (8, 6), (32, 6), (7, 7), (4, 13), (3, 40), (5, 108)]
+
 with subtest('Loop'):
-    for rows in (2, 4, 6, 10):
-        for row_length in (rows + 2, rows + 3, 3 * rows):
-            cells = fold(rows * row_length, rows)
-            is_ok(len(cells), rows * row_length, f'{rows} rows of {row_length}')
+    for bits, period in SIZES:
+        for make in (readable, writable):
+            if make is readable and bits * period % 2:
+                continue
+            cells = make(bits, period).way
+            is_ok(len(cells), bits * period, f'{make.__name__}: {bits} bits every {period} generations')
             # Without one of its cells, a loop is a wire.
             loops = [cells[i + 1 :] + cells[:i] for i in range(len(cells))]
             ok(not any(map(touches_itself, loops)), 'does not touch itself')
@@ -53,10 +61,53 @@ with subtest('Taps'):
         ok(tap > bits * period // 4, f'{tap - 1} taps of {bits} bits every {period} generations')
         like_ok(error, re.compile(f'from 1 to {tap - 1} generations'), 'and the message says so')
 
+with subtest('Write'):
+    for bits, period in SIZES:
+        # The large ones take long, and they differ only in the number of rows.
+        for number in {0, 2**bits - 1, 0b10110010 % 2**bits} if bits * period < 50 else {0b10110010 % 2**bits}:
+            check_entity(lambda: Entity(Memory(number, bits, period, write=True)), engine=fastest)
+        pass_ok(f'{bits} bits every {period} generations')
+
+    # Longer rows of signals, so that each bit is written many times, with each of the taps at the ends.
+    rng = random.Random(1)
+    for bits, period in ((2, 4), (4, 4), (8, 4), (3, 5), (8, 6), (5, 20)):
+        taps = writable(bits, period).taps
+        for tap in (None, *{min(taps), max(taps)}) if taps else (None,):
+            number = rng.getrandbits(bits)
+            shape = Memory(number, bits, period, tap, write=True).element.variants[0]
+            slots: list[Inputs] = [{'W': rng.random() < 0.6, 'D': rng.random() < 0.5} for _ in range(12 * bits)]
+            kept = [bool(number >> bit & 1) for bit in range(bits)]
+            before: list[bool] = []
+            after: list[bool] = []
+            for slot, given in enumerate(slots):
+                before.append(kept[slot % bits])
+                if given['W']:
+                    kept[slot % bits] = given['D']
+                after.append(kept[slot % bits])
+            first = shape.delay['Q']
+            time = (len(slots) - 1) * period + first
+            for name, engine in engines.items():
+                fired = bench(shape, slots, period, time, engine).fired
+                expected = [slot * period + first for slot, on in enumerate(before) if on]
+                is_deeply_ok(fired['Q'], expected, f'{bits} bits every {period}, a tap at {tap}, in {name}')
+                if tap is not None:
+                    times = [slot * period + first + tap for slot, on in enumerate(after) if on]
+                    seen_there = [t for t in fired['Tap'] if t >= first + tap]
+                    is_deeply_ok(seen_there, [t for t in times if t <= time], 'the tap shows what is written')
+
+    for bits, period in ((8, 4), (8, 6), (3, 40)):
+        taps = writable(bits, period).taps
+        # All of them in a small loop, and some of each side in a large one.
+        for tap in [*taps][:: len(taps) // 15 + 1]:
+            check_entity(lambda: Entity(Memory(0b10110101 % 2**bits, bits, period, tap, write=True)), engine=fastest)
+        pass_ok(f'{len(taps)} taps of {bits} bits every {period} generations')
+
 with subtest('In all the engines'):
     for name, engine in engines.items():
         for number, bits, period, tap in ((11, 5, 108, 99), (0b11010010, 8, 6, 20), (5, 4, 4, 7)):
             check_entity(lambda: Entity(Memory(number, bits, period, tap)), engine=engine)
+            if period < 50:
+                check_entity(lambda: Entity(Memory(number, bits, period, write=True)), engine=engine)
         pass_ok(name)
 
 with subtest('Wrong ones'):
@@ -65,6 +116,9 @@ with subtest('Wrong ones'):
     throws_ok(lambda: Memory(-1, 3, 6), re.compile('does not fit'), 'negative')
     throws_ok(lambda: Memory(1, 1, 6), re.compile('at least 8, not 6'), 'too short')
     throws_ok(lambda: Memory(1, 3, 5), re.compile('even number of cells'), 'an odd loop')
+    throws_ok(lambda: Memory(1, 5, 3, write=True), re.compile('at least 4 generations'), 'too fast to be written')
+    throws_ok(lambda: Memory(1, 2, 4, tap=3, write=True), re.compile('no place for a tap'), 'a tap where the gates are')
+    throws_ok(lambda: Memory(1, 8, 6, tap=30, write=True), re.compile('from 15 to 27 or from 46 to 46'), 'a gap')
     throws_ok(lambda: Memory(1, 5, 6, tap=0), re.compile('a tap can be from 1'), 'a tap on Q itself')
 
 with subtest('With other elements'):
@@ -82,5 +136,47 @@ with subtest('With other elements'):
         for name, engine in engines.items():
             check_entity(lambda: circuit, engine=engine)
             pass_ok(f'works in {name}')
+
+with subtest('Copy and clear'):
+    for period in (4, 6):
+        number = 0b11010010
+        circuit = Circuit('Copy')
+        source, target = circuit.add(Memory(number, 8, period)), circuit.add(Memory(0b111, 8, period, write=True))
+        source.Q >> target.D
+        circuit.add_input('W') >> target.W
+        target.Q >> circuit.add_output('Q')
+        for name, engine in engines.items():
+            check_entity(lambda: circuit, engine=engine)
+            pass_ok(f'a bit every {period} generations in {name}')
+
+        delay = circuit.element.variants[0].delay['Q']
+        simulation = circuit.simulate()
+        for slot in range(8, 16):
+            simulation.send('W', at=slot * period)
+        simulation.run(40 * period + delay)
+        shown = [slot * period + delay in simulation.history['Q'] for slot in range(40)]
+        is_ok(sum(shown[24:32]), number.bit_count(), 'one round of W copies all the bits')
+        is_deeply_ok(shown[24:32], shown[32:40], 'and they stay')
+
+    memory = Memory(0b1011, 4, 6, write=True)
+    for _ in range(4):
+        memory.D, memory.W = False, True
+        memory.logic()
+    is_ok(memory.number, 0, 'one round of W alone clears them')
+
+with subtest('Loop through gates'):
+    for period in (4, 6):
+        # Each bit changes when there is a signal on A.
+        circuit = Circuit('Change')
+        memory = circuit.add(Memory(0b10011010, 8, period, write=True), at=(0, 0))
+        xor = circuit.add(Xor, at=(20, -20), orientation='m0')
+        circuit.add_input('A', at=(60, -30), facing='E') >> xor.A
+        circuit.add(Clock(period), at=(-30, 10)).Y >> memory.W
+        xor.Y >> memory.D
+        memory.Q >> xor.B
+        memory.Q >> circuit.add_output('Q', at=(60, 30))
+        for name, engine in engines.items():
+            check_entity(lambda: circuit, engine=engine)
+            pass_ok(f'a bit every {period} generations in {name}')
 
 done_testing()

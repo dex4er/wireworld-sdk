@@ -277,6 +277,16 @@ and `json`: `Pyjo.GetOpt`, `Pyjo.File` (`path`, `tempdir`), `Pyjo.JSON`,
   periods from the generation 0, as nothing else tells which bit comes. `delay` of a tap is below the period, and the whole periods
   go to `logic()` as an older bit: at the start this one is already on its way in the loop, while the framework takes a signal with a
   longer delay as one that has not left yet. An exit right behind a turn leaves from the turn, or it lights up one generation late.
+- `Memory(write=True)` is `FlipFlopD` with its loop cut open at the gates, so its two sets of gates (`GATES`) are the ones of the two shapes
+  there, for 4 and for everything longer. In the one for 4 the turn is a cell longer than in the flip-flop, or the rows
+  that come and go would touch, and the way of `W` to the lower bar is a cell shorter for that. Electrons near the gates light cells beside the
+  loop, so these have to be in the start state too (`beside`). `Q` leaves before the gates and `Tap` behind them. A tap in the same
+  period as the write would depend on `D`, so it would not be `registered`, and that is why the first ones are refused.
+- What a `Memory` gets is written where its loop is at that moment. So a bit that comes `k` periods later, through wires or through gates,
+  gets `k` places higher, also in a feedback loop: it does not repeat its bit as a flip-flop does, and `Circuit.loop` says nothing about it. The
+  simulation has the real times, so it agrees with the cells.
+- A `Memory` with `write` and a long period makes `check` slow, as the test bench has wires for all the slots. In `t/memory.py`
+  such ones run in `bgolly` only.
 - A `clocked` definition starts in its idle state, so the electrons on their way to the output are in the diagram too. When one
   is on the port itself, `at` gives the place of the port, as in `Not` for 6.
 - Signals closer than the `period` are refused with a `SimulationError`, as nothing says what the
