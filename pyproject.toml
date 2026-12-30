@@ -7,9 +7,7 @@ license = "Artistic-2.0"
 license-files = ["LICENSE"]
 authors = [{ name = "Piotr Roszatycki", email = "piotr.roszatycki@gmail.com" }]
 requires-python = ">=3.12"
-dependencies = [
-    "pyjoyment>=0.7.1",
-]
+dependencies = ["pyjoyment>=0.7.1"]
 
 [project.scripts]
 wireworld = "wireworld.cli:main"
@@ -23,3 +21,43 @@ build-backend = "hatchling.build"
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/wireworld"]
+
+[tool.ruff]
+line-length = 120
+target-version = "py312"
+
+[tool.ruff.format]
+quote-style = "single"
+
+[tool.ruff.lint]
+# An explicit list, because newer ruff enables many more rules by default.
+select = ["B", "E4", "E7", "E9", "F", "I", "UP"]
+ignore = [
+  # B018 "Found useless expression": `a >> gate.A` connects them, and reading
+  # `circuit.element` compiles the circuit.
+  "B018",
+]
+
+[tool.ruff.lint.per-file-ignores]
+"t/**" = [
+  # B023 "Function definition does not bind loop variable": the assertions call
+  # their functions at once.
+  "B023",
+  # F403 "`from Pyjo.Test import *` used; unable to detect undefined names":
+  # test scripts import all test functions, like `use Test::More` in Perl.
+  "F403",
+  # F405 "`ok` may be undefined, or defined from star imports"
+  "F405",
+]
+
+[tool.pyright]
+pythonVersion = "3.12"
+venvPath = "."
+venv = ".venv"
+typeCheckingMode = "strict"
+# Ports are attributes with names in upper case, as Y.
+reportConstantRedefinition = false
+# `a >> gate.A` connects them, and `circuit.element` compiles the circuit.
+reportUnusedExpression = false
+# Test scripts import all test functions, like `use Test::More` in Perl.
+reportWildcardImportFromLibrary = false

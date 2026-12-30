@@ -1,0 +1,107 @@
+# This file controls the behavior of Trunk: https://docs.trunk.io/cli
+# To learn more about the format of this file, see https://docs.trunk.io/reference/trunk-yaml
+version: 0.1
+cli:
+  version: 1.31.0
+# Trunk provides extensibility via plugins. (https://docs.trunk.io/plugins)
+plugins:
+  sources:
+    - id: trunk
+      ref: v1.12.0
+      uri: https://github.com/trunk-io/plugins
+# Many linters and tools depend on runtimes - configure them here. (https://docs.trunk.io/runtimes)
+runtimes:
+  enabled:
+    - node@26.15.1
+    - python@3.14.4
+
+# This is the section where you manage your linters. (https://docs.trunk.io/check/configuration)
+lint:
+  definitions:
+    # Biome formats and lints JSON, Markdown and YAML,
+    # with biome.jsonc. parse_regex is matched against the whole output of a
+    # batch, so `^` needs `(?m)` to match at every line; without it Trunk
+    # reports only the first issue that Biome prints. Trunk runs Biome on a copy
+    # of the files in a sandbox outside the repository, with a copy of
+    # biome.jsonc of direct_configs, not --config-path of the one of the
+    # repository, as Biome takes the options of its parser, as the front matter
+    # of Markdown, only for the files under the directory of its
+    # configuration. The sandbox has no .gitignore, which vcs.useIgnoreFile
+    # reads, so the commands turn it off, as Trunk applies .gitignore itself,
+    # and --no-errors-on-unmatched passes a file that biome.jsonc leaves out.
+    - name: biome
+      direct_configs:
+        - biome.jsonc
+      files:
+        - json
+        - markdown
+        - yaml
+      commands:
+        - output: regex
+          success_codes:
+            - 0
+            - 1
+          batch: true
+          cache_results: false
+          name: lint
+          parse_regex: (?m)^::(?P<severity>.*) title=(?P<code>[^,]+),file=(?P<path>[^,]+),line=(?P<line>[^,]+),endLine=[^,]+,col=(?P<col>[^,]+),endColumn=[^:]+::(?P<message>.*)
+          read_output_from: stdout
+          run: biome check --vcs-use-ignore-file=false --reporter=github --no-errors-on-unmatched ${target}
+          run_from: ${root_or_parent_with(biome.jsonc)}
+        - output: regex
+          success_codes:
+            - 0
+          batch: true
+          cache_results: false
+          formatter: true
+          name: fmt
+          parse_regex: (?m)^::(?P<severity>.*) title=(?P<code>[^,]+),file=(?P<path>[^,]+),line=(?P<line>[^,]+),endLine=[^,]+,col=(?P<col>[^,]+),endColumn=[^:]+::(?P<message>.*)
+          read_output_from: stdout
+          run: biome format --vcs-use-ignore-file=false --reporter=github --write --no-errors-on-unmatched ${target}
+          run_from: ${root_or_parent_with(biome.jsonc)}
+      run_timeout: 1m
+  enabled:
+    # The ! keeps it from trunk upgrade, as biome.jsonc names the version too
+    - biome@2.6.12!
+    - git-diff-check
+    - pyright@1.1.414
+    # The format command of ruff is disabled in the plugin by default
+    - ruff@0.17.8:
+        commands:
+          - lint
+          - format
+    - taplo@0.10.0
+    # yamllint checks what Biome does not, as the duplicated keys and the
+    # values that YAML 1.1 reads otherwise
+    - yamllint@1.38.0
+  disabled:
+    # bandit: security checks for Python code; not used here
+    - bandit
+    # black: Python formatter; ruff formats the code
+    - black
+    # isort: sorts Python imports; ruff sorts them (rule I)
+    - isort
+    # markdownlint: lints Markdown; Biome formats it and has its rules that are
+    # not about formatting
+    - markdownlint
+    # osv-scanner: known vulnerabilities in dependency lockfiles; the only
+    # dependency is Pyjoyment
+    - osv-scanner
+    # prettier: formats JSON, Markdown and YAML; Biome formats them
+    - prettier
+    # trufflehog: secret scanner; GitHub scans the repository
+    - trufflehog
+    # yamlfmt: formats YAML; Biome formats it
+    - yamlfmt
+  ignore:
+    # Rewritten by trunk upgrade
+    - linters:
+        - biome
+      paths:
+        - .trunk/trunk.yaml
+actions:
+  enabled:
+    - trunk-announce
+    - trunk-check-pre-push
+    - trunk-fmt-pre-commit
+    - trunk-upgrade-available
