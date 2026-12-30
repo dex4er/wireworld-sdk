@@ -165,6 +165,32 @@ with subtest("Pins without a place"):
     circuit.add_input("C") >> circuit.add_output("X")
     throws_ok(lambda: circuit.element, re.compile("no places found .* cross"), "message")
 
+with subtest("Elements without a place"):
+
+    def parity(**first):
+        circuit = Circuit("Parity")
+        left, right, last = circuit.add(Xor, **first), circuit.add(Xor), circuit.add(Xor)
+        for name, port in zip("ABCD", (left.A, left.B, right.A, right.B)):
+            circuit.add_input(name) >> port
+        left.Y >> last.A
+        right.Y >> last.B
+        last.Y >> circuit.add_output("Y")
+        return circuit
+
+    circuit = parity()
+    is_ok(circuit.parts[0].at, None, "no place before the circuit is compiled")
+    is_ok(circuit.parts[0].A.at, None, "nor its ports")
+    is_ok(error(parity), None, "works")
+    circuit.element
+    left, right, last = (part.at for part in circuit.parts)
+    ok(left[0] == right[0] < last[0], "columns")
+    ok(left[1] < last[1] < right[1], "the last one between those that feed it")
+
+    circuit = parity(at=(100, 50))
+    is_ok(error(lambda: parity(at=(100, 50))), None, "works around a fixed one")
+    circuit.element
+    is_deeply_ok(circuit.parts[0].at, (100, 50), "the fixed one stays")
+
 with subtest("Delay in a circuit"):
 
     def delayed():

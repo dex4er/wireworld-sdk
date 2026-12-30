@@ -5,7 +5,7 @@ circuit = Circuit("XorWires")
 
 a = circuit.add_input("A")
 b = circuit.add_input("B")
-xor = circuit.add(Xor, at=(0, 0))
+xor = circuit.add(Xor)
 y = circuit.add_output("Y")
 
 a >> xor.A

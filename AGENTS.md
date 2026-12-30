@@ -8,7 +8,7 @@ How the project works and why. Usage is in [README.md](README.md).
 - `element.py`: the YAML definition, its ports, the 8 orientations.
 - `entity.py`: the Python class of an element joined with its definition.
 - `wire.py`: `Wire`, an element that makes its shape from a path, and `route`, which finds the path.
-- `placement.py`: places for the pins without `at`.
+- `placement.py`: places for the elements and the pins without `at`.
 - `circuit.py`: `Circuit`, which joins placed elements with wires and compiles them to an element.
 - `library/`: the elements that come with the framework, a `.py` and a `.yaml` each, exported by
   its `__init__.py`.
@@ -63,6 +63,10 @@ diagram as a literal block, so definitions made by `import` stay readable.
 - The router works within the bounds of the placed elements and pins first, and then within a margin
   on the sides without pins. A side with a pin never moves: the pin has to stay on the edge, where
   the wire from the outside reaches it without meeting anything.
+- Elements without `at` go into columns by their depth (`arrange`), each one at the height where the
+  wire from what feeds it is straight. Within a column they are in the order of a walk from the
+  outputs through the inputs from top to bottom, which has no crossings when the circuit is a tree.
+  Larger distances are tried when the wires do not fit.
 - Pins without `at` are placed by trying: `placements` gives places, the most promising first, and
   the first ones that compile are taken. The order of pins along a side decides whether wires have to
   cross, so other orders are tried next, and then larger distances. All attempts take time when

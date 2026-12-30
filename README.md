@@ -29,7 +29,7 @@ from wireworld.library import Xor
 circuit = Circuit("XorWires")
 a = circuit.add_input("A")
 b = circuit.add_input("B")
-xor = circuit.add(Xor, at=(0, 0))
+xor = circuit.add(Xor)
 y = circuit.add_output("Y")
 
 a >> xor.A
@@ -45,7 +45,9 @@ cd example/xor
 uv run circuit.py
 ```
 
-- `at` is the top left corner of the diagram of an element. `y` grows downwards, as in Golly.
+- Elements find their places when the circuit is compiled, in columns from the inputs to the outputs.
+  To give one its place, use `circuit.add(Xor, at=(20, 0))`, the top left corner of its diagram. `y`
+  grows downwards, as in Golly. The others are placed around it.
 - `orientation` of `add` turns an element: `r0`, `r90`, `r180`, `r270`, or `m0` to `m270` for its
   mirror image.
 - Pins find their places when the circuit is compiled: inputs on the left and outputs on the right,
@@ -53,7 +55,7 @@ uv run circuit.py
   of its own, `circuit.add_input("A", at=(0, 0))`, has to be on the edge of the circuit.
 - The signals of an element have to come in the same generation, so wires that would be too fast are
   made longer, with loops beside their straight parts. If there is no room for them, the error says
-  which signal is early and by how much: move things apart. A wire takes as many generations as the
+  which signal is early and by how much: give the elements `at`, farther apart. A wire takes as many generations as the
   longer of its two distances, horizontal and vertical.
 - A circuit can be added to another circuit, as an element.
 - `circuit.logic()` runs the logic alone, without time, from `circuit.input` to `circuit.output`.

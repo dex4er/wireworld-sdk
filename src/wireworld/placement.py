@@ -1,10 +1,10 @@
-"""Places for the pins of a circuit that were given none."""
+"""Places for the elements and the pins of a circuit that were given none."""
 
 from __future__ import annotations
 
 from collections.abc import Iterator
-from dataclasses import dataclass
-from itertools import islice, permutations, product
+from dataclasses import dataclass, field
+from itertools import count, islice, permutations, product
 
 from .grid import Point
 from .wire import Bounds
@@ -15,6 +15,107 @@ from .wire import Bounds
 SETTINGS = ((5, 5, 12), (8, 9, 18), (14, 14, 28))
 # Orders of the pins tried with each of the settings.
 ORDERS = 24
+
+
+# Tried in turn for elements: the distances between columns and between the ones in a column.
+# The wires of pins and the loops of wires have to fit there.
+DISTANCES = ((14, 14), (20, 22), (32, 34))
+
+
+@dataclass
+class Feed:
+    """An input of an element, with the output of another one that drives it."""
+
+    source: Block
+    output: Point
+    input: Point
+    facing: Point
+
+
+@dataclass(eq=False)
+class Block:
+    """An element to place, or one that has its place already."""
+
+    name: str
+    width: int
+    height: int
+    at: Point | None
+    feeds: list[Feed] = field(default_factory=list)
+
+
+def arrange(blocks: list[Block]) -> Iterator[dict[str, Point]]:
+    """Places for the blocks without one, in columns from the inputs to the outputs.
+
+    The blocks are in an order in which each one comes after those that feed it.
+    """
+    depth: dict[Block, int] = {}
+    fed: dict[Block, list[Feed]] = {block: [] for block in blocks}
+    for block in blocks:
+        depth[block] = max((depth[feed.source] + 1 for feed in block.feeds), default=0)
+        for feed in block.feeds:
+            fed[feed.source].append(Feed(block, feed.output, feed.input, feed.facing))
+
+    # From the top to the bottom as the inputs that they lead to, so that wires do not cross.
+    rank: dict[Block, int] = {}
+
+    def visit(block: Block) -> None:
+        if block not in rank:
+            for feed in sorted(block.feeds, key=lambda f: (f.facing[1], f.input[1])):
+                visit(feed.source)
+            rank[block] = len(rank)
+
+    for block in blocks:
+        if not fed[block]:
+            visit(block)
+
+    for across, down in DISTANCES:
+        places = {block: block.at for block in blocks if block.at is not None}
+        left = min((x for x, _ in places.values()), default=0)
+        for block in sorted(blocks, key=lambda b: (depth[b], rank[b])):
+            if block in places:
+                continue
+            followers = [feed for feed in fed[block] if feed.source in places]
+            # The first column grows one way only, and the others stay near what feeds them.
+            ways = (1, -1) if block.feeds else (1,)
+            if block.feeds:
+                x = across + max(places[f.source][0] + f.source.width for f in block.feeds)
+                rows = [
+                    places[f.source][1] + f.output[1] - f.input[1] - f.facing[1] * SETTINGS[0][0]
+                    for f in block.feeds
+                ]
+            elif followers:
+                x = min(places[f.source][0] for f in followers) - across - block.width
+                rows = [
+                    places[f.source][1] + f.input[1] + f.facing[1] * SETTINGS[0][0] - f.output[1]
+                    for f in followers
+                ]
+            else:
+                # Below those that come before it in its column, or above those that come after.
+                column = [other for other in places if depth[other] == depth[block]]
+                before = [other for other in column if rank[other] < rank[block]]
+                after = [other for other in column if rank[other] > rank[block]]
+                x, rows = left, [0]
+                if before:
+                    x = min(places[other][0] for other in before)
+                    rows = [max(places[other][1] + other.height for other in before) + down]
+                elif after:
+                    x = min(places[other][0] for other in after)
+                    rows = [min(places[other][1] for other in after) - down - block.height]
+                    ways = (-1,)
+            y = sum(rows) // len(rows)
+
+            def free(y: int) -> bool:
+                return all(
+                    x + block.width + across // 2 <= ox
+                    or ox + other.width + across // 2 <= x
+                    or y + block.height + down <= oy
+                    or oy + other.height + down <= y
+                    for other, (ox, oy) in places.items()
+                )
+
+            steps = (y + i * way for i in count() for way in ways)
+            places[block] = (x, next(filter(free, steps)))
+        yield {block.name: place for block, place in places.items()}
 
 
 @dataclass(frozen=True)
@@ -28,14 +129,14 @@ class Loose:
 
 
 def placements(
-    loose: list[Loose], fixed: list[tuple[Point, Point]], elements: Bounds
+    loose: list[Loose], fixed: list[tuple[Point, Point]], elements: Bounds, most: int = ORDERS
 ) -> Iterator[dict[str, Point]]:
     """Places for the pins, the most promising first. Fixed pins are places with facings."""
     sides = {facing: [p for p in loose if p.facing == facing] for facing in {p.facing for p in loose}}
     for gap, spacing, margin in SETTINGS:
         ranked = {side: _rank(pins, elements, gap) for side, pins in sides.items()}
         orders = product(*(_orders(len(pins)) for pins in ranked.values()))
-        for chosen in islice(orders, ORDERS):
+        for chosen in islice(orders, most):
             along: dict[Point, list[tuple[str, int]]] = {}
             for (side, pins), order in zip(ranked.items(), chosen):
                 axis = 1 if side[0] else 0

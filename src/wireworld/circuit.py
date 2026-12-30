@@ -10,7 +10,7 @@ from typing import Any
 from .element import DIRECTIONS, Element, Port, Variant
 from .entity import Entity, Signals
 from .grid import CONDUCTOR, CollisionError, Grid, Layout, Point
-from .placement import Loose, placements
+from .placement import ORDERS, Block, Feed, Loose, arrange, placements
 from .simulation import Simulation
 from .wire import WIRE_PERIOD, Bounds, RouteError, Wire, lengthen, obstacles, route
 
@@ -32,7 +32,7 @@ class Endpoint:
 
     circuit: Circuit
     name: str
-    # None for a pin without a place, until the circuit is compiled.
+    # None without a place, until the circuit is compiled.
     at: Point | None
     # Signals come out of a source: an output of an element, or an input of the circuit.
     source: bool
@@ -83,8 +83,14 @@ class Part:
     name: str
     entity: Entity | Circuit
     variant: Variant
-    at: Point
+    # None without a place, until the circuit is compiled, as it is for the ports.
+    at: Point | None = None
     ports: dict[str, Endpoint] = field(default_factory=dict)
+
+    def move(self, at: Point) -> None:
+        self.at = at
+        for name, port in self.variant.ports.items():
+            self.ports[name].at = (at[0] + port.at[0], at[1] + port.at[1])
 
     def __getattr__(self, name: str) -> Endpoint:
         try:
@@ -103,8 +109,9 @@ class Circuit:
         self.parts: list[Part] = []
         self.pins: dict[str, Endpoint] = {}
         self._facings: dict[Endpoint, Point] = {}
-        # The pins without a place of their own.
+        # The pins and the elements without a place of their own.
         self._loose: list[Endpoint] = []
+        self._loose_parts: list[Part] = []
         self._drivers: dict[Endpoint, Connection] = {}
         self._element: Element | None = None
         self._placed = False
@@ -118,8 +125,14 @@ class Circuit:
             raise CircuitError(f"{self.name} is a part of another circuit, it cannot change now")
         self._element = None
 
-    def add(self, what: Any, at: Point, orientation: str = "r0", variant: int = 0) -> Part:
-        """Place an element, given by its class, or a circuit, with the top left corner of its diagram at."""
+    def add(
+        self, what: Any, at: Point | None = None, orientation: str = "r0", variant: int = 0
+    ) -> Part:
+        """Place an element, given by its class or an object, or a circuit.
+
+        The top left corner of its diagram goes to at. Without it, a place is found when the
+        circuit is compiled.
+        """
         # A circuit has the interface of an entity already.
         entity = what if isinstance(what, Entity | Circuit) else Entity(what)
         if any(part.entity is entity for part in self.parts) or getattr(entity, "_placed", False):
@@ -127,12 +140,15 @@ class Circuit:
         shape = entity.element.variants[variant].oriented(orientation)
         same = sum(part.entity.element.name == entity.element.name for part in self.parts)
         name = entity.element.name + (f"-{same + 1}" if same else "")
-        part = Part(name, entity, shape, at)
+        part = Part(name, entity, shape)
         for port in shape.ports.values():
-            place = (at[0] + port.at[0], at[1] + port.at[1])
             source = port.name in shape.outputs
-            part.ports[port.name] = Endpoint(self, f"{name}.{port.name}", place, source)
+            part.ports[port.name] = Endpoint(self, f"{name}.{port.name}", None, source)
         self.changed()
+        if at is None:
+            self._loose_parts.append(part)
+        else:
+            part.move(at)
         self.parts.append(part)
         if isinstance(entity, Circuit):
             entity._placed = True
@@ -226,22 +242,48 @@ class Circuit:
 
     def _compile(self) -> Variant:
         ordered = self._ordered()
-        layout = Layout()
-        for part in self.parts:
-            layout.place(part.variant, *part.at)
-        if not self._loose:
-            return self._build(ordered, layout)
-        first = None
-        for places in self._placements(layout):
-            for pin in self._loose:
-                pin.at = places[pin.name]
+        first: ValueError | None = None
+        for spots in self._arrangements(ordered):
+            for part in self.parts:
+                part.move(spots[part.name])
             try:
-                return self._build(ordered, layout.copy())
-            except (RouteError, TimingError, CollisionError) as error:
+                layout = Layout()
+                for part in self.parts:
+                    layout.place(part.variant, *part.at)
+            except CollisionError as error:
                 first = first or error
+                continue
+            for places in self._placements(layout):
+                for pin in self._loose:
+                    pin.at = places[pin.name]
+                try:
+                    return self._build(ordered, layout.copy())
+                except (RouteError, TimingError, CollisionError) as error:
+                    first = first or error
         assert first
-        raise type(first)(f"no places found for the pins without at: {first}; "
-            f"give them at or another facing, or turn the elements") from None
+        if not self._loose and not self._loose_parts:
+            raise first
+        raise type(first)(
+            f"no places found for what has no at: {first}; "
+            f"give it at, or another facing or orientation"
+        ) from None
+
+    def _arrangements(self, ordered: list[Part]) -> Iterable[dict[str, Point]]:
+        if not self._loose_parts:
+            return [{part.name: part.at for part in self.parts}]
+        blocks: dict[Part, Block] = {}
+        owners = {port: (part, name) for part in self.parts for name, port in part.ports.items()}
+        for part in ordered:
+            shape = part.variant
+            at = None if part in self._loose_parts else part.at
+            block = blocks[part] = Block(part.name, shape.width, shape.height, at)
+            for name, port in shape.inputs.items():
+                source = self._drivers[part.ports[name]].source
+                if source in owners:
+                    driver, output = owners[source]
+                    place = driver.variant.outputs[output].at
+                    block.feeds.append(Feed(blocks[driver], place, port.at, port.facing))
+        return arrange(list(blocks.values()))
 
     def _placements(self, layout: Layout) -> Iterator[dict[str, Point]]:
         facings = {
@@ -249,6 +291,8 @@ class Circuit:
             for part in self.parts
             for port in part.variant.ports.values()
         }
+        if not self._loose:
+            return iter([{}])
         ends = {link.source: link.sink for link in self.connections}
         ends |= {link.sink: link.source for link in self.connections}
         loose = []
@@ -266,7 +310,9 @@ class Circuit:
         fixed = [(pin.at, self._facings[pin]) for pin in self._facings if pin not in self._loose]
         around = layout.copy()
         around.add(Grid(), {at for at, _ in fixed}, set())
-        return placements(loose, fixed, around.bounds())
+        # With elements to move as well, it is better to try other places of theirs soon.
+        orders = ORDERS // 3 if self._loose_parts else ORDERS
+        return placements(loose, fixed, around.bounds(), orders)
 
     def _build(self, ordered: list[Part], layout: Layout) -> Variant:
         """The shape, with all the pins in their places. It adds them and wires to the layout."""
