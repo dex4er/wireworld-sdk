@@ -1,6 +1,6 @@
 __pycache__/
 .ruff_cache/
 .venv/
-/build/
+build/
 /dist/
 *.mc

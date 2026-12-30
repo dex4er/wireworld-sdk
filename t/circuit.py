@@ -14,7 +14,7 @@ from wireworld import (
 )
 from wireworld.golly import bgolly_engine, find_bgolly, read_pattern
 from wireworld.grid import Grid
-from wireworld.library import Xor
+from wireworld.library import Delay, Xor
 from wireworld.project import load_circuits
 from wireworld.verify import VerifyError, check_entity, probe
 
@@ -93,14 +93,35 @@ with subtest("A circuit is an element of another one"):
     throws_ok(lambda: Circuit("Outer").add(inner, at=(0, 0)), CircuitError, "placed twice")
     throws_ok(lambda: inner.add_input("C", at=(0, 7)), CircuitError, "changed after that")
 
-with subtest("Timing"):
-    circuit = Circuit("Skewed")
-    xor = circuit.add(Xor, at=(12, 5))
-    circuit.add_input("A", at=(0, 0)) >> xor.A
-    circuit.add_input("B", at=(14, 14), facing="S") >> xor.B
-    xor.Y >> circuit.add_output("Y", at=(30, 7))
-    throws_ok(lambda: circuit.element, TimingError, "class")
-    throws_ok(lambda: circuit.element, re.compile("Xor: .* B comes 9 too early"), "message")
+with subtest("Wires are made longer until the signals meet"):
+
+    def skewed(y=14):
+        circuit = Circuit("Skewed")
+        xor = circuit.add(Xor, at=(12, 5))
+        circuit.add_input("A", at=(0, 0)) >> xor.A
+        circuit.add_input("B", at=(14, y), facing="S") >> xor.B
+        xor.Y >> circuit.add_output("Y", at=(30, 7))
+        return circuit
+
+    circuit = skewed()
+    is_deeply_ok(circuit.element.variants[0].delay, {"Y": 30}, "delay of the longest way")
+    is_deeply_ok([link.delay for link in circuit.connections], [14, 14, 12], "delays of wires")
+    is_ok(error(skewed), None, "works")
+    throws_ok(lambda: skewed(11).element, TimingError, "class of the error without room")
+    throws_ok(lambda: skewed(11).element, re.compile("Xor: B comes 12 too early"), "message")
+
+with subtest("Delay in a circuit"):
+
+    def delayed():
+        circuit = Circuit("Delayed")
+        delay = circuit.add(Delay(20), at=(5, 0))
+        circuit.add_input("A", at=(0, delay.A.at[1])) >> delay.A
+        delay.Y >> circuit.add_output("Y", at=(20, delay.Y.at[1]))
+        return circuit
+
+    is_ok(delayed().element.variants[0].delay["Y"], 20 + 5 + 20 - delayed().parts[0].Y.at[0], "sum")
+    is_ok(error(delayed), None, "works")
+    is_ok(delayed().simulate().run_until(), None, "silent without a signal")
 
 with subtest("Mistakes"):
     circuit = Circuit("Wrong")

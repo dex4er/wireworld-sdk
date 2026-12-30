@@ -51,9 +51,10 @@ uv run circuit.py
   mirror image.
 - Pins have to be on the edge of the circuit. Inputs are on the left and outputs on the right, unless
   `facing` says `N`, `E`, `S` or `W`.
-- The signals of an element have to come in the same generation. If they do not, the error says which
-  one is early and by how much: move its pin away. A wire takes as many generations as the longer of
-  its two distances, horizontal and vertical.
+- The signals of an element have to come in the same generation, so wires that would be too fast are
+  made longer, with loops beside their straight parts. If there is no room for them, the error says
+  which signal is early and by how much: move things apart. A wire takes as many generations as the
+  longer of its two distances, horizontal and vertical.
 - A circuit can be added to another circuit, as an element.
 - `circuit.logic()` runs the logic alone, without time, from `circuit.input` to `circuit.output`.
 
@@ -100,7 +101,12 @@ render_entity(circuit, "xor.png", generations=12)
 
 ## An element
 
-The elements that come with the framework are in `wireworld.library`, for now only `Xor`.
+The elements that come with the framework are in `wireworld.library`:
+
+| Element | Ports | |
+| --- | --- | --- |
+| `Xor` | `A`, `B` → `Y` | exclusive or |
+| `Delay(n)` | `A` → `Y` | a signal comes out after `n` generations, `circuit.add(Delay(20), at=(5, 0))` |
 
 An element is a pair of files: `xor.yaml` with its shape and `xor.py` with its logic, in a class
 called as the `name` of the definition.

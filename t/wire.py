@@ -3,9 +3,9 @@ import re
 from Pyjo.Test import *
 
 from wireworld import Entity, Grid, Layout, RouteError, Wire
-from wireworld.library import Xor
+from wireworld.library import Delay, Xor
 from wireworld.verify import VerifyError, check_entity, probe
-from wireworld.wire import route
+from wireworld.wire import lengthen, route
 
 
 def error(make):
@@ -19,8 +19,8 @@ def error(make):
 with subtest("Shape made from a path"):
     wire = Wire([(5, 5), (6, 5), (7, 6), (8, 6)])
     shape = wire.element.variants[0]
-    is_ok(shape.diagram(), "...+..\n.A#...\n...#Y.\n..+...", "diagram")
-    is_ok(wire.at, (4, 4), "place of the diagram")
+    is_ok(shape.diagram(), "..+.\nA#..\n..#Y\n.+..", "diagram")
+    is_ok(wire.at, (5, 4), "place of the diagram")
     is_deeply_ok(shape.delay, {"Y": 3}, "a diagonal step takes one generation too")
 
 with subtest("Works as any other element"):
@@ -61,5 +61,25 @@ with subtest("Routing"):
     path = route(layout, (0, 2), (20, 2))
     ok(not any((x + dx, y + dy) in xor.cells.map(lambda p: (p[0] + 7, p[1]))
                for x, y in path for dx in (-1, 0, 1) for dy in (-1, 0, 1)), "keeps apart")
+
+with subtest("Longer by a number of steps"):
+    straight = [(x, 0) for x in range(12)]
+    for extra in (1, 2, 5, 8, 31):
+        path = lengthen(straight, extra, (0, -20, 11, 20))
+        is_ok(len(path) - len(straight), extra, f"{extra} steps")
+        is_deeply_ok((path[0], path[-1]), ((0, 0), (11, 0)), "the same ends")
+    is_ok(lengthen(straight, 40, (0, -3, 11, 3)), None, "no room within the limits")
+    blocked = {(x, y) for x in range(12) for y in range(-9, 0)}
+    path = lengthen(straight, 4, (0, -9, 11, 9), blocked)
+    ok(not blocked & set(path), "keeps out of blocked cells")
+
+with subtest("Delay"):
+    for generations in (1, 2, 5, 6, 7, 8, 20, 53):
+        delay = Delay(generations)
+        shape = delay.element.variants[0]
+        is_deeply_ok(shape.delay, {"Y": generations}, f"delay of {generations}")
+        is_ok(error(lambda: Entity(Delay(generations))), None, "works")
+    is_ok(Delay(5).element.name, "Delay", "name")
+    throws_ok(lambda: Delay(0), re.compile("at least 1"), "nothing to delay")
 
 done_testing()

@@ -55,12 +55,19 @@ diagram as a literal block, so definitions made by `import` stay readable.
   part of another circuit. `Circuit.add` must not wrap it in an `Entity`: the signals would be set on
   attributes that its `logic()` does not read.
 - An object with the attribute `element` makes its shape itself, one without it has a YAML file.
-  `Wire` is the example to follow for delay loops and other elements with parameters.
+  `Wire` and `Delay` are the examples to follow for other elements with parameters.
 - A signal moves to any of the 8 neighbours in one generation, so the delay of a wire is its number
   of steps, `max(dx, dy)` without obstacles. A corner of 90 degrees would be cut by the signal, which
   is why `Wire` refuses a path that touches itself. A shortest path never does.
-- The router works within the bounds of the placed elements and pins. That keeps the pins on the
-  edge, where the wires from the outside reach them without meeting anything.
+- The router works within the bounds of the placed elements and pins first, and then within a margin
+  on the sides without pins. A side with a pin never moves: the pin has to stay on the edge, where
+  the wire from the outside reaches it without meeting anything.
+- All wires are routed as short as possible first. Then, from the inputs to the outputs, the wire of
+  each early signal gets loops (`lengthen`). An even number of steps takes a loop over 4 cells of a
+  straight part. An odd number cannot come from such a loop, so one that ends a row lower and takes
+  5 cells is used once.
+- `lengthen` searches for room and is slow for thousands of steps. `Delay` lays its loops out
+  directly in an empty rectangle, so use it for long delays.
 - Wires are routed in the order of the connections and never moved, so an earlier one can block a
   later one. Changing the order in the code can help.
 - The delay of a circuit is calculated from its parts. `verify` compares it with the simulation, so
@@ -123,8 +130,6 @@ than the goal.
 Not written yet, but the code should not get in the way of it:
 
 - Elements get more complex: flip-flops, comparators. They keep a state in `self`.
-- Delay loops are classes that make their shape from parameters, as `Wire` does. They will equalize
-  the arrival of signals, which now only fails with a `TimingError`.
 - Crossings, one output for several inputs, and feedback loops.
 - An element may bring its own check of whether a circuit makes sense, for example that the delay or
   the skew of its inputs is within the range that it tolerates or requires.

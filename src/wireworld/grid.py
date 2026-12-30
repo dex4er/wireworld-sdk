@@ -78,6 +78,11 @@ class Layout:
         self.reserved: set[Point] = set()
         self._ports: set[Point] = set()
 
+    def copy(self) -> Layout:
+        layout = Layout()
+        layout.add(self.cells, self.reserved, self._ports)
+        return layout
+
     def place(self, variant: Variant, x: int = 0, y: int = 0) -> None:
         def move(point: Point) -> Point:
             return (point[0] + x, point[1] + y)

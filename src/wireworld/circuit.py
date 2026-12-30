@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from collections.abc import Iterable
+from collections.abc import Callable, Iterable
 from dataclasses import dataclass, field
 from types import SimpleNamespace
 from typing import Any
@@ -11,7 +11,10 @@ from .element import DIRECTIONS, Element, Port, Variant
 from .entity import Entity, Signals
 from .grid import CONDUCTOR, Grid, Layout, Point
 from .simulation import Simulation
-from .wire import WIRE_PERIOD, RouteError, Wire, route
+from .wire import WIRE_PERIOD, Bounds, RouteError, Wire, lengthen, obstacles, route
+
+# How far outside of the placed elements a wire may go around them.
+ROUTE_MARGIN = 10
 
 
 class CircuitError(ValueError):
@@ -218,7 +221,7 @@ class Circuit:
             # The cells beside the pin keep its wires, inside and outside, apart from others.
             x, y = pin.at
             layout.add(Grid({pin.at: CONDUCTOR}), {(x + dy, y + dx), (x - dy, y - dx)}, {pin.at})
-        x0, y0, x1, y1 = layout.bounds()
+        bounds = x0, y0, x1, y1 = layout.bounds()
         edges = {(-1, 0): (0, x0), (1, 0): (0, x1), (0, -1): (1, y0), (0, 1): (1, y1)}
         for pin, facing in self._facings.items():
             axis, edge = edges[facing]
@@ -227,22 +230,28 @@ class Circuit:
                     f"pin {pin.name} at {pin.at} has to be on the edge of the circuit, "
                     f"at {'xy'[axis]}={edge}, or its wire outside would run into it"
                 )
-        # The wires stay within the bounds, so the pins stay on the edge.
-        for link in self.connections:
-            try:
-                path = route(layout, link.source.at, link.sink.at)
-            except RouteError as error:
-                raise RouteError(
-                    f"{link.name}: {error}; move the elements or the pins "
-                    f"apart, wires cannot cross yet"
-                ) from None
+
+        def widen(margin: int) -> Bounds:
+            """The bounds with a margin on the sides without pins, which stay on the edge."""
+            west, east, north, south = (
+                0 if DIRECTIONS[side] in self._facings.values() else margin for side in "WENS"
+            )
+            return (x0 - west, y0 - north, x1 + east, y1 + south)
+
+        paths = self._route(layout, [bounds, widen(ROUTE_MARGIN)])
+        delay = self._equalize(ordered, layout, paths, bounds, widen)
+        for link, path in paths.items():
             try:
                 wire = Wire(path, link.electrons)
             except ValueError as error:
                 raise CircuitError(f"{link.name}: {error}") from None
-            shape = wire.element.variants[0]
-            layout.place(shape, *wire.at)
-            link.delay = shape.delay["Y"]
+            layout.place(wire.element.variants[0], *wire.at)
+
+        # Wires can take the sides without pins farther. The other sides stay where the pins
+        # are, without the reserved cells of a wire that runs along the edge.
+        grown = zip(layout.bounds(), bounds, widen(1))
+        x0, y0, x1, y1 = (now if free != was else was for now, was, free in grown)
+        reserved = {(x, y) for x, y in layout.reserved if x0 <= x <= x1 and y0 <= y <= y1}
 
         def move(point: Point) -> Point:
             return (point[0] - x0, point[1] - y0)
@@ -258,34 +267,76 @@ class Circuit:
             width=x1 - x0 + 1,
             height=y1 - y0 + 1,
             cells=layout.cells.map(move),
-            reserved=frozenset(map(move, layout.reserved)),
+            reserved=frozenset(map(move, reserved)),
             inputs=ports(True),
             outputs=ports(False),
-            delay=self._timing(ordered),
+            delay=delay,
             period=max([WIRE_PERIOD, *(part.variant.period or 0 for part in self.parts)]),
         )
 
-    def _timing(self, ordered: list[Part]) -> dict[str, int]:
-        """The delay of each output, after a check that the signals of each element meet."""
+    def _route(self, layout: Layout, limits: list[Bounds]) -> dict[Connection, list[Point]]:
+        """The shortest paths, within the first one of the limits that lets a wire through."""
+        layout = layout.copy()
+        paths: dict[Connection, list[Point]] = {}
+        for link in self.connections:
+            for limit in limits:
+                try:
+                    paths[link] = route(layout, link.source.at, link.sink.at, limit)
+                    break
+                except RouteError as error:
+                    reason = error
+            else:
+                raise RouteError(
+                    f"{link.name}: {reason}; move the elements or the pins "
+                    f"apart, wires cannot cross yet"
+                )
+            wire = Wire(paths[link])
+            layout.place(wire.element.variants[0], *wire.at)
+        return paths
+
+    def _equalize(
+        self,
+        ordered: list[Part],
+        layout: Layout,
+        paths: dict[Connection, list[Point]],
+        bounds: Bounds,
+        widen: Callable[[int], Bounds],
+    ) -> dict[str, int]:
+        """Make wires longer, so that the signals of each element meet, and return the delays."""
         times = {pin: 0 for pin in self.pins.values() if pin.source}
 
         def arrival(sink: Endpoint) -> int:
             link = self._drivers[sink]
+            link.delay = len(paths[link]) - 1
             return times[link.source] + link.delay
 
         for part in ordered:
             arrivals = {name: arrival(part.ports[name]) for name in part.variant.inputs}
             latest = max(arrivals.values(), default=0)
-            late = [
-                f"{name} comes {latest - time} too early"
-                for name, time in arrivals.items()
-                if time != latest
-            ]
-            if late:
-                raise TimingError(
-                    f"{part.name}: signals have to come in the same generation, "
-                    f"{', '.join(late)}; make its way longer"
-                )
+            for name, time in arrivals.items():
+                extra = latest - time
+                if not extra:
+                    continue
+                link = self._drivers[part.ports[name]]
+                others = layout.copy()
+                for other, path in paths.items():
+                    if other is not link:
+                        wire = Wire(path)
+                        others.place(wire.element.variants[0], *wire.at)
+                blocked = obstacles(others, link.source.at, link.sink.at)
+                # A loop is about half as high as the steps that it adds.
+                for limits in (bounds, widen(extra // 2 + 3)):
+                    longer = lengthen(paths[link], extra, limits, blocked)
+                    if longer:
+                        break
+                else:
+                    raise TimingError(
+                        f"{part.name}: {name} comes {extra} too early and there is no room to "
+                        f"make {link.name} longer; it needs a straight part of 6 cells with "
+                        f"free space beside it"
+                    )
+                paths[link] = longer
+                arrival(part.ports[name])
             for name, delay in part.variant.delay.items():
                 times[part.ports[name]] = latest + delay
         return {name: arrival(pin) for name, pin in self.pins.items() if not pin.source}
