@@ -70,7 +70,7 @@ uv run wireworld run circuit.py
 - `circuit.logic()` runs the logic alone, without time, from `circuit.input` to `circuit.output`.
 
 Wires do not cross by themselves. Put a `Cross` where two of them have to: the signal of `A` goes on from `Y`, and
-the one of `B` from `Z`.
+the one of `B` from `Z`. [example/half-adder](example/half-adder) needs one.
 
 Not supported yet: feedback loops.
 
