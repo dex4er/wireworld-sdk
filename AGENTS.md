@@ -154,6 +154,11 @@ the electrons.
 - It also needs `-s` with the directory of rules, or it reports `Unknown rule: WireWorld`. Homebrew
   links only the binary, so the rules are looked up next to the target of the link. `BGOLLY` and
   `GOLLY_RULES` override both paths.
+- `run --open` writes RLE, which needs no `bgolly`. On macOS it starts the `Golly.app` next to the real
+  `bgolly` with `open`, as an application does not take files from its command line when it runs
+  already. Elsewhere it is `golly` of the `PATH`. `GOLLY` overrides both, and the tests put a script
+  there, so that no window opens.
+- Options of `run` come before the script (`require_order`), as the ones after it belong to the script.
 - RLE drops the position and the `+` cells. `bgolly_engine` restores the position from the bounding
   box, which is safe because WireWorld never adds or removes a cell of a wire. `import` puts `+`
   around the conductors again.

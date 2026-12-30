@@ -167,6 +167,9 @@ or a script with circuits in its variables (`.py`).
 # Run a script and see whether its circuits compile
 uv run wireworld run circuit.py
 
+# The same, and open them in Golly
+uv run wireworld run --open circuit.py
+
 # Run elements against their logic, and circuits against their simulation,
 # in the built-in simulator of WireWorld and in bgolly
 uv run wireworld check Xor

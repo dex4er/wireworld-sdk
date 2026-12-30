@@ -6,6 +6,7 @@ wireworld - check elements and circuits, and exchange them with Golly
     Usage: wireworld COMMAND [OPTIONS]
 
       wireworld run circuit.py
+      wireworld run --open circuit.py
       wireworld check Xor
       wireworld check circuit.py
       wireworld export circuit.py --format mc
@@ -16,10 +17,13 @@ wireworld - check elements and circuits, and exchange them with Golly
     A FILE is a definition of an element, a .yaml, the name of an element of the
     library, as Xor, or a .py script with circuits in its variables.
 
-    wireworld run SCRIPT [ARGUMENTS]
+    wireworld run [OPTIONS] SCRIPT [ARGUMENTS]
     Run a .py script, and compile the circuits in its variables: it shows whether the
     elements and the wires fit and the signals meet. Use check to compare them with
-    WireWorld.
+    WireWorld. Options after the script are its own ones.
+
+    Options:
+          --open   Write the circuits into build, as .rle, and open them in Golly
 
     wireworld check FILE...
     Run elements against their logic(), and circuits against their simulation.
@@ -79,10 +83,10 @@ from .element import (
     parse_variant,
 )
 from .entity import Entity
-from .golly import find_bgolly, read_pattern
+from .golly import find_bgolly, open_golly, read_pattern
 from .grid import CONDUCTOR, EMPTY, NEIGHBOURS, CollisionError, Grid, Point
 from .project import find_file, load_circuits, load_class, run_script
-from .render import FORMATS, write_shape
+from .render import FORMATS, render_entity, write_shape
 from .simulation import SimulationError
 from .verify import ENGINES, VerifyError, check_entity, probe
 from .wire import RouteError
@@ -101,20 +105,27 @@ def parse(getopt: GetOpt, argv: list[str], most: int | None = None):
 
 
 def run(argv: list[str]) -> int:
-    if not argv or argv[0].startswith('-'):
-        raise UsageError
+    opts, (script, *args) = parse(GetOpt(require_order=True).option('open'), argv)
     try:
-        for circuit in run_script(argv[0], argv[1:]):
+        circuits = run_script(script, args)
+        for circuit in circuits:
             shape = circuit.element.variants[0]
             delays = ', '.join(f'{name} after {delay}' for name, delay in shape.delay.items())
             print(f'ok    {circuit.name}: {shape.width}x{shape.height} cells, {delays} generations')
     except (CircuitError, CollisionError, RouteError, SimulationError) as error:
-        print(f'FAIL  {argv[0]}: {error}')
+        print(f'FAIL  {script}: {error}')
         return 1
     except Exception:
         # A mistake in the script, whose place matters.
         traceback.print_exc()
         return 1
+    if opts.open:
+        if not circuits:
+            raise ValueError(f'{script}: no variable is a Circuit, there is nothing to open')
+        output = path('build').make_path()
+        files = [render_entity(circuit, output.child(f'{circuit.name}.rle')) for circuit in circuits]
+        print(*files, sep='\n')
+        open_golly(files)
     return 0
 
 

@@ -1,5 +1,8 @@
 import contextlib
 import io
+import os
+import time
+from unittest import mock
 
 from Pyjo.File import File, curfile, tempdir
 from Pyjo.Test import *
@@ -48,6 +51,31 @@ with subtest('run'), tempdir() as directory:
     like_ok(output, r'line 2', 'place of the mistake')
     is_ok(run('run')[0], 2, 'usage without a script')
     is_ok(run('run', 'nope.py')[0], 1, 'missing script')
+
+with subtest('run --open'), tempdir() as directory, contextlib.chdir(directory):
+    golly = directory.child('golly').spew('#!/bin/sh\necho "$@" > "$0.tmp" && mv "$0.tmp" "$0.log"\n', 'UTF-8')
+    golly.chmod(0o755)
+    text = 'import sys\nfrom wireworld import Circuit\nprint(sys.argv[1:])\n'
+    wire = "circuit = Circuit('Wire')\ncircuit.add_input('A') >> circuit.add_output('Y')\n"
+    source = directory.child('script.py').spew(text + wire, 'UTF-8')
+    with mock.patch.dict(os.environ, GOLLY=str(golly)):
+        code, output = run('run', '--open', source, '--open')
+        is_ok(code, 0, 'exit code')
+        like_ok(output, r"\['--open'\]", 'an option after the script belongs to it')
+        log = directory.child('golly.log')
+        for _ in range(100):
+            if log.exists:
+                break
+            time.sleep(0.05)
+        like_ok(log.slurp('UTF-8') or '', r'^/.*build/Wire\.rle$', 'Golly gets the file')
+        ok(len(read_pattern('build/Wire.rle')) > 0, 'which is a pattern')
+
+        code, output = run('run', '--open', directory.child('empty.py').spew(text, 'UTF-8'))
+        is_ok(code, 1, 'exit code without circuits')
+        like_ok(output, r'nothing to open', 'message')
+    with mock.patch.dict(os.environ, GOLLY=str(directory.child('missing'))):
+        is_ok(run('run', '--open', source)[0], 1, 'exit code without Golly')
+    is_ok(run('run', '--nope', source)[0], 2, 'unknown option')
 
 with subtest('check'):
     code, output = run('check', XOR)

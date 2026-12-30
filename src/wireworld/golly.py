@@ -9,6 +9,7 @@ import os
 import re
 import shutil
 import subprocess
+import sys
 from collections.abc import Iterable, Iterator
 from itertools import groupby
 
@@ -99,6 +100,25 @@ def from_rle(text: str) -> Grid:
                 grid[x + i, y] = '.ABC'.index(char)
         x += n
     return grid
+
+
+def open_golly(files: Iterable[File]) -> None:
+    """Show patterns in the window of Golly, without waiting until it is closed."""
+    names = [str(file.to_abs()) for file in files]
+    program = os.environ.get('GOLLY')
+    if sys.platform == 'darwin' and (not program or program.endswith('.app')):
+        # An application starts through open, which hands the files over to a running Golly.
+        bundle = path(find_bgolly() or '').realpath().sibling('Golly.app')
+        app = ['-a', program or str(bundle)] if program or bundle.exists else ['-b', 'net.sourceforge.golly']
+        result = subprocess.run(['open', *app, *names], capture_output=True, text=True)
+        if result.returncode:
+            raise GollyError(f'Golly does not open: {result.stderr.strip()}')
+        return
+    program = program or shutil.which('golly')
+    if not program:
+        raise GollyError('golly not found: install Golly or set GOLLY')
+    quiet = subprocess.DEVNULL
+    subprocess.Popen([program, *names], stdin=quiet, stdout=quiet, stderr=quiet, start_new_session=True)
 
 
 def find_bgolly() -> str | None:
