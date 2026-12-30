@@ -95,6 +95,7 @@ a signal, as `FlipFlopD` and `FlipFlopT` do. This one changes with each signal o
 ```python
 toggle = Circuit("Toggle")
 flip_flop, inverter = toggle.add(FlipFlopD), toggle.add(Not)
+
 toggle.add_input("C") >> flip_flop.C
 inverter.Y >> flip_flop.D
 flip_flop.Q >> inverter.A
@@ -261,6 +262,7 @@ from wireworld.library import Nor, Not
 def of_nor_and_not() -> Circuit:
     circuit = Circuit("OrOfNorAndNot")
     first, last = circuit.add(Nor), circuit.add(Not)
+
     circuit.add_input("A") >> first.A
     circuit.add_input("B") >> first.B
     first.Y >> last.A

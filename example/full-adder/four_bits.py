@@ -56,22 +56,28 @@ def adder(name: str, period: int | None = None) -> Circuit:
     """A + B + CarryIn, with the bits A0, A1 and so on, as S0, S1 and so on, and Carry."""
     circuit = Circuit(name, period=period)
     carry_in = circuit.add_input('CarryIn')
-    circuit.add_label('CIN', carry_in)
     carry = lamp(carry_in, RINGS)
+
     for bit in range(BITS):
         a, b = circuit.add_input(f'A{bit}'), circuit.add_input(f'B{bit}')
         one = circuit.add(FullAdder)
         total = circuit.add_output(f'S{bit}')
+
         carry >> one.CarryIn
         lamp(a, RINGS) >> one.A
         lamp(b, RINGS) >> one.B
         lamp(one.Sum, RINGS) >> total
         carry = one.Carry
+
         for pin in (a, b, total):
             circuit.add_label(pin.name, pin)
+
     last = circuit.add_output('Carry')
     lamp(carry, RINGS) >> last
+
+    circuit.add_label('CIN', carry_in)
     circuit.add_label('CARRY', last)
+
     # Here the carry goes through all the bits.
     put(circuit, 15, 1)
     return circuit

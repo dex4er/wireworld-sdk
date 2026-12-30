@@ -15,6 +15,7 @@ def nand(a: Endpoint, b: Endpoint) -> Endpoint:
     gate = a.circuit.add(Nand)
     a >> gate.A
     b >> gate.B
+
     a.circuit.add_label('NAND', gate)
     return gate.Y
 
@@ -23,6 +24,7 @@ def nor(a: Endpoint, b: Endpoint) -> Endpoint:
     gate = a.circuit.add(Nor)
     a >> gate.A
     b >> gate.B
+
     a.circuit.add_label('NOR', gate)
     return gate.Y
 
@@ -42,6 +44,7 @@ def build(name: str, function: Callable[..., Endpoint], inputs: str = 'AB') -> C
     # There is a lamp on each input, but none on the output. NAND and NOR give 1 for no signals at all, and they do so
     # again and again, also before the answer comes, so a lamp there would always be lit.
     function(*map(lamp, pins)) >> output
+
     for pin in (*pins, output):
         circuit.add_label(pin.name, pin)
     return circuit

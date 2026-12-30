@@ -32,12 +32,14 @@ def half_adder(period: int | None = None) -> Circuit:
     circuit = Circuit('HalfAdder', period=period)
     a, b = circuit.add_input('A'), circuit.add_input('B')
     cross, xor, both = circuit.add(Cross), circuit.add(Xor), circuit.add(And)
+
     a >> xor.A
     a >> cross.A
     b >> cross.B
     b >> both.B
     cross.Z >> xor.B
     cross.Y >> both.A
+
     xor.Y >> circuit.add_output('Sum')
     both.Y >> circuit.add_output('Carry')
     return circuit
@@ -96,6 +98,7 @@ def full_adder(name: str, period: int | None = None, lamps: bool = False) -> Cir
         ('CARRY', carry),
     ):
         circuit.add_label(text, place)
+
     # 1 + 1 + 1, so all the lamps will be lit.
     circuit.input.update(A=True, B=True, CarryIn=True)
     return circuit

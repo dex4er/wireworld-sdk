@@ -68,6 +68,7 @@ def half_adder(name: str, period: int | None = None) -> Circuit:
         ('CARRY', carry),
     ):
         circuit.add_label(text, place)
+
     # 1 + 1, so the lamp of the carry will be lit, and the one of the sum will not.
     circuit.input.update(A=True, B=True)
     return circuit

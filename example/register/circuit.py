@@ -62,30 +62,34 @@ def register(name: str) -> Circuit:
     # The signals wait on long wires: the closest one is the first to come.
     start = -SLOTS * PERIOD
     clock = circuit.add_input('C', at=(start, 4))
-    circuit.add_label('C', clock)
     signals: dict[str, Connection] = {}
     tick = clock
+
     for step, bit in enumerate(reversed(range(BITS))):
         x, y = step * RIGHT, step * DOWN
         data = circuit.add_input(f'D{bit}', at=(start, y + 10))
         cross = circuit.add(Cross, at=(x, y))
         cell = circuit.add(FlipFlopD, at=(x + 18, y + 3))
-        lamp = circuit.add(Lamp(3, hold=False), at=(BITS * RIGHT, y + 11))
-        output = circuit.add_output(f'Q{bit}', at=(BITS * RIGHT + 30, y + 12))
 
         to_cross = tick >> cross.A
         signals.setdefault('C', to_cross)
         signals[f'D{bit}'] = data >> cross.B
         cross.Z >> cell.D
         cross.Y >> cell.C
+        tick = cross.Y
+
+        lamp = circuit.add(Lamp(3, hold=False), at=(BITS * RIGHT, y + 11))
+        output = circuit.add_output(f'Q{bit}', at=(BITS * RIGHT + 30, y + 12))
+
         cell.Q >> lamp.A
         lamp.Y >> output
-        tick = cross.Y
 
         circuit.add_label(data.name, data)
         circuit.add_label(output.name, output)
         # What the bit is worth, beside its lamp.
         circuit.add_label(str(2**bit), (BITS * RIGHT + 25, y + 22))
+
+    circuit.add_label('C', clock)
 
     for slot, (digit, on) in enumerate(zip(DATA, CLOCK, strict=True)):
         steps = (SLOTS - slot) * PERIOD
@@ -94,6 +98,7 @@ def register(name: str) -> Circuit:
         for bit in range(BITS):
             if int(digit) >> bit & 1:
                 signals[f'D{bit}'].put(steps)
+
     return circuit
 
 

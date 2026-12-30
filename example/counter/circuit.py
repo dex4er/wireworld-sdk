@@ -68,23 +68,29 @@ def counter(name: str) -> Circuit:
     """The number is on Q7 to Q0, with the lowest digit at the right, as it is written."""
     circuit = Circuit(name)
     clock = circuit.add(Clock(TICK), at=(9, -6), orientation='m0')
-    circuit.add_label('8-BIT\nCOUNTER', (30, 20))
     carry = clock.Y
+
     for bit in range(BITS):
         x = -bit * STEP
         digit = circuit.add(FlipFlopT, at=(x, 0), orientation='r90', variant=1)
-        lamp = circuit.add(Lamp(3, hold=False), at=(x - 19, 12), orientation='r90')
-        output = circuit.add_output(f'Q{bit}', at=(x + 3, 63), facing='S')
         carry >> digit.T
-        digit.Q >> lamp.A
-        lamp.Y >> output
-        weight = str(2**bit)
-        circuit.add_label(weight, (x - 9 - 2 * len(weight), 38))
+
         if bit < BITS - 1:
             gate = circuit.add(And, at=(x - 10, -3), orientation='m0', variant=0)
+
             carry >> gate.A
             digit.Q >> gate.B
             carry = gate.Y
+
+        lamp = circuit.add(Lamp(3, hold=False), at=(x - 19, 12), orientation='r90')
+
+        digit.Q >> lamp.A
+        lamp.Y >> circuit.add_output(f'Q{bit}', at=(x + 3, 63), facing='S')
+
+        weight = str(2**bit)
+        circuit.add_label(weight, (x - 9 - 2 * len(weight), 38))
+
+    circuit.add_label('8-BIT\nCOUNTER', (30, 20))
     return circuit
 
 

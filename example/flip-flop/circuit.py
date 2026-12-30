@@ -102,6 +102,7 @@ def memory(name: str, period: int, variant: int) -> Circuit:
 
     for text, place in (('S', s), ('R', r), ('Q', q), ('RS', flip_flop)):
         circuit.add_label(text, place)
+
     return circuit
 
 

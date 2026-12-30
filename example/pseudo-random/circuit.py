@@ -75,25 +75,33 @@ def generator(name: str) -> Circuit:
     """The bits from the highest one, which is the new one, to the lowest one, which is on Q."""
     circuit = Circuit(name)
     clock = circuit.add(Clock(TICK), at=(-16, 20))
-    circuit.add_label('RANDOM\nNUMBERS', (4, 48))
     mixed = circuit.add(Xor, at=(12, -30), orientation='m0', variant=0)
     inverter = circuit.add(Not, at=(0, -30), orientation='m0', variant=1)
+
     mixed.Y >> inverter.A
     bits = [inverter.Y]
+
     for number in range(BITS):
         x = number * STEP
         cell = circuit.add(FlipFlopD, at=(x, 0), variant=1)
-        lamp = circuit.add(Lamp(3, hold=False), at=(x + 11, -24), orientation='r270')
+
         bits[-1] >> cell.D
         clock.Y >> cell.C
-        cell.Q >> lamp.A
         bits.append(cell.Q)
+
+        lamp = circuit.add(Lamp(3, hold=False), at=(x + 11, -24), orientation='r270')
+        cell.Q >> lamp.A
+
         # What the bit is worth, below its lamp.
         circuit.add_label(str(2 ** (BITS - 1 - number)), (x + 21, 4))
+
+    output = circuit.add_output('Q', at=(BITS * STEP + 4, 8))
+
     bits[-2] >> mixed.B
     bits[-1] >> mixed.A
-    output = circuit.add_output('Q', at=(BITS * STEP + 4, 8))
     bits[-1] >> output
+
+    circuit.add_label('RANDOM\nNUMBERS', (4, 48))
     circuit.add_label('Q', output)
     return circuit
 

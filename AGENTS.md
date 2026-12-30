@@ -67,6 +67,10 @@ right. Its `register.gif` can be made in the same way, with `--until 438 --step 
 The examples teach as well, so their comments and READMEs describe the circuit as an electronic one, what it is for and
 how it behaves, and then what in WireWorld and in its construction makes it work. How the script uses the framework is not
 explained there: that is in the main `README.md`.
+In their functions a blank line separates the logic, which is the elements and the wires between them, from what only shows it,
+the lamps and the labels. Within each of them another one separates the elements that are added from the wires that connect them,
+unless it is a single element with a single wire. The order of the connections may change the ways of the wires, so compare the circuit after such a
+move.
 The elements of `library/` are described the same way: the docstring of a class tells what the element is for and what
 is special about it in WireWorld, and a comment above each shape how that shape works. Follow the electrons
 generation by generation before you write one, as the diagrams are easy to misread.
