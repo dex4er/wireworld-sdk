@@ -80,6 +80,13 @@ router has little room there, so the clock stands right above its input. The num
 together, which the test checks, and depend on the wires to them. With more `BITS` the loops get higher, so they and the lamps
 need other places. Its `serial-adder.gif` has two rounds and goes around without a jump: `--leads 0 -g 1080 --until 2152 --step 8
 --scale 3`.
+`example/accumulator` works only when the way from `Tap` through the adder back to `D` makes a whole round of the loop, together with
+`tap`: 299 + 241 = 540. The framework makes the wires equal within a period, so a layout with longer wires compiles as well, but its
+bits come to other places and the results are wrong, which the test finds. Then take another turn of the loop for `tap`. The bits are two
+places further in the loop than in `STEP`, as the first sum comes after two ticks. There is no number to start with: its lowest bit would
+have to leave the tap before the generation 0. `adder.py` is a copy of the functions of `example/serial-adder`. Its
+`accumulator.gif` is made with `--leads 0 -g 16 --until 2696 --step 20 --scale 3`, so that the generation 216, when the bits are in
+order, is one of the pictures.
 `example/register` has the clock crossing each data wire, and `RIGHT` is what makes it neat: the way of the clock to the next bit
 is as long as the data wire gets longer, so no wire needs loops and all the outputs have the same delay, which the test
 checks. For that `RIGHT` has to be a multiple of 6, and the way down between two crossings not longer than the way to the
