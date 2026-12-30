@@ -16,7 +16,7 @@ wireworld - check elements and circuits, and exchange them with Golly
       wireworld import gate.rle --in A=1,0 --in B=1,4 --out Y=5,2 -o gate.py
 
     A FILE is the name of an element of the library, as Xor, or a .py script with classes
-    of elements and with circuits in its variables.
+    of elements and with circuits in its variables, or in lists there.
 
     wireworld run [OPTIONS] SCRIPT [ARGUMENTS]
     Run a .py script, and compile the circuits in its variables: it shows whether the
@@ -79,7 +79,7 @@ from Pyjo.File import path
 from Pyjo.GetOpt import GetOpt, format_usage
 from Pyjo.Util import extract_usage
 
-from .circuit import Circuit, CircuitError
+from .circuit import Circuit, CircuitError, choose
 from .element import (
     Period,
     Shape,
@@ -113,10 +113,7 @@ def run(argv: list[str]) -> int:
     try:
         circuits = run_script(script, args)
         if opts.name is not None:
-            names = [circuit.name for circuit in circuits]
-            circuits = [circuit for circuit in circuits if circuit.name == opts.name]
-            if not circuits:
-                raise CircuitError(f'no circuit {opts.name}, there is {", ".join(names) or "none"}')
+            circuits = choose(circuits, [opts.name])
         for circuit in circuits:
             shape = circuit.element.variants[0]
             delays = ', '.join(f'{name} after {delay}' for name, delay in shape.delay.items())

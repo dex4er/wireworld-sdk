@@ -239,8 +239,8 @@ Characters of the diagram:
 
 ## Commands
 
-A file is a script (`.py`) with classes of elements and with circuits in its variables, or the name of an
-element of the library, such as `Xor`.
+A file is a script (`.py`) with classes of elements and with circuits in its variables, or in lists there, or the
+name of an element of the library, such as `Xor`.
 
 ```bash
 # Run a script and see whether its circuits compile
@@ -260,6 +260,20 @@ uv run wireworld export Xor --orientations
 uv run wireworld export circuit.py --format mc
 uv run wireworld export Xor --format text
 uv run wireworld export circuit.py --format png --generations 12
+```
+
+What comes after the script are arguments of its own. With `choose`, a script makes only the circuits that they name,
+and all of them without any:
+
+```python
+circuits = [half_adder("HalfAdder"), half_adder("ClockedHalfAdder", period=4)]
+
+if __name__ == "__main__":
+    circuits = choose(circuits, sys.argv[1:])
+```
+
+```bash
+uv run wireworld run --open circuit.py ClockedHalfAdder
 ```
 
 To make an element of a pattern from Golly, print it first and find the ports. The one below

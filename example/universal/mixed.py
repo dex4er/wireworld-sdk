@@ -1,6 +1,8 @@
+import sys
+
 from gates import build, nand, nor, show
 
-from wireworld import Endpoint
+from wireworld import Endpoint, choose
 
 
 def and_(a: Endpoint, b: Endpoint) -> Endpoint:
@@ -13,8 +15,12 @@ def or_(a: Endpoint, b: Endpoint) -> Endpoint:
     return nand(result, result)
 
 
-AND = build('MixedAnd', and_)
-OR = build('MixedOr', or_)
+circuits = [
+    build('MixedAnd', and_),
+    build('MixedOr', or_),
+]
 
 if __name__ == '__main__':
-    show(AND, OR)
+    # Only the circuits named in the arguments, if there are any.
+    circuits = choose(circuits, sys.argv[1:])
+    show(*circuits)

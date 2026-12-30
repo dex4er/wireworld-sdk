@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from collections.abc import Callable, Iterable, Iterator
+from collections.abc import Callable, Iterable, Iterator, Sequence
 from dataclasses import dataclass, field, replace
 from functools import cache
 from itertools import pairwise, product
@@ -643,6 +643,16 @@ class Circuit:
             for name, delay in part.variant.delay.items():
                 times[part.ports[name]] = latest + delay
         return {name: arrival(pin) for name, pin in self.pins.items() if not pin.source}
+
+
+def choose(circuits: Iterable[Circuit], names: Sequence[str]) -> list[Circuit]:
+    """The circuits of these names, or all of them without names, for a script that takes them as arguments."""
+    circuits = list(circuits)
+    known = [circuit.name for circuit in circuits]
+    for name in names:
+        if name not in known:
+            raise CircuitError(f'no circuit {name}, there is {", ".join(known) or "none"}')
+    return [circuit for circuit in circuits if not names or circuit.name in names]
 
 
 @dataclass(frozen=True)

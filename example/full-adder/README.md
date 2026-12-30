@@ -17,12 +17,13 @@ higher one waits for the carry of the lower ones, so it comes later.
 
 ```bash
 uv run wireworld run circuit.py
-uv run wireworld run --open --name FullAdder circuit.py
+uv run wireworld run circuit.py FullAdder
+uv run wireworld run --open circuit.py ClockedFullAdder
 uv run wireworld check circuit.py
 uv run wireworld export circuit.py --format png
 ```
 
-`run` prints the results, taken from the simulation. In Golly, the circuits of `circuit.py` start with 1 + 1 + 1,
+`run` prints the results, taken from the simulation. With names of circuits after the script, only these are made. In Golly, the circuits of `circuit.py` start with 1 + 1 + 1,
 and the ones of `four_bits.py` with 15 + 1, where the carry goes through all the bits.
 
 `check` of `four_bits.py` takes a while, mostly for `ClockedAdder` in the built-in simulator. `--engine bgolly` is faster.

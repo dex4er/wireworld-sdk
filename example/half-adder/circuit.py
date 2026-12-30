@@ -1,6 +1,7 @@
+import sys
 from itertools import product
 
-from wireworld import Circuit
+from wireworld import Circuit, choose
 from wireworld.library import And, Cross, Xor
 
 
@@ -31,19 +32,21 @@ def half_adder(name: str, period: int | None = None) -> Circuit:
         ('CARRY', carry),
     ):
         circuit.add_label(text, place)
+    # The state at the start: 1 + 1.
+    circuit.input.update(A=True, B=True)
     return circuit
 
 
-small = half_adder('HalfAdder')
-# For signals each 4 generations it is made of other shapes of the same elements.
-clocked = half_adder('ClockedHalfAdder', period=4)
-
-# The state at the start: 1 + 1.
-for circuit in (small, clocked):
-    circuit.input.update(A=True, B=True)
+circuits = [
+    half_adder('HalfAdder'),
+    # For signals each 4 generations it is made of other shapes of the same elements.
+    half_adder('ClockedHalfAdder', period=4),
+]
 
 if __name__ == '__main__':
-    for circuit in (small, clocked):
+    # Only the circuits named in the arguments, if there are any.
+    circuits = choose(circuits, sys.argv[1:])
+    for circuit in circuits:
         shape = circuit.element.variants[0]
         print(f'{circuit.name}, a result each {shape.period} generations:')
         for a, b in product((False, True), repeat=2):

@@ -12,9 +12,10 @@ have to cross, which is what `Cross` is for.
 
 ```bash
 uv run wireworld run circuit.py
-uv run wireworld run --open --name HalfAdder circuit.py
+uv run wireworld run circuit.py HalfAdder
+uv run wireworld run --open circuit.py ClockedHalfAdder
 uv run wireworld check circuit.py
 uv run wireworld export circuit.py --format png
 ```
 
-`run` prints the results, taken from the simulation. In Golly, both start with 1 + 1.
+`run` prints the results, taken from the simulation. With names of circuits after the script, only these are made. In Golly, both start with 1 + 1.

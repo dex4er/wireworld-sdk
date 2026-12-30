@@ -190,8 +190,11 @@ and `json`: `Pyjo.GetOpt`, `Pyjo.File` (`path`, `tempdir`), `Pyjo.JSON`,
   circuit is a multiple of all the clocks in it.
 - `check` compiles a circuit once for all periods and engines, as that takes most of its time and the simulation
   works on copies of the elements. An element alone is made anew for each period, so that no state is left.
-- `check` and `export` import a script. This is why circuits are in variables of the module, and why its
-  actions belong under `if __name__ == "__main__"`.
+- `check` and `export` import a script. This is why circuits are in variables of the module, or in lists
+  there, and why its actions belong under `if __name__ == "__main__"`.
+- `run` compiles what is in the variables at the end of the script. So a script that puts the result of `choose`
+  into the variable of its list is not compiled or opened as a whole, while `--name` narrows only what `run` does
+  after the script. The state of the inputs at that moment is what `--open` draws.
 
 ## Ports
 

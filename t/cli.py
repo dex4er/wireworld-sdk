@@ -87,6 +87,24 @@ with subtest('run --open'), tempdir() as directory, contextlib.chdir(directory):
         code, output = run('run', '--name', 'Nope', several)
         is_ok(code, 1, 'exit code with a wrong name')
         like_ok(output, r'no circuit Nope, there is Wire, Other', 'names to choose from')
+
+        listed = 'import sys\nfrom wireworld import Circuit, choose\ndef wire(name):\n    circuit = Circuit(name)\n'
+        listed += "    circuit.add_input('A') >> circuit.add_output('Y')\n    return circuit\n"
+        listed += "circuits = [wire('One'), wire('Two')]\n"
+        listed += "if __name__ == '__main__':\n    circuits = choose(circuits, sys.argv[1:])\n"
+        chooser = directory.child('listed.py').spew(listed, 'UTF-8')
+        code, output = run('run', chooser)
+        like_ok(output, r'(?s)ok    One: .*ok    Two: ', 'circuits of a list')
+        code, output = run('run', '--open', chooser, 'Two')
+        is_ok(code, 0, 'exit code with a name for the script')
+        ok('One' not in output and 'note' not in output, 'the script leaves only this circuit')
+        ok(directory.child('build', 'Two.rle').exists, 'which is opened')
+        ok(not directory.child('build', 'One.rle').exists, 'and no other')
+        code, output = run('run', chooser, 'Three')
+        is_ok(code, 1, 'exit code with a wrong name for the script')
+        like_ok(output, r'FAIL .*no circuit Three, there is One, Two', 'its error')
+        code, output = run('check', '--engine', 'python', chooser)
+        like_ok(output, r'(?s)ok    One .*ok    Two ', 'check takes all of them')
     with mock.patch.dict(os.environ, GOLLY=str(directory.child('missing'))):
         is_ok(run('run', '--open', source)[0], 1, 'exit code without Golly')
     is_ok(run('run', '--nope', source)[0], 2, 'unknown option')

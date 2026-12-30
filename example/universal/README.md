@@ -10,12 +10,13 @@
 
 ```bash
 uv run wireworld run nand.py
+uv run wireworld run --open nand.py NandXor
 uv run wireworld check nand.py nor.py mixed.py
 uv run wireworld export nand.py --format mc
 uv run wireworld export nand.py --format png
 ```
 
-`run` prints the tables of truth, taken from the simulation:
+`run` prints the tables of truth, taken from the simulation, of all the gates or of the ones named after the script:
 
 ```text
 NandXor  gates: 4   00 -> 0,  01 -> 1,  10 -> 1,  11 -> 0

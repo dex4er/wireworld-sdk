@@ -1,8 +1,9 @@
+import sys
 from functools import partial
 
 from circuit import full_adder
 
-from wireworld import Circuit, Composite, Input, Output
+from wireworld import Circuit, Composite, Input, Output, choose
 
 BITS = 4
 
@@ -44,6 +45,8 @@ def adder(name: str, period: int | None = None) -> Circuit:
     last = circuit.add_output('Carry')
     carry >> last
     circuit.add_label('CARRY', last)
+    # The state at the start, where the carry goes through all the bits.
+    put(circuit, 15, 1)
     return circuit
 
 
@@ -62,16 +65,13 @@ def result(circuit: Circuit) -> int:
     return sum(circuit.simulate().run(delay[name])[name] << bit for bit, name in enumerate(outputs))
 
 
-small = adder('Adder')
-clocked = adder('ClockedAdder', period=4)
-
-# The state at the start: 15 + 1, where the carry goes through all the bits.
-for adding in (small, clocked):
-    put(adding, 15, 1)
+circuits = [adder('Adder'), adder('ClockedAdder', period=4)]
 
 if __name__ == '__main__':
-    for adding in (small, clocked):
-        print(f'{adding.name}, a result each {adding.element.variants[0].period} generations:')
-        for a, b in ((0, 0), (5, 3), (9, 7), (15, 1), (15, 15)):
-            put(adding, a, b)
-            print(f'  {a:2} + {b:2} = {result(adding):2}')
+    # Only the circuits named in the arguments, if there are any.
+    circuits = choose(circuits, sys.argv[1:])
+    for circuit in circuits:
+        print(f'{circuit.name}, a result each {circuit.element.variants[0].period} generations:')
+        for a, b in ((0, 0), (5, 3), (9, 7), (15, 15), (15, 1)):
+            put(circuit, a, b)
+            print(f'  {a:2} + {b:2} = {result(circuit):2}')

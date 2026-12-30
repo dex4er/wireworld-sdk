@@ -7,6 +7,7 @@ import runpy
 import sys
 from collections.abc import Mapping
 from types import ModuleType
+from typing import cast
 
 from Pyjo.File import File, path
 
@@ -44,7 +45,7 @@ def load_module(source: str | File) -> ModuleType:
 
 
 def run_script(source: str | File, args: list[str]) -> list[Circuit]:
-    """Run a script as Python does, and return the circuits in its variables."""
+    """Run a script as Python does, and return the circuits in its variables and in lists there."""
     script = str(path(source).to_abs())
     argv, sys.argv = sys.argv, [str(source), *args]
     sys.path.insert(0, str(path(script).dirname()))
@@ -56,7 +57,11 @@ def run_script(source: str | File, args: list[str]) -> list[Circuit]:
 
 
 def _circuits(variables: dict[str, object]) -> list[Circuit]:
-    return list(dict.fromkeys(v for v in variables.values() if isinstance(v, Circuit)))
+    circuits: list[Circuit] = []
+    for value in variables.values():
+        values = cast('list[object]', value) if isinstance(value, list) else [value]
+        circuits += [v for v in values if isinstance(v, Circuit)]
+    return list(dict.fromkeys(circuits))
 
 
 def _elements(variables: Mapping[str, object]) -> list[type[Model]]:
