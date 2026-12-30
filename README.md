@@ -73,7 +73,7 @@ Wires do not cross by themselves. Put a `Cross` where two of them have to: the s
 the one of `B` from `Z`. [example/half-adder](example/half-adder) needs one.
 
 [example/full-adder](example/full-adder) makes a half adder an element of the project, with `Composite`, and builds a
-full adder of two of them.
+full adder of two of them, and an adder of 4 bits of four such ones.
 
 Not supported yet: feedback loops.
 

@@ -10,6 +10,10 @@ It adds two bits and the carry of a lower position: two half adders, and an `Or`
 - `FastFullAdder` has `period=4`, so the other shape of `HalfAdder` is chosen. It is larger and takes longer to
   answer, but it works together with `Nand`, `Nor` and `Not`.
 
+`four_bits.py` makes `FullAdder` an element in the same way, and joins four of them: the carry of each one goes to
+the next. `Adder` and `FastAdder` add two numbers from 0 to 15. The bits of the result do not leave together: a
+higher one waits for the carry of the lower ones, so it comes later.
+
 ```bash
 uv run wireworld run circuit.py
 uv run wireworld run --open --name FullAdder circuit.py
@@ -17,4 +21,7 @@ uv run wireworld check circuit.py
 uv run wireworld export circuit.py --format png
 ```
 
-`run` prints the results, taken from the simulation. In Golly, both start with 1 + 1 + 1.
+`run` prints the results, taken from the simulation. In Golly, the circuits of `circuit.py` start with 1 + 1 + 1,
+and the ones of `four_bits.py` with 15 + 1, where the carry goes through all the bits.
+
+`check` of `four_bits.py` takes a while, mostly for `FastAdder` in the built-in simulator. `--engine bgolly` is faster.
