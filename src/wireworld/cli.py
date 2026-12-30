@@ -12,10 +12,10 @@ wireworld - check elements and circuits, and exchange them with Golly
       wireworld export circuit.py --format mc
       wireworld export circuit.py --format png --generations 12
       wireworld import gate.rle
-      wireworld import gate.rle --in A=1,0 --in B=1,4 --out Y=5,2 -o gate.yaml
+      wireworld import gate.rle --in A=1,0 --in B=1,4 --out Y=5,2 -o gate.py
 
-    A FILE is a definition of an element, a .yaml, the name of an element of the
-    library, as Xor, or a .py script with circuits in its variables.
+    A FILE is the name of an element of the library, as Xor, or a .py script with classes
+    of elements and with circuits in its variables.
 
     wireworld run [OPTIONS] SCRIPT [ARGUMENTS]
     Run a .py script, and compile the circuits in its variables: it shows whether the
@@ -32,11 +32,11 @@ wireworld - check elements and circuits, and exchange them with Golly
           --engine <name>   Only this engine, python or bgolly, can be repeated
 
     wireworld export FILE...
-    Write elements and circuits as patterns, definitions or pictures.
+    Write elements and circuits as patterns, pictures or diagrams.
 
     Options:
-          --format <name>   Format of the files: rle or mc for Golly, yaml for a definition
-                            of an element, png for a picture, defaults to rle
+          --format <name>   Format of the files: rle or mc for Golly, png for a picture,
+                            text for the diagram alone, as .txt, defaults to rle
       -g, --generations <number>   Run the pattern first, defaults to 0
           --leads <number>   Cells of wire added to each port, defaults to 4 for
                              circuits and to 0 for elements
@@ -44,8 +44,8 @@ wireworld - check elements and circuits, and exchange them with Golly
           --orientations   All rotations and flips
 
     wireworld import PATTERN
-    Make a definition of a pattern, .rle or any other format that Golly opens. Without
-    --out it only prints the pattern, to find the coordinates of its ports.
+    Make a class of an element of a pattern, .rle or any other format that Golly opens.
+    Without --out it only prints the pattern, to find the coordinates of its ports.
 
     Options:
           --crop <x0,y0,x1,y1>   Take only this part, inclusive
@@ -53,8 +53,8 @@ wireworld - check elements and circuits, and exchange them with Golly
           --in <name=x,y>   Input port, can be repeated; name=x,y,N gives the side of its
                             wire, N, E, S or W
           --keep-electrons   Keep heads and tails, which are made conductors otherwise
-          --name <name>   Name of the element, defaults to the name of the file
-      -o, --output <file>   File for the definition, printed without it
+          --name <name>   Name of the class, defaults to the name of the file
+      -o, --output <file>   File for the class, a .py, printed without it
           --out <name=x,y>   Output port, as --in
           --period <range>   Generations between signals, as 5+ or 4-6, or 4 for a clock
                              inside, measured without it
@@ -65,32 +65,31 @@ wireworld - check elements and circuits, and exchange them with Golly
 
 from __future__ import annotations
 
+import re
 import sys
 import traceback
 from collections.abc import Callable
 from dataclasses import replace
 from functools import partial
 
-from Pyjo.File import File, path
+from Pyjo.File import path
 from Pyjo.GetOpt import GetOpt, format_usage
 from Pyjo.Util import extract_usage
 
 from .circuit import Circuit, CircuitError
 from .element import (
-    Element,
     Period,
+    Shape,
     Variant,
-    dump_element,
-    load_element,
-    parse_variant,
+    write_class,
 )
 from .entity import Entity
 from .golly import find_bgolly, open_golly, read_pattern
 from .grid import CONDUCTOR, EMPTY, NEIGHBOURS, CollisionError, Grid, Point
-from .project import find_file, load_circuits, load_class, run_script
+from .project import load_circuits, load_subjects, run_script
 from .render import FORMATS, render_entity, write_shape
 from .simulation import SimulationError
-from .verify import ENGINES, VerifyError, check_entity, probe
+from .verify import ENGINES, Inputs, Outputs, VerifyError, check_entity, probe
 from .wire import RouteError
 
 
@@ -131,7 +130,7 @@ def run(argv: list[str]) -> int:
     return 0
 
 
-def load_circuit(file: File, number: int) -> Circuit:
+def load_circuit(file: str, number: int) -> Circuit:
     return load_circuits(file)[number]
 
 
@@ -141,18 +140,18 @@ def check(argv: list[str]) -> int:
     if 'bgolly' not in engines:
         print('note: checked without bgolly', file=sys.stderr)
     failures = 0
-    for file in map(find_file, files):
+    for file in files:
         # What to check: its name, a function that makes it anew, and the variant.
         subjects: list[tuple[str, Callable[[], Entity | Circuit], int]] = []
-        if file.extname == 'py':
-            for number, circuit in enumerate(load_circuits(file)):
-                make = partial(load_circuit, file, number)
-                subjects.append((circuit.name, make, 0))
-        else:
-            element = load_element(file)
-            make = partial(Entity, load_class(file, element.name), element)
+        circuits = 0
+        for subject in load_subjects(file):
+            if isinstance(subject, Circuit):
+                subjects.append((subject.name, partial(load_circuit, file, circuits), 0))
+                circuits += 1
+                continue
+            element = Entity(subject).element
             for number in range(len(element.variants)):
-                subjects.append((f'{element.name} variant {number}', make, number))
+                subjects.append((f'{element.name} variant {number}', partial(Entity, subject), number))
         for name, make, number in subjects:
             for engine in engines:
                 try:
@@ -175,26 +174,24 @@ def export(argv: list[str]) -> int:
     if opts.generations < 0 or (opts.leads or 0) < 0:
         raise UsageError
     output = path(opts.output).make_path()
-    for file in map(find_file, files):
-        # The shapes to write, with the inputs that have a signal.
-        subjects: list[tuple[str, Variant, list[str]]] = []
-        if file.extname == 'py':
-            leads = 4
-            for circuit in load_circuits(file):
-                signals = [name for name, on in circuit.input.items() if on]
-                subjects.append((circuit.name, circuit.element.variants[0], signals))
-        else:
-            leads = 0
-            element = load_element(file)
+    for file in files:
+        # The shapes to write, with the inputs that have a signal and the cells of wire on the ports.
+        subjects: list[tuple[str, Variant, list[str], int]] = []
+        for subject in load_subjects(file):
+            if isinstance(subject, Circuit):
+                signals = [name for name, on in subject.input.items() if on]
+                subjects.append((subject.name, subject.element.variants[0], signals, 4))
+                continue
+            element = Entity(subject).element
             for number, variant in enumerate(element.variants):
                 suffix = f'-{number}' if len(element.variants) > 1 else ''
-                subjects.append((element.name + suffix, variant, []))
-        for name, variant, signals in subjects:
+                subjects.append((element.name + suffix, variant, [], 0))
+        for name, variant, signals, leads in subjects:
             shapes = [(name, variant)]
             if opts.orientations:
                 shapes = [(f'{name}-{turn}', shape) for turn, shape in variant.orientations()]
             for stem, shape in shapes:
-                target = output.child(f'{stem}.{opts.format}')
+                target = output.child(f'{stem}.{FORMATS[opts.format]}')
                 if opts.leads is not None:
                     leads = opts.leads
                 print(write_shape(target, name, shape, signals, leads, opts.generations))
@@ -202,7 +199,7 @@ def export(argv: list[str]) -> int:
 
 
 def cut_variant(cells: Grid, inputs: dict[str, str], outputs: dict[str, str]) -> Variant:
-    """Turn bare cells into a definition: ports by coordinates, "+" around the wires."""
+    """Turn bare cells into a shape: ports by coordinates, "+" around the wires."""
     cells = cells.normalized()
     _, _, x1, y1 = cells.bounds()
     specs: dict[str, tuple[Point, str]] = {}
@@ -219,27 +216,33 @@ def cut_variant(cells: Grid, inputs: dict[str, str], outputs: dict[str, str]) ->
     left, top = 'W' not in taken, 'N' not in taken
     width, height = x1 + 1 + left + ('E' not in taken), y1 + 1 + top + ('S' not in taken)
     cells = cells.map(lambda p: (p[0] + left, p[1] + top))
-    letters = {(x + left, y + top): n for n, ((x, y), _) in specs.items() if len(n) == 1}
 
     def char(x: int, y: int) -> str:
         state = cells.get((x, y), EMPTY)
-        if state == CONDUCTOR:
-            return letters.get((x, y), '#')
         if state != EMPTY:
-            return '.@*'[state]
+            return '.@*#'[state]
         return '+' if any((x + dx, y + dy) in cells for dx, dy in NEIGHBOURS) else '.'
 
-    def ports(names: dict[str, str]) -> dict[str, dict[str, object]]:
-        return {n: {'at': [specs[n][0][0] + left, specs[n][0][1] + top], 'facing': specs[n][1]} for n in names}
-
     diagram = '\n'.join(''.join(char(x, y) for x in range(width)) for y in range(height))
-    return parse_variant(
-        {
-            'diagram': diagram,
-            'ports': {'in': ports(inputs), 'out': ports(outputs)},
-            'delay': dict.fromkeys(outputs, 0),
-        }
+    shape = Shape(
+        diagram,
+        delay=0,
+        at={name: (x + left, y + top) for name, ((x, y), _) in specs.items()},
+        facing={name: side for name, (_, side) in specs.items()},
     )
+    return shape.variant(list(inputs), list(outputs))
+
+
+def write_logic(table: list[tuple[Inputs, Outputs]]) -> list[str]:
+    """The lines of logic() for a table of truth."""
+    lines: list[str] = []
+    names = list(table[0][0])
+    for output in table[0][1]:
+        rows = [tuple(given.values()) for given, out in table if out[output]]
+        inputs = ', '.join(f'self.{name}' for name in names)
+        # Without a signal there is nothing on the output, so one input has nothing else to say.
+        lines.append(f'self.{output} = ' + (inputs if len(names) == 1 else f'({inputs}) in {rows}'))
+    return lines
 
 
 def import_(argv: list[str]) -> int:
@@ -275,13 +278,17 @@ def import_(argv: list[str]) -> int:
     if opts.delay is not None:
         delay = dict.fromkeys(outputs, opts.delay)
         variant = replace(variant, delay=delay, period=opts.period)
+        logic = ["raise NotImplementedError('what it does with its inputs')"]
     else:
         found = probe(variant)
         variant = replace(variant, delay=found.delay, period=opts.period or Period(found.period))
+        logic = write_logic(found.table)
         for signals in found.table:
             print('  ->  '.join(' '.join(f'{n}={v:d}' for n, v in s.items()) for s in signals))
-    name = opts.name or source.basename(f'.{source.extname}')
-    text = dump_element(Element(name, [variant]))
+    # As gate-XOR.mcl, whose class is GateXOR.
+    words = re.split(r'\W+', source.basename(f'.{source.extname}'))
+    name = opts.name or ''.join(word[:1].upper() + word[1:] for word in words)
+    text = write_class(name, variant, logic)
     if opts.output:
         with opts.output.open('x') as file:
             file.write(text)

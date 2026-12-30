@@ -9,11 +9,10 @@ from wireworld import (
     TAIL,
     Circuit,
     CircuitError,
-    Element,
+    Output,
+    Shape,
     SimulationError,
-    load_element,
 )
-from wireworld.element import parse_variant
 from wireworld.project import load_circuits
 from wireworld.render import render_entity
 from wireworld.verify import check_entity
@@ -30,12 +29,9 @@ def xor_wires(**inputs: bool) -> Circuit:
 class Clock:
     """An element without inputs, which has a signal every 8 generations."""
 
-    Y: bool
+    Y: Output
 
-    def __init__(self) -> None:
-        diagram = '.@##..\n*...#Y\n.###..'
-        shape = {'diagram': diagram, 'ports': {'out': ['Y']}, 'delay': 4, 'period': 8}
-        self.element = Element('Clock', [parse_variant(shape)])
+    shapes = [Shape('.@##..\n*...#Y\n.###..', delay=4, period=8)]
 
     def logic(self) -> None:
         self.Y = True
@@ -84,8 +80,8 @@ with subtest('Electrons on wires'):
     check_entity(started)
     pass_ok('WireWorld does the same')
     with tempdir() as directory:
-        file = render_entity(circuit, directory.child('started.yaml'))
-        ok(load_element(file).variants[0] == circuit.element.variants[0], 'definition')
+        file = render_entity(circuit, directory.child('started.txt'))
+        is_ok(file.slurp('UTF-8'), circuit.element.variants[0].diagram() + '\n', 'diagram')
 
     circuit.connections[2].electrons = ()
     ok((circuit.simulate().run_until() or 0) > 0, 'taken away from a compiled circuit')
@@ -136,9 +132,7 @@ with subtest('Clock'):
 with subtest('Element without a period'):
 
     class Untimed(Clock):
-        def __init__(self) -> None:
-            super().__init__()
-            self.element = Element('Untimed', [replace(self.element.variants[0], period=None)])
+        shapes = [replace(Clock.shapes[0], period=None)]
 
     circuit = Circuit('Untimed')
     circuit.add(Untimed, at=(0, 0)).Y >> circuit.add_output('Y', at=(12, 1))

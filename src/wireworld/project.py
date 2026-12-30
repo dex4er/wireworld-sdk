@@ -1,33 +1,28 @@
-"""Files of a project: definitions with their classes, and scripts with circuits."""
+"""Files of a project: scripts with classes of elements and with circuits."""
 
 from __future__ import annotations
 
 import importlib.util
 import runpy
 import sys
+from collections.abc import Mapping
 from types import ModuleType
 
-from Pyjo.File import File, curfile, path
+from Pyjo.File import File, path
 
+from . import library
 from .circuit import Circuit
+from .entity import Model
 
-LIBRARY = curfile().sibling('library')
-
-
-def find_file(name: str) -> File:
-    """A file of the project, or an element of the library by its name, as Xor."""
-    file = path(name)
-    if file.extname:
-        return file
-    stem = file.basename().lower()
-    gate = LIBRARY.child(f'{stem}_gate.yaml')
-    return gate if gate.exists else LIBRARY.child(f'{stem}.yaml')
+type Subject = Circuit | type[Model]
 
 
-def twin(source: str | File, extension: str) -> File:
-    """The file with the same name and another extension."""
-    source = path(source)
-    return source.sibling(f'{source.basename(f".{source.extname}")}.{extension}')
+def find_element(name: str) -> type[Model]:
+    """An element of the library by its name, as Xor."""
+    known = {kind.__name__: kind for kind in _elements(vars(library))}
+    if name not in known:
+        raise ValueError(f'{name} is not an element of the library with shapes, as {", ".join(known)}')
+    return known[name]
 
 
 def load_module(source: str | File) -> ModuleType:
@@ -37,7 +32,7 @@ def load_module(source: str | File) -> ModuleType:
     spec = importlib.util.spec_from_file_location(name, source)
     assert spec and spec.loader
     module = importlib.util.module_from_spec(spec)
-    # inspect finds the file of a class through its module.
+    # The types of the ports of a class are looked up in its module.
     sys.modules[name] = module
     # The script imports its neighbours, as it does when Python runs it.
     sys.path.insert(0, str(source.dirname()))
@@ -46,11 +41,6 @@ def load_module(source: str | File) -> ModuleType:
     finally:
         sys.path.pop(0)
     return module
-
-
-def load_class(definition: str | File, name: str) -> type:
-    """The class of a definition: the one called name in the .py file next to the .yaml."""
-    return getattr(load_module(twin(definition, 'py')), name)
 
 
 def run_script(source: str | File, args: list[str]) -> list[Circuit]:
@@ -69,9 +59,27 @@ def _circuits(variables: dict[str, object]) -> list[Circuit]:
     return list(dict.fromkeys(v for v in variables.values() if isinstance(v, Circuit)))
 
 
+def _elements(variables: Mapping[str, object]) -> list[type[Model]]:
+    """The classes with shapes. The others need parameters to make theirs."""
+    return [v for v in variables.values() if isinstance(v, type) and hasattr(v, 'shapes') and hasattr(v, 'logic')]
+
+
 def load_circuits(source: str | File) -> list[Circuit]:
     """The circuits in the variables of a script, made anew by each call."""
     circuits = _circuits(vars(load_module(source)))
     if not circuits:
         raise ValueError(f'{source}: no variable of the module is a Circuit')
     return circuits
+
+
+def load_subjects(source: str) -> list[Subject]:
+    """The elements that a script defines and its circuits, or an element of the library by its name."""
+    if not path(source).extname:
+        return [find_element(source)]
+    module = load_module(source)
+    # The ones that it imports are of another file.
+    elements = [kind for kind in _elements(vars(module)) if kind.__module__ == module.__name__]
+    subjects = [*elements, *_circuits(vars(module))]
+    if not subjects:
+        raise ValueError(f'{source}: no element and no circuit there')
+    return subjects

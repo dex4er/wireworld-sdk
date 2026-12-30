@@ -5,11 +5,9 @@ from dataclasses import replace
 
 from Pyjo.Test import *
 
-from wireworld import Circuit, Element, Entity, Period, SimulationError
+from wireworld import Circuit, Element, Input, Output, Period, SimulationError
 from wireworld.library import Clock, Delay, Nand, Xor
 from wireworld.verify import check_entity
-
-compact, fast = Entity(Xor).element.variants
 
 
 def gate(what: type, period: int | None = None, name: str = 'Gate', variant: int | None = None) -> Circuit:
@@ -76,13 +74,15 @@ with subtest('Other ranges'):
     class Choosy:
         """A XOR for some periods, with a clock for others."""
 
-        A: bool
-        B: bool
-        Y: bool
+        A: Input
+        B: Input
+        Y: Output
 
-        def __init__(self) -> None:
-            clocks = [replace(Entity(Nand).element.variants[0], period=Period(n, n)) for n in (7, 9)]
-            self.element = Element('Choosy', [replace(compact, period=Period(5, 6)), *clocks])
+        shapes = [
+            replace(Xor.shapes[0], period='5-6'),
+            replace(Nand.shapes[0], period=7),
+            replace(Nand.shapes[0], period=9),
+        ]
 
         def logic(self) -> None:
             self.Y = self.A != self.B

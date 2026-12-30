@@ -8,7 +8,7 @@ from wireworld.wire import Wire, loop, loop_span
 class Delay(Wire):
     """A wire folded into a small rectangle, with A on its left side and Y on the right.
 
-    Its class makes the shape, so it has no YAML file: Delay(20) takes 20 generations.
+    Delay(20) takes 20 generations.
     """
 
     def __init__(self, generations: int) -> None:

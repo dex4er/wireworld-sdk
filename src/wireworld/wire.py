@@ -1,4 +1,4 @@
-"""Wires: the first element whose class makes its shape, in place of a YAML diagram."""
+"""Wires: the first element whose class makes its cells, in place of a diagram."""
 
 from __future__ import annotations
 
@@ -6,7 +6,7 @@ from collections.abc import Iterable
 from collections.abc import Set as AbstractSet
 from itertools import pairwise
 
-from .element import DIRECTIONS, Element, Period, Port, Variant
+from .element import DIRECTIONS, Element, Input, Output, Period, Port, Variant
 from .grid import CONDUCTOR, HEAD, NEIGHBOURS, TAIL, Grid, Layout, Point
 
 # A head, its tail and the recovering cell: signals cannot follow closer than that.
@@ -45,8 +45,8 @@ class Wire:
     Electrons are numbers of steps from A, at least 1: the tail is one step behind the head.
     """
 
-    A: bool
-    Y: bool
+    A: Input
+    Y: Output
 
     def __init__(self, path: list[Point], electrons: Iterable[int] = ()) -> None:
         if touches_itself(path):

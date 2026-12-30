@@ -7,13 +7,13 @@ from unittest import mock
 from Pyjo.File import File, curfile, tempdir
 from Pyjo.Test import *
 
-from wireworld import HEAD, Entity, load_element
+from wireworld import HEAD, Entity
 from wireworld.cli import main
 from wireworld.golly import find_bgolly, read_pattern
 from wireworld.library import Xor
-from wireworld.project import load_circuits
+from wireworld.project import load_circuits, load_subjects
 
-XOR = curfile().dirname().sibling('src', 'wireworld', 'library', 'xor_gate.yaml')
+GATES = curfile().dirname().sibling('src', 'wireworld', 'library', 'gates.py')
 CIRCUIT = curfile().dirname().sibling('example', 'xor', 'circuit.py')
 xor = Entity(Xor).element.variants[0]
 
@@ -78,53 +78,64 @@ with subtest('run --open'), tempdir() as directory, contextlib.chdir(directory):
     is_ok(run('run', '--nope', source)[0], 2, 'unknown option')
 
 with subtest('check'):
-    code, output = run('check', XOR)
+    code, output = run('check', 'Xor')
     is_ok(code, 0, 'exit code')
     like_ok(output, r'ok    Xor variant 0 \(python\)', 'result')
-    is_ok(run('check', 'Xor')[1], output, 'by the name in the library')
+    code, output = run('check', GATES, '--engine', 'python')
+    is_ok(code, 0, 'exit code of a file with elements')
+    for name in ('Nand', 'Nor', 'Or', 'Xor'):
+        like_ok(output, rf'ok    {name} variant 0 \(python\)', f'{name} of a file')
     code, output = run('check', CIRCUIT)
     is_ok(code, 0, 'exit code of a circuit')
     like_ok(output, r'ok    XorWires \(python\)', 'result of a circuit')
 
 with subtest('export and import'), tempdir() as directory:
-    code, _ = run('export', XOR, '-o', directory, '--orientations')
+    code, _ = run('export', 'Xor', '-o', directory, '--orientations')
     is_ok(code, 0, 'exit code of export')
     is_ok(len(directory.list()), 16, 'all orientations of both variants')
 
-    target = directory.child('xor.yaml')
-    command = ['import', directory.child('Xor-0-r0.rle'), '--name', 'Xor', '-o', target]
+    target = directory.child('gate.py')
+    command = ['import', directory.child('Xor-0-r0.rle'), '-o', target]
     command += ['--in', 'A=1,0', '--in', 'B=1,4', '--out', 'Y=5,2']
     code, output = run(*command)
     is_ok(code, 0, 'exit code of import')
     like_ok(output, r'A=1 B=0  ->  Y=1', 'truth table')
-    imported = load_element(target).variants[0]
+    found = load_subjects(str(target))[0]
+    assert isinstance(found, type)
+    is_ok(found.__name__, 'Xor0R0', 'a name made of the one of the file')
+    imported = Entity(found).element.variants[0]
     ok((imported.cells, imported.ports) == (xor.cells, xor.ports), 'same shape')
     is_ok((imported.delay, imported.period), (xor.delay, xor.period), 'same timing')
+    code, output = run('check', target)
+    is_ok(code, 0, 'its logic() is the measured one')
+    like_ok(output, r'ok    Xor0R0 variant 0', 'the class of the file is checked')
+    like_ok(run(*command[:2], '--delay', '4', *command[-6:])[1], r'raise NotImplementedError', 'logic not measured')
     is_ok(run(*command)[0], 1, 'a definition is never overwritten')
-    like_ok(run(*command[:-8], '--period', '6-9', *command[-6:])[1], r'period: 6-9', 'range of periods')
+    like_ok(run(*command[:-8], '--period', '6-9', *command[-6:])[1], r"period='6-9'", 'range of periods')
     is_ok(run(*command, '--period', 'fast')[0], 2, 'not a period')
 
 with subtest('export of a circuit'), tempdir() as directory:
-    for format in ('rle', 'png', 'yaml'):
+    for format in ('rle', 'png', 'text'):
         is_ok(run('export', CIRCUIT, '-o', directory, '--format', format)[0], 0, format)
     is_ok(run('export', CIRCUIT, '-o', directory, '-g', '30')[0], 0, '30 generations')
     grid = read_pattern(directory.child('XorWires.rle'))
     is_deeply_ok([p for p, s in grid.items() if s == HEAD], [(34, 13)], 'the head is on Y')
     is_deeply_ok(directory.child('XorWires.png').slurp()[:8], b'\x89PNG\r\n\x1a\n', 'picture')
-    definition = load_element(directory.child('XorWires.yaml')).variants[0]
-    ok(definition == load_circuits(CIRCUIT)[0].element.variants[0], 'the definition is the same')
-    code, output = run('export', CIRCUIT, '-o', directory, '--format', 'yaml', '-g', '1')
-    is_ok(code, 1, 'no definition after generations')
+    diagram = load_circuits(CIRCUIT)[0].element.variants[0].diagram()
+    is_ok(directory.child('XorWires.txt').slurp('UTF-8'), diagram + '\n', 'the diagram alone')
+    code, output = run('export', CIRCUIT, '-o', directory, '--format', 'text', '-g', '1')
+    is_ok(code, 1, 'no diagram after generations')
 
 with subtest('usage'):
     code, output = run('--help')
     is_ok(code, 0, 'exit code of --help')
     like_ok(output, r'^Usage: wireworld COMMAND', 'usage')
-    for args in ([], ['nope'], ['check'], ['check', XOR, '--nope'], ['import', 'a', 'b']):
+    for args in ([], ['nope'], ['check'], ['check', 'Xor', '--nope'], ['import', 'a', 'b']):
         code, output = run(*args)
         is_ok(code, 2, f'exit code of {args}')
         like_ok(output, r'Usage: wireworld', f'usage of {args}')
-    like_ok(run('check', XOR, '--engine', 'x')[1], r'invalid for option engine', 'choices')
-    is_ok(run('check', 'nope.yaml')[0], 1, 'exit code of a missing file')
+    like_ok(run('check', 'Xor', '--engine', 'x')[1], r'invalid for option engine', 'choices')
+    is_ok(run('check', 'nope.py')[0], 1, 'exit code of a missing file')
+    like_ok(run('check', 'Nope')[1], r'Nope is not an element of the library', 'unknown element')
 
 done_testing()

@@ -3,22 +3,22 @@ from itertools import product
 
 from Pyjo.Test import *
 
-from wireworld import Circuit, CircuitError, Entity, Period, load_element
+from wireworld import Circuit, CircuitError, Entity, Period
 from wireworld.golly import find_bgolly
 from wireworld.library import Clock, Delay, Nand, Nor, Or, Xor
-from wireworld.project import LIBRARY, find_file, load_class
+from wireworld.project import find_element
 from wireworld.verify import ENGINES, check_entity
 
 engines = {name: engine for name, engine in ENGINES.items() if name != 'bgolly' or find_bgolly()}
 
 with subtest('Definitions'):
-    for file in LIBRARY.list().grep(lambda file: file.extname == 'yaml'):
-        element = load_element(file)
-        name = element.name
-        is_ok(find_file(name), file, f'{name} is found by its name')
-        for variant, engine in product(range(len(element.variants)), engines):
-            check_entity(lambda: Entity(load_class(file, name)), variant, ENGINES[engine])
+    for kind in (Nand, Nor, Or, Xor):
+        name = kind.__name__
+        is_ok(find_element(name), kind, f'{name} is found by its name')
+        for variant, engine in product(range(len(Entity(kind).element.variants)), engines):
+            check_entity(lambda: Entity(kind), variant, ENGINES[engine])
             pass_ok(f'{name}, variant {variant} in {engine}')
+    throws_ok(lambda: find_element('Delay'), re.compile('Delay is not .* as Nand'), 'one that needs a parameter')
 
 with subtest('Tables of truth'):
     for gate, table in (

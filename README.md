@@ -3,7 +3,7 @@
 A compiler of logic circuits written in Python to [WireWorld](https://en.wikipedia.org/wiki/Wireworld)
 patterns, which run in [Golly](https://golly.sourceforge.io/).
 
-A circuit is made of elements of a library, which are defined as ASCII art, and of wires, which are
+A circuit is made of elements of a library, whose shapes are ASCII art, and of wires, which are
 routed for you. Both are checked against their logic in a simulator, and patterns are exchanged with
 Golly in both directions.
 
@@ -120,7 +120,7 @@ with the clock that it has inside.
 ### Files
 
 `render_entity` writes the format of the suffix: `.mc` and `.rle` for Golly, `.png` for a picture and
-`.yaml` for a definition, which makes an element of a circuit.
+`.txt` for the diagram alone, as in a `Shape`.
 
 ```python
 render_entity(circuit, "xor.mc")
@@ -149,33 +149,33 @@ The second shape of `Xor` is by Nyles Heise, taken from the paper on
 [Wireworld++](https://doi.org/10.25088/ComplexSystems.27.1.19), and the one of `Nand` is from the collection of
 [Jakester](https://jake-ster.itch.io/wireworld).
 
-An element is a pair of files: `xor_gate.yaml` with its shape and `xor_gate.py` with its logic, in a
-class called as the `name` of the definition.
-
-```yaml
-name: Xor
-entity:
-  - diagram: |
-      ++A++++
-      +####++
-      +#++##Y
-      +####++
-      ++B++++
-    ports:
-      in: [A, B]
-      out: [Y]
-    delay: 4
-    period: 5+
-```
+An element is a class with the types of its ports, its shapes and its logic:
 
 ```python
-class Xor:
-    A: bool
-    B: bool
-    Y: bool
+from wireworld import Input, Output, Shape
 
-    def logic(self):
-        self.Y = bool(self.A) != bool(self.B)
+
+class Xor:
+    A: Input
+    B: Input
+    Y: Output
+
+    shapes = [
+        Shape(
+            """
+            ++A++++
+            +####++
+            +#++##Y
+            +####++
+            ++B++++
+            """,
+            delay=4,
+            period="5+",
+        ),
+    ]
+
+    def logic(self) -> None:
+        self.Y = self.A != self.B
 ```
 
 Characters of the diagram:
@@ -189,20 +189,20 @@ Characters of the diagram:
 | `*`          | electron tail                        |
 | any other    | conductor, with a name for a port    |
 
-- `ports`: a list of the letters from the diagram, or a mapping: `A: [2, 0]` for coordinates
-  (from the top left corner, starting at 0), `A: {at: [2, 0], facing: N}` for a port in a corner
-  or inside the diagram.
-- `delay`: generations from the inputs to the output, one number or a mapping `{Y: 4}`.
-- `period`: how many generations apart signals can be, `5+` for at least 5, or a range such as `4-6`. An element
+- A port is the letter of its name in the diagram, and its wire comes from the edge that it is on. For a longer
+  name or a cell with an electron give the place, `at={"Carry": (2, 0)}`, from the top left corner, starting
+  at 0. For a port in a corner or inside the diagram give the side of its wire, `facing={"A": "N"}`.
+- `delay`: generations from the inputs to the output, one number or one for each output, `{"Y": 4}`.
+- `period`: how many generations apart signals can be, `"5+"` for at least 5, or a range such as `"4-6"`. An element
   with a clock inside has a single number, the period of the clock, and the electrons of the diagram are where
   they have to be when signals are on the inputs.
-- `entity` is a list for different shapes of the same element, with the one to prefer first. Do not add rotations and mirror
+- `shapes` is a list for different shapes of the same element, with the one to prefer first. Do not add rotations and mirror
   images, they are generated.
 
 ## Commands
 
-A file is a definition of an element (`.yaml`), the name of an element of the library, such as `Xor`,
-or a script with circuits in its variables (`.py`).
+A file is a script (`.py`) with classes of elements and with circuits in its variables, or the name of an
+element of the library, such as `Xor`.
 
 ```bash
 # Run a script and see whether its circuits compile
@@ -216,13 +216,14 @@ uv run wireworld run --open circuit.py
 uv run wireworld check Xor
 uv run wireworld check circuit.py
 
-# Write files into build: rle, mc, yaml or png
+# Write files into build: rle, mc, png or text, which is the diagram alone
 uv run wireworld export Xor --orientations
 uv run wireworld export circuit.py --format mc
+uv run wireworld export Xor --format text
 uv run wireworld export circuit.py --format png --generations 12
 ```
 
-To make a definition of a pattern from Golly, print it first and find the ports. The one below
+To make an element of a pattern from Golly, print it first and find the ports. The one below
 comes with Golly, in `Patterns/WireWorld`:
 
 ```bash
@@ -230,10 +231,11 @@ uv run wireworld import gate-XOR.mcl
 uv run wireworld import gate-XOR.mcl --crop 0,3,5,7
 ```
 
-Then name the ports. The delay, the period and the truth table are measured:
+Then name the ports. The delay, the period and the truth table are measured, and the class is
+written with them:
 
 ```bash
-uv run wireworld import gate-XOR.mcl --crop 0,3,5,7 --name Gate -o gate.yaml \
+uv run wireworld import gate-XOR.mcl --crop 0,3,5,7 --name Gate -o gate.py \
   --in A=1,0 --in B=1,4 --out Y=5,2
 ```
 

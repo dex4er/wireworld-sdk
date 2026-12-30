@@ -2,17 +2,14 @@
 
 from __future__ import annotations
 
-import inspect
 from collections.abc import Iterable, Iterator, MutableMapping
 from typing import Any, Protocol
 
-from Pyjo.File import path
-
-from .element import Element, load_element
+from .element import Element, define
 
 
 class Model(Protocol):
-    """What the class of an element has to have. Its ports are attributes, which are bool."""
+    """What the class of an element has to have. Its ports are attributes, of the types Input and Output."""
 
     def logic(self) -> None: ...
 
@@ -54,17 +51,15 @@ class Signals(MutableMapping[str, bool]):
 class Entity:
     """An object with logic(), joined with its definition.
 
-    The definition is the attribute element of the object, for a class that makes its shape
-    from parameters, or the YAML file of the same name next to the module of the class.
+    The definition is the list shapes of its class, or the attribute element of the object, for
+    a class that makes its cells from parameters.
     """
 
-    def __init__(self, what: Model | type[Model], element: Element | None = None) -> None:
+    def __init__(self, what: Model | type[Model]) -> None:
         self.instance: Model = what() if isinstance(what, type) else what
+        element: Element | None = getattr(self.instance, 'element', None)
         if element is None:
-            element = getattr(self.instance, 'element', None)
-        if element is None:
-            source = path(inspect.getfile(type(self.instance)))
-            element = load_element(source.sibling(f'{source.basename(".py")}.yaml'))
+            element = define(self.instance, getattr(self.instance, 'shapes', []))
         self.element = element
         self.input = Signals(self.instance, element.variants[0].inputs)
         self.output = Signals(self.instance, element.variants[0].outputs)

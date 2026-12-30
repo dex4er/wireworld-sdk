@@ -8,18 +8,18 @@ The project and its distribution are `wireworld-sdk`, while the package to impor
 ## Modules
 
 - `grid.py`: sparse `Grid` with the simulator, and `Layout`, which places elements and enforces `+`.
-- `element.py`: the YAML definition, its ports, the 8 orientations.
-- `entity.py`: the Python class of an element joined with its definition.
+- `element.py`: the definition of an element: `Input`, `Output`, `Shape`, and the `Variant` made of them, with its
+  8 orientations.
+- `entity.py`: an object of the class of an element, with its signals and its shapes.
 - `wire.py`: `Wire`, an element that makes its shape from a path, and `route`, which finds the path.
 - `placement.py`: places for the elements and the pins without `at`.
 - `circuit.py`: `Circuit`, which joins placed elements with wires and compiles them to an element.
 - `font.py`: the 3x5 letters of labels, drawn as text in the file.
-- `library/`: the elements that come with the framework, a `.py` and a `.yaml` each, exported by
-  its `__init__.py`. The files of gates end with `_gate`, as `or.py` and `and.py` could not be imported,
-  and `find_file` finds them by the name of the class.
+- `library/`: the elements that come with the framework, exported by its `__init__.py`. Gates, which have shapes,
+  are in `gates.py`, and the ones that make their cells from parameters have modules of their own.
 - `simulation.py`: `Simulation`, the model of a circuit in motion, without cells.
 - `render.py`: files of elements and circuits, `image.py`: PNG.
-- `project.py`: loads the files of a project: definitions with their classes, scripts with circuits.
+- `project.py`: loads the scripts of a project, with elements and circuits.
 - `golly.py`: RLE and the calls of `bgolly`.
 - `verify.py`: the test bench: `verify` against `logic()`, `probe` to measure an unknown element.
 - `cli.py`: `wireworld run | check | export | import`.
@@ -55,10 +55,9 @@ Pyjoyment: ruff and pyright for Python, Biome for Markdown, JSON and YAML, taplo
 ## Libraries
 
 [Pyjoyment](https://github.com/pyjoyment/Pyjoyment) is the only dependency, for the runtime and the
-tests. Use its modules for the generic work, in place of `argparse`, `pathlib`, `tempfile`,
-`json` and PyYAML: `Pyjo.GetOpt`, `Pyjo.File` (`path`, `tempdir`), `Pyjo.YAML`, `Pyjo.JSON`,
-`Pyjo.Test`. The usage of the command is the docstring of `cli.py`. `Pyjo.YAML.dump` writes a
-diagram as a literal block, so definitions made by `import` stay readable.
+tests. Use its modules for the generic work, in place of `argparse`, `pathlib`, `tempfile`
+and `json`: `Pyjo.GetOpt`, `Pyjo.File` (`path`, `tempdir`), `Pyjo.JSON`,
+`Pyjo.Test`. The usage of the command is the docstring of `cli.py`.
 
 ## Timing is part of the correctness
 
@@ -81,7 +80,7 @@ diagram as a literal block, so definitions made by `import` stay readable.
   plain `Variant`. So `verify`, `render_entity` and `dump_element` take it as it is, and it can be a
   part of another circuit. `Circuit.add` must not wrap it in an `Entity`: the signals would be set on
   attributes that its `logic()` does not read.
-- An object with the attribute `element` makes its shape itself, one without it has a YAML file.
+- An object with the attribute `element` makes its cells itself, one without it has `shapes` in its class.
   `Wire`, `Delay` and `Clock` are the examples to follow for other elements with parameters.
 - `Clock` is a loop with as many cells as generations. No loop of 5 cells keeps from touching itself, so
   it is made of 10 with two electrons, and the one of 3 of 6. Its `delay` is the generation of the first
@@ -162,7 +161,7 @@ diagram as a literal block, so definitions made by `import` stay readable.
   pattern does then. This is stricter than WireWorld, where some of them work.
 - `verify_circuit` compares the cells with the simulation, so it checks both the wiring and the model.
   `verify` compares an element with its `logic()`.
-- Electrons of wires are a part of the shape of a circuit, so they are in its definition. Signals of
+- Electrons of wires are a part of the shape of a circuit, so they are in its diagram. Signals of
   inputs are not: they are added when a pattern or a picture is drawn.
 - A circuit placed in another one is frozen, since its shape was taken when it was added. Setting
   `electrons` drops the compiled shape; anything new that changes a circuit has to call `changed()`.
@@ -179,8 +178,10 @@ diagram as a literal block, so definitions made by `import` stay readable.
 - A port is a single cell. The direction of its wire comes from the edge of the diagram, and the
   tail of an electron is the next cell in that direction, so a two-cell port would add nothing.
 - Two elements may share a cell only where both have a port. Everything else is a `CollisionError`.
-- `.` is preferred over a space in diagrams: YAML takes leading spaces of the first line of a block
-  as its indentation.
+- `.` is preferred over a space in diagrams: spaces at the start of all lines are the indentation of the code.
+- `Input` and `Output` are both `bool`, with an annotation that `define` reads with `get_type_hints`. So the
+  direction of a port is written once, and a letter of the diagram that is not a port of the class is an error.
+- `import` writes the source of a class (`write_class`), with the measured table of truth as its `logic()`.
 
 ## The test bench
 

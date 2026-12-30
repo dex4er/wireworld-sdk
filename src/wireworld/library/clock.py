@@ -1,4 +1,4 @@
-from wireworld.element import DIRECTIONS, Element, Period, Port, Variant
+from wireworld.element import DIRECTIONS, Element, Output, Period, Port, Variant
 from wireworld.grid import CONDUCTOR, HEAD, TAIL, Grid, Point
 from wireworld.wire import WIRE_PERIOD, around
 
@@ -6,11 +6,10 @@ from wireworld.wire import WIRE_PERIOD, around
 class Clock:
     """A signal on Y every so many generations, from an electron that goes around a loop.
 
-    The first signal is on Y in the generation first. The class makes the shape, so there is
-    no YAML file.
+    The first signal is on Y in the generation first.
     """
 
-    Y: bool
+    Y: Output
 
     def __init__(self, period: int, first: int = 0) -> None:
         if period < WIRE_PERIOD:

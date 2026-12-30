@@ -1,4 +1,4 @@
-"""Files made of elements and circuits: patterns for Golly, pictures and definitions."""
+"""Files made of elements and circuits: patterns for Golly, pictures and diagrams."""
 
 from __future__ import annotations
 
@@ -7,13 +7,14 @@ from collections.abc import Iterable
 from Pyjo.File import File, path
 
 from .circuit import Circuit
-from .element import Element, Variant, dump_element
+from .element import Variant
 from .entity import Entity
 from .golly import write_pattern
 from .grid import CONDUCTOR, HEAD, TAIL, Grid
 from .image import to_png
 
-FORMATS = ('rle', 'mc', 'yaml', 'png')
+# The formats with the suffixes of their files.
+FORMATS = {'rle': 'rle', 'mc': 'mc', 'png': 'png', 'text': 'txt'}
 
 
 def draw(shape: Variant, signals: Iterable[str] = (), leads: int = 0) -> Grid:
@@ -43,10 +44,10 @@ def write_shape(
     generations: int = 0,
 ) -> File:
     target = path(target)
-    if target.extname == 'yaml':
+    if target.extname == 'txt':
         if generations:
-            raise ValueError('a definition has the state of the start only, without generations')
-        return target.spew(dump_element(Element(name, [shape])), 'UTF-8')
+            raise ValueError('a diagram has the state of the start only, without generations')
+        return target.spew(shape.diagram() + '\n', 'UTF-8')
     grid = draw(shape, signals, leads).run(generations)
     if target.extname == 'png':
         return target.spew(to_png(grid))
@@ -66,7 +67,7 @@ def render_entity(
 ) -> File:
     """Write an element or a circuit with its inputs that are set, after some generations.
 
-    The suffix of the target is one of FORMATS. A .yaml file is a definition: it has the
+    The suffix of the target is one of FORMATS. A .txt file has the diagram, as in a Shape: with the
     electrons on the wires, but neither leads nor the signals of the inputs.
     """
     name = entity.element.name

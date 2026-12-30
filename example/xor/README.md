@@ -12,5 +12,5 @@ uv run wireworld run circuit.py
 uv run wireworld check circuit.py
 uv run wireworld export circuit.py --format mc
 uv run wireworld export circuit.py --format png --generations 12
-uv run wireworld export circuit.py --format yaml
+uv run wireworld export circuit.py --format text
 ```

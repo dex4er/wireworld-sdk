@@ -2,8 +2,7 @@ from itertools import pairwise
 
 from Pyjo.Test import *
 
-from wireworld import Entity, Grid
-from wireworld.element import Variant, parse_variant
+from wireworld import Entity, Grid, Shape, Variant
 from wireworld.golly import bgolly_engine, find_bgolly
 from wireworld.library import Xor
 from wireworld.verify import (
@@ -52,8 +51,7 @@ with subtest('Stimulus of many inputs'):
     for count, name in ((5, 'all combinations of 5'), (12, 'a sample of 12')):
         names = 'ABCDEFGHIJKL'[:count]
         diagram = '\n'.join(f'{name}#' for name in names)
-        ports = {'in': {name: {'facing': 'W'} for name in names}}
-        many = parse_variant({'diagram': diagram, 'ports': ports})
+        many = Shape(diagram, delay={}, facing=dict.fromkeys(names, 'W')).variant(list(names), [])
         slots = [tuple(slot.values()) for slot in stimulus(many)]
         is_ok(len(slots), 256, name)
         ok(len(set(slots)) == 32 or count > 5, 'each one is there')
@@ -65,8 +63,7 @@ with subtest('Xor in each orientation'):
             is_ok(error(shape, logic, period), None, f'{name}, period {period}')
 
 with subtest('Failures are detected'):
-    ports = {'in': ['A', 'B'], 'out': ['Y']}
-    broken = parse_variant({'diagram': BROKEN, 'ports': ports, 'delay': 4})
+    broken = Shape(BROKEN, delay=4).variant(['A', 'B'], ['Y'])
     like_ok(error(broken, logic, 6), r'unexpected signal', 'wrong shape')
     ok(error(xor, logic, 4), 'too short period')
 
@@ -78,9 +75,7 @@ with subtest('Measurement'):
     ok(all(outputs == logic(inputs) for inputs, outputs in found.table), 'truth table')
 
 with subtest('Element without inputs'):
-    ports = {'out': ['Y']}
-    diagram = '.@##..\n*...#Y\n.###..'
-    clock = parse_variant({'diagram': diagram, 'ports': ports, 'delay': 4, 'period': 8})
+    clock = Shape('.@##..\n*...#Y\n.###..', delay=4, period=8).variant([], ['Y'])
     is_ok(error(clock, lambda _: {'Y': True}, 8), None, 'clock of period 8')
     ok(error(clock, lambda _: {'Y': True}, 9), 'other period')
 

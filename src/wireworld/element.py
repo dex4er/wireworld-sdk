@@ -1,15 +1,13 @@
-"""Definitions of elements: ASCII art diagrams with ports and timing, stored as YAML."""
+"""Definitions of elements: classes with ports, and shapes as ASCII art with their timing."""
 
 from __future__ import annotations
 
 import re
-from collections.abc import Callable, Iterator
-from dataclasses import dataclass, replace
-from typing import Any, cast
-
-import Pyjo.Exception
-from Pyjo.File import File, path
-from Pyjo.YAML import dump, load
+from collections.abc import Callable, Iterator, Mapping
+from dataclasses import dataclass, field, replace
+from keyword import iskeyword
+from textwrap import dedent
+from typing import Annotated, get_type_hints
 
 from .grid import CONDUCTOR, HEAD, TAIL, Grid, Point
 
@@ -25,6 +23,11 @@ ORIENTATIONS: dict[str, Callable[[Point], Point]] = {
     'm180': lambda p: (p[0], -p[1]),
     'm270': lambda p: (p[1], p[0]),
 }
+
+
+# The types of the ports in the class of an element: both are bool, and the names tell the direction.
+Input = Annotated[bool, 'input']
+Output = Annotated[bool, 'output']
 
 
 class ElementError(ValueError):
@@ -57,9 +60,6 @@ class Period:
         if least < 1 or (most is not None and most < least):
             raise ElementError(f'period {value} has nothing in it')
         return cls(least, most)
-
-    def dump(self) -> int | str:
-        return self.least if self.exact else str(self)
 
     def __str__(self) -> str:
         if self.exact:
@@ -151,116 +151,125 @@ class Element:
     variants: list[Variant]
 
 
-def parse_variant(data: dict[str, Any]) -> Variant:
-    lines = str(data['diagram']).rstrip('\n').split('\n')
-    cells = Grid()
-    reserved: set[Point] = set()
-    letters: dict[str, list[Point]] = {}
-    for y, line in enumerate(lines):
-        for x, char in enumerate(line):
-            if char in ' .':
-                continue
-            if char == '+':
-                reserved.add((x, y))
-                continue
-            cells[x, y] = {'@': HEAD, '*': TAIL}.get(char, CONDUCTOR)
-            if char not in '@*#':
-                letters.setdefault(char, []).append((x, y))
-    width, height = max(map(len, lines)), len(lines)
+@dataclass(frozen=True, kw_only=True)
+class Shape:
+    """A diagram with its timing, as the class of an element has it in shapes.
 
-    def port(name: str, spec: Any) -> Port:
-        facing: str | None = None
-        if isinstance(spec, dict):
-            options = cast(dict[str, Any], spec)
-            facing = options.get('facing')
-            spec = options.get('at', name)
-        if isinstance(spec, str):
-            found = letters.get(spec, [])
-            if len(found) != 1:
-                raise ElementError(
-                    f'port {name}: {spec!r} must mark exactly one cell of the diagram, it marks {len(found)}'
-                )
-            at = found[0]
-        else:
-            at = (int(spec[0]), int(spec[1]))
-        if at not in cells:
-            raise ElementError(f'port {name}: no conductor at {list(at)}')
-        if facing is None:
-            edges = {'N': at[1] == 0, 'E': at[0] == width - 1}
-            edges |= {'S': at[1] == height - 1, 'W': at[0] == 0}
-            sides = [side for side, touches in edges.items() if touches]
-            if len(sides) != 1:
+    A port is the letter of its name in the diagram, or a cell given in at. Its wire comes from
+    the edge that it is on, or from the side given in facing.
+    """
+
+    diagram: str = field(kw_only=False)
+    delay: int | Mapping[str, int]
+    period: int | str | None = None
+    at: Mapping[str, Point] = field(default_factory=dict[str, Point])
+    facing: Mapping[str, str] = field(default_factory=dict[str, str])
+
+    def variant(self, inputs: list[str], outputs: list[str]) -> Variant:
+        lines = dedent(self.diagram).strip('\n').rstrip().split('\n')
+        cells = Grid()
+        reserved: set[Point] = set()
+        letters: dict[str, list[Point]] = {}
+        for y, line in enumerate(lines):
+            for x, char in enumerate(line):
+                if char in ' .':
+                    continue
+                if char == '+':
+                    reserved.add((x, y))
+                    continue
+                cells[x, y] = {'@': HEAD, '*': TAIL}.get(char, CONDUCTOR)
+                if char not in '@*#':
+                    letters.setdefault(char, []).append((x, y))
+        width, height = max(map(len, lines)), len(lines)
+        names = [*inputs, *outputs]
+        for what in (letters, self.at, self.facing):
+            if what.keys() - set(names):
+                raise ElementError(f'not a port of the class: {", ".join(sorted(what.keys() - set(names)))}')
+
+        def port(name: str) -> Port:
+            if name in self.at:
+                at = self.at[name]
+            else:
+                found = letters.get(name, [])
+                if len(found) != 1:
+                    raise ElementError(f'port {name} must mark exactly one cell of the diagram, it marks {len(found)}')
+                at = found[0]
+            if at not in cells:
+                raise ElementError(f'port {name}: no conductor at {at}')
+            sides = edges(at, width, height)
+            if name not in self.facing and len(sides) != 1:
                 where = 'in a corner' if sides else 'inside the diagram'
                 raise ElementError(f'port {name} is {where}: give its facing (N, E, S or W)')
-            facing = sides[0]
-        if facing not in DIRECTIONS:
-            raise ElementError(f'port {name}: facing must be N, E, S or W, not {facing!r}')
-        return Port(name, at, DIRECTIONS[facing])
+            facing = self.facing.get(name) or sides[0]
+            if facing not in DIRECTIONS:
+                raise ElementError(f'port {name}: facing must be N, E, S or W, not {facing!r}')
+            return Port(name, at, DIRECTIONS[facing])
 
-    def ports(specs: list[str] | dict[str, Any] | None) -> dict[str, Port]:
-        named: dict[str, Any] = {name: name for name in specs} if isinstance(specs, list) else specs or {}
-        return {str(name): port(str(name), spec) for name, spec in named.items()}
+        delay = dict.fromkeys(outputs, self.delay) if isinstance(self.delay, int) else dict(self.delay)
+        if delay.keys() != set(outputs):
+            raise ElementError(f'delay must cover the outputs {outputs}, not {list(delay)}')
+        period = None if self.period is None else Period.parse(self.period)
+        if period and not inputs and not period.exact:
+            raise ElementError(f'without inputs it is a clock, whose period is one number, not {period}')
+        ports = {name: port(name) for name in names}
+        return Variant(
+            width,
+            height,
+            cells,
+            frozenset(reserved),
+            {name: ports[name] for name in inputs},
+            {name: ports[name] for name in outputs},
+            delay,
+            period,
+        )
 
-    declared: dict[str, Any] = data.get('ports') or {}
-    inputs, outputs = ports(declared.get('in')), ports(declared.get('out'))
-    if inputs.keys() & outputs.keys():
-        raise ElementError(f'both input and output: {sorted(inputs.keys() & outputs.keys())}')
-    delay = data.get('delay', {})
-    if isinstance(delay, int):
-        delay = dict.fromkeys(outputs, delay)
-    if delay.keys() != outputs.keys():
-        raise ElementError(f'delay must cover the outputs {list(outputs)}, not {list(delay)}')
-    period = None if data.get('period') is None else Period.parse(data['period'])
-    if period and not inputs and not period.exact:
-        raise ElementError(f'without inputs it is a clock, whose period is one number, not {period}')
-    return Variant(width, height, cells, frozenset(reserved), inputs, outputs, delay, period)
+
+def edges(at: Point, width: int, height: int) -> list[str]:
+    """The sides of a diagram that a cell is on."""
+    x, y = at
+    touches = {'N': y == 0, 'E': x == width - 1, 'S': y == height - 1, 'W': x == 0}
+    return [side for side, there in touches.items() if there]
 
 
-def load_element(source: str | File) -> Element:
-    text = path(source).slurp('UTF-8')
-    if text is None:
-        raise ElementError(f'{source}: not in UTF-8')
-    try:
-        data = load(text)
-    except Pyjo.Exception.object as error:
-        raise ElementError(f'{source}: {str(error).strip()}') from None
+def define(what: object, shapes: list[Shape]) -> Element:
+    """The element of a class, or of its object, with the ports that it declares as Input and Output."""
+    kind = what if isinstance(what, type) else type(what)
+    hints = get_type_hints(kind, include_extras=True)
+    inputs, outputs = ([name for name, hint in hints.items() if hint == way] for way in (Input, Output))
     variants: list[Variant] = []
-    for number, entry in enumerate(data['entity']):
+    for number, shape in enumerate(shapes):
         try:
-            variants.append(parse_variant(entry))
+            variants.append(shape.variant(inputs, outputs))
         except ElementError as error:
-            raise ElementError(f'{source}: variant {number}: {error}') from None
-    return Element(data['name'], variants)
+            raise ElementError(f'{kind.__name__}, shape {number}: {error}') from None
+    if not variants:
+        raise ElementError(f'{kind.__name__} has no shapes')
+    return Element(kind.__name__, variants)
 
 
-def dump_element(element: Element) -> str:
-    return dump({'name': element.name, 'entity': [dump_variant(v) for v in element.variants]})
-
-
-def dump_variant(variant: Variant) -> dict[str, Any]:
-    facings = {vector: side for side, vector in DIRECTIONS.items()}
-
-    def place(port: Port) -> str | list[int]:
-        # The letter is not in the diagram where an electron is on the port.
-        lettered = len(port.name) == 1 and variant.cells[port.at] == CONDUCTOR
-        return port.name if lettered else list(port.at)
-
-    def ports(some: dict[str, Port]) -> dict[str, Any]:
-        return {p.name: {'at': place(p), 'facing': facings[p.facing]} for p in some.values()}
-
-    data: dict[str, Any] = {
-        'diagram': variant.diagram() + '\n',
-        'ports': {'in': ports(variant.inputs), 'out': ports(variant.outputs)},
-        'delay': variant.delay,
-        'period': variant.period and variant.period.dump(),
+def write_class(name: str, variant: Variant, logic: list[str]) -> str:
+    """The source of a class with one shape and the lines of its logic()."""
+    for word in (name, *variant.ports):
+        if not word.isidentifier() or iskeyword(word):
+            raise ElementError(f'{word!r} cannot be a name in Python')
+    delays = set(variant.delay.values())
+    options: list[tuple[str, object]] = [('delay', delays.pop() if len(delays) == 1 else variant.delay)]
+    if variant.period:
+        options.append(('period', variant.period.least if variant.period.exact else str(variant.period)))
+    # The letter is not in the diagram where an electron is on the port.
+    at = {p.name: p.at for p in variant.ports.values() if len(p.name) > 1 or variant.cells[p.at] != CONDUCTOR}
+    sides = {vector: side for side, vector in DIRECTIONS.items()}
+    facing = {
+        p.name: sides[p.facing]
+        for p in variant.ports.values()
+        if edges(p.at, variant.width, variant.height) != [sides[p.facing]]
     }
-    # The short form is enough where the diagram gives the place and the side of each port.
-    short = data | {'ports': {'in': list(variant.inputs), 'out': list(variant.outputs)}}
-    if len(set(variant.delay.values())) == 1:
-        data['delay'] = short['delay'] = next(iter(variant.delay.values()))
-    try:
-        if parse_variant(short) == variant:
-            return short
-    except ElementError:
-        pass
-    return data
+    options += [(key, value) for key, value in (('at', at), ('facing', facing)) if value]
+    body = [f'{port}: {way}' for way, some in (('Input', variant.inputs), ('Output', variant.outputs)) for port in some]
+    body += ['', 'shapes = [', '    Shape(', '        """']
+    body += [f'        {line}' for line in variant.diagram().split('\n')]
+    body += ['        """,', *(f'        {key}={value!r},' for key, value in options), '    ),', ']', '']
+    body += ['def logic(self) -> None:', *(f'    {line}' for line in logic)]
+    used = [kind for kind, some in (('Input', variant.inputs), ('Output', variant.outputs)) if some]
+    head = [f'from wireworld import {", ".join([*used, "Shape"])}', '', '', f'class {name}:']
+    return '\n'.join([*head, *(f'    {line}'.rstrip() for line in body)]) + '\n'
