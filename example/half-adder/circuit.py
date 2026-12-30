@@ -1,8 +1,15 @@
 import sys
 from itertools import product
 
-from wireworld import Circuit, choose
-from wireworld.library import And, Cross, Xor
+from wireworld import Circuit, Endpoint, choose
+from wireworld.library import And, Cross, Lamp, Xor
+
+
+def lamp(signal: Endpoint) -> Endpoint:
+    """The same signal behind a ring, which stays lit when it was 1."""
+    ring = signal.circuit.add(Lamp)
+    signal >> ring.A
+    return ring.Y
 
 
 def half_adder(name: str, period: int | None = None) -> Circuit:
@@ -13,14 +20,15 @@ def half_adder(name: str, period: int | None = None) -> Circuit:
     total, carry = circuit.add_output('Sum'), circuit.add_output('Carry')
 
     # Both gates need both inputs, so one wire of A has to cross one of B.
-    a >> xor.A
-    a >> cross.A
-    b >> cross.B
-    b >> both.B
+    shown_a, shown_b = lamp(a), lamp(b)
+    shown_a >> xor.A
+    shown_a >> cross.A
+    shown_b >> cross.B
+    shown_b >> both.B
     cross.Z >> xor.B
     cross.Y >> both.A
-    xor.Y >> total
-    both.Y >> carry
+    lamp(xor.Y) >> total
+    lamp(both.Y) >> carry
 
     for text, place in (
         ('A', a),

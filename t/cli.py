@@ -31,8 +31,8 @@ with subtest('run the example'):
     with tempdir() as directory, contextlib.chdir(directory):
         code, output = run('run', CIRCUIT)
     is_ok(code, 0, 'exit code')
-    like_ok(output, r'Y gets a signal in the generation 30', 'the script itself runs')
-    like_ok(output, r'ok    XorWires: 31x23 cells, Y after 30 generations', 'summary')
+    like_ok(output, r'Y gets a signal in the generation 76', 'the script itself runs')
+    like_ok(output, r'ok    XorWires: 77x40 cells, Y after 76 generations', 'summary')
 
 with subtest('run'), tempdir() as directory:
 
@@ -149,9 +149,11 @@ with subtest('export and import'), tempdir() as directory:
 with subtest('export of a circuit'), tempdir() as directory:
     for format in ('rle', 'png', 'text'):
         is_ok(run('export', CIRCUIT, '-o', directory, '--format', format)[0], 0, format)
-    is_ok(run('export', CIRCUIT, '-o', directory, '-g', '30')[0], 0, '30 generations')
+    is_ok(run('export', CIRCUIT, '-o', directory, '-g', '76')[0], 0, '76 generations')
     grid = read_pattern(directory.child('XorWires.rle'))
-    is_deeply_ok([p for p, s in grid.items() if s == HEAD], [(34, 13)], 'the head is on Y')
+    # Wires of 4 cells are added on each side of the circuit. The other heads are in the lamps.
+    right = max(x for x, _ in grid)
+    ok(HEAD in [s for (x, _), s in grid.items() if x == right - 4], 'the head is on Y')
     is_deeply_ok(directory.child('XorWires.png').slurp()[:8], b'\x89PNG\r\n\x1a\n', 'picture')
     diagram = load_circuits(CIRCUIT)[0].element.variants[0].diagram()
     is_ok(directory.child('XorWires.txt').slurp('UTF-8'), diagram + '\n', 'the diagram alone')

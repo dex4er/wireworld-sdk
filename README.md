@@ -20,7 +20,7 @@ uv run pyjo-prove -r -j 4 t
 ## A circuit
 
 [example/xor](example/xor) is a project to start from. Its
-[circuit.py](example/xor/circuit.py) is a XOR gate with wires:
+[circuit.py](example/xor/circuit.py) is a XOR gate with wires, as here, and with a few additions:
 
 ```python
 from wireworld import Circuit, render_entity
@@ -146,6 +146,7 @@ The elements that come with the framework are in `wireworld.library`:
 | `Nor`      | `A`, `B` → `Y`      | not or, with a clock of 4 generations inside                                               |
 | `Not`      | `A` → `Y`           | not, with a clock of 4 generations inside                                                  |
 | `Cross`    | `A`, `B` → `Y`, `Z` | two wires change sides, a large shape made of three `Xor` is there for fast signals        |
+| `Lamp`     | `A` → `Y`           | a wire with a ring beside it, which stays lit after the first signal                       |
 | `Delay(n)` | `A` → `Y`           | a signal comes out after `n` generations, `circuit.add(Delay(20), at=(5, 0))`              |
 | `Clock(n)` | → `Y`               | a signal every `n` generations, at least 3, `Clock(8, first=2)` starts in the generation 2 |
 
@@ -153,6 +154,11 @@ The elements that come with the framework are in `wireworld.library`:
 0, 4, 8 and so on. Send the signals of a circuit with them at multiples of 4, `simulation.send("A", at=8)`.
 The wires are made equal to their clocks for you. Without signals on the inputs they give one every 4
 generations.
+
+A `Lamp` is for the eyes: put it on the wires of inputs and outputs, and Golly shows at the end what came in and
+what the result is. An electron goes around in the ring of a 1, and the ring of a 0 stays dark. It is never put out,
+so it shows a single result, not a row of them. The circuits in [example](example) have them. Gates
+such as `Nand` have signals of their own, also before the first result, so a lamp after them is always lit.
 
 The second shape of `Xor` is by Nyles Heise and the first one of `Cross` by Karl Scherer, both taken from the
 paper on [Wireworld++](https://doi.org/10.25088/ComplexSystems.27.1.19). The first shape of `And` is a faster variation

@@ -22,5 +22,8 @@ uv run wireworld export nand.py --format png
 NandXor  gates: 4   00 -> 0,  01 -> 1,  10 -> 1,  11 -> 0
 ```
 
+The rings on the wires of inputs are lamps, which stay lit after a signal. There is none on the output: the gates
+send signals without any inputs too, so it would always be lit.
+
 The gates work in the generations 0, 4, 8 and so on, and the first right value comes to `Y` after the delay
 that `run` prints. What comes before it is from the wires that were empty at the start.

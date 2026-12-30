@@ -1,5 +1,13 @@
-from wireworld import Circuit, render_entity
-from wireworld.library import Xor
+from wireworld import Circuit, Endpoint, render_entity
+from wireworld.library import Lamp, Xor
+
+
+def lamp(signal: Endpoint) -> Endpoint:
+    """The same signal behind a ring, which stays lit when it was 1."""
+    ring = signal.circuit.add(Lamp)
+    signal >> ring.A
+    return ring.Y
+
 
 circuit = Circuit('XorWires')
 
@@ -8,9 +16,9 @@ b = circuit.add_input('B')
 xor = circuit.add(Xor)
 y = circuit.add_output('Y')
 
-a >> xor.A
-b >> xor.B
-xor.Y >> y
+lamp(a) >> xor.A
+lamp(b) >> xor.B
+lamp(xor.Y) >> y
 
 # The labels do not change the circuit.
 circuit.add_label('A', a)

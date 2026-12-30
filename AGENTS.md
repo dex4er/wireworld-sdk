@@ -16,8 +16,8 @@ The project and its distribution are `wireworld-sdk`, while the package to impor
 - `circuit.py`: `Circuit`, which joins placed elements with wires and compiles them to an element.
 - `font.py`: the 3x5 letters of labels, drawn as text in the file.
 - `library/`: the elements that come with the framework, exported by its `__init__.py`. The ones in `basic`
-  have cells of their own: gates with diagrams in `gates.py`, and those that make their cells from parameters
-  in modules of their own. The ones in `composite` are made of others, in all of their shapes or in some, so
+  have cells of their own: gates with diagrams in `gates.py`, `Lamp` in `lamp.py`, and those that make their cells
+  from parameters in modules of their own. The ones in `composite` are made of others, in all of their shapes or in some, so
   `composite` imports `basic` and never the other way.
 - `simulation.py`: `Simulation`, the model of a circuit in motion, without cells.
 - `render.py`: files of elements and circuits, `image.py`: PNG.
@@ -170,6 +170,10 @@ and `json`: `Pyjo.GetOpt`, `Pyjo.File` (`path`, `tempdir`), `Pyjo.JSON`,
   goes into, it is an element with its own `logic()`, delay and period, and `check` compares it with that logic.
   So it can have variants next to a `Shape`, and a composite with a clock is taken after it has worked for a
   while (`settled`): the electrons of its idle state are in its cells, as in the diagram of `Nand`.
+- `Lamp` has a state only in its cells: its `logic()` is the one of a wire, so `check` does not look into the ring, and
+  tests do. The ring is an `Or` whose output is one of its inputs, which is why electrons go around in one
+  direction and never get back to the wire. A shape for others, as `FullAdder` in `four_bits.py`, is made without
+  lamps.
 - `Cross` has a small shape for a period of 5 and more. For the 4 of `Nand` it is made of three `Xor` of the
   fast variant: with M = A xor B, A xor M is B and B xor M is A. The router does not add crossings itself.
 - `Not`, `Nand` and `Nor` are made of the same inverter: a loop of 4 cells with one electron, whose way out a signal on the

@@ -2,7 +2,7 @@
 
 A project to start from. Copy the directory, and set the path of `wireworld-sdk` in `pyproject.toml`.
 
-- `circuit.py`: a XOR gate with wires and labels. It simulates itself and writes `XorWires.mc`.
+- `circuit.py`: a XOR gate with wires, labels and lamps, which are the rings that stay lit after a signal. It simulates itself and writes `XorWires.mc`.
 - `xor_gate.py`: the gate alone, with a signal on one of its inputs. It prints the output from `logic()` and
   writes `Xor.mc`.
 

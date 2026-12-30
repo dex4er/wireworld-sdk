@@ -2,7 +2,7 @@ import re
 from collections.abc import Callable
 from itertools import product
 
-from Pyjo.File import curfile, tempdir
+from Pyjo.File import tempdir
 from Pyjo.Test import *
 
 from wireworld import (
@@ -20,14 +20,16 @@ from wireworld.golly import bgolly_engine, find_bgolly, read_pattern
 from wireworld.grid import Grid, Point
 from wireworld.library import Delay, Xor
 from wireworld.placement import beside
-from wireworld.project import load_circuits
 from wireworld.verify import Engine, VerifyError, check_entity, probe
-
-EXAMPLE = curfile().dirname().sibling('example', 'xor', 'circuit.py')
 
 
 def xor_wires() -> Circuit:
-    return load_circuits(EXAMPLE)[0]
+    circuit = Circuit('XorWires')
+    xor = circuit.add(Xor)
+    circuit.add_input('A') >> xor.A
+    circuit.add_input('B') >> xor.B
+    xor.Y >> circuit.add_output('Y')
+    return circuit
 
 
 def error(make: Callable[[], Entity | Circuit], engine: Engine = Grid.run) -> str | None:
@@ -79,7 +81,7 @@ with subtest('Rendered pattern'), tempdir() as directory:
     grid = read_pattern(render_entity(circuit, directory.child('xor.rle')))
     heads = [p for p, state in grid.run(30).items() if state == HEAD]
     # Wires of 4 cells are added on each side of the circuit.
-    is_deeply_ok(heads, [(34, 13)], 'the head is on Y after the delay')
+    is_deeply_ok(heads, [(34, 7)], 'the head is on Y after the delay')
 
 with subtest('Two gates'):
     is_ok(error(xor3), None, 'works')

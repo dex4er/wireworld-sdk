@@ -2,7 +2,7 @@ from collections.abc import Callable
 from itertools import product
 
 from wireworld import Circuit, Endpoint
-from wireworld.library import Nand, Nor
+from wireworld.library import Lamp, Nand, Nor
 
 
 def nand(a: Endpoint, b: Endpoint) -> Endpoint:
@@ -21,12 +21,20 @@ def nor(a: Endpoint, b: Endpoint) -> Endpoint:
     return gate.Y
 
 
+def lamp(signal: Endpoint) -> Endpoint:
+    """The same signal behind a ring, which stays lit when it was 1."""
+    ring = signal.circuit.add(Lamp)
+    signal >> ring.A
+    return ring.Y
+
+
 def build(name: str, function: Callable[..., Endpoint], inputs: str = 'AB') -> Circuit:
     """A circuit of a function that takes the signals of the inputs and returns the one of the output."""
     circuit = Circuit(name)
     pins = [circuit.add_input(pin) for pin in inputs]
     output = circuit.add_output('Y')
-    function(*pins) >> output
+    # Not on the output: the gates send signals without any inputs too, so a lamp there would always be lit.
+    function(*map(lamp, pins)) >> output
     for pin in (*pins, output):
         circuit.add_label(pin.name, pin)
     return circuit
@@ -41,4 +49,5 @@ def show(*circuits: Circuit) -> None:
             circuit.input.update(zip(circuit.input, values, strict=True))
             result = circuit.simulate().run(delay)['Y']
             rows.append(f'{"".join(str(int(value)) for value in values)} -> {int(result)}')
-        print(f'{circuit.name:8} gates: {len(circuit.parts)}   {",  ".join(rows)}')
+        gates = len(circuit.parts) - len(circuit.input)
+        print(f'{circuit.name:8} gates: {gates}   {",  ".join(rows)}')

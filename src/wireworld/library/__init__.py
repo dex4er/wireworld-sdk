@@ -4,7 +4,7 @@ The basic ones have cells of their own, from a diagram or from the code that mak
 ones are made of others, in all of their shapes or in some of them.
 """
 
-from .basic import Clock, Delay, Nand, Nor, Not, Or, Xor
+from .basic import Clock, Delay, Lamp, Nand, Nor, Not, Or, Xor
 from .composite import And, Cross
 
-__all__ = ['And', 'Clock', 'Cross', 'Delay', 'Nand', 'Nor', 'Not', 'Or', 'Xor']
+__all__ = ['And', 'Clock', 'Cross', 'Delay', 'Lamp', 'Nand', 'Nor', 'Not', 'Or', 'Xor']

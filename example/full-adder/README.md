@@ -23,6 +23,9 @@ uv run wireworld check circuit.py
 uv run wireworld export circuit.py --format png
 ```
 
+The rings on the wires of inputs and outputs are lamps: an electron stays in each one that a signal has passed, so
+Golly shows both numbers and the result when all the other electrons are gone.
+
 `run` prints the results, taken from the simulation. With names of circuits after the script, only these are made. In Golly, the circuits of `circuit.py` start with 1 + 1 + 1,
 and the ones of `four_bits.py` with 15 + 1, where the carry goes through all the bits.
 

@@ -2,8 +2,8 @@ import sys
 from functools import partial
 from itertools import product
 
-from wireworld import Circuit, Composite, Input, Output, choose
-from wireworld.library import And, Cross, Or, Xor
+from wireworld import Circuit, Composite, Endpoint, Input, Output, choose
+from wireworld.library import And, Cross, Lamp, Or, Xor
 
 
 def half_adder(period: int | None = None) -> Circuit:
@@ -36,23 +36,34 @@ class HalfAdder:
         self.Carry = self.A and self.B
 
 
-def full_adder(name: str, period: int | None = None) -> Circuit:
-    """A + B + CarryIn, as Sum and Carry."""
+def lamp(signal: Endpoint) -> Endpoint:
+    """The same signal behind a ring, which stays lit when it was 1."""
+    ring = signal.circuit.add(Lamp)
+    signal >> ring.A
+    return ring.Y
+
+
+def full_adder(name: str, period: int | None = None, lamps: bool = False) -> Circuit:
+    """A + B + CarryIn, as Sum and Carry, with lamps when it is not a part of something larger."""
+
+    def show(signal: Endpoint) -> Endpoint:
+        return lamp(signal) if lamps else signal
+
     circuit = Circuit(name, period=period)
     # In this order from the top, no wires have to cross outside of the half adders.
     carry_in, a, b = (circuit.add_input(pin) for pin in ('CarryIn', 'A', 'B'))
     first, second, either = circuit.add(HalfAdder), circuit.add(HalfAdder), circuit.add(Or)
     total, carry = circuit.add_output('Sum'), circuit.add_output('Carry')
 
-    a >> first.A
-    b >> first.B
-    carry_in >> second.A
+    show(a) >> first.A
+    show(b) >> first.B
+    show(carry_in) >> second.A
     first.Sum >> second.B
-    second.Sum >> total
+    show(second.Sum) >> total
     # Never both of them: with a carry of the first one, its sum is 0.
     second.Carry >> either.A
     first.Carry >> either.B
-    either.Y >> carry
+    show(either.Y) >> carry
 
     for text, place in (
         ('CIN', carry_in),
@@ -71,9 +82,9 @@ def full_adder(name: str, period: int | None = None) -> Circuit:
 
 
 circuits = [
-    full_adder('FullAdder'),
+    full_adder('FullAdder', lamps=True),
     # For signals each 4 generations it is made of other shapes of the same elements.
-    full_adder('ClockedFullAdder', period=4),
+    full_adder('ClockedFullAdder', period=4, lamps=True),
 ]
 
 if __name__ == '__main__':

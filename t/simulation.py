@@ -1,7 +1,7 @@
 import re
 from dataclasses import replace
 
-from Pyjo.File import curfile, tempdir
+from Pyjo.File import tempdir
 from Pyjo.Test import *
 
 from wireworld import (
@@ -13,15 +13,17 @@ from wireworld import (
     Shape,
     SimulationError,
 )
-from wireworld.project import load_circuits
+from wireworld.library import Xor
 from wireworld.render import render_entity
 from wireworld.verify import check_entity
 
-EXAMPLE = curfile().dirname().sibling('example', 'xor', 'circuit.py')
-
 
 def xor_wires(**inputs: bool) -> Circuit:
-    circuit = load_circuits(EXAMPLE)[0]
+    circuit = Circuit('XorWires')
+    xor = circuit.add(Xor)
+    circuit.add_input('A') >> xor.A
+    circuit.add_input('B') >> xor.B
+    xor.Y >> circuit.add_output('Y')
     circuit.input.update({'A': False, 'B': False} | inputs)
     return circuit
 

@@ -1,7 +1,7 @@
 import sys
 from functools import partial
 
-from circuit import full_adder
+from circuit import full_adder, lamp
 
 from wireworld import Circuit, Composite, Input, Output, choose
 
@@ -28,22 +28,23 @@ class FullAdder:
 def adder(name: str, period: int | None = None) -> Circuit:
     """A + B + CarryIn, with the bits A0, A1 and so on, as S0, S1 and so on, and Carry."""
     circuit = Circuit(name, period=period)
-    carry = circuit.add_input('CarryIn')
-    circuit.add_label('CIN', carry)
+    carry_in = circuit.add_input('CarryIn')
+    circuit.add_label('CIN', carry_in)
+    carry = lamp(carry_in)
     for bit in range(BITS):
         a, b = circuit.add_input(f'A{bit}'), circuit.add_input(f'B{bit}')
         one = circuit.add(FullAdder)
         total = circuit.add_output(f'S{bit}')
         # It leaves at the bottom and comes in at the top of the next one, so no wires cross.
         carry >> one.CarryIn
-        a >> one.A
-        b >> one.B
-        one.Sum >> total
+        lamp(a) >> one.A
+        lamp(b) >> one.B
+        lamp(one.Sum) >> total
         carry = one.Carry
         for pin in (a, b, total):
             circuit.add_label(pin.name, pin)
     last = circuit.add_output('Carry')
-    carry >> last
+    lamp(carry) >> last
     circuit.add_label('CARRY', last)
     # The state at the start, where the carry goes through all the bits.
     put(circuit, 15, 1)

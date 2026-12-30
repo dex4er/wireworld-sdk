@@ -3,22 +3,22 @@ from itertools import product
 
 from Pyjo.Test import *
 
-from wireworld import Circuit, CircuitError, Entity, Period
+from wireworld import CONDUCTOR, HEAD, TAIL, Circuit, CircuitError, Entity, Grid, Period
 from wireworld.golly import find_bgolly
-from wireworld.library import And, Clock, Cross, Delay, Nand, Nor, Not, Or, Xor
+from wireworld.library import And, Clock, Cross, Delay, Lamp, Nand, Nor, Not, Or, Xor
 from wireworld.project import find_element
 from wireworld.verify import ENGINES, check_entity
 
 engines = {name: engine for name, engine in ENGINES.items() if name != 'bgolly' or find_bgolly()}
 
 with subtest('Definitions'):
-    for kind in (And, Cross, Nand, Nor, Not, Or, Xor):
+    for kind in (And, Cross, Lamp, Nand, Nor, Not, Or, Xor):
         name = kind.__name__
         is_ok(find_element(name), kind, f'{name} is found by its name')
         for variant, engine in product(range(len(Entity(kind).element.variants)), engines):
             check_entity(lambda: Entity(kind), variant, ENGINES[engine])
             pass_ok(f'{name}, variant {variant} in {engine}')
-    throws_ok(lambda: find_element('Delay'), re.compile('Delay is not .* as Nand'), 'one that needs a parameter')
+    throws_ok(lambda: find_element('Delay'), re.compile('Delay is not .* as .*Nand'), 'one that needs a parameter')
 
 with subtest('Tables of truth'):
     for gate, table in (
@@ -40,6 +40,24 @@ with subtest('Tables of truth'):
         entity.input['A'] = a
         entity.logic()
         is_ok(entity.output['Y'], not a, f'Not of {a}')
+
+with subtest('Lamp'):
+    shape = Entity(Lamp).element.variants[0]
+    row = shape.ports['A'].at[1]
+
+    def lit(*signals: int) -> bool:
+        """Whether an electron is in the ring long after signals that come so many generations from the start."""
+        grid = Grid(shape.cells)
+        grid.update({(x, row): CONDUCTOR for x in range(-max(signals, default=0) - 2, shape.width + 5)})
+        for signal in signals:
+            grid[-signal, row], grid[-signal - 1, row] = HEAD, TAIL
+        after = grid.run(max(signals, default=0) + 100)
+        return any(state == HEAD for (_, y), state in after.items() if y > row)
+
+    is_ok(lit(), False, 'dark without a signal')
+    is_ok(lit(0), True, 'lit after one')
+    dark = [gaps for gaps in product(range(3, 16), repeat=2) if not lit(0, gaps[0], sum(gaps))]
+    is_deeply_ok(dark, [], 'the next ones do not put it out, whenever they come')
 
 with subtest('Or in circuits'):
 
