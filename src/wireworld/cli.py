@@ -86,7 +86,7 @@ from .element import (
 from .entity import Entity
 from .golly import find_bgolly, open_golly, read_pattern
 from .grid import CONDUCTOR, EMPTY, NEIGHBOURS, CollisionError, Grid, Point
-from .project import load_circuits, load_subjects, run_script
+from .project import load_subjects, run_script
 from .render import FORMATS, render_entity, write_shape
 from .simulation import SimulationError
 from .verify import ENGINES, Inputs, Outputs, VerifyError, check_entity, probe
@@ -130,10 +130,6 @@ def run(argv: list[str]) -> int:
     return 0
 
 
-def load_circuit(file: str, number: int) -> Circuit:
-    return load_circuits(file)[number]
-
-
 def check(argv: list[str]) -> int:
     opts, files = parse(GetOpt().option('engine=s@', choices=list(ENGINES)), argv)
     engines = opts.engine or [e for e in ENGINES if e != 'bgolly' or find_bgolly()]
@@ -141,13 +137,11 @@ def check(argv: list[str]) -> int:
         print('note: checked without bgolly', file=sys.stderr)
     failures = 0
     for file in files:
-        # What to check: its name, a function that makes it anew, and the variant.
+        # What to check: its name, a function that gives it, and the variant.
         subjects: list[tuple[str, Callable[[], Entity | Circuit], int]] = []
-        circuits = 0
         for subject in load_subjects(file):
             if isinstance(subject, Circuit):
-                subjects.append((subject.name, partial(load_circuit, file, circuits), 0))
-                circuits += 1
+                subjects.append((subject.name, lambda circuit=subject: circuit, 0))
                 continue
             element = Entity(subject).element
             for number in range(len(element.variants)):

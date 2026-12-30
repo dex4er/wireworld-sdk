@@ -103,6 +103,17 @@ with subtest('A circuit is an element of another one'):
     throws_ok(lambda: Circuit('Outer').add(inner, at=(0, 0)), CircuitError, 'placed twice')
     throws_ok(lambda: inner.add_input('C', at=(0, 7)), CircuitError, 'changed after that')
 
+with subtest('A check makes a circuit once, and leaves it as it was'):
+    made: list[Circuit] = []
+
+    def make() -> Circuit:
+        made.append(xor_wires())
+        return made[-1]
+
+    is_ok(error(make), None, 'works with all the periods')
+    is_ok(len(made), 1, 'made once')
+    is_ok(error(lambda: made[0]), None, 'works again')
+
 with subtest('Wires are made longer until the signals meet'):
 
     def skewed(y: int = 14) -> Circuit:

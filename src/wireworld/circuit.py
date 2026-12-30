@@ -533,10 +533,10 @@ class Circuit:
             shared.setdefault(link.source, []).append(path)
         return {source: Net(some) for source, some in shared.items()}
 
-    def _others(self, layout: Layout, paths: dict[Connection, list[Point]], source: Endpoint) -> Layout:
+    def _others(self, layout: Layout, nets: dict[Endpoint, Net], source: Endpoint) -> Layout:
         """A copy of the layout with the wires from all the other sources."""
         layout = layout.copy()
-        for other, net in self._nets(paths).items():
+        for other, net in nets.items():
             if other is not source:
                 net.place(layout)
         return layout
@@ -562,22 +562,25 @@ class Circuit:
     def _route(self, layout: Layout, limits: list[Bounds], early: bool = False) -> dict[Connection, list[Point]]:
         """The shortest paths, within the first one of the limits that lets a wire through."""
         paths: dict[Connection, list[Point]] = {}
+        nets: dict[Endpoint, Net] = {}
+        others = layout.copy()
         for link in self.connections:
-            others = self._others(layout, paths, link.source)
-            shared = [path for other, path in paths.items() if other.source is link.source]
+            net = nets.get(link.source)
+            if net:
+                others = self._others(layout, nets, link.source)
             start, end = link.source.at, link.sink.at
             reason = ''
             for limit in limits:
                 try:
-                    paths[link] = (
-                        branch(others, shared, end, limit, early) if shared else route(others, start, end, limit)
-                    )
+                    paths[link] = branch(others, net, end, limit, early) if net else route(others, start, end, limit)
                     break
                 except RouteError as error:
                     reason = str(error)
             else:
                 raise RouteError(f'{link.name}: {reason}; move the elements or the pins apart, wires cannot cross yet')
-            Net([*shared, paths[link]]).place(others)
+            nets[link.source] = net = Net([*(net.paths if net else []), paths[link]])
+            # The next wire from another source finds all of them there.
+            net.place(others)
         return paths
 
     def _equalize(
@@ -590,6 +593,7 @@ class Circuit:
     ) -> dict[str, int]:
         """Make wires longer, so that the signals of each element meet, and return the delays."""
         times = {pin: 0 for pin in self.pins.values() if pin.source}
+        nets = self._nets(paths)
 
         def arrival(sink: Endpoint) -> int:
             link = self._drivers[sink]
@@ -608,7 +612,7 @@ class Circuit:
                     continue
                 link = self._drivers[part.ports[name]]
                 path = paths[link]
-                blocked = obstacles(self._others(layout, paths, link.source), link.source.at, link.sink.at)
+                blocked = obstacles(self._others(layout, nets, link.source), link.source.at, link.sink.at)
                 # Only the cells after the last one that touches another wire of the same source
                 # belong to this wire alone.
                 shared = {
@@ -630,6 +634,7 @@ class Circuit:
                         f'free space beside it'
                     )
                 paths[link] = path[:own] + longer
+                nets[link.source] = Net([some for other, some in paths.items() if other.source is link.source])
                 arrival(part.ports[name])
             for name, delay in part.variant.delay.items():
                 times[part.ports[name]] = latest + delay

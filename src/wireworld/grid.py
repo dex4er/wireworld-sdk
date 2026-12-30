@@ -64,11 +64,16 @@ class Layout:
     def __init__(self) -> None:
         self.cells = Grid()
         self.reserved: set[Point] = set()
+        # The cells next to a conductor, kept as finding them again for each wire is slow.
+        self.beside: set[Point] = set()
         self._ports: set[Point] = set()
 
     def copy(self) -> Layout:
         layout = Layout()
-        layout.add(self.cells, self.reserved, self._ports)
+        layout.cells = Grid(self.cells)
+        layout.reserved = self.reserved.copy()
+        layout.beside = self.beside.copy()
+        layout._ports = self._ports.copy()
         return layout
 
     def place(self, variant: Variant, x: int = 0, y: int = 0) -> None:
@@ -94,6 +99,7 @@ class Layout:
         for point, state in cells.items():
             if state != CONDUCTOR or point not in self.cells:
                 self.cells[point] = state
+        self.beside.update((x + dx, y + dy) for x, y in cells for dx, dy in NEIGHBOURS)
         self.reserved |= reserved
         self._ports |= ports
 

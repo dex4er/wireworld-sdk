@@ -103,6 +103,9 @@ and `json`: `Pyjo.GetOpt`, `Pyjo.File` (`path`, `tempdir`), `Pyjo.JSON`,
   cross, so other orders are tried next, and then larger distances. All attempts take time when
   nothing fits, so `route` has to fail fast: it is a plain breadth-first search from the end, and
   turns are counted only among the shortest paths.
+- The search keeps the cells as bits of one big number (`Field`), so a step of the wave is a few shifts, however
+  many cells it has. Going from cell to cell is slower, even with A*, as most of the time goes to attempts that
+  fail, and these visit all the cells. `Layout.beside` is kept up to date for the same reason.
 - WireWorld has no state for a comment, so labels are conductors with reserved cells around, which keep
   electrons away. They are not elements: without ports, one would count as a clock. A label near something
   is written after all wires, on the sides without pins, as cells there cannot move a pin off the edge.
@@ -179,8 +182,10 @@ and `json`: `Pyjo.GetOpt`, `Pyjo.File` (`path`, `tempdir`), `Pyjo.JSON`,
 - A circuit with a clock and inputs works only when the signals keep the time of the clock. `check` takes
   multiples of the period then, and starts the inputs in one of them. The period of the
   circuit is a multiple of all the clocks in it.
-- `check` loads a script again for each run, so that no state is left. This is why circuits are in
-  variables of the module, and why its actions belong under `if __name__ == "__main__"`.
+- `check` compiles a circuit once for all periods and engines, as that takes most of its time and the simulation
+  works on copies of the elements. An element alone is made anew for each period, so that no state is left.
+- `check` and `export` import a script. This is why circuits are in variables of the module, and why its
+  actions belong under `if __name__ == "__main__"`.
 
 ## Ports
 

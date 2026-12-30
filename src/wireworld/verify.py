@@ -196,13 +196,15 @@ def check_entity(make: Callable[[], Entity | Circuit], variant: int = 0, engine:
 
     With a clock inside, the longer ones are its multiples, or the signals would miss it.
 
-    It is made anew for each period, so that no state is left from the one before.
+    An element is made anew for each period, so that no state is left from the one before. A circuit
+    is not, as its simulation works on copies of the elements, and compiling it takes most of the time.
     """
-    shape = make().element.variants[variant]
+    entity = make()
+    shape = entity.element.variants[variant]
     if shape.period is None:
         raise VerifyError('no period in the definition')
     least = shape.period.least
-    if not shape.inputs or (shape.clocked and isinstance(make(), Entity)):
+    if not shape.inputs or (shape.clocked and isinstance(entity, Entity)):
         # It keeps its own period.
         periods = [least]
     elif shape.clocked:
@@ -212,17 +214,17 @@ def check_entity(make: Callable[[], Entity | Circuit], variant: int = 0, engine:
         if shape.period.most is not None:
             periods = sorted({*periods, shape.period.most})
     for period in periods:
-        entity = make()
-        if isinstance(entity, Circuit):
-            verify_circuit(entity, period, engine)
+        subject = entity if isinstance(entity, Circuit) else make()
+        if isinstance(subject, Circuit):
+            verify_circuit(subject, period, engine)
             continue
 
-        def logic(inputs: Inputs, entity: Entity = entity) -> Outputs:
-            entity.input.update(inputs)
-            entity.logic()
-            return dict(entity.output)
+        def logic(inputs: Inputs, subject: Entity = subject) -> Outputs:
+            subject.input.update(inputs)
+            subject.logic()
+            return dict(subject.output)
 
-        verify(entity.element.variants[variant], logic, period, engine)
+        verify(subject.element.variants[variant], logic, period, engine)
 
 
 @dataclass

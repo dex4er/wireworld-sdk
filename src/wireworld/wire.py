@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from collections.abc import Iterable
+from collections.abc import Iterable, Iterator
 from collections.abc import Set as AbstractSet
 from itertools import pairwise
 
@@ -16,8 +16,8 @@ WIRE_PERIOD = 3
 # The smallest and the largest x and y: x0, y0, x1, y1.
 type Bounds = tuple[int, int, int, int]
 
-# A path from its end back to its start, as nested pairs.
-type Back = tuple[Point, Back | None]
+# A path from its end back to its start, as nested pairs, with the cells as numbers of a Field.
+type Back = tuple[int, Back | None]
 
 
 class RouteError(ValueError):
@@ -145,11 +145,58 @@ class Net:
 
 def obstacles(layout: Layout, start: Point, end: Point) -> set[Point]:
     """The cells that a wire from start to end cannot take."""
-    # Any conductor of the layout next to the wire would take its signals.
-    blocked = layout.reserved | layout.cells.keys()
-    for cell in layout.cells.keys() - {start, end}:
-        blocked |= around(cell)
-    return blocked - {start, end}
+    ends = {start, end}
+    # Any conductor of the layout next to the wire would take its signals, except for the ends.
+    free = {
+        point
+        for point in around(start) | around(end)
+        if point not in layout.reserved
+        and point not in layout.cells
+        and not any(p in layout.cells and p not in ends for p in around(point))
+    }
+    return layout.beside.union(layout.reserved, layout.cells) - free - ends
+
+
+class Field:
+    """The cells within limits as the bits of a number, so that a wave moves over all of them at once."""
+
+    def __init__(self, limits: Bounds) -> None:
+        self.x0, self.y0, self.x1, self.y1 = limits
+        # One column more, which is never free, keeps the rows apart.
+        self.width = self.x1 - self.x0 + 2
+        self.steps = [dy * self.width + dx for dx, dy in NEIGHBOURS]
+
+    def index(self, point: Point) -> int:
+        return (point[1] - self.y0) * self.width + point[0] - self.x0
+
+    def point(self, index: int) -> Point:
+        y, x = divmod(index, self.width)
+        return (x + self.x0, y + self.y0)
+
+    def inside(self, points: Iterable[Point]) -> list[int]:
+        x0, y0, x1, y1, width = self.x0, self.y0, self.x1, self.y1, self.width
+        return [(y - y0) * width + x - x0 for x, y in points if x0 <= x <= x1 and y0 <= y <= y1]
+
+    def bits(self, points: Iterable[Point], others: bool = False) -> int:
+        """The number with the bits of the points, or of all the others."""
+        # The digits are from the highest bit, so the index counts from the end.
+        rows = self.y1 - self.y0 + 1
+        digits = bytearray((b'0' + b'1' * (self.width - 1) if others else b'0' * self.width) * rows)
+        digit = ord('0' if others else '1')
+        for index in self.inside(points):
+            digits[~index] = digit
+        return int(digits, 2)
+
+    def points(self, bits: int) -> Iterator[Point]:
+        while bits:
+            index = bits.bit_length() - 1
+            bits ^= 1 << index
+            yield self.point(index)
+
+    def wave(self, front: int) -> int:
+        """The front with all the cells around it."""
+        front |= front << 1 | front >> 1
+        return front | front << self.width | front >> self.width
 
 
 def route(layout: Layout, start: Point, end: Point, limits: Bounds | None = None) -> list[Point]:
@@ -159,96 +206,90 @@ def route(layout: Layout, start: Point, end: Point, limits: Bounds | None = None
     straight lines. A shortest path never touches itself, as that would be a shortcut. It stays
     within the limits, which are the bounds of the layout by default.
     """
-    x0, y0, x1, y1 = limits or layout.bounds()
-    blocked = obstacles(layout, start, end)
+    field = Field(limits or layout.bounds())
+    free = field.bits(obstacles(layout, start, end), others=True)
+    goal, front = field.bits([start]), field.bits([end])
 
-    # The steps to the end from all cells that are not farther from it than the start.
-    steps = {end: 0}
-    front = [end]
-    while front and start not in steps:
-        reached: list[Point] = []
-        for x, y in front:
-            for dx, dy in NEIGHBOURS:
-                point = (x + dx, y + dy)
-                if point in steps or point in blocked:
-                    continue
-                if x0 <= point[0] <= x1 and y0 <= point[1] <= y1:
-                    steps[point] = steps[x, y] + 1
-                    reached.append(point)
-        front = reached
-    if start not in steps:
+    # The cells by their steps to the end, as far as the start.
+    waves = [front]
+    while front and not front & goal:
+        free &= ~front
+        front = field.wave(front) & free
+        waves.append(front)
+    if not front:
         raise RouteError(f'no way from {start} to {end}')
-    return _walk(start, steps)
+    return _walk(field, start, waves[:-1])
 
 
-def _walk(start: Point, steps: dict[Point, int]) -> list[Point]:
-    """The path with the fewest turns, given the steps that are left from each cell."""
+def _walk(field: Field, start: Point, waves: list[int]) -> list[Point]:
+    """The path with the fewest turns to the end, given the cells by the steps that are left from them."""
+    # One row more, as the cells of the last one have neighbours there.
+    size = field.width * (field.y1 - field.y0 + 2) // 8 + 1
     # All the shortest paths step by step: for each cell and the direction the wire came from,
     # the turns until there and the path back.
-    ways: dict[tuple[Point, Point | None], tuple[int, Back]] = {(start, None): (0, (start, None))}
-    for left in range(steps[start] - 1, -1, -1):
-        further: dict[tuple[Point, Point | None], tuple[int, Back]] = {}
-        for (point, heading), (turns, back) in ways.items():
-            for step in NEIGHBOURS:
-                after = (point[0] + step[0], point[1] + step[1])
-                if steps.get(after) != left:
-                    continue
-                count = turns + (heading not in (None, step))
-                if (after, step) not in further or count < further[after, step][0]:
-                    further[after, step] = (count, (after, back))
+    ways: dict[tuple[int, int], tuple[int, Back]] = {(field.index(start), 0): (0, (field.index(start), None))}
+    for wave in reversed(waves):
+        cells = wave.to_bytes(size, 'little')
+        further: dict[tuple[int, int], tuple[int, Back]] = {}
+        # Wires come to a cell from a few directions, and go on to the same ones.
+        onwards: dict[int, list[tuple[int, int]]] = {}
+        for (index, heading), (turns, back) in ways.items():
+            if index not in onwards:
+                onwards[index] = [
+                    (after, step)
+                    for step in field.steps
+                    if (after := index + step) >= 0 and cells[after >> 3] >> (after & 7) & 1
+                ]
+            for way in onwards[index]:
+                count = turns if heading in (0, way[1]) else turns + 1
+                if way not in further or count < further[way][0]:
+                    further[way] = (count, (way[0], back))
         ways = further
     back: Back | None = min(ways.values(), key=lambda way: way[0])[1]
     path: list[Point] = []
     while back:
-        path.append(back[0])
+        path.append(field.point(back[0]))
         back = back[1]
     return path[::-1]
 
 
-def branch(
-    layout: Layout, paths: list[list[Point]], end: Point, limits: Bounds | None = None, early: bool = False
-) -> list[Point]:
-    """The path of the fastest wire from the source of paths to end, which starts along them.
+def branch(layout: Layout, net: Net, end: Point, limits: Bounds | None = None, early: bool = False) -> list[Point]:
+    """The path of the fastest wire from the source of a net to end, which starts along its paths.
 
-    The layout is without paths. Of equally fast ways it takes the one that parts from them as
+    The layout is without the net. Of equally fast ways it takes the one that parts from them as
     late as possible, or early, which leaves more of the wire to make longer.
     """
-    x0, y0, x1, y1 = limits or layout.bounds()
-    net = Net(paths)
-    blocked = obstacles(layout, paths[0][0], end) | net.steps.keys()
-    beside = {p for point in net.steps for p in around(point)} - blocked
+    start = net.paths[0][0]
+    field = Field(limits or layout.bounds())
+    blocked = obstacles(layout, start, end) | net.steps.keys()
+    free = field.bits(blocked, others=True)
+    # Where the wire can part. Only its first cell apart from the paths is beside them.
+    beside = field.bits(p for point in net.steps for p in around(point)) & free
 
-    # The steps to the end from the cells apart from the paths, and from those beside them,
-    # where the wire can part. Only its first cell is beside the paths.
-    apart: dict[Point, int] = {}
+    # The cells apart from the paths by their steps to the end, and those where the wire can part.
+    waves: list[int] = []
     parts: list[tuple[int, int, Point, int]] = []
-    front = [end]
-    seen = {end}
+    front = field.bits([end])
     left = 0
     while front and (not parts or left < min(parts)[0]):
-        reached: list[Point] = []
-        for point in front:
-            if point in beside:
-                step = min(net.steps[p] for p in around(point) if p in net.steps) + 1
-                parts.append((step + left, step if early else -step, point, left))
-                continue
-            apart[point] = left
-            for after in around(point) - seen - blocked:
-                if x0 <= after[0] <= x1 and y0 <= after[1] <= y1:
-                    seen.add(after)
-                    reached.append(after)
-        front = reached
+        free &= ~front
+        for point in field.points(front & beside):
+            step = min(net.steps[p] for p in around(point) if p in net.steps) + 1
+            parts.append((step + left, step if early else -step, point, left))
+        waves.append(front & ~beside)
+        front = field.wave(waves[-1]) & free
         left += 1
     for _, order, point, left in sorted(parts):
         step = abs(order)
-        before = next(path[:step] for path in paths if len(path) >= step and path[step - 1] in around(point))
-        path = before + _walk(point, apart | {point: left})
+        near = around(point)
+        before = next(path[:step] for path in net.paths if len(path) >= step and path[step - 1] in near)
+        path = before + _walk(field, point, waves[:left])
         try:
-            Net([*paths, path])
+            Net([*net.paths, path])
         except RouteError:
             continue
         return path
-    raise RouteError(f'no way from {paths[0][0]} to {end}')
+    raise RouteError(f'no way from {start} to {end}')
 
 
 def loop_span(steps: int) -> int:

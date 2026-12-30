@@ -91,7 +91,7 @@ with subtest('Wires that part'):
     layout.add(Grid({(0, 0): 3, (20, 0): 3, (20, 12): 3}), set(), set())
     limits = (0, -9, 20, 20)
     trunk = route(layout, (0, 0), (20, 0), limits)
-    late, early = (branch(layout, [trunk], (20, 12), limits, early) for early in (False, True))
+    late, early = (branch(layout, Net([trunk]), (20, 12), limits, early) for early in (False, True))
     is_deeply_ok((len(late), len(early)), (21, 21), 'as fast as a wire of its own')
     ok(late[7] in trunk and late[9] not in trunk, 'late')
     ok(early[1] not in trunk, 'early')
