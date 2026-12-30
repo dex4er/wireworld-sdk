@@ -128,8 +128,17 @@ diagram as a literal block, so definitions made by `import` stay readable.
   So its cost depends on the number of signals, not on cells or generations. `Circuit.logic()` is
   simpler still: one slot, without time.
 - An element answers only to signals. Without one it does nothing, as a passive pattern of WireWorld
-  cannot make an electron. An element without inputs fires each period, as a clock. One with both
-  inputs and electrons of its own, such as a NOT, would need a phase, and is refused.
+  cannot make an electron. An element without inputs fires each period, as a clock.
+- An element with both inputs and electrons, such as `Nand`, is `clocked`: `logic()` is called each period,
+  with or without signals. All of them have the same phase, a slot starts at each multiple of the period,
+  so electrons in a definition are placed for a signal on the inputs in the generation 0. `_equalize`
+  makes the inputs come at such a multiple, which is why no element has a phase of its own to set.
+  A signal at another time is refused.
+- Such an element worked before the generation 0 too, so the model starts it early enough for what is on
+  its way inside. What left it before is lost, as the wires after it are empty at the start. The first
+  outputs of a circuit of `Nand` are therefore not those of its table of truth.
+- An idle `Nand` gives a signal each period, so what it feeds has to be at least as fast. `Xor`, with its
+  5, is not.
 - Signals closer than the `period` are refused with a `SimulationError`, as nothing says what the
   pattern does then. This is stricter than WireWorld, where some of them work.
 - `verify_circuit` compares the cells with the simulation, so it checks both the wiring and the model.
@@ -142,7 +151,8 @@ diagram as a literal block, so definitions made by `import` stay readable.
   `check` does not run the part under `__main__`, and compares the cells.
 - A circuit with a clock and inputs works only when the signals keep the time of the clock. `check` takes
   multiples of the period then, and starts the inputs in one of them. The period of the circuit is the
-  largest one of its elements, so a gate slower than the clock is not found before the simulation.
+  largest one of its elements, rounded up to a multiple of all the clocks in it, so a gate slower than the
+  clock is not found before the simulation.
 - `check` loads a script again for each run, so that no state is left. This is why circuits are in
   variables of the module, and why its actions belong under `if __name__ == "__main__"`.
 

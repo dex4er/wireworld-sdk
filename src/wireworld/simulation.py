@@ -12,7 +12,6 @@ from itertools import count
 from typing import TYPE_CHECKING
 
 from .entity import Entity
-from .grid import CONDUCTOR
 from .wire import WIRE_PERIOD
 
 if TYPE_CHECKING:
@@ -70,8 +69,11 @@ class Simulation:
             if not part.variant.inputs:
                 self._owners[part] = (part, None)
                 heappush(self._queue, (0, next(self._order), part))
-            elif set(part.variant.cells.values()) != {CONDUCTOR}:
-                raise SimulationError(f'{part.name} has inputs and electrons of its own, the model cannot time it')
+            elif part.entity.clocked:
+                # It worked before the start, and what comes out of it since then counts.
+                self._owners[part] = (part, None)
+                before = -(-max(part.variant.delay.values(), default=0) // part.variant.period)
+                heappush(self._queue, (-before * part.variant.period, next(self._order), part))
 
     def _emit(self, source: Endpoint, time: int) -> None:
         for link in self._links.get(source, []):
@@ -96,6 +98,7 @@ class Simulation:
         time = self._queue[0][0]
         changed: set[str] = set()
         arrived: dict[Part, set[str]] = {}
+        ticks: set[Part] = set()
         while self._queue and self._queue[0][0] == time:
             _, _, target = heappop(self._queue)
             if target in self._outputs:
@@ -105,16 +108,22 @@ class Simulation:
             part, name = self._owners[target]
             names = arrived.setdefault(part, set())
             if name is None:
+                ticks.add(part)
                 heappush(self._queue, (time + self._periods[part], next(self._order), part))
             else:
                 names.add(name)
         for part, names in arrived.items():
+            if part in self._owners and part not in ticks and names:
+                raise SimulationError(
+                    f'{part.name} gets a signal in the generation {time}, which is not a multiple of '
+                    f'{self._periods[part]}, the period of its clock'
+                )
             self._meet(part, time, self._periods[part])
             entity = self._entities[part]
             entity.input.update({name: name in names for name in entity.input})
             entity.logic()
             for name, delay in part.variant.delay.items():
-                if entity.output[name]:
+                if entity.output[name] and time + delay >= 0:
                     self._emit(part.ports[name], time + delay)
         if changed:
             self._changes.append((time, changed))

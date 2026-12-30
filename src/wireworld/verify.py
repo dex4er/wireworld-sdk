@@ -150,13 +150,21 @@ def compare(
 def verify(variant: Variant, logic: Logic, period: int, engine: Engine = Grid.run) -> None:
     """Raise VerifyError unless the outputs fire exactly when logic() and delay say."""
     slots = stimulus(variant)
-    values = [logic(slot) for slot in slots]
+    before = after = 0
+    if variant.inputs and HEAD in variant.cells.values():
+        # Its clock works before the first slot and after the last one too.
+        latest = max(variant.delay.values(), default=0)
+        before = -(-latest // period)
+        after = (latest + SETTLE) // period + 1
+    idle = dict.fromkeys(variant.inputs, False)
+    values = [logic(slot) for slot in [idle] * before + slots + [idle] * after]
 
     def expect(time: int) -> dict[str, list[int]]:
-        return {
-            name: [n * period + delay for n, out in enumerate(values) if out[name]]
+        fired = {
+            name: [n * period + delay for n, out in enumerate(values, -before) if out[name]]
             for name, delay in variant.delay.items()
         }
+        return {name: [t for t in times if 0 <= t <= time] for name, times in fired.items()}
 
     compare(variant, slots, period, 0, expect, engine)
 
@@ -183,13 +191,6 @@ def verify_circuit(circuit: Circuit, period: int, engine: Engine = Grid.run) -> 
     compare(variant, slots, period, start, expect, engine)
 
 
-def has_clock(entity: Entity | Circuit) -> bool:
-    """Whether there is an element without inputs in it, which sends signals by itself."""
-    if isinstance(entity, Circuit):
-        return any(has_clock(part.entity) for part in entity.parts)
-    return not entity.input
-
-
 def check_entity(make: Callable[[], Entity | Circuit], variant: int = 0, engine: Engine = Grid.run) -> None:
     """Verify an element or a circuit with its period and with a few longer ones.
 
@@ -200,10 +201,11 @@ def check_entity(make: Callable[[], Entity | Circuit], variant: int = 0, engine:
     shape = make().element.variants[variant]
     if shape.period is None:
         raise VerifyError('no period in the definition')
-    if not shape.inputs:
+    subject = make()
+    if not shape.inputs or (subject.clocked and isinstance(subject, Entity)):
         # It keeps its own period.
         periods = [shape.period]
-    elif has_clock(make()):
+    elif subject.clocked:
         periods = [shape.period * times for times in range(1, SPARE_PERIODS + 1)]
     else:
         periods = [shape.period + longer for longer in range(SPARE_PERIODS)]

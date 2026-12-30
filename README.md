@@ -108,7 +108,8 @@ simulation.run_until()            # 50, stops at a signal on any output
 simulation.run_until(1000)        # None, nothing in the next 1000 generations
 ```
 
-It raises a `SimulationError` when signals come to an element closer than its `period`.
+It raises a `SimulationError` when signals come to an element closer than its `period`, or not in time
+with the clock that it has inside.
 
 ### Files
 
@@ -128,8 +129,14 @@ The elements that come with the framework are in `wireworld.library`:
 | ---------- | -------------- | ------------------------------------------------------------------------------------------ |
 | `Xor`      | `A`, `B` → `Y` | exclusive or                                                                               |
 | `Or`       | `A`, `B` → `Y` | or                                                                                         |
+| `Nand`     | `A`, `B` → `Y` | not and, with a clock of 4 generations inside                                              |
 | `Delay(n)` | `A` → `Y`      | a signal comes out after `n` generations, `circuit.add(Delay(20), at=(5, 0))`              |
 | `Clock(n)` | → `Y`          | a signal every `n` generations, at least 3, `Clock(8, first=2)` starts in the generation 2 |
+
+`Nand` makes a signal out of no signal, so it has a clock inside and works in the generations 0, 4, 8
+and so on. Send the signals of a circuit with it at multiples of 4, `simulation.send("A", at=8)`. The
+wires are made equal to its clock for you. It gives a signal every 4 generations as long as an input is
+off, which is too fast for `Xor`.
 
 An element is a pair of files: `xor_gate.yaml` with its shape and `xor_gate.py` with its logic, in a
 class called as the `name` of the definition.
@@ -175,7 +182,9 @@ Characters of the diagram:
   (from the top left corner, starting at 0), `A: {at: [2, 0], facing: N}` for a port in a corner
   or inside the diagram.
 - `delay`: generations from the inputs to the output, one number or a mapping `{Y: 4}`.
-- `period`: the smallest distance of two consecutive signals, in generations.
+- `period`: the smallest distance of two consecutive signals, in generations. For an element with a
+  clock inside it is the period of the clock, and the electrons of the diagram are where they have to be
+  when signals are on the inputs.
 - `entity` is a list for different shapes of the same element. Do not add rotations and mirror
   images, they are generated.
 

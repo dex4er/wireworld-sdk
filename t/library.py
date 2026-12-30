@@ -1,10 +1,11 @@
+import re
 from itertools import product
 
 from Pyjo.Test import *
 
-from wireworld import Circuit, Entity
+from wireworld import Circuit, Entity, SimulationError
 from wireworld.golly import find_bgolly
-from wireworld.library import Delay, Or, Xor
+from wireworld.library import Clock, Delay, Nand, Or, Xor
 from wireworld.project import LIBRARY, find_file, load_class
 from wireworld.verify import ENGINES, check_entity
 
@@ -19,7 +20,11 @@ with subtest('Definitions'):
             pass_ok(f'{name} in {engine}')
 
 with subtest('Tables of truth'):
-    for gate, table in ((Or, [False, True, True, True]), (Xor, [False, True, True, False])):
+    for gate, table in (
+        (Nand, [True, True, True, False]),
+        (Or, [False, True, True, True]),
+        (Xor, [False, True, True, False]),
+    ):
         entity = Entity(gate)
         found: list[bool] = []
         for a, b in product((False, True), repeat=2):
@@ -57,5 +62,90 @@ with subtest('Or in circuits'):
         for engine in engines:
             check_entity(make, engine=ENGINES[engine])
             pass_ok(f'{make.__name__} in {engine}')
+
+with subtest('Nand in circuits'):
+
+    def inverter() -> Circuit:
+        """One signal on both inputs."""
+        circuit = Circuit('Inverter')
+        gate, source = circuit.add(Nand), circuit.add_input('A')
+        source >> gate.A
+        source >> gate.B
+        gate.Y >> circuit.add_output('Y')
+        return circuit
+
+    def exclusive() -> Circuit:
+        """A xor B of four gates."""
+        circuit = Circuit('Exclusive')
+        a, b = circuit.add_input('A'), circuit.add_input('B')
+        first, upper, lower, last = (circuit.add(Nand) for _ in range(4))
+        for source, port in (
+            (a, first.A),
+            (b, first.B),
+            (a, upper.A),
+            (first.Y, upper.B),
+            (first.Y, lower.A),
+            (b, lower.B),
+            (upper.Y, last.A),
+            (lower.Y, last.B),
+        ):
+            source >> port
+        last.Y >> circuit.add_output('Y')
+        return circuit
+
+    def nested() -> Circuit:
+        """The inverter as an element, turned, behind a wire that is not a multiple of the period."""
+        circuit = Circuit('Nested')
+        delay, inner = circuit.add(Delay(7)), circuit.add(inverter(), orientation='m180')
+        circuit.add_input('A') >> delay.A
+        delay.Y >> inner.A
+        inner.Y >> circuit.add_output('Y')
+        return circuit
+
+    def gated() -> Circuit:
+        """A clock that A stops, slower than the one of the gate."""
+        circuit = Circuit('Gated')
+        clock, gate = circuit.add(Clock(8, first=3)), circuit.add(Nand)
+        circuit.add_input('A') >> gate.A
+        clock.Y >> gate.B
+        gate.Y >> circuit.add_output('Y')
+        return circuit
+
+    def slower() -> Circuit:
+        """not ((A xor B) and C), with a gate that needs more time than the clock of the other."""
+        circuit = Circuit('Slower')
+        xor, gate = circuit.add(Xor), circuit.add(Nand)
+        for name, port in (('A', xor.A), ('B', xor.B), ('C', gate.B)):
+            circuit.add_input(name) >> port
+        xor.Y >> gate.A
+        gate.Y >> circuit.add_output('Y')
+        return circuit
+
+    for make in (inverter, exclusive, nested, gated, slower):
+        for engine in engines:
+            check_entity(make, engine=ENGINES[engine])
+            pass_ok(f'{make.__name__} in {engine}')
+    periods = [make().element.variants[0].period for make in (inverter, exclusive, slower)]
+    is_deeply_ok(periods, [4, 4, 8], 'periods are multiples of the one of the clock')
+
+    delay = inverter().element.variants[0].delay['Y']
+    simulation = inverter().simulate()
+    simulation.send('A', at=8)
+    simulation.run(delay + 20)
+    late = [time for time in simulation.history['Y'] if time >= delay]
+    is_deeply_ok(late, [delay + time for time in (0, 4, 12, 16, 20)], 'one signal less')
+
+    simulation = inverter().simulate()
+    simulation.send('A', at=6)
+    throws_ok(lambda: simulation.run(delay), re.compile('Nand .*not a multiple of 4'), 'signal at a wrong time')
+
+    circuit = Circuit('Fast')
+    gate, xor = circuit.add(Nand), circuit.add(Xor)
+    for name, port in (('A', gate.A), ('B', gate.B), ('C', xor.B)):
+        circuit.add_input(name) >> port
+    gate.Y >> xor.A
+    xor.Y >> circuit.add_output('Y')
+    simulation = circuit.simulate()
+    throws_ok(lambda: simulation.run(100), SimulationError, 'an element slower than the clock before it')
 
 done_testing()

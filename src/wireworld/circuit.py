@@ -5,6 +5,7 @@ from __future__ import annotations
 from collections.abc import Callable, Iterable, Iterator
 from dataclasses import dataclass, field
 from itertools import pairwise, product
+from math import lcm
 from types import SimpleNamespace
 
 from .element import DIRECTIONS, Element, Port, Variant
@@ -134,6 +135,11 @@ class Circuit:
     @property
     def connections(self) -> list[Connection]:
         return list(self._drivers.values())
+
+    @property
+    def clocked(self) -> bool:
+        """Whether an element of it sends signals by itself. The electrons put on the wires do not count."""
+        return any(part.entity.clocked for part in self.parts)
 
     @property
     def started(self) -> set[tuple[Endpoint, int]]:
@@ -406,6 +412,9 @@ class Circuit:
                 if pin.source is source
             }
 
+        # The signals come at a time of all the clocks, and not faster than any element allows.
+        clock = lcm(*(part.variant.period or 1 for part in self.parts if part.entity.clocked))
+        fastest = max([WIRE_PERIOD, *(part.variant.period or 0 for part in self.parts)])
         return Variant(
             width=x1 - x0 + 1,
             height=y1 - y0 + 1,
@@ -414,7 +423,7 @@ class Circuit:
             inputs=ports(True),
             outputs=ports(False),
             delay=delay,
-            period=max([WIRE_PERIOD, *(part.variant.period or 0 for part in self.parts)]),
+            period=fastest + -fastest % clock,
         )
 
     def _write(self, layout: Layout, cells: Grid, at: Point) -> None:
@@ -522,6 +531,9 @@ class Circuit:
         for part in ordered:
             arrivals = {name: arrival(part.ports[name]) for name in part.variant.inputs}
             latest = max(arrivals.values(), default=0)
+            if part.entity.clocked and part.variant.period:
+                # Its clock starts in the generation 0, and the signals have to keep its time.
+                latest += -latest % part.variant.period
             for name, time in arrivals.items():
                 extra = latest - time
                 if not extra:
