@@ -1,0 +1,104 @@
+# AGENTS.md
+
+How the project works and why. Usage is in [README.md](README.md).
+
+## Modules
+
+- `grid.py`: sparse `Grid` with the simulator, and `Layout`, which places elements and enforces `+`.
+- `element.py`: the YAML definition, its ports, the 8 orientations.
+- `entity.py`: the Python class of an element joined with its definition.
+- `wire.py`: `Wire`, an element that makes its shape from a path, and `route`, which finds the path.
+- `circuit.py`: `Circuit`, which joins placed elements with wires and compiles them to an element.
+- `library/`: the elements that come with the framework, a `.py` and a `.yaml` each, exported by
+  its `__init__.py`.
+- `golly.py`: RLE and the calls of `bgolly`.
+- `verify.py`: the test bench: `verify` against `logic()`, `probe` to measure an unknown element.
+- `cli.py`: `wireworld check | export | import`.
+
+Commands: `uv run pyjo-prove -r -j 4 t`, `uv run wireworld check src/wireworld/library/*.yaml`.
+Subtests that need `bgolly` are skipped without it, so look for skips before you call a change verified.
+
+Tests are TAP scripts in `t`, written with `Pyjo.Test` of
+[Pyjoyment](https://github.com/pyjoyment/Pyjoyment). They find
+the files of the repository from their own place, so they run from any directory.
+
+`example/xor` is a project to start from, with a `pyproject.toml` of its own that takes the framework
+from this repository. The tests run its files.
+
+## Libraries
+
+[Pyjoyment](https://github.com/pyjoyment/Pyjoyment) is the only dependency, for the runtime and the
+tests. Use its modules for the generic work, in place of `argparse`, `pathlib`, `tempfile`,
+`json` and PyYAML: `Pyjo.GetOpt`, `Pyjo.File` (`path`, `tempdir`), `Pyjo.YAML`, `Pyjo.JSON`,
+`Pyjo.Test`. The usage of the command is the docstring of `cli.py`. `Pyjo.YAML.dump` writes a
+diagram as a literal block, so definitions made by `import` stay readable.
+
+## Timing is part of the correctness
+
+- Inputs of a gate have to arrive in the same generation. With a skew of 1 to 4 the XOR lets a
+  signal through instead of cancelling it. Whatever connects elements has to equalize the delays.
+- `delay` counts from a head on the input port to a head on the output port. It has to be the same
+  for each combination of inputs; `probe` refuses an element where it is not.
+- `period` depends on the data: the XOR passes with period 3 when only one input is used and fails
+  with 4 when the inputs change. That is why the stimulus of `verify` has every combination
+  followed by every other one, and why single pulses prove nothing about the period.
+- `logic()` has no notion of time. It is called once per slot (one period), and the framework adds
+  the delay. An element with a state keeps it in `self`.
+
+## Circuits and wires
+
+- `Circuit` has the interface of `Entity` (`element`, `input`, `output`, `logic`) and compiles to a
+  plain `Variant`. So `verify`, `render_entity` and `dump_element` take it as it is, and it can be a
+  part of another circuit. `Circuit.add` must not wrap it in an `Entity`: the signals would be set on
+  attributes that its `logic()` does not read.
+- An object with the attribute `element` makes its shape itself, one without it has a YAML file.
+  `Wire` is the example to follow for delay loops and other elements with parameters.
+- A signal moves to any of the 8 neighbours in one generation, so the delay of a wire is its number
+  of steps, `max(dx, dy)` without obstacles. A corner of 90 degrees would be cut by the signal, which
+  is why `Wire` refuses a path that touches itself. A shortest path never does.
+- The router works within the bounds of the placed elements and pins. That keeps the pins on the
+  edge, where the wires from the outside reach them without meeting anything.
+- Wires are routed in the order of the connections and never moved, so an earlier one can block a
+  later one. Changing the order in the code can help.
+- The delay of a circuit is calculated from its parts. `verify` compares it with the simulation, so
+  a mistake in the calculation does not pass.
+
+## Ports
+
+- A port is a single cell. The direction of its wire comes from the edge of the diagram, and the
+  tail of an electron is the next cell in that direction, so a two-cell port would add nothing.
+- Two elements may share a cell only where both have a port. Everything else is a `CollisionError`.
+- `.` is preferred over a space in diagrams: YAML takes leading spaces of the first line of a block
+  as its indentation.
+
+## The test bench
+
+`bench` puts everything into one static picture: electrons of later slots wait on long input wires,
+and the ones that left are still on the output wires at the end. A head `i` cells behind the port
+passed it `i` generations ago, so one run gives the whole history. This is what lets `bgolly`, which
+returns only the final state, do the same check as the built-in simulator. Heads left on the input
+wires are echoes from the element and fail the check.
+
+## Golly
+
+- RLE is the only format parsed here. `bgolly` converts the rest, so `.mc` output needs Golly.
+- `bgolly` reads `.mcl` but writes only `.rle` and `.mc`.
+- `bgolly` needs `-a RuleLoader`: the default algorithm knows only two-state rules, and the error is
+  a misleading `Cannot read macrocell format`.
+- It also needs `-s` with the directory of rules, or it reports `Unknown rule: WireWorld`. Homebrew
+  links only the binary, so the rules are looked up next to the target of the link. `BGOLLY` and
+  `GOLLY_RULES` override both paths.
+- RLE drops the position and the `+` cells. `bgolly_engine` restores the position from the bounding
+  box, which is safe because WireWorld never adds or removes a cell of a wire. `import` puts `+`
+  around the conductors again.
+
+## Direction
+
+Not written yet, but the code should not get in the way of it:
+
+- Elements get more complex: flip-flops, comparators. They keep a state in `self`.
+- Delay loops are classes that make their shape from parameters, as `Wire` does. They will equalize
+  the arrival of signals, which now only fails with a `TimingError`.
+- Crossings, one output for several inputs, and feedback loops.
+- An element may bring its own check of whether a circuit makes sense, for example that the delay or
+  the skew of its inputs is within the range that it tolerates or requires.

@@ -1,0 +1,78 @@
+from itertools import pairwise
+
+from Pyjo.Test import *
+
+from wireworld import Entity
+from wireworld.element import parse_variant
+from wireworld.golly import bgolly_engine, find_bgolly
+from wireworld.library import Xor
+from wireworld.verify import (
+    VerifyError,
+    combinations,
+    find_period,
+    probe,
+    stimulus,
+    verify,
+)
+
+xor = Entity(Xor).element.variants[0]
+
+# Looks like a XOR, but single signals die in it and a pair of them starts an oscillator.
+BROKEN = """\
+++A++++
++#####+
++#+###Y
++#####+
+++B++++
+"""
+
+
+def logic(inputs):
+    return {"Y": inputs["A"] != inputs["B"]}
+
+
+def error(*args):
+    try:
+        verify(*args)
+    except VerifyError as e:
+        return str(e)
+    return None
+
+
+with subtest("Stimulus"):
+    slots = [tuple(slot.values()) for slot in stimulus(xor)]
+    every = [tuple(inputs.values()) for inputs in combinations(xor)]
+    is_deeply_ok(set(pairwise(slots)), {(a, b) for a in every for b in every}, "all transitions")
+
+with subtest("Xor in each orientation"):
+    for name, shape in xor.orientations():
+        for period in range(5, 9):
+            is_ok(error(shape, logic, period), None, f"{name}, period {period}")
+
+with subtest("Failures are detected"):
+    ports = {"in": ["A", "B"], "out": ["Y"]}
+    broken = parse_variant({"diagram": BROKEN, "ports": ports, "delay": 4})
+    like_ok(error(broken, logic, 6), r"unexpected signal", "wrong shape")
+    ok(error(xor, logic, 4), "too short period")
+
+with subtest("Measurement"):
+    found = probe(xor)
+    is_deeply_ok(found.delay, {"Y": 4}, "delay")
+    is_ok(found.period, 5, "period")
+    is_ok(find_period(xor, logic), 5, "period with the logic")
+    ok(all(outputs == logic(inputs) for inputs, outputs in found.table), "truth table")
+
+with subtest("Element without inputs"):
+    ports = {"out": ["Y"]}
+    diagram = ".@##..\n*...#Y\n.###.."
+    clock = parse_variant({"diagram": diagram, "ports": ports, "delay": 4, "period": 8})
+    is_ok(error(clock, lambda _: {"Y": True}, 8), None, "clock of period 8")
+    ok(error(clock, lambda _: {"Y": True}, 9), "other period")
+
+with subtest("Xor in bgolly"):
+    if not find_bgolly():
+        plan(skip_all="bgolly is not installed")
+    is_ok(error(xor, logic, 5, bgolly_engine), None, "works")
+    ok(error(xor, logic, 4, bgolly_engine), "too short period")
+
+done_testing()

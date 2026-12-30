@@ -1,0 +1,154 @@
+# wireworld
+
+A compiler of logic circuits written in Python to [WireWorld](https://en.wikipedia.org/wiki/Wireworld)
+patterns, which run in [Golly](https://golly.sourceforge.io/).
+
+A circuit is made of elements of a library, which are defined as ASCII art, and of wires, which are
+routed for you. Both are checked against their logic in a simulator, and patterns are exchanged with
+Golly in both directions.
+
+## Installation
+
+You need [uv](https://docs.astral.sh/uv/) and Golly (`brew install --cask golly`), whose `bgolly`
+is used for `.mc` files and as the reference simulator.
+
+```bash
+uv sync
+uv run pyjo-prove -r -j 4 t
+```
+
+## A circuit
+
+[example/xor](example/xor) is a project to start from. Its
+[circuit.py](example/xor/circuit.py) is a XOR gate with wires:
+
+```python
+from wireworld import Circuit, render_entity
+from wireworld.library import Xor
+
+circuit = Circuit("XorWires")
+a = circuit.add_input("A", at=(0, 0))
+b = circuit.add_input("B", at=(0, 14))
+xor = circuit.add(Xor, at=(12, 5))
+y = circuit.add_output("Y", at=(30, 7))
+
+a >> xor.A
+b >> xor.B
+xor.Y >> y
+
+circuit.input["A"] = True
+render_entity(circuit, "xor.mc")
+```
+
+```bash
+cd example/xor
+uv run circuit.py
+```
+
+- `at` is the top left corner of the diagram of an element, or the cell of a pin. `y` grows
+  downwards, as in Golly.
+- `orientation` of `add` turns an element: `r0`, `r90`, `r180`, `r270`, or `m0` to `m270` for its
+  mirror image.
+- Pins have to be on the edge of the circuit. Inputs are on the left and outputs on the right, unless
+  `facing` says `N`, `E`, `S` or `W`.
+- The signals of an element have to come in the same generation. If they do not, the error says which
+  one is early and by how much: move its pin away. A wire takes as many generations as the longer of
+  its two distances, horizontal and vertical.
+- A circuit can be added to another circuit, as an element.
+- `circuit.logic()` runs the logic alone, from `circuit.input` to `circuit.output`.
+
+Not supported yet: wires that cross, one output to several inputs, and feedback loops.
+
+## An element
+
+The elements that come with the framework are in `wireworld.library`, for now only `Xor`.
+
+An element is a pair of files: `xor.yaml` with its shape and `xor.py` with its logic, in a class
+called as the `name` of the definition.
+
+```yaml
+name: Xor
+entity:
+  - diagram: |
+      ++A++++
+      +####++
+      +#++##Y
+      +####++
+      ++B++++
+    ports:
+      in: [A, B]
+      out: [Y]
+    delay: 4
+    period: 5
+```
+
+```python
+class Xor:
+    A: bool
+    B: bool
+    Y: bool
+
+    def logic(self):
+        self.Y = bool(self.A) != bool(self.B)
+```
+
+Characters of the diagram:
+
+| Character | Cell |
+| --- | --- |
+| `.` or space | anything, another element may use it |
+| `+` | has to stay empty |
+| `#` | conductor |
+| `@` | electron head |
+| `*` | electron tail |
+| any other | conductor, with a name for a port |
+
+- `ports`: a list of the letters from the diagram, or a mapping: `A: [2, 0]` for coordinates
+  (from the top left corner, starting at 0), `A: {at: [2, 0], facing: N}` for a port in a corner
+  or inside the diagram.
+- `delay`: generations from the inputs to the output, one number or a mapping `{Y: 4}`.
+- `period`: the smallest distance of two consecutive signals, in generations.
+- `entity` is a list for different shapes of the same element. Do not add rotations and mirror
+  images, they are generated.
+
+## Commands
+
+```bash
+# Run elements against their logic, in the built-in simulator and in bgolly
+uv run wireworld check src/wireworld/library/xor.yaml
+
+# Write patterns for Golly into build/golly
+uv run wireworld export src/wireworld/library/xor.yaml
+uv run wireworld export src/wireworld/library/xor.yaml --format mc --orientations
+```
+
+To make a definition of a pattern from Golly, print it first and find the ports. The one below
+comes with Golly, in `Patterns/WireWorld`:
+
+```bash
+uv run wireworld import gate-XOR.mcl
+uv run wireworld import gate-XOR.mcl --crop 0,3,5,7
+```
+
+Then name the ports. The delay, the period and the truth table are measured:
+
+```bash
+uv run wireworld import gate-XOR.mcl --crop 0,3,5,7 --name Gate -o gate.yaml \
+  --in A=1,0 --in B=1,4 --out Y=5,2
+```
+
+Give `--delay` and `--period` for an element that keeps a state, as they cannot be measured, and
+`--keep-electrons` for one that needs its electrons, such as a clock.
+
+## Python
+
+```python
+from wireworld import Entity, render_entity
+from wireworld.library import Xor
+
+e = Entity(Xor)
+e.input["A"] = True
+e.logic()
+print(e.output["Y"])  # True
+render_entity(e, "xor.mc")  # with an electron on A
+```

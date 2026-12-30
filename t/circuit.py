@@ -1,0 +1,124 @@
+import re
+from itertools import product
+
+from Pyjo.File import curfile, tempdir
+from Pyjo.Test import *
+
+from wireworld import (
+    HEAD,
+    Circuit,
+    CircuitError,
+    RouteError,
+    TimingError,
+    render_entity,
+)
+from wireworld.entity import load_module
+from wireworld.golly import bgolly_engine, find_bgolly, read_pattern
+from wireworld.grid import Grid
+from wireworld.library import Xor
+from wireworld.verify import VerifyError, check_entity, probe
+
+EXAMPLE = curfile().dirname().sibling("example", "xor", "circuit.py")
+xor_wires = load_module(EXAMPLE).xor_wires
+
+
+def error(make, engine=Grid.run):
+    try:
+        check_entity(make, engine=engine)
+    except VerifyError as e:
+        return str(e)
+    return None
+
+
+def xor3():
+    circuit = Circuit("Xor3")
+    pins = [circuit.add_input(name, at=(0, y)) for name, y in (("A", 0), ("B", 14), ("C", 24))]
+    first = circuit.add(Xor, at=(12, 5))
+    second = circuit.add(Xor, at=(28, 10))
+    pins[0] >> first.A
+    pins[1] >> first.B
+    first.Y >> second.A
+    pins[2] >> second.B
+    second.Y >> circuit.add_output("Y", at=(44, 12))
+    return circuit
+
+
+with subtest("Xor with wires"):
+    circuit = xor_wires()
+    shape = circuit.element.variants[0]
+    is_deeply_ok((shape.delay, shape.period), ({"Y": 14 + 4 + 12}, 5), "calculated timing")
+    is_deeply_ok(probe(shape).delay, shape.delay, "measured delay")
+    for a, b in product((False, True), repeat=2):
+        circuit.input.update(A=a, B=b)
+        circuit.logic()
+        is_ok(circuit.output["Y"], a != b, f"logic of {a:d} and {b:d}")
+    is_ok(error(xor_wires), None, "the simulation does what the logic says")
+
+with subtest("Xor with wires in bgolly"):
+    if not find_bgolly():
+        plan(skip_all="bgolly is not installed")
+    is_ok(error(xor_wires, bgolly_engine), None, "works")
+
+with subtest("Rendered pattern"), tempdir() as directory:
+    circuit = xor_wires()
+    circuit.input["B"] = True
+    grid = read_pattern(render_entity(circuit, directory.child("xor.rle")))
+    heads = [p for p, state in grid.run(30).items() if state == HEAD]
+    # Wires of 4 cells are added on each side of the circuit.
+    is_deeply_ok(heads, [(34, 7)], "the head is on Y after the delay")
+
+with subtest("Two gates"):
+    is_ok(error(xor3), None, "works")
+    circuit = xor3()
+    circuit.input.update(A=True, B=True, C=True)
+    circuit.logic()
+    is_ok(circuit.output["Y"], True, "logic")
+
+with subtest("A circuit is an element of another one"):
+
+    def nested():
+        circuit = Circuit("Nested")
+        inner = circuit.add(xor_wires(), at=(10, 0), orientation="m180")
+        for name in "AB":
+            circuit.add_input(name, at=(0, inner.ports[name].at[1])) >> inner.ports[name]
+        inner.Y >> circuit.add_output("Y", at=(50, inner.Y.at[1]))
+        return circuit
+
+    is_ok(error(nested), None, "works")
+
+with subtest("Timing"):
+    circuit = Circuit("Skewed")
+    xor = circuit.add(Xor, at=(12, 5))
+    circuit.add_input("A", at=(0, 0)) >> xor.A
+    circuit.add_input("B", at=(14, 14), facing="S") >> xor.B
+    xor.Y >> circuit.add_output("Y", at=(30, 7))
+    throws_ok(lambda: circuit.element, TimingError, "class")
+    throws_ok(lambda: circuit.element, re.compile("Xor: .* B comes 9 too early"), "message")
+
+with subtest("Mistakes"):
+    circuit = Circuit("Wrong")
+    a = circuit.add_input("A", at=(0, 0))
+    b = circuit.add_input("B", at=(0, 14))
+    xor = circuit.add(Xor, at=(12, 5))
+    throws_ok(lambda: circuit.element, re.compile("not connected: Xor.A, Xor.B"), "loose inputs")
+    throws_ok(lambda: xor.A >> a, re.compile("from an output to an input"), "direction")
+    throws_ok(lambda: xor.C, AttributeError, "unknown port")
+    throws_ok(lambda: circuit.add_input("A", at=(0, 5)), CircuitError, "the same pin")
+    a >> xor.A
+    throws_ok(lambda: a >> xor.B, re.compile("A is connected already"), "two wires")
+    throws_ok(lambda: Circuit("Other").add(Xor, at=(0, 0)).Y >> xor.B, CircuitError, "other circuit")
+    xor.Y >> xor.B
+    throws_ok(lambda: circuit.element, re.compile("feedback loops"), "loop")
+
+    circuit = xor_wires()
+    circuit.add_input("C", at=(5, 7))
+    throws_ok(lambda: circuit.element, re.compile("C .* on the edge"), "pin inside")
+
+    circuit = Circuit("Crossed")
+    a = circuit.add_input("A", at=(0, 0))
+    b = circuit.add_input("B", at=(0, 5))
+    a >> circuit.add_output("Y", at=(20, 5))
+    b >> circuit.add_output("Z", at=(20, 0))
+    throws_ok(lambda: circuit.element, RouteError, "wires that would cross")
+
+done_testing()
