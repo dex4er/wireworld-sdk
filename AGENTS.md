@@ -172,7 +172,8 @@ and `json`: `Pyjo.GetOpt`, `Pyjo.File` (`path`, `tempdir`), `Pyjo.JSON`,
   while (`settled`): the electrons of its idle state are in its cells, as in the diagram of `Nand`.
 - `Lamp` has a state only in its cells: its `logic()` is the one of a wire, so `check` does not look into the ring, and
   tests do. The ring is an `Or` whose output is one of its inputs, which is why electrons go around in one
-  direction and never get back to the wire. A shape for others, as `FullAdder` in `four_bits.py`, is made without
+  direction and never get back to the wire. The larger ones of `Lamp(n)` get a signal each time an electron of the
+  ring before them passes, and fill up with electrons, so they are brighter. A shape for others, as `FullAdder` in `four_bits.py`, is made without
   lamps.
 - `Cross` has a small shape for a period of 5 and more. For the 4 of `Nand` it is made of three `Xor` of the
   fast variant: with M = A xor B, A xor M is B and B xor M is A. The router does not add crossings itself.

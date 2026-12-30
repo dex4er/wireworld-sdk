@@ -36,9 +36,9 @@ class HalfAdder:
         self.Carry = self.A and self.B
 
 
-def lamp(signal: Endpoint) -> Endpoint:
-    """The same signal behind a ring, which stays lit when it was 1."""
-    ring = signal.circuit.add(Lamp)
+def lamp(signal: Endpoint, rings: int = 1) -> Endpoint:
+    """The same signal behind rings, which stay lit when it was 1."""
+    ring = signal.circuit.add(Lamp(rings))
     signal >> ring.A
     return ring.Y
 

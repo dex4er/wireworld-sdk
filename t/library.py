@@ -59,6 +59,18 @@ with subtest('Lamp'):
     dark = [gaps for gaps in product(range(3, 16), repeat=2) if not lit(0, gaps[0], sum(gaps))]
     is_deeply_ok(dark, [], 'the next ones do not put it out, whenever they come')
 
+    for rings in (2, 3, 6):
+        for engine in engines:
+            check_entity(lambda: Entity(Lamp(rings)), engine=ENGINES[engine])
+            pass_ok(f'{rings} rings in {engine}')
+        shape = Entity(Lamp(rings)).element.variants[0]
+        ok(not {HEAD, TAIL} & {*shape.cells.values()}, 'dark at first')
+        grid = Grid(shape.cells)
+        grid[1, 1], grid[0, 1] = HEAD, TAIL
+        inside = [state for (_, y), state in grid.run(2000).items() if y > 10]
+        ok(sum(state != CONDUCTOR for state in inside) > len(inside) / 3, 'the large ones fill up after one signal')
+    throws_ok(lambda: Lamp(0), re.compile('at least 1 ring'), 'no rings')
+
 with subtest('Or in circuits'):
 
     def either() -> Circuit:
