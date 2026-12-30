@@ -3,7 +3,7 @@ from itertools import product
 
 from Pyjo.Test import *
 
-from wireworld import Circuit, Entity, SimulationError
+from wireworld import Circuit, Entity, SimulationError, load_element
 from wireworld.golly import find_bgolly
 from wireworld.library import Clock, Delay, Nand, Nor, Or, Xor
 from wireworld.project import LIBRARY, find_file, load_class
@@ -13,11 +13,12 @@ engines = {name: engine for name, engine in ENGINES.items() if name != 'bgolly' 
 
 with subtest('Definitions'):
     for file in LIBRARY.list().grep(lambda file: file.extname == 'yaml'):
-        name = Entity(load_class(file, file.basename('.yaml').removesuffix('_gate').capitalize())).element.name
+        element = load_element(file)
+        name = element.name
         is_ok(find_file(name), file, f'{name} is found by its name')
-        for engine in engines:
-            check_entity(lambda: Entity(load_class(file, name)), engine=ENGINES[engine])
-            pass_ok(f'{name} in {engine}')
+        for variant, engine in product(range(len(element.variants)), engines):
+            check_entity(lambda: Entity(load_class(file, name)), variant, ENGINES[engine])
+            pass_ok(f'{name}, variant {variant} in {engine}')
 
 with subtest('Tables of truth'):
     for gate, table in (
@@ -185,5 +186,47 @@ with subtest('Nor in circuits'):
         for engine in engines:
             check_entity(make, engine=ENGINES[engine])
             pass_ok(f'{make.__name__} in {engine}')
+
+with subtest('Xor for signals that follow fast, in circuits'):
+
+    def fed() -> Circuit:
+        """(A nand B) xor (C nor D), with signals in each period of the gates."""
+        circuit = Circuit('Fed')
+        first, second, last = circuit.add(Nand), circuit.add(Nor), circuit.add(Xor, variant=1)
+        for name, port in (('A', first.A), ('B', first.B), ('C', second.A), ('D', second.B)):
+            circuit.add_input(name) >> port
+        first.Y >> last.A
+        second.Y >> last.B
+        last.Y >> circuit.add_output('Y')
+        return circuit
+
+    def crossed() -> Circuit:
+        """The signals of A and B change places, without wires that cross."""
+        circuit = Circuit('Crossed')
+        a, b = circuit.add_input('A'), circuit.add_input('B')
+        middle, upper, lower = (circuit.add(Xor, variant=1) for _ in range(3))
+        for source, port in (
+            (a, middle.A),
+            (b, middle.B),
+            (a, upper.A),
+            (middle.Y, upper.B),
+            (middle.Y, lower.A),
+            (b, lower.B),
+        ):
+            source >> port
+        upper.Y >> circuit.add_output('Y')
+        lower.Y >> circuit.add_output('Z')
+        return circuit
+
+    for make, period in ((fed, 4), (crossed, 3)):
+        is_ok(make().element.variants[0].period, period, f'period of {make.__name__}')
+        for engine in engines:
+            check_entity(make, engine=ENGINES[engine])
+            pass_ok(f'{make.__name__} in {engine}')
+    circuit = crossed()
+    for a, b in product((False, True), repeat=2):
+        circuit.input.update(A=a, B=b)
+        circuit.logic()
+        is_deeply_ok(dict(circuit.output), {'Y': b, 'Z': a}, f'crossing of {a} and {b}')
 
 done_testing()

@@ -51,6 +51,7 @@ uv run wireworld run circuit.py
   grows downwards, as in Golly. The others are placed around it.
 - `orientation` of `add` turns an element: `r0`, `r90`, `r180`, `r270`, or `m0` to `m270` for its
   mirror image.
+- `variant` of `add` takes another shape of an element that has more of them, `circuit.add(Xor, variant=1)`.
 - Pins find their places when the circuit is compiled: inputs on the left and outputs on the right,
   near the ports that they connect to, unless `facing` says `N`, `E`, `S` or `W`. A pin with a place
   of its own, `circuit.add_input("A", at=(0, 0))`, has to be on the edge of the circuit.
@@ -127,19 +128,23 @@ render_entity(circuit, "xor.png", generations=12)
 
 The elements that come with the framework are in `wireworld.library`:
 
-| Element    | Ports          |                                                                                            |
-| ---------- | -------------- | ------------------------------------------------------------------------------------------ |
-| `Xor`      | `A`, `B` → `Y` | exclusive or                                                                               |
-| `Or`       | `A`, `B` → `Y` | or                                                                                         |
-| `Nand`     | `A`, `B` → `Y` | not and, with a clock of 4 generations inside                                              |
-| `Nor`      | `A`, `B` → `Y` | not or, with a clock of 4 generations inside                                               |
-| `Delay(n)` | `A` → `Y`      | a signal comes out after `n` generations, `circuit.add(Delay(20), at=(5, 0))`              |
-| `Clock(n)` | → `Y`          | a signal every `n` generations, at least 3, `Clock(8, first=2)` starts in the generation 2 |
+| Element    | Ports          |                                                                                                  |
+| ---------- | -------------- | ------------------------------------------------------------------------------------------------ |
+| `Xor`      | `A`, `B` → `Y` | exclusive or; `variant=1` is larger and slower to answer, but takes a signal every 3 generations |
+| `Or`       | `A`, `B` → `Y` | or                                                                                               |
+| `Nand`     | `A`, `B` → `Y` | not and, with a clock of 4 generations inside                                                    |
+| `Nor`      | `A`, `B` → `Y` | not or, with a clock of 4 generations inside                                                     |
+| `Delay(n)` | `A` → `Y`      | a signal comes out after `n` generations, `circuit.add(Delay(20), at=(5, 0))`                    |
+| `Clock(n)` | → `Y`          | a signal every `n` generations, at least 3, `Clock(8, first=2)` starts in the generation 2       |
 
 `Nand` and `Nor` make a signal out of no signal, so they have a clock inside and work in the generations
 0, 4, 8 and so on. Send the signals of a circuit with them at multiples of 4, `simulation.send("A", at=8)`.
 The wires are made equal to their clocks for you. Without signals on the inputs they give one every 4
-generations, which is too fast for `Xor`.
+generations, which is too fast for `Xor`, so use `circuit.add(Xor, variant=1)` after them.
+
+The second shape of `Xor` is by Nyles Heise, taken from the paper on
+[Wireworld++](https://doi.org/10.25088/ComplexSystems.27.1.19), and the one of `Nand` is from the collection of
+[Jakester](https://jake-ster.itch.io/wireworld).
 
 An element is a pair of files: `xor_gate.yaml` with its shape and `xor_gate.py` with its logic, in a
 class called as the `name` of the definition.

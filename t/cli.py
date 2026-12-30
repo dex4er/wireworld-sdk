@@ -89,10 +89,10 @@ with subtest('check'):
 with subtest('export and import'), tempdir() as directory:
     code, _ = run('export', XOR, '-o', directory, '--orientations')
     is_ok(code, 0, 'exit code of export')
-    is_ok(len(directory.list()), 8, 'all orientations')
+    is_ok(len(directory.list()), 16, 'all orientations of both variants')
 
     target = directory.child('xor.yaml')
-    command = ['import', directory.child('Xor-r0.rle'), '--name', 'Xor', '-o', target]
+    command = ['import', directory.child('Xor-0-r0.rle'), '--name', 'Xor', '-o', target]
     command += ['--in', 'A=1,0', '--in', 'B=1,4', '--out', 'Y=5,2']
     code, output = run(*command)
     is_ok(code, 0, 'exit code of import')

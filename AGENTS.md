@@ -139,8 +139,12 @@ diagram as a literal block, so definitions made by `import` stay readable.
   its way inside. What left it before is lost, as the wires after it are empty at the start. The first
   outputs of a circuit of such gates are therefore not those of its table of truth.
 - An idle `Nand` or `Nor` gives a signal each period, so what it feeds has to be at least as fast. `Xor`,
-  with its 5, is not.
-- Both are made of the same inverter: a loop of 4 cells with one electron, whose way out a signal on the
+  with its 5, is not, but its second variant is. That one takes 16 generations instead of 4, so it is not the default.
+- Shapes of one logic with different delays or periods are variants of one element, not elements. Nothing
+  chooses between them: `add` takes the first one unless `variant` says another.
+- Three `Xor` of that variant make a crossing for each period, without wires that cross: with M = A xor B, A xor M is B
+  and B xor M is A.
+- `Nand` and `Nor` are made of the same inverter: a loop of 4 cells with one electron, whose way out a signal on the
   input closes for one round. `Nand` joins the outputs of two, `Nor` joins the inputs of one.
 - Signals closer than the `period` are refused with a `SimulationError`, as nothing says what the
   pattern does then. This is stricter than WireWorld, where some of them work.
