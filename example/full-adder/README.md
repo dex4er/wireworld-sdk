@@ -5,13 +5,14 @@ It adds two bits and the carry of a lower position: two half adders, and an `Or`
 `circuit.py` has:
 
 - `HalfAdder`, an element of this project. It is made of elements of the library with `Composite`, and used like a
-  gate. It has two shapes, for signals 5 or more generations apart and for exactly 4.
+  gate. It has two shapes, for signals 5 or more generations apart, and one with a clock inside, for
+  signals each 4 generations.
 - `FullAdder` takes signals 5 or more generations apart.
-- `FastFullAdder` has `period=4`, so the other shape of `HalfAdder` is chosen. It is larger and takes longer to
-  answer, but it works together with `Nand`, `Nor` and `Not`.
+- `ClockedFullAdder` has `period=4`, so the shape of `HalfAdder` with a clock is chosen. It is larger and takes longer
+  to answer, but it works together with `Nand`, `Nor` and `Not`, which have the same clock.
 
 `four_bits.py` makes `FullAdder` an element in the same way, and joins four of them: the carry of each one goes to
-the next. `Adder` and `FastAdder` add two numbers from 0 to 15. The bits of the result do not leave together: a
+the next. `Adder` and `ClockedAdder` add two numbers from 0 to 15. The bits of the result do not leave together: a
 higher one waits for the carry of the lower ones, so it comes later.
 
 ```bash
@@ -24,4 +25,4 @@ uv run wireworld export circuit.py --format png
 `run` prints the results, taken from the simulation. In Golly, the circuits of `circuit.py` start with 1 + 1 + 1,
 and the ones of `four_bits.py` with 15 + 1, where the carry goes through all the bits.
 
-`check` of `four_bits.py` takes a while, mostly for `FastAdder` in the built-in simulator. `--engine bgolly` is faster.
+`check` of `four_bits.py` takes a while, mostly for `ClockedAdder` in the built-in simulator. `--engine bgolly` is faster.

@@ -63,14 +63,14 @@ def result(circuit: Circuit) -> int:
 
 
 small = adder('Adder')
-fast = adder('FastAdder', period=4)
+clocked = adder('ClockedAdder', period=4)
 
 # The state at the start: 15 + 1, where the carry goes through all the bits.
-for adding in (small, fast):
+for adding in (small, clocked):
     put(adding, 15, 1)
 
 if __name__ == '__main__':
-    for adding in (small, fast):
+    for adding in (small, clocked):
         print(f'{adding.name}, a result each {adding.element.variants[0].period} generations:')
         for a, b in ((0, 0), (5, 3), (9, 7), (15, 1), (15, 15)):
             put(adding, a, b)

@@ -6,8 +6,9 @@ have to cross, which is what `Cross` is for.
 `circuit.py` has it twice, made by the same function:
 
 - `HalfAdder` takes signals 5 or more generations apart.
-- `FastHalfAdder` has `period=4`, so other shapes of the same elements are chosen. It is larger and takes
-  longer to answer, but it works together with `Nand`, `Nor` and `Not`.
+- `ClockedHalfAdder` has `period=4`, so other shapes of the same elements are chosen. The one of `And` has a
+  clock inside, and signals have to keep its time. The circuit is larger and takes longer to answer, but it works together with
+  `Nand`, `Nor` and `Not`, which have the same clock.
 
 ```bash
 uv run wireworld run circuit.py

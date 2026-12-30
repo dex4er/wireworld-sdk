@@ -13,7 +13,7 @@ EXAMPLE = curfile().dirname().sibling('example', 'full-adder', 'four_bits.py')
 engines = {name: engine for name, engine in ENGINES.items() if name != 'bgolly' or find_bgolly()}
 
 circuits = load_circuits(EXAMPLE)
-is_deeply_ok([circuit.name for circuit in circuits], ['Adder', 'FastAdder'], 'circuits')
+is_deeply_ok([circuit.name for circuit in circuits], ['Adder', 'ClockedAdder'], 'circuits')
 
 for circuit, expected in zip(circuits, (Period(5), Period(4, 4)), strict=True):
     with subtest(circuit.name):

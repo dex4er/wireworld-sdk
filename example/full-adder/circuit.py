@@ -69,14 +69,14 @@ def full_adder(name: str, period: int | None = None) -> Circuit:
 
 small = full_adder('FullAdder')
 # For signals each 4 generations it is made of other shapes of the same elements.
-fast = full_adder('FastFullAdder', period=4)
+clocked = full_adder('ClockedFullAdder', period=4)
 
 # The state at the start: 1 + 1 + 1.
-for circuit in (small, fast):
+for circuit in (small, clocked):
     circuit.input.update(A=True, B=True, CarryIn=True)
 
 if __name__ == '__main__':
-    for circuit in (small, fast):
+    for circuit in (small, clocked):
         shape = circuit.element.variants[0]
         print(f'{circuit.name}, a result each {shape.period} generations:')
         for a, b, carry_in in product((False, True), repeat=3):

@@ -28,7 +28,7 @@ with subtest('The half adder is an element of the project'):
                 pass_ok(f'variant {number} in {engine}')
 
 with subtest('The full adders'):
-    is_deeply_ok([circuit.name for circuit in circuits], ['FullAdder', 'FastFullAdder'], 'circuits')
+    is_deeply_ok([circuit.name for circuit in circuits], ['FullAdder', 'ClockedFullAdder'], 'circuits')
     periods = [circuit.element.variants[0].period for circuit in circuits]
     is_deeply_ok(periods, [Period(5), Period(4, 4)], 'periods')
     for circuit in circuits:
