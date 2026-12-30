@@ -1,6 +1,31 @@
 from wireworld.element import Input, Output, Shape
 
 
+class Not:
+    A: Input
+    Y: Output
+
+    shapes = [
+        Shape(
+            """
+            ..+++.
+            +++#++
+            +##+*+
+            A#+@++
+            +###+.
+            ++#+++
+            .++*@Y
+            ..++++
+            """,
+            delay=5,
+            period=4,
+        ),
+    ]
+
+    def logic(self) -> None:
+        self.Y = not self.A
+
+
 class Or:
     A: Input
     B: Input

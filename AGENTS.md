@@ -142,7 +142,7 @@ and `json`: `Pyjo.GetOpt`, `Pyjo.File` (`path`, `tempdir`), `Pyjo.JSON`,
 - Such an element worked before the generation 0 too, so the model starts it early enough for what is on
   its way inside. What left it before is lost, as the wires after it are empty at the start. The first
   outputs of a circuit of such gates are therefore not those of its table of truth.
-- An idle `Nand` or `Nor` gives a signal each period, so what it feeds has to be at least as fast. The first
+- An idle `Nand`, `Nor` or `Not` gives a signal each period, so what it feeds has to be at least as fast. The first
   variant of `Xor`, with its 5, is not, but the second one is. That one takes 16 generations instead of 4, so
   it is not the default.
 - Shapes of one logic with different delays or periods are variants of one element, not elements.
@@ -150,7 +150,8 @@ and `json`: `Pyjo.GetOpt`, `Pyjo.File` (`path`, `tempdir`), `Pyjo.JSON`,
   (`_pace`): the period of the circuit from the pins, the one of its own clock from a clocked element, and the
   common divisor of what comes in from the others. The period is the smallest one that suits all, and with a
   clock a fast variant is preferred to a slower circuit. Without a clock nothing sets the pace, so the first
-  variants are kept unless `period` is given.
+  variants are kept unless `period` is given. A clock counts when it is in the first variant of an element: `And`
+  has one only for fast signals, so it does not make a circuit fast.
 - What cannot keep the pace is a `CircuitError` when the circuit is compiled. The simulation still finds
   signals that are sent, or put on wires, at a wrong time.
 - A nested circuit keeps its variants, as its shape is made when it is added. Only `_pace` looks into it, with
@@ -161,8 +162,9 @@ and `json`: `Pyjo.GetOpt`, `Pyjo.File` (`path`, `tempdir`), `Pyjo.JSON`,
   while (`settled`): the electrons of its idle state are in its cells, as in the diagram of `Nand`.
 - `Cross` has a small shape for a period of 5 and more. For the 4 of `Nand` it is made of three `Xor` of the
   fast variant: with M = A xor B, A xor M is B and B xor M is A. The router does not add crossings itself.
-- `Nand` and `Nor` are made of the same inverter: a loop of 4 cells with one electron, whose way out a signal on the
-  input closes for one round. `Nand` joins the outputs of two, `Nor` joins the inputs of one.
+- `Not`, `Nand` and `Nor` are made of the same inverter: a loop of 4 cells with one electron, whose way out a signal on the
+  input closes for one round. `Not` is one of it, `Nand` joins the outputs of two,
+  `Nor` joins the inputs of one.
 - Signals closer than the `period` are refused with a `SimulationError`, as nothing says what the
   pattern does then. This is stricter than WireWorld, where some of them work.
 - `verify_circuit` compares the cells with the simulation, so it checks both the wiring and the model.

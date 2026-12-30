@@ -137,20 +137,23 @@ The elements that come with the framework are in `wireworld.library`:
 | Element    | Ports               |                                                                                            |
 | ---------- | ------------------- | ------------------------------------------------------------------------------------------ |
 | `Xor`      | `A`, `B` → `Y`      | exclusive or; a larger and slower shape is there for signals closer than 5 generations     |
+| `And`      | `A`, `B` → `Y`      | and; made of `Nand` and `Not` for signals closer than 5 generations                        |
 | `Or`       | `A`, `B` → `Y`      | or                                                                                         |
 | `Nand`     | `A`, `B` → `Y`      | not and, with a clock of 4 generations inside                                              |
 | `Nor`      | `A`, `B` → `Y`      | not or, with a clock of 4 generations inside                                               |
+| `Not`      | `A` → `Y`           | not, with a clock of 4 generations inside                                                  |
 | `Cross`    | `A`, `B` → `Y`, `Z` | two wires change sides, a large shape made of three `Xor` is there for fast signals        |
 | `Delay(n)` | `A` → `Y`           | a signal comes out after `n` generations, `circuit.add(Delay(20), at=(5, 0))`              |
 | `Clock(n)` | → `Y`               | a signal every `n` generations, at least 3, `Clock(8, first=2)` starts in the generation 2 |
 
-`Nand` and `Nor` make a signal out of no signal, so they have a clock inside and work in the generations
+`Nand`, `Nor` and `Not` make a signal out of no signal, so they have a clock inside and work in the generations
 0, 4, 8 and so on. Send the signals of a circuit with them at multiples of 4, `simulation.send("A", at=8)`.
 The wires are made equal to their clocks for you. Without signals on the inputs they give one every 4
 generations.
 
-The second shape of `Xor` is by Nyles Heise, taken from the paper on
-[Wireworld++](https://doi.org/10.25088/ComplexSystems.27.1.19), and the one of `Nand` is from the collection of
+The second shape of `Xor` is by Nyles Heise and the first one of `Cross` by Karl Scherer, both taken from the
+paper on [Wireworld++](https://doi.org/10.25088/ComplexSystems.27.1.19). The first shape of `And` is a faster variation
+of [the one by Nyles Heise](http://www.heise.ws/fourticklogic.html), and `Nand` and `Not` are from the collection of
 [Jakester](https://jake-ster.itch.io/wireworld).
 
 An element is a class with the types of its ports, its shapes and its logic:
@@ -186,29 +189,28 @@ An element can be made of others too. Its shape is a function that returns a cir
 
 ```python
 from wireworld import Circuit, Composite, Input, Output
-from wireworld.library import Nand, Nor
+from wireworld.library import Nor, Not
 
 
-def of_nand_and_nor() -> Circuit:
-    circuit = Circuit("AndOfNandAndNor")
-    first, last = circuit.add(Nand), circuit.add(Nor)
+def of_nor_and_not() -> Circuit:
+    circuit = Circuit("OrOfNorAndNot")
+    first, last = circuit.add(Nor), circuit.add(Not)
     circuit.add_input("A") >> first.A
     circuit.add_input("B") >> first.B
     first.Y >> last.A
-    first.Y >> last.B
     last.Y >> circuit.add_output("Y")
     return circuit
 
 
-class And:
+class SlowOr:
     A: Input
     B: Input
     Y: Output
 
-    shapes = [Composite(of_nand_and_nor)]
+    shapes = [Composite(of_nor_and_not)]
 
     def logic(self) -> None:
-        self.Y = self.A and self.B
+        self.Y = self.A or self.B
 ```
 
 Characters of the diagram:

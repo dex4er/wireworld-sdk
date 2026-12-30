@@ -5,14 +5,14 @@ from Pyjo.Test import *
 
 from wireworld import Circuit, CircuitError, Entity, Period
 from wireworld.golly import find_bgolly
-from wireworld.library import Clock, Cross, Delay, Nand, Nor, Or, Xor
+from wireworld.library import And, Clock, Cross, Delay, Nand, Nor, Not, Or, Xor
 from wireworld.project import find_element
 from wireworld.verify import ENGINES, check_entity
 
 engines = {name: engine for name, engine in ENGINES.items() if name != 'bgolly' or find_bgolly()}
 
 with subtest('Definitions'):
-    for kind in (Cross, Nand, Nor, Or, Xor):
+    for kind in (And, Cross, Nand, Nor, Not, Or, Xor):
         name = kind.__name__
         is_ok(find_element(name), kind, f'{name} is found by its name')
         for variant, engine in product(range(len(Entity(kind).element.variants)), engines):
@@ -22,6 +22,7 @@ with subtest('Definitions'):
 
 with subtest('Tables of truth'):
     for gate, table in (
+        (And, [False, False, False, True]),
         (Nand, [True, True, True, False]),
         (Nor, [True, False, False, False]),
         (Or, [False, True, True, True]),
@@ -34,6 +35,11 @@ with subtest('Tables of truth'):
             entity.logic()
             found.append(entity.output['Y'])
         is_deeply_ok(found, table, gate.__name__)
+    entity = Entity(Not)
+    for a in (False, True):
+        entity.input['A'] = a
+        entity.logic()
+        is_ok(entity.output['Y'], not a, f'Not of {a}')
 
 with subtest('Or in circuits'):
 

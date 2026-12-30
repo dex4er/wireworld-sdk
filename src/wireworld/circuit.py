@@ -293,8 +293,10 @@ class Circuit:
             [WIRE_PERIOD, *(shape.period.least for part in self.parts for shape in part.shapes if shape.period)]
         )
         paces = [self.period] if self.period else range(step, slowest + -slowest % every + 1, step)
-        # A clock gives the pace, so the others have to keep it. Without one the first variants do.
-        attempts = [None] if self.period or any(clocks.values()) else [1, None]
+        # A clock gives the pace, so the others have to keep it. Without one the first variants do,
+        # and a clock that only another variant has does not count.
+        paced = self.period or any(part.shapes[0].clocked for part in self.parts)
+        attempts = [None] if paced else [1, None]
         error: CircuitError | None = None
         for count, pace in product(attempts, paces):
             if pace < WIRE_PERIOD:
