@@ -110,6 +110,61 @@ with subtest("Wires are made longer until the signals meet"):
     throws_ok(lambda: skewed(11).element, TimingError, "class of the error without room")
     throws_ok(lambda: skewed(11).element, re.compile("Xor: B comes 12 too early"), "message")
 
+with subtest("Pins without a place"):
+
+    def loose(**options):
+        circuit = Circuit("Loose")
+        xor = circuit.add(Xor, at=(0, 0), **options)
+        a, b = circuit.add_input("A"), circuit.add_input("B")
+        a >> xor.A
+        b >> xor.B
+        xor.Y >> circuit.add_output("Y")
+        return circuit
+
+    circuit = loose()
+    is_ok(circuit.pins["A"].at, None, "no place before the circuit is compiled")
+    is_ok(error(loose), None, "works")
+    shape = circuit.element.variants[0]
+    is_deeply_ok({p.at[0] for p in shape.inputs.values()}, {0}, "inputs on the left edge")
+    is_ok(shape.outputs["Y"].at[0], shape.width - 1, "output on the right edge")
+    places = {name: pin.at for name, pin in circuit.pins.items()}
+    ok(places["A"][1] < places["B"][1], "in the order of the ports")
+    flipped = loose(orientation="m180")
+    ok(flipped.element and flipped.pins["A"].at[1] > flipped.pins["B"].at[1], "also when flipped")
+
+    def three():
+        circuit = Circuit("Three")
+        first, second = circuit.add(Xor, at=(0, 0)), circuit.add(Xor, at=(20, 3))
+        # Declared in an order that would make the wires cross.
+        for name, port in (("C", second.B), ("B", first.B), ("A", first.A)):
+            circuit.add_input(name) >> port
+        first.Y >> second.A
+        second.Y >> circuit.add_output("Y")
+        return circuit
+
+    is_ok(error(three), None, "a pin goes around those of nearer elements")
+
+    def mixed():
+        circuit = Circuit("Mixed")
+        xor = circuit.add(Xor, at=(0, 0))
+        circuit.add_input("A", at=(-20, 0)) >> xor.A
+        circuit.add_input("B", facing="S") >> xor.B
+        xor.Y >> circuit.add_output("Y")
+        return circuit
+
+    circuit = mixed()
+    is_ok(error(mixed), None, "works with a fixed pin and another side")
+    ok(circuit.element and circuit.pins["A"].at == (-20, 0), "the fixed pin stays")
+    ok(circuit.pins["B"].at[1] > 9, "the other one is below")
+
+    circuit = Circuit("Impossible")
+    pins = [circuit.add_input("A", at=(0, 0)), circuit.add_input("B", at=(0, 6))]
+    outputs = [circuit.add_output("Y", at=(20, 6)), circuit.add_output("Z", at=(20, 0))]
+    pins[0] >> outputs[0]
+    pins[1] >> outputs[1]
+    circuit.add_input("C") >> circuit.add_output("X")
+    throws_ok(lambda: circuit.element, re.compile("no places found .* cross"), "message")
+
 with subtest("Delay in a circuit"):
 
     def delayed():

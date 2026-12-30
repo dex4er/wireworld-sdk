@@ -2,14 +2,15 @@
 
 from __future__ import annotations
 
-from collections.abc import Callable, Iterable
+from collections.abc import Callable, Iterable, Iterator
 from dataclasses import dataclass, field
 from types import SimpleNamespace
 from typing import Any
 
 from .element import DIRECTIONS, Element, Port, Variant
 from .entity import Entity, Signals
-from .grid import CONDUCTOR, Grid, Layout, Point
+from .grid import CONDUCTOR, CollisionError, Grid, Layout, Point
+from .placement import Loose, placements
 from .simulation import Simulation
 from .wire import WIRE_PERIOD, Bounds, RouteError, Wire, lengthen, obstacles, route
 
@@ -31,7 +32,8 @@ class Endpoint:
 
     circuit: Circuit
     name: str
-    at: Point
+    # None for a pin without a place, until the circuit is compiled.
+    at: Point | None
     # Signals come out of a source: an output of an element, or an input of the circuit.
     source: bool
 
@@ -101,6 +103,8 @@ class Circuit:
         self.parts: list[Part] = []
         self.pins: dict[str, Endpoint] = {}
         self._facings: dict[Endpoint, Point] = {}
+        # The pins without a place of their own.
+        self._loose: list[Endpoint] = []
         self._drivers: dict[Endpoint, Connection] = {}
         self._element: Element | None = None
         self._placed = False
@@ -134,22 +138,30 @@ class Circuit:
             entity._placed = True
         return part
 
-    def add_input(self, name: str, at: Point, facing: str = "W") -> Endpoint:
-        """A pin for the signals from the outside, whose wire comes from the side of facing."""
+    def add_input(self, name: str, at: Point | None = None, facing: str = "W") -> Endpoint:
+        """A pin for the signals from the outside, whose wire comes from the side of facing.
+
+        Without at, a place on that side is found when the circuit is compiled.
+        """
+        pin = self._add_pin(name, at, facing, source=True)
         self.input.declare(name)
-        return self._add_pin(name, at, facing, source=True)
+        return pin
 
-    def add_output(self, name: str, at: Point, facing: str = "E") -> Endpoint:
+    def add_output(self, name: str, at: Point | None = None, facing: str = "E") -> Endpoint:
+        """A pin for the signals to the outside, as the one of add_input()."""
+        pin = self._add_pin(name, at, facing, source=False)
         self.output.declare(name)
-        return self._add_pin(name, at, facing, source=False)
+        return pin
 
-    def _add_pin(self, name: str, at: Point, facing: str, source: bool) -> Endpoint:
+    def _add_pin(self, name: str, at: Point | None, facing: str, source: bool) -> Endpoint:
         self.changed()
         if name in self.pins:
             raise CircuitError(f"there is a pin {name} already")
         pin = Endpoint(self, name, at, source)
         self.pins[name] = pin
         self._facings[pin] = DIRECTIONS[facing]
+        if at is None:
+            self._loose.append(pin)
         return pin
 
     def connect(self, source: Endpoint, sink: Endpoint) -> Connection:
@@ -217,13 +229,56 @@ class Circuit:
         layout = Layout()
         for part in self.parts:
             layout.place(part.variant, *part.at)
+        if not self._loose:
+            return self._build(ordered, layout)
+        first = None
+        for places in self._placements(layout):
+            for pin in self._loose:
+                pin.at = places[pin.name]
+            try:
+                return self._build(ordered, layout.copy())
+            except (RouteError, TimingError, CollisionError) as error:
+                first = first or error
+        assert first
+        raise type(first)(f"no places found for the pins without at: {first}; "
+            f"give them at or another facing, or turn the elements") from None
+
+    def _placements(self, layout: Layout) -> Iterator[dict[str, Point]]:
+        facings = {
+            part.ports[port.name]: port.facing
+            for part in self.parts
+            for port in part.variant.ports.values()
+        }
+        ends = {link.source: link.sink for link in self.connections}
+        ends |= {link.sink: link.source for link in self.connections}
+        loose = []
+        for pin in self._loose:
+            port = ends.get(pin)
+            known = port if port in facings else None
+            loose.append(
+                Loose(
+                    pin.name,
+                    self._facings[pin],
+                    known.at if known else None,
+                    facings[known] if known else (0, 0),
+                )
+            )
+        fixed = [(pin.at, self._facings[pin]) for pin in self._facings if pin not in self._loose]
+        around = layout.copy()
+        around.add(Grid(), {at for at, _ in fixed}, set())
+        return placements(loose, fixed, around.bounds())
+
+    def _build(self, ordered: list[Part], layout: Layout) -> Variant:
+        """The shape, with all the pins in their places. It adds them and wires to the layout."""
         for pin, (dx, dy) in self._facings.items():
             # The cells beside the pin keep its wires, inside and outside, apart from others.
             x, y = pin.at
             layout.add(Grid({pin.at: CONDUCTOR}), {(x + dy, y + dx), (x - dy, y - dx)}, {pin.at})
         bounds = x0, y0, x1, y1 = layout.bounds()
         edges = {(-1, 0): (0, x0), (1, 0): (0, x1), (0, -1): (1, y0), (0, 1): (1, y1)}
-        for pin, facing in self._facings.items():
+        # A pin without a place follows the others, so it is not the one to complain about.
+        for pin in sorted(self._facings, key=self._loose.__contains__):
+            facing = self._facings[pin]
             axis, edge = edges[facing]
             if pin.at[axis] != edge:
                 raise CircuitError(

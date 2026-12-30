@@ -4,8 +4,6 @@ from __future__ import annotations
 
 from collections.abc import Iterable
 from collections.abc import Set as AbstractSet
-from heapq import heappop, heappush
-from itertools import count
 
 from .element import DIRECTIONS, Element, Port, Variant
 from .grid import CONDUCTOR, HEAD, NEIGHBOURS, TAIL, Grid, Layout, Point
@@ -114,35 +112,44 @@ def route(
     x0, y0, x1, y1 = limits or layout.bounds()
     blocked = obstacles(layout, start, end)
 
-    # A state is a cell and the direction the wire came from, as turns depend on it.
-    type State = tuple[Point, Point | None]
-    order = count()
-    first: State = (start, None)
-    queue = [(0, 0, next(order), first)]
-    best = {first: (0, 0)}
-    previous: dict[State, State] = {}
-    while queue:
-        steps, turns, _, state = heappop(queue)
-        point, heading = state
-        if point == end:
-            path = [point]
-            while state in previous:
-                state = previous[state]
-                path.append(state[0])
-            return path[::-1]
-        if (steps, turns) > best[state]:
-            continue
-        for step in NEIGHBOURS:
-            after = (point[0] + step[0], point[1] + step[1])
-            if after in blocked or not (x0 <= after[0] <= x1 and y0 <= after[1] <= y1):
-                continue
-            cost = (steps + 1, turns + (heading not in (None, step)))
-            new: State = (after, step)
-            if new not in best or cost < best[new]:
-                best[new] = cost
-                previous[new] = state
-                heappush(queue, (*cost, next(order), new))
-    raise RouteError(f"no way from {start} to {end}")
+    # The steps to the end from all cells that are not farther from it than the start.
+    steps = {end: 0}
+    front = [end]
+    while front and start not in steps:
+        reached = []
+        for x, y in front:
+            for dx, dy in NEIGHBOURS:
+                point = (x + dx, y + dy)
+                if point in steps or point in blocked:
+                    continue
+                if x0 <= point[0] <= x1 and y0 <= point[1] <= y1:
+                    steps[point] = steps[x, y] + 1
+                    reached.append(point)
+        front = reached
+    if start not in steps:
+        raise RouteError(f"no way from {start} to {end}")
+
+    # All the shortest paths step by step: for each cell and the direction the wire came from,
+    # the turns until there and the path back, as nested pairs.
+    type Back = tuple[Point, Back | None]
+    ways: dict[tuple[Point, Point | None], tuple[int, Back]] = {(start, None): (0, (start, None))}
+    for left in range(steps[start] - 1, -1, -1):
+        further: dict[tuple[Point, Point | None], tuple[int, Back]] = {}
+        for (point, heading), (turns, back) in ways.items():
+            for step in NEIGHBOURS:
+                after = (point[0] + step[0], point[1] + step[1])
+                if steps.get(after) != left:
+                    continue
+                count = turns + (heading not in (None, step))
+                if (after, step) not in further or count < further[after, step][0]:
+                    further[after, step] = (count, (after, back))
+        ways = further
+    back: Back | None = min(ways.values(), key=lambda way: way[0])[1]
+    path = []
+    while back:
+        path.append(back[0])
+        back = back[1]
+    return path[::-1]
 
 
 def loop_span(steps: int) -> int:

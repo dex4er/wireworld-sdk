@@ -3,10 +3,10 @@ from wireworld.library import Xor
 
 circuit = Circuit("XorWires")
 
-a = circuit.add_input("A", at=(0, 0))
-b = circuit.add_input("B", at=(0, 14))
-xor = circuit.add(Xor, at=(12, 5))
-y = circuit.add_output("Y", at=(30, 7))
+a = circuit.add_input("A")
+b = circuit.add_input("B")
+xor = circuit.add(Xor, at=(0, 0))
+y = circuit.add_output("Y")
 
 a >> xor.A
 b >> xor.B

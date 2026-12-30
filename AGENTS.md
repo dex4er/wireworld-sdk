@@ -8,6 +8,7 @@ How the project works and why. Usage is in [README.md](README.md).
 - `element.py`: the YAML definition, its ports, the 8 orientations.
 - `entity.py`: the Python class of an element joined with its definition.
 - `wire.py`: `Wire`, an element that makes its shape from a path, and `route`, which finds the path.
+- `placement.py`: places for the pins without `at`.
 - `circuit.py`: `Circuit`, which joins placed elements with wires and compiles them to an element.
 - `library/`: the elements that come with the framework, a `.py` and a `.yaml` each, exported by
   its `__init__.py`.
@@ -62,6 +63,11 @@ diagram as a literal block, so definitions made by `import` stay readable.
 - The router works within the bounds of the placed elements and pins first, and then within a margin
   on the sides without pins. A side with a pin never moves: the pin has to stay on the edge, where
   the wire from the outside reaches it without meeting anything.
+- Pins without `at` are placed by trying: `placements` gives places, the most promising first, and
+  the first ones that compile are taken. The order of pins along a side decides whether wires have to
+  cross, so other orders are tried next, and then larger distances. All attempts take time when
+  nothing fits, so `route` has to fail fast: it is a plain breadth-first search from the end, and
+  turns are counted only among the shortest paths.
 - All wires are routed as short as possible first. Then, from the inputs to the outputs, the wire of
   each early signal gets loops (`lengthen`). An even number of steps takes a loop over 4 cells of a
   straight part. An odd number cannot come from such a loop, so one that ends a row lower and takes
@@ -107,6 +113,11 @@ and the ones that left are still on the output wires at the end. A head `i` cell
 passed it `i` generations ago, so one run gives the whole history. This is what lets `bgolly`, which
 returns only the final state, do the same check as the built-in simulator. Heads left on the input
 wires are echoes from the element and fail the check.
+
+The number of transitions between combinations of inputs is 4 to the power of the inputs. All of them
+are checked up to 4 inputs, and the same sample of 256 slots above that, so a mistake that only some
+transitions show can pass there. Most cells of a picture are waiting wires, and `Grid.run` follows only
+the electrons.
 
 ## Golly
 

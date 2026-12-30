@@ -44,6 +44,17 @@ with subtest("Stimulus"):
     every = [tuple(inputs.values()) for inputs in combinations(xor)]
     is_deeply_ok(set(pairwise(slots)), {(a, b) for a in every for b in every}, "all transitions")
 
+with subtest("Stimulus of many inputs"):
+    for count, name in ((5, "all combinations of 5"), (12, "a sample of 12")):
+        names = "ABCDEFGHIJKL"[:count]
+        diagram = "\n".join(f"{name}#" for name in names)
+        ports = {"in": {name: {"facing": "W"} for name in names}}
+        many = parse_variant({"diagram": diagram, "ports": ports})
+        slots = [tuple(slot.values()) for slot in stimulus(many)]
+        is_ok(len(slots), 256, name)
+        ok(len(set(slots)) == 32 or count > 5, "each one is there")
+        ok(slots == [tuple(slot.values()) for slot in stimulus(many)], "the same each time")
+
 with subtest("Xor in each orientation"):
     for name, shape in xor.orientations():
         for period in range(5, 9):

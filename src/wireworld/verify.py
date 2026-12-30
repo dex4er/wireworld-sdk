@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import random
 from collections.abc import Callable
 from dataclasses import dataclass, field, replace
 from itertools import product
@@ -19,6 +20,8 @@ type Logic = Callable[[Inputs], Outputs]
 
 # Slots checked for an element without inputs, such as a clock.
 FREE_SLOTS = 8
+# More slots than that are not checked, but a sample of them.
+MOST_SLOTS = 256
 # Generations after the last signal in which an echo or an oscillation has to show up.
 SETTLE = 24
 # The electron of a wire and the cell behind it: signals cannot be closer than that.
@@ -90,9 +93,24 @@ def combinations(variant: Variant) -> list[Inputs]:
 
 
 def stimulus(variant: Variant) -> list[Inputs]:
-    """Slots in which each combination of the inputs is followed by each other one."""
+    """Slots in which each combination of the inputs is followed by each other one.
+
+    Their number grows as 4 to the power of the inputs, so it is a sample with more than 4 of
+    them, always the same one: each combination in a random order, as long as they fit.
+    """
     if not variant.inputs:
         return [{}] * FREE_SLOTS
+    if 4 ** len(variant.inputs) > MOST_SLOTS:
+        rng = random.Random(0)
+        names = list(variant.inputs)
+        slots: list[Inputs] = []
+        while len(slots) < MOST_SLOTS:
+            if 2 ** len(names) <= MOST_SLOTS:
+                every = combinations(variant)
+                slots += rng.sample(every, len(every))
+            else:
+                slots.append({name: rng.random() < 0.5 for name in names})
+        return slots
     every = combinations(variant)
     slots = [every[0]]
     # An Eulerian circuit over all ordered pairs, found greedily: the highest unused first.

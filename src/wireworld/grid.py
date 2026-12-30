@@ -24,27 +24,18 @@ class CollisionError(ValueError):
 class Grid(dict[Point, int]):
     """Cells by (x, y), with y growing downwards as in Golly. Empty cells are absent."""
 
-    def step(self) -> Grid:
-        heads = Counter(
-            (x + dx, y + dy)
-            for (x, y), state in self.items()
-            if state == HEAD
-            for dx, dy in NEIGHBOURS
-        )
-        after = Grid(self)
-        for point, state in self.items():
-            if state == HEAD:
-                after[point] = TAIL
-            elif state == TAIL:
-                after[point] = CONDUCTOR
-            elif heads[point] in (1, 2):
-                after[point] = HEAD
-        return after
-
     def run(self, generations: int) -> Grid:
-        grid = self
+        """The state after so many generations. Only the electrons take time, not the wires."""
+        grid = Grid(self)
+        heads = [point for point, state in grid.items() if state == HEAD]
+        tails = [point for point, state in grid.items() if state == TAIL]
         for _ in range(generations):
-            grid = grid.step()
+            counts = Counter((x + dx, y + dy) for x, y in heads for dx, dy in NEIGHBOURS)
+            born = [p for p, n in counts.items() if n <= 2 and grid.get(p) == CONDUCTOR]
+            grid.update(dict.fromkeys(tails, CONDUCTOR))
+            grid.update(dict.fromkeys(heads, TAIL))
+            grid.update(dict.fromkeys(born, HEAD))
+            heads, tails = born, heads
         return grid
 
     def map(self, transform: Callable[[Point], Point]) -> Grid:
