@@ -243,8 +243,9 @@ element of the library, such as `Xor`.
 # Run a script and see whether its circuits compile
 uv run wireworld run circuit.py
 
-# The same, and open them in Golly
+# The same, and open them in Golly, which shows only the last one of several
 uv run wireworld run --open circuit.py
+uv run wireworld run --open --name FullAdder circuit.py
 
 # Run elements against their logic, and circuits against their simulation,
 # in the built-in simulator of WireWorld and in bgolly

@@ -7,6 +7,7 @@ wireworld - check elements and circuits, and exchange them with Golly
 
       wireworld run circuit.py
       wireworld run --open circuit.py
+      wireworld run --open --name FullAdder circuit.py
       wireworld check Xor
       wireworld check circuit.py
       wireworld export circuit.py --format mc
@@ -23,7 +24,9 @@ wireworld - check elements and circuits, and exchange them with Golly
     WireWorld. Options after the script are its own ones.
 
     Options:
-          --open   Write the circuits into build, as .rle, and open them in Golly
+          --name <name>   Only the circuit of this name
+          --open   Write the circuits into build, as .rle, and open them in Golly, which
+                   shows the last one, so choose it with --name
 
     wireworld check FILE...
     Run elements against their logic(), and circuits against their simulation.
@@ -106,9 +109,14 @@ def parse(getopt: GetOpt, argv: list[str], most: int | None = None):
 
 
 def run(argv: list[str]) -> int:
-    opts, (script, *args) = parse(GetOpt(require_order=True).option('open'), argv)
+    opts, (script, *args) = parse(GetOpt(require_order=True).option('name=s').option('open'), argv)
     try:
         circuits = run_script(script, args)
+        if opts.name is not None:
+            names = [circuit.name for circuit in circuits]
+            circuits = [circuit for circuit in circuits if circuit.name == opts.name]
+            if not circuits:
+                raise CircuitError(f'no circuit {opts.name}, there is {", ".join(names) or "none"}')
         for circuit in circuits:
             shape = circuit.element.variants[0]
             delays = ', '.join(f'{name} after {delay}' for name, delay in shape.delay.items())
@@ -126,6 +134,8 @@ def run(argv: list[str]) -> int:
         output = path('build').make_path()
         files = [render_entity(circuit, output.child(f'{circuit.name}.rle')) for circuit in circuits]
         print(*files, sep='\n')
+        if len(files) > 1:
+            print(f'note: Golly shows only {circuits[-1].name}, choose another one with --name', file=sys.stderr)
         open_golly(files)
     return 0
 

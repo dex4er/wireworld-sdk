@@ -11,7 +11,7 @@ have to cross, which is what `Cross` is for.
 
 ```bash
 uv run wireworld run circuit.py
-uv run wireworld run --open circuit.py
+uv run wireworld run --open --name HalfAdder circuit.py
 uv run wireworld check circuit.py
 uv run wireworld export circuit.py --format png
 ```
