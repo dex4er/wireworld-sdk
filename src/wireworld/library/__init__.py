@@ -21,7 +21,7 @@ from .basic import (
     Shift,
     Xor,
 )
-from .composite import And, Cross, SerialAdder, SevenSegment, SevenSegmentDecoder
+from .composite import And, Cross, Rom, SerialAdder, SevenSegment, SevenSegmentDecoder
 
 __all__ = [
     'And',
@@ -39,6 +39,7 @@ __all__ = [
     'Nor',
     'Not',
     'Or',
+    'Rom',
     'SerialAdder',
     'SevenSegment',
     'SevenSegmentDecoder',

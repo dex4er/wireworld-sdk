@@ -6,7 +6,8 @@ from Pyjo.Test import *
 from wireworld import CONDUCTOR, HEAD, TAIL, Circuit, Entity, Grid
 from wireworld.golly import find_bgolly
 from wireworld.library import Bar, SevenSegment, SevenSegmentDecoder
-from wireworld.library.composite.seven_segment import display_for_4, display_for_6, late_for_4, late_for_6
+from wireworld.library.composite.rom import late_for_4, late_for_6
+from wireworld.library.composite.seven_segment import display_for_4, display_for_6
 from wireworld.project import load_circuits
 from wireworld.verify import ENGINES, check_entity
 
@@ -98,7 +99,7 @@ with subtest('A number that changes'):
             decoder.B1, decoder.B2, decoder.B4, decoder.B8 = (bool(number >> bit & 1) for bit in range(4))
             for _ in range(slots):
                 decoder.logic()
-                shown.append(decoder.shown)
+                shown.append(decoder.search.found)
         return shown[-48:]
 
     wrong = {

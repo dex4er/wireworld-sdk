@@ -320,14 +320,17 @@ and `json`: `Pyjo.GetOpt`, `Pyjo.File` (`path`, `tempdir`), `Pyjo.JSON`,
   the period of the flip-flop, while an adder whose carry goes back through gates, as in `example/serial-adder`, needs as long as
   `Circuit.loop`. Setting the carry with `And` and clearing it with `Nor` would do the same, but not without a `Cross`: three gates with
   three common points cannot be drawn flat. The places of both shapes were found by trying many at random.
-- `SevenSegmentDecoder` makes a number into time, so it depends on whole periods that the framework does not see. The table and the flip-flop of
-  a column are a circuit of their own, or the wire from the table would be made as long as the whole way of the pulse. The pulse
+- `Rom` makes an address into time, so it depends on whole periods that the framework does not see. The loop and the flip-flop of
+  a column are a circuit of their own, or the wire from the loop would be made as long as the whole way of the pulse. The pulse
   is made inside, as one from the outside would have to come at a certain period of 16, and each circuit would have to measure it.
-  `first` and `turn` depend on the delays of the shape, so a change of the places needs new ones. `logic()` is called for the first time
-  `-max(delay) // period` periods before the generation 0, and `first` makes the pulse start just then, in both shapes. With a wrong
-  `turn` the digits are wrong by the same number, all of them. `check` finds both. The delays of the outputs have to be `APART` from each
-  other, which only holds when the line of the pulse is straight; otherwise the bars show parts of different digits.
-  The places were found by trying many at random. In the one for 4, the `Xor` stands below the large `And`, as their wires would cross elsewhere.
+  `lookup` makes the circuit twice: the delays of the first one tell when the pulse has to start and by how much each column has to be
+  turned, so nothing is measured by hand and the places may change. `logic()` is called for the first time
+  `-max(delay) // period` periods before the generation 0, and the pulse starts just then, in both shapes. `check` finds a mistake in it.
+  The loops have 16 places for fewer words too, as the columns are the same then. More words need other places in the stages, as `Shift` gets
+  too large there. The places were found by trying many at random. In the stage for 4, the `Xor` stands below the large `And`, as their wires
+  would cross elsewhere.
+- `SevenSegmentDecoder` is made by `lookup` too, with other names of its ports. Its columns are in the order in which the wires to the bars do
+  not cross.
 - `SevenSegment` has no output, so `check` finds only echoes there, and `t/seven_segment.py` looks at the bars. `Doubler` works in periods
   of 3, so its `logic()` is called twice in each period of 6 and gives a signal for the one before too. The wires from it to the bars are
   full, which is why they have to be correct for signals 3 apart, as `period` of `Bar` says.

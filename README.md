@@ -206,6 +206,7 @@ The elements that come with the framework are in `wireworld.library`:
 | `Shift(bits, period)`     | `A` → `Y`                        | a shift register: each bit comes out so many periods later, and meets those of a later step                             |
 | `Clock(n)`                | → `Y`                            | a signal every `n` generations, at least 3, `Clock(8, first=2)` starts in the generation 2                              |
 | `Memory(n, bits, period)` | `D`, `W` → `Q`, `Tap`            | the bits of the number `n` over and over again, from the lowest one; `write=True` adds `D` and `W`, `tap=20` adds `Tap` |
+| `Rom(words, bits)`        | `A0`… → `Q0`…                    | a memory that is only read: the word whose number is on the address inputs, looked up every 16 periods                  |
 
 `Memory(11, bits=5, period=6)` gives a bit every 6 generations. With `write=True` this is only the number at the start, and a
 signal on `W` puts the bit of `D` in the place of the one that is on `Q`. Keep `W` for `bits` periods to write the whole number, or to
@@ -214,6 +215,11 @@ error tells which ones are.
 
 Wires are made equal for you, so a `Delay` before a gate makes the other input wait as well. When a signal has to meet a later one of the
 other input, use `Shift`.
+
+`Rom([3, 5, 2, 7], bits=4)` has 4 words, so the inputs `A0` and `A1` choose one of them, and it comes out on `Q0` to `Q3`. There can be up to
+16 words. The address has to be there in each period, as from flip-flops, and the word follows within two rounds of 16 periods and the
+delay of the element. For a moment after a change it may be a wrong one. With the inputs as an address, it is also any table of truth:
+`Rom([0, 1, 1, 0], bits=1)` is an `Xor`, only much slower.
 
 `SevenSegment` shows the number on its inputs, as [example/seven-segment](example/seven-segment) does with a counter. Its bits have to
 be there in each period, as from flip-flops, and stand still for at least 500 generations, or there is no time to read the digit. For a
