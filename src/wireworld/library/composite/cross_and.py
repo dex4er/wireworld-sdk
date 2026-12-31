@@ -94,6 +94,9 @@ class CrossAnd:
     Z: Output
 
     passes = {'Z': 'A'}
+    symbol = '&'
+    # The crossing has nothing to do with the logic.
+    role = 'And'
 
     shapes = [
         # The mix is made at the left and goes to the right between the two other gates. At the top right it meets B again and

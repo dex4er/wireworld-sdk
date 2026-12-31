@@ -239,7 +239,7 @@ class Flowchart:
                 yield from (f'    {line}' for line in self._nodes(part.entity))
                 yield 'end'
             elif self.drawn(part):
-                name, figure = part.entity.element.name, part.entity.figure
+                name, figure = part.entity.role, part.entity.figure
                 # A label is worth more than the shape, unless it only repeats the name.
                 if figure in WORDLESS and named(name, self.labels.get(part, [])) != (name, []):
                     figure = ''

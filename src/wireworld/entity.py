@@ -94,6 +94,11 @@ class Entity:
         return getattr(self.instance, 'symbol', '')
 
     @property
+    def role(self) -> str:
+        """What the element is among others, when its name also tells how the wires go."""
+        return getattr(self.instance, 'role', '') or self.element.name
+
+    @property
     def figure(self) -> str:
         """The name of its shape in the flowcharts of Mermaid, or nothing for the usual one."""
         return getattr(self.instance, 'figure', '')

@@ -194,6 +194,8 @@ with subtest('Wires and crossings'):
         ['C -->|"A"| CrossAnd', 'C -->|"A"| CrossAnd_2'],
         'a signal that goes across a gate comes from its source',
     )
+    nodes = [line for line in body(circuit) if line.startswith('CrossAnd')]
+    is_deeply_ok(nodes[:2], ['CrossAnd("And [#amp;]")', 'CrossAnd_2("And [#amp;]")'], 'and the gate is an And')
 
 with subtest('Nested circuits'):
 

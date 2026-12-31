@@ -11,9 +11,8 @@ from wireworld.library.composite.seven_segment import display_for_4, display_for
 from wireworld.project import load_circuits
 from wireworld.verify import ENGINES, check_entity
 
-EXAMPLE = curfile().dirname().sibling('example', 'seven-segment', 'circuit.py')
+EXAMPLE = curfile().dirname().sibling('example', 'seven-segment')
 TICK = 768
-STEP = 6
 # The bars in the order of the drawings below, from the top to the bottom.
 SIGNS = """
  _     _  _     _  _  _  _  _  _     _     _  _
@@ -140,60 +139,71 @@ with subtest('Bar'):
     throws_ok(lambda: Bar(40, 6), re.compile('2, 4, 8 or more, not 6'), 'a wrong number of wires')
     throws_ok(lambda: Bar(15, 8), re.compile('at least 16 cells'), 'too short')
 
-with subtest('example/seven-segment/circuit.py'):
-    circuits = load_circuits(EXAMPLE)
-    is_deeply_ok([circuit.name for circuit in circuits], ['SevenSegment'], 'circuits')
-    circuit = circuits[0]
-    start = circuit.element.variants[0].cells
-    for name, engine in engines.items():
-        # There is no output to compare, so the cells of both engines are.
-        is_ok(engine(start, 16 * TICK), start.run(16 * TICK), f'the same cells in {name}')
+for script, title, inside, distance in (
+    ('circuit.py', 'SevenSegment', display_for_6(), 3),
+    ('period4.py', 'SevenSegmentOf4', display_for_4(), 4),
+):
+    with subtest(f'example/seven-segment/{script}'):
+        circuits = load_circuits(EXAMPLE.child(script))
+        is_deeply_ok([circuit.name for circuit in circuits], [title], 'circuits')
+        circuit = circuits[0]
+        start = circuit.element.variants[0].cells
+        for name, engine in engines.items():
+            # There is no output to compare, so the cells of both engines are.
+            is_ok(engine(start, 16 * TICK), start.run(16 * TICK), f'the same cells in {name}')
 
-    # Where the display is in the circuit, whose wires may go beyond the elements.
-    display = next(part for part in circuit.parts if part.name == 'SevenSegment')
-    everything = [(part.at[0] + x, part.at[1] + y) for part in circuit.parts for x, y in part.variant.cells]
-    left, top = next(
-        (left, top)
-        for left in range(100)
-        for top in range(100)
-        if all((left + x, top + y) in start for x, y in everything)
-    )
-    x, y = display.at
-    places = {
-        letter: {(left + x + column, top + y + row) for column, row in place}
-        for letter, place in bars(display_for_6()).items()
-    }
+        # Where the display is in the circuit, whose wires may go beyond the elements.
+        display = next(part for part in circuit.parts if part.name == 'SevenSegment')
+        everything = [(part.at[0] + x, part.at[1] + y) for part in circuit.parts for x, y in part.variant.cells]
+        left, top = next(
+            (left, top)
+            for left in range(100)
+            for top in range(100)
+            if all((left + x, top + y) in start for x, y in everything)
+        )
+        x, y = display.at
+        places = {
+            letter: {(left + x + column, top + y + row) for column, row in place}
+            for letter, place in bars(inside).items()
+        }
 
-    # The bars, a tick after another. The display needs a while, so the change is in the middle of each part.
-    every = 48
-    grid = start.run(2 * TICK + TICK // 2)
-    seen = []
-    for _ in range(17 * TICK // every):
-        seen.append(lit(grid, places, 3))
-        grid = grid.run(every)
-    found: list[int] = []
-    longest = 0
-    known = [wanted(number) for number in range(16)]
-    for tick in range(17):
-        during = seen[tick * TICK // every : (tick + 1) * TICK // every]
-        changes = [
-            [
-                moment
-                for moment, (one, two) in enumerate(zip(during, during[1:], strict=False))
-                if (bar in one) != (bar in two)
+        # The bars, a tick after another. The display needs a while, so the change is in the middle of each part.
+        every = 48
+        grid = start.run(2 * TICK + TICK // 2)
+        seen = []
+        for _ in range(17 * TICK // every):
+            seen.append(lit(grid, places, distance))
+            grid = grid.run(every)
+        found: list[int] = []
+        longest = 0
+        known = [wanted(number) for number in range(16)]
+        for tick in range(17):
+            during = seen[tick * TICK // every : (tick + 1) * TICK // every]
+            changes = [
+                [
+                    moment
+                    for moment, (one, two) in enumerate(zip(during, during[1:], strict=False))
+                    if (bar in one) != (bar in two)
+                ]
+                for bar in 'ABCDEFG'
             ]
-            for bar in 'ABCDEFG'
-        ]
-        ok(all(len(moments) <= 1 for moments in changes), f'tick {tick}: no bar changes twice')
-        moments = [moment for some in changes for moment in some]
-        longest = max(longest, (max(moments) - min(moments) + 1) * every)
-        found.append(known.index(during[-1]))
-    diag(f'first digit {found[0]}, a change takes up to {longest} generations')
-    is_deeply_ok(
-        [(number - found[0]) % 16 for number in found], [tick % 16 for tick in range(17)], 'one digit after another'
-    )
-    ok(longest < TICK // 2, 'and each one stands still for most of the time')
-    settled = start.run(2 * TICK)
-    is_ok(settled.run(16 * TICK), settled, 'and then it begins anew')
+            ok(all(len(moments) <= 1 for moments in changes), f'tick {tick}: no bar changes twice')
+            moments = [moment for some in changes for moment in some]
+            longest = max(longest, (max(moments) - min(moments) + 1) * every)
+            found.append(known.index(during[-1]))
+        diag(f'first digit {found[0]}, a change takes up to {longest} generations')
+        is_deeply_ok(
+            [(number - found[0]) % 16 for number in found], [tick % 16 for tick in range(17)], 'one digit after another'
+        )
+        ok(longest < TICK // 2, 'and each one stands still for most of the time')
+        settled = start.run(2 * TICK)
+        is_ok(settled.run(16 * TICK), settled, 'and then it begins anew')
+
+        # Golly skips generations when it runs faster, mostly powers of 8. All of them are multiples of 4, and none is one of 3 or 6.
+        screen = set[tuple[int, int]]().union(*places.values())
+        # The last digit has been complete for a while then.
+        still = start.run(4 * TICK + TICK // 2)
+        changed = [any(still[point] != later[point] for point in screen) for later in (still.run(8), still.run(64))]
+        is_deeply_ok(changed, [distance == 3] * 2, 'whether the light moves in every 8th and 64th generation')
 
 done_testing()

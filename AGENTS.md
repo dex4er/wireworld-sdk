@@ -127,6 +127,9 @@ to 11, while what `Rom` gives to the display changes always at the same point of
 wires between them. So another place of one of them may make wrong letters flash, which `t/message.py` finds. The cells are the same for each word,
 only the electrons differ. The bars have no output, so `check` has nothing to compare. Its `message.gif` is a whole round of 8 letters,
 from the first one: `--leads 0 -g 6620 --until 12727 --step 31 --scale 2`.
+Its `period4.py`, and the one of `example/text`, have signals 4 apart, only to compare. The inputs of the displays for 4 are 33 cells apart and not 40, so the counter
+fits only with the last shape of `And`, chosen by hand. The places were found by trying many at random. In the one here a `LATE` of 2 to 4 makes a bar change twice, and 5 to 7 are clean. The displays do not get
+faster with it, as the light takes most of the time. The tests check that the picture of a sign that stands still is the same 8 and 64 generations later, which it is not with signals 3 apart.
 `example/text` is a counter above `CharacterDisplay`, as `example/seven-segment`, with the letters in the memory of the display, so there is no `Rom` for them.
 It takes more than 700 generations until a letter is complete, so a tick is 16 rounds and not 8. `LATE` is clean from 0 to 8
 periods, and with 9 to 15 some pixels change twice, which `t/text.py` finds. The pixels have no output, so `check` has nothing to compare. Its `text.gif` is a whole
@@ -453,7 +456,8 @@ and `json`: `Pyjo.GetOpt`, `Pyjo.File` (`path`, `tempdir`), `Pyjo.JSON`,
   draws a circuit whose wires do not fit yet as well. Only nested circuits have to fit, as `add` compiles them.
 - `passes` in the class of an element tells which outputs only have the signal of an input. The arrow then goes from where the
   signal comes from, and an element all of whose outputs are such ones is not drawn, as `Wire` and `Cross`. `CrossAnd` stays, but its `Z` does
-  not count as an output. `Delay` is a `Wire` that is drawn, as it is there on purpose. The lamps have no `passes`, or they would not be drawn.
+  not count as an output, and its `role` makes it an `And` in the diagram, as the crossing is only about wires. Its identifier there and `export` of it alone keep
+  the name of the class. `Delay` is a `Wire` that is drawn, as it is there on purpose. The lamps have no `passes`, or they would not be drawn.
 - The pins of a nested circuit are not nodes, and the arrows go through its frame.
 - `symbol` in the class of an element is its sign in IEC 60617-12, where a negated output is a small triangle or a circle on the line. As a
   text has no place for that, it is a backslash at the end. The name stays next to it, as few people know these signs.

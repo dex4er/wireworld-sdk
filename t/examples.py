@@ -112,12 +112,12 @@ with subtest('sign'):
     refused(script, '--second', 'Zażółć')
 
 with subtest('text'):
-    script = 'text/circuit.py'
-    is_deeply_ok(run(script, '--text', 'What?')[1], ['Text'], 'another text')
-    is_deeply_ok(run(script, '--text', ' ')[1], ['Text'], 'nothing but a space')
-    refused(script, '--text', '')
-    refused(script, '--text', 'x' * 17)
-    refused(script, '--text', 'Zażółć')
+    for script, name in (('text/circuit.py', 'Text'), ('text/period4.py', 'TextOf4')):
+        is_deeply_ok(run(script, '--text', 'What?')[1], [name], 'another text')
+        is_deeply_ok(run(script, '--text', ' ')[1], [name], 'nothing but a space')
+        refused(script, '--text', '')
+        refused(script, '--text', 'x' * 17)
+        refused(script, '--text', 'Zażółć')
 
 with subtest('ticker'):
     script = 'ticker/circuit.py'

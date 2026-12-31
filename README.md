@@ -481,6 +481,7 @@ Characters of the diagram:
 - `registered = True` in the class, next to `shapes`, says that the outputs do not depend on the signals of the same period, so
   that a loop can go through the element. `wireworld check` compares it with `logic()`.
 - `symbol = "&"` in the class is what a flowchart shows in square brackets next to the name.
+- `role = "And"` in the class is the name in a flowchart, when the one of the class tells more than the logic, as `CrossAnd`.
 - `passes = {"Y": "A"}` in the class says that `Y` is only the other end of the wire of `A`, so a flowchart has an arrow in its place.
 - `period`: how many generations apart signals can be, `"5+"` for at least 5, or a range such as `"4-6"`. An element
   with a clock inside has a single number, the period of the clock, and the electrons of the diagram are where

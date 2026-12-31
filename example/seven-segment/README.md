@@ -63,6 +63,15 @@ uv run wireworld run --open circuit.py
 A tick takes 768 generations. The display starts with a 0, and the 1 is complete about 940 generations after the start. After 16 ticks
 everything begins anew.
 
+There is a second one with signals 4 generations apart, `period4.py`. The digits do not change any faster, as most of the time goes to the light, which
+moves by one cell in a generation in both. The bars are a little darker too. But there is a nice effect when Golly runs faster and shows only every 8th, 64th or 512th
+generation. The light seems to stand still in `period4.py`, and it flickers in `circuit.py`. All these numbers are multiples of 4, so each electron
+has moved just to the place of the next one, and the picture is the same. None of them is a multiple of 3, the distance between the electrons in `circuit.py`.
+
+```bash
+uv run wireworld run --open period4.py
+```
+
 The comments in `circuit.py` explain how the counter is built, and the ones of `SevenSegmentDecoder` in the library tell about the
 display. The thick bars and the rings are borrowed from a countdown from 9 to 0. It is built around the ROM of
 [the Wireworld computer](https://www.quinapalus.com/wi-index.html) by David Moore and Mark Owen, whose displays have such bars too.
