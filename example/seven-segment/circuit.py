@@ -20,8 +20,8 @@ letters was the character generator of old terminals. Here each bar has its own 
 
     clock --+--> counter
             |     | | | |
-            +--> 1 2 4 8 -----> table A, flip-flop --> bar A
-                 the pulse  +-> table B, flip-flop --> bar B
+            +--> 1 2 4 8 -----> table A, flip-flop, doubler --> bar A
+                 the pulse  +-> table B, flip-flop, doubler --> bar B
                  waits      +-> ...
 
 How it is built in WireWorld:
@@ -40,6 +40,10 @@ How it is built in WireWorld:
   next digit. A D flip-flop takes the bit when the pulse comes, and sends a signal every 6 generations as long as it keeps
   a 1.
 
+- The light has to be bright. A signal every 6 generations leaves most of a wire dark. So behind each flip-flop there is a
+  frequency doubler, and the bars are bundles of 8 wires. A third of the cells of a lit bar are heads then, and as many are
+  tails, which is all that a wire can hold.
+
 - The pulse is not everywhere at once. It goes along the seven flip-flops from the right to the left, and needs 24
   generations from one to the next. In this time the tables turn by 4 bits. So each of them starts turned by 4 bits more
   than the one before it, and the pulse finds the same digit in all of them.
@@ -56,7 +60,7 @@ How it is built in WireWorld:
   pulse waits the longest and the one of the 0 after it does not wait at all.
 """
 
-from bar import Bar
+from bar import Bar, Doubler
 
 from wireworld import Circuit
 from wireworld.circuit import Part
@@ -85,15 +89,16 @@ LIT = {
 ORDER = 'DEGFABC'
 # The place of each bar on the display, and how it is turned.
 BARS = {
-    'A': (9, 0, 'r180'),
-    'B': (46, 6, 'r90'),
-    'C': (46, 52, 'r90'),
-    'D': (9, 89, 'r0'),
-    'E': (0, 52, 'r90'),
-    'F': (0, 6, 'r90'),
-    'G': (9, 43, 'r0'),
+    'A': (11, 0, 'r180'),
+    'B': (47, 12, 'r90'),
+    'C': (47, 59, 'r90'),
+    'D': (12, 94, 'r0'),
+    'E': (0, 59, 'r90'),
+    'F': (0, 12, 'r90'),
+    'G': (12, 47, 'r0'),
 }
-LENGTH = 34
+LENGTH = 40
+WIRES = 8
 # The distance between two drivers, and for how many steps the pulse goes from one to the next.
 DRIVER = 24
 WAY = DRIVER // STEP
@@ -134,11 +139,13 @@ def driver(name: str, digits: str, turn: int) -> Circuit:
     # The elements.
     column = circuit.add(Memory(table, DIGITS, STEP), at=(-6, 7), orientation='m180')
     kept = circuit.add(FlipFlopD, at=(0, 0), orientation='m270', variant=1)
+    brighter = circuit.add(Doubler(), at=(7, 26), orientation='r90')
 
     # The connections between them.
     column.Q >> kept.D
     pulse >> kept.C
-    kept.Q >> circuit.add_output('Q', at=(10, 23), facing='S')
+    kept.Q >> brighter.A
+    brighter.Y >> circuit.add_output('Q', at=(11, 33), facing='S')
     return circuit
 
 
@@ -180,7 +187,7 @@ def display(name: str) -> Circuit:
     # What shows it.
     for letter in 'FGEDABC':
         x, y, turned = BARS[letter]
-        bar = circuit.add(Bar(LENGTH), at=(x + 65, y + 58), orientation=turned)
+        bar = circuit.add(Bar(LENGTH, WIRES), at=(x + 56, y + 62), orientation=turned)
 
         drivers[letter].Q >> bar.A
 

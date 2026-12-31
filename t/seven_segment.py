@@ -1,7 +1,7 @@
 from Pyjo.File import curfile
 from Pyjo.Test import *
 
-from wireworld import HEAD, Circuit
+from wireworld import HEAD, Circuit, Entity
 from wireworld.golly import find_bgolly
 from wireworld.project import load_circuits, load_module
 from wireworld.verify import ENGINES, check_entity
@@ -68,9 +68,9 @@ with subtest('example/seven-segment/circuit.py'):
         is_ok(engine(start, 16 * TICK), start.run(16 * TICK), f'the same cells in {name}')
 
     places = bars(circuit)
-    is_ok(len({point for place in places.values() for point in place}), 7 * 99, 'seven bars apart')
+    is_ok(len({point for place in places.values() for point in place}), 7 * 242, 'seven bars apart')
     # The last digit has just become complete at the first moment, and at the second one the next digit is about to come.
-    for moment in (745, 1170):
+    for moment in (775, 1180):
         seen: list[str] = []
         grid = start.run(moment)
         for _ in range(17):
@@ -101,5 +101,20 @@ with subtest('Stage'):
             simulation.run(200)
             times += simulation.history['Y']
         is_ok(times[1] - times[0], weight * RHYTHM, f'the pulse waits for {weight} steps')
+
+with subtest('Parts of the display'):
+    parts = load_module(EXAMPLE.sibling('bar.py'))
+    for name, engine in engines.items():
+        check_entity(lambda: Entity(parts.Doubler()), engine=engine)
+        pass_ok(f'the doubler in {name}')
+    for wires in (2, 4, 8, 16):
+        shape = parts.Bar(40, wires).element.variants[0]
+        is_ok(sum(x == 20 for x, _ in shape.cells), wires, f'{wires} wires side by side')
+        x, y = shape.inputs['A'].at
+        grid = shape.cells
+        grid[x, y] = HEAD
+        electrons = [sum(state == HEAD for state in grid.run(time).values()) for time in range(41)]
+        is_ok(max(electrons), wires, 'an electron in each of them')
+        is_ok((electrons[39], electrons[40]), (1, 0), 'they meet at the other end and are gone')
 
 done_testing()

@@ -94,8 +94,11 @@ and the last one the new one. For the same reason `FIRST` is measured: the bars 
 many steps tells the right value, the same for all the bars. A change of the places may need a new one, while `WAY` holds as long as the
 line of the pulse is straight. All the stages have the same delay, whatever their `weight` is, so they are all the same but for the
 `Shift`. The places were found by trying many at random; the drivers have to be a multiple of 6 apart, so that one of them in time means all. The
-bars have no output, so `check` has nothing to compare, and only `t/seven_segment.py` finds a mistake. Its `seven-segment.gif` is a
-whole round of 16 ticks, from the moment when the 1 is complete: `--leads 0 -g 12945 --until 25201 --step 32 --scale 2`.
+bars have no output, so `check` has nothing to compare, and only `t/seven_segment.py` finds a mistake. `Doubler` works in
+periods of 3, so its `logic()` is called twice in each period of 6 and gives a signal for the one before too. The wires from it to the
+bars are full, which is why they have to be correct for signals 3 apart, as `period` of `Bar` says. Its `seven-segment.gif` is a
+whole round of 16 ticks, from the moment when the 1 is complete: `--leads 0 -g 12967 --until 25212 --step 31 --scale 2`. Signals are
+6 apart in the wires and 3 apart in the bars, so only a step of one more than a multiple of 6 shows both going forward.
 `example/register` has the clock crossing each data wire, and `RIGHT` is what makes it neat: the way of the clock to the next bit
 is as long as the data wire gets longer, so no wire needs loops and all the outputs have the same delay, which the test
 checks. For that `RIGHT` has to be a multiple of 6, and the way down between two crossings not longer than the way to the
