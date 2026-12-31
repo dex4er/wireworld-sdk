@@ -1,6 +1,7 @@
 from .cross import Cross
 from .cross_and import CrossAnd
 from .gates import And
+from .multiplexer import Multiplexer
 from .pixels import CharacterDisplay, PixelDisplay
 from .rom import Rom
 from .serial_adder import SerialAdder
@@ -14,6 +15,7 @@ __all__ = [
     'CharacterDisplay',
     'Cross',
     'CrossAnd',
+    'Multiplexer',
     'PixelDisplay',
     'Rom',
     'SerialAdder',

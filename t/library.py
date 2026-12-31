@@ -19,6 +19,7 @@ from wireworld.library import (
     FlipFlopT,
     Imply,
     Lamp,
+    Multiplexer,
     Nand,
     Nimply,
     Nor,
@@ -49,6 +50,7 @@ with subtest('Definitions'):
         FlipFlopT,
         Imply,
         Lamp,
+        Multiplexer,
         Alarm,
         Nand,
         Nimply,
@@ -94,6 +96,13 @@ with subtest('Tables of truth'):
         entity.input['A'] = a
         entity.logic()
         is_ok(entity.output['Y'], not a, f'Not of {a}')
+
+with subtest('Multiplexer'):
+    entity = Entity(Multiplexer)
+    for select, a, b in product((False, True), repeat=3):
+        entity.input.update(A=a, B=b, S=select)
+        entity.logic()
+        is_ok(entity.output['Y'], b if select else a, f'S={select:d} A={a:d} B={b:d}')
 
 with subtest('Alarm'):
     shape = Entity(Alarm).element.variants[0]

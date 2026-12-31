@@ -84,6 +84,25 @@ with subtest('comparator'):
     text = EXAMPLES.child('comparator', 'README.md').slurp('UTF-8') or ''
     ok(f'```text\n{output}```\n' in text, 'the comparison in the README is the one of the script')
 
+with subtest('multiplexer'):
+    script = 'multiplexer/circuit.py'
+    is_deeply_ok(run(script, '-c', '3,1'), ('D3  ####....\nD1  #.#.....\n', ['Multiplexer']), 'other lighthouses')
+    refused(script, '-c', '4')
+    refused(script, '-c', '0,1,2,3,0')
+    refused(script, '-c', '0,,1')
+    script = 'multiplexer/textbook.py'
+    is_deeply_ok(run(script, '-b', '1', '-s', '1'), ('S = 1, A = 0, B = 1: 1\n', ['Textbook']), 'only the given bits')
+    refused(script, '-s', '2')
+    script = 'multiplexer/four_inputs.py'
+    output, names = run(script, '-d', '4', '-s', '2')
+    is_ok(output, 'D3 to D0 are 0100\nS = 2: Gates 1, Tree 1\n', 'the given input')
+    is_deeply_ok(names, ['Gates', 'Tree'], 'both circuits')
+    refused(script, '-d', '16')
+    refused(script, '-s', '4')
+    output, _ = run('multiplexer/compare.py')
+    text = EXAMPLES.child('multiplexer', 'README.md').slurp('UTF-8') or ''
+    ok(f'```text\n{output}```\n' in text, 'the comparison in the README is the one of the script')
+
 with subtest('sign'):
     script = 'sign/circuit.py'
     is_deeply_ok(run(script, '--first', 'OPEN', '--second', 'CLOSED')[1], ['Sign'], 'other words')

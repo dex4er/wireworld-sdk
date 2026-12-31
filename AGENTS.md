@@ -97,6 +97,10 @@ Its `one_bit.py` is the comparator of the textbooks gate by gate, which cannot b
 link for each bit in place of a flip-flop. A link can be drawn flat, but then `Greater` leaves between the inputs, so a row of links needs the one crossing. The places of the first link and of the `Nor` fit
 chains of 2, 3 and 4 bits, which `compare.py` makes, without lamps. They were found by trying many at random, for all the three together. The loops for the higher bits need the free rows between the
 pins and the links, and with 5 bits there is not enough room. `t/comparator.py` checks the cells of the chain in `bgolly` only, and `t/examples.py` compares the output of `compare.py` with the README.
+`example/multiplexer` has no wires that cross, as `S` of the `Multiplexer` comes from the outside, next to `A`: the two at the left are mirrored to each other, with `S0` between them. This is why `D1`
+is above `D0`. All its loops start together, so nothing is measured there. The lamp needs `MOMENT` of at least 4, or its rings do not go dark between two flashes. Its `multiplexer.gif` is a whole round of four
+rhythms: `--leads 0 -g 1000 --until 1760 --step 8 --scale 3`. `textbook.py` and `gates` of `four_inputs.py` are the ones of the textbooks, and `t/examples.py` compares the output of `compare.py` with the README. The
+places of all of them, and of `tree`, were found by trying many at random for the smallest area and delay, so that the comparison is fair. `gates` cannot be drawn flat, whatever the order of its pins.
 `example/accumulator` works only when the way from `Tap` through the adder back to `D` makes a whole round of the loop, together with
 `tap`: 60 + 36 = 96. The framework makes the wires equal within a period, so a layout with longer wires compiles as well, but its
 bits come to other places and the results are wrong, which the test finds. Then take another turn of the loop for `tap`, or another place for
@@ -317,6 +321,8 @@ and `json`: `Pyjo.GetOpt`, `Pyjo.File` (`path`, `tempdir`), `Pyjo.JSON`,
 - `CrossAnd` is for a signal that opens the gates of three or more wires in a row: such a net cannot be drawn flat, as its wire, the one
   that collects the results and the outside are three points that each gate has to reach. It is cheaper than `Cross` with `And`, as
   "A and not M" is "A and B" for M = A xor B. The mix has to be a xor: `A` must come back from it and `B`, whatever `B` is.
+- `Multiplexer` is `B xor ((A xor B) and not S)`, and not two `And` with an `Or`: it is smaller and without a clock, needs `S` once, and has `S` beside `A` and not between `A` and `B`. Two of the usual ones with a common
+  `S`, with all inputs at one side and the outputs at the other, cannot be drawn flat, and two of these can. Both shapes have the ports in the same order.
 - `Nimply` has no clock. The large shape is the upper half of the large `Xor`. In the small one a signal of `A` lights the bar as well, so
   a `B` 3 or 4 generations later would find it not ready, and this is why it needs 5.
 - `Xnor` is a shape of `Xor` with one of `Not` laid over its end, for 4 with one cell in common. For 6 the middle of the bar of `Not` is the

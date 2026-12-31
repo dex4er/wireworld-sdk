@@ -316,6 +316,7 @@ animations, in [docs/gates](docs/gates).
 | `Bar(length, wires)`      | `A` →                                  | a bundle of wires that is lit as long as signals come                                                                                     |
 | `Doubler`                 | `A` → `Y`                              | two signals 3 generations apart for each one, for a brighter bar                                                                          |
 | `Cross`                   | `A`, `B` → `Y`, `Z`                    | two wires change sides, a large shape made of three `Xor` is there for fast signals                                                       |
+| `Multiplexer`             | `A`, `B`, `S` → `Y`                    | a switch: `A` when `S` is 0, and `B` when it is 1                                                                                         |
 | `CrossAnd`                | `A`, `B` → `Y`, `Z`                    | `A` goes across the wire of `B` to `Z`, and `Y` is `A` and `B`, for one signal that opens many wires in a row                             |
 | `Lamp(n)`                 | `A` → `Y`                              | a wire with a ring beside it, or `n` of them, lit as long as signals come                                                                 |
 | `Alarm(n)`                | `A` → `Y`                              | the same, but it stays lit after the first signal                                                                                         |
@@ -355,6 +356,9 @@ moment after a change it may show a wrong one.
 [example/sign](example/sign) has a row of them for whole words. They are narrow enough to stand side by side, one every 160 cells. In
 [example/ticker](example/ticker) a text runs along a row of `TickerDisplay`, which needs a single wire for all of them. With
 a `PixelDisplay` you light the pixels yourself, for signs that are not in the font.
+
+`Multiplexer` chooses one of two signals. Three of them choose one of four, as in [example/multiplexer](example/multiplexer), which also has
+the multiplexers of the textbooks to compare. When numbers come bit by bit, one is enough for numbers of any length: keep `S` for all the bits.
 
 `SerialComparator` shows the answer until the next `Start`, and a pause changes nothing. `Greater` and `Equal` are both 0 when `A` is less. While the
 bits are coming, the answer changes, so take it into flip-flops with the next `Start`, as [example/comparator](example/comparator) does. It also has a comparator of 4 bits at once, to compare them.
