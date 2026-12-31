@@ -71,11 +71,19 @@ class _Golly(_Runner):
         self.session.close()
 
 
-STREAM_ENGINES: dict[str, Callable[[Circuit], _Runner]] = {
+def _bgolly(circuit: Circuit) -> _Runner:
+    return _Golly(circuit, lambda grid, _: Session(grid))
+
+
+def _window(circuit: Circuit, speed: int = Window.SPEED) -> _Runner:
+    return _Golly(circuit, lambda grid, name: Window(grid, name, speed))
+
+
+STREAM_ENGINES: dict[str, Callable[..., _Runner]] = {
     'model': _Model,
     'python': _Python,
-    'bgolly': lambda circuit: _Golly(circuit, lambda grid, _: Session(grid)),
-    'golly': lambda circuit: _Golly(circuit, Window),
+    'bgolly': _bgolly,
+    'golly': _window,
 }
 
 
@@ -110,6 +118,8 @@ class Stream:
 
     With wait, the next slot comes only when the answer to the one before is there, or the next so many
     slots, when they belong together, as the bits of a number that come one after another.
+
+    Only the engine golly has a speed, from 1 to 10, as somebody watches it. All the others are as fast as they can be.
     """
 
     def __init__(
@@ -119,7 +129,12 @@ class Stream:
         engine: str = 'model',
         wait: bool = False,
         together: int = 1,
+        speed: int | None = None,
     ) -> None:
+        if speed is not None and engine != 'golly':
+            raise StreamError(f'only the engine golly has a speed, not {engine}')
+        if speed is not None and not 1 <= speed <= Window.SPEEDS:
+            raise StreamError(f'the speed is from 1 to {Window.SPEEDS}, not {speed}')
         self.circuit = circuit
         # What the circuit has on its inputs at the start would come before the first slot.
         circuit.input.update(dict.fromkeys(circuit.input, False))
@@ -134,6 +149,7 @@ class Stream:
         if not variant.clocked and self.period not in variant.period:
             raise StreamError(f'{circuit.name} works with the period {variant.period}, not {self.period}')
         self.engine = engine
+        self.speed = speed
         self._latest = max(variant.delay.values())
         self.start = first_slot(variant, self.period)
         self._together = together
@@ -146,7 +162,8 @@ class Stream:
 
     def answers(self, slots: Iterable[Inputs]) -> Generator[Outputs]:
         """The outputs for each slot, as soon as they are known. A slot is taken only when it is needed."""
-        runner = STREAM_ENGINES[self.engine](self.circuit)
+        options = {} if self.speed is None else {'speed': self.speed}
+        runner = STREAM_ENGINES[self.engine](self.circuit, **options)
         # What to do in a generation: the inputs that get a signal, and the outputs to read, each with its answer.
         sent: dict[int, list[str]] = {}
         read: dict[int, list[tuple[str, Outputs]]] = {}

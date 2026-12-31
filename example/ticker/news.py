@@ -33,6 +33,7 @@ from Pyjo.GetOpt import GetOpt
 from wireworld import Circuit, Stream
 from wireworld.font import write
 from wireworld.golly import GollyError
+from wireworld.stream import StreamError
 
 ENGINES = ['model', 'python', 'bgolly', 'golly']
 # Enough for HELLO WORLD! and for quite a lot of other words.
@@ -52,10 +53,10 @@ def news(name: str, letters: str) -> Circuit:
     return circuit
 
 
-def run(lines: Iterable[str], known: str, engine: str, show: Callable[[str], None]) -> None:
+def run(lines: Iterable[str], known: str, engine: str, show: Callable[[str], None], speed: int | None = None) -> None:
     """Send each line to the displays, and show what has left them before the next one is read, and the rest at the end."""
     letters = alphabet(known)
-    stream = Stream(news('News', letters), engine=engine)
+    stream = Stream(news('News', letters), engine=engine, speed=speed)
     # Until the first round begins.
     early = -stream.start % ROUND // STEP
     gone: list[str] = []
@@ -99,13 +100,19 @@ def fits(letters: str) -> bool:
 
 
 if __name__ == '__main__':
-    opts = GetOpt().option('letters=s', default=KNOWN).option('engine=s', choices=ENGINES, default='model').parse()
+    opts = (
+        GetOpt()
+        .option('letters=s', default=KNOWN)
+        .option('engine=s', choices=ENGINES, default='model')
+        .option('speed=i')
+        .parse()
+    )
     if not opts or sys.argv[1:] or not fits(opts.letters):
         raise SystemExit(
             f'Usage: news.py [--letters <at most {PLACES - 1} different characters of ASCII>] '
-            f'[--engine <{"|".join(ENGINES)}>] < lines of text'
+            f'[--engine <{"|".join(ENGINES)}>] [--speed <1 to 10>] < lines of text'
         )
     try:
-        run(sys.stdin, opts.letters, opts.engine, lambda text: print(text.rstrip(), flush=True))
-    except GollyError as error:
+        run(sys.stdin, opts.letters, opts.engine, lambda text: print(text.rstrip(), flush=True), opts.speed)
+    except (GollyError, StreamError) as error:
         raise SystemExit(f'news.py: {error}') from None

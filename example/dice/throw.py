@@ -37,6 +37,7 @@ from Pyjo.GetOpt import GetOpt
 from wireworld import Circuit, Stream
 from wireworld.golly import GollyError
 from wireworld.library import Cross
+from wireworld.stream import StreamError
 
 ENGINES = ['model', 'python', 'bgolly', 'golly']
 FACES = 6
@@ -72,7 +73,11 @@ def microseconds() -> int:
 
 
 def throw(
-    lines: Iterable[str], engine: str, show: Callable[[int], None], clock: Callable[[], int] = microseconds
+    lines: Iterable[str],
+    engine: str,
+    show: Callable[[int], None],
+    clock: Callable[[], int] = microseconds,
+    speed: int | None = None,
 ) -> None:
     """Throw the die for each line, and show the face before the next one is read."""
     face = 0
@@ -93,15 +98,17 @@ def throw(
             show(face)
             before = clock()
 
-    for answer in Stream(table('Throw'), period=ROLL, engine=engine).answers(signals()):
+    for answer in Stream(table('Throw'), period=ROLL, engine=engine, speed=speed).answers(signals()):
         face = sum(dots for name, dots in DOTS.items() if answer[name])
 
 
 if __name__ == '__main__':
-    opts = GetOpt().option('engine=s', choices=ENGINES, default='model').parse()
+    opts = GetOpt().option('engine=s', choices=ENGINES, default='model').option('speed=i').parse()
     if not opts or sys.argv[1:]:
-        raise SystemExit(f'Usage: throw.py [--engine <{"|".join(ENGINES)}>] < empty lines, or numbers of rolls')
+        raise SystemExit(
+            f'Usage: throw.py [--engine <{"|".join(ENGINES)}>] [--speed <1 to 10>] < empty lines, or numbers of rolls'
+        )
     try:
-        throw(sys.stdin, opts.engine, lambda face: print(face, flush=True))
-    except GollyError as error:
+        throw(sys.stdin, opts.engine, lambda face: print(face, flush=True), speed=opts.speed)
+    except (GollyError, StreamError) as error:
         raise SystemExit(f'throw.py: {error}') from None

@@ -70,10 +70,13 @@ wireworld - check elements and circuits, and exchange them with Golly
                             another from the lowest one, and a line takes as many periods
           --engine <name>   What runs the circuit: model, the simulation without cells, or
                             the cells of WireWorld in python or bgolly, or in the window of
-                            golly, to watch them, defaults to model
+                            golly, to watch them, defaults to model. There + and -
+                            change the speed, and space makes a pause
           --json   Lines of JSON, where A0, A1 and so on are the bits of a number A
           --name <name>   The circuit or the element of this name, when there are more
           --period <number>   Generations between lines, defaults to the shortest one
+          --speed <number>   With --engine golly, the speed at the start, from 1 to 10,
+                             defaults to 5
           --wait   Take the next line only when the answer to the one before is there
 
     wireworld import PATTERN
@@ -387,6 +390,7 @@ def stream(argv: list[str]) -> int:
     getopt.option('json')
     getopt.option('name=s')
     getopt.option('period=i')
+    getopt.option('speed=i')
     getopt.option('wait')
     opts, (file,) = parse(getopt, argv, most=1)
     if opts.bits is not None and not opts.json:
@@ -406,7 +410,7 @@ def stream(argv: list[str]) -> int:
     variant = circuit.element.variants[0]
     inputs, outputs = list(variant.inputs), list(variant.outputs)
     words = Words(inputs, outputs, opts.bits)
-    flow = Stream(circuit, opts.period, opts.engine, opts.wait, words.slots)
+    flow = Stream(circuit, opts.period, opts.engine, opts.wait, words.slots, opts.speed)
     if opts.json:
         given, result = words.describe(words.inputs) or 'an empty line', words.describe(words.outputs)
         slots = read_words(sys.stdin, words)

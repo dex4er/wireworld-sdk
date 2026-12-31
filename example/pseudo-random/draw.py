@@ -29,16 +29,17 @@ from Pyjo.GetOpt import GetOpt
 
 from wireworld import Stream
 from wireworld.golly import GollyError
+from wireworld.stream import StreamError
 
 ENGINES = ['model', 'python', 'bgolly', 'golly']
 # Different numbers, as all ones never come.
 STATES = 2**BITS - 1
 
 
-def draw(lines: Iterable[str], engine: str) -> Iterator[int]:
+def draw(lines: Iterable[str], engine: str, speed: int | None = None) -> Iterator[int]:
     """A number for each line, from 1 to the one in the line, or from 0 to 14 for an empty line."""
     # There is nothing to send, as the clock is inside. A slot is a tick.
-    bits = Stream(generator('Draw'), engine=engine).answers(repeat({}))
+    bits = Stream(generator('Draw'), engine=engine, speed=speed).answers(repeat({}))
 
     def number() -> int:
         return sum(next(bits)['Q'] << place for place in range(BITS))
@@ -58,11 +59,13 @@ def draw(lines: Iterable[str], engine: str) -> Iterator[int]:
 
 
 if __name__ == '__main__':
-    opts = GetOpt().option('engine=s', choices=ENGINES, default='model').parse()
+    opts = GetOpt().option('engine=s', choices=ENGINES, default='model').option('speed=i').parse()
     if not opts or sys.argv[1:]:
-        raise SystemExit(f'Usage: draw.py [--engine <{"|".join(ENGINES)}>] < empty lines, or the largest numbers')
+        raise SystemExit(
+            f'Usage: draw.py [--engine <{"|".join(ENGINES)}>] [--speed <1 to 10>] < empty lines, or the largest numbers'
+        )
     try:
-        for drawn in draw(sys.stdin, opts.engine):
+        for drawn in draw(sys.stdin, opts.engine, opts.speed):
             print(drawn, flush=True)
-    except GollyError as error:
+    except (GollyError, StreamError) as error:
         raise SystemExit(f'draw.py: {error}') from None

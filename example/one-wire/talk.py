@@ -25,6 +25,7 @@ from Pyjo.GetOpt import GetOpt
 
 from wireworld import Circuit, Stream
 from wireworld.golly import GollyError
+from wireworld.stream import StreamError
 
 ENGINES = ['model', 'python', 'bgolly', 'golly']
 BITS = 8
@@ -46,9 +47,9 @@ def line(name: str) -> Circuit:
     return circuit
 
 
-def talk(lines: Iterable[str], engine: str) -> Iterator[list[str]]:
+def talk(lines: Iterable[str], engine: str, speed: int | None = None) -> Iterator[list[str]]:
     """What the four others get, for each line, before the next one is read."""
-    stream = Stream(line('Talk'), engine=engine)
+    stream = Stream(line('Talk'), engine=engine, speed=speed)
     sizes: list[int] = []
 
     def signals() -> Iterator[dict[str, bool]]:
@@ -92,12 +93,14 @@ def talk(lines: Iterable[str], engine: str) -> Iterator[list[str]]:
 
 
 if __name__ == '__main__':
-    opts = GetOpt().option('engine=s', choices=ENGINES, default='model').parse()
+    opts = GetOpt().option('engine=s', choices=ENGINES, default='model').option('speed=i').parse()
     if not opts or sys.argv[1:]:
-        raise SystemExit(f'Usage: talk.py [--engine <{"|".join(ENGINES)}>] < lines as Hello | Hi! | How are you? | SOS')
+        raise SystemExit(
+            f'Usage: talk.py [--engine <{"|".join(ENGINES)}>] [--speed <1 to 10>] < lines as Hello | Hi! | How are you? | SOS'
+        )
     try:
-        for texts in talk(sys.stdin, opts.engine):
+        for texts in talk(sys.stdin, opts.engine, opts.speed):
             for number, text in enumerate(texts):
                 print(f'{number}: {text}', flush=True)
-    except GollyError as error:
+    except (GollyError, StreamError) as error:
         raise SystemExit(f'talk.py: {error}') from None

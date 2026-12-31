@@ -28,11 +28,12 @@ from Pyjo.GetOpt import GetOpt
 
 from wireworld import Stream
 from wireworld.golly import GollyError
+from wireworld.stream import StreamError
 
 ENGINES = ['model', 'python', 'bgolly', 'golly']
 
 
-def calculate(lines: Iterable[str], engine: str) -> Iterator[str]:
+def calculate(lines: Iterable[str], engine: str, speed: int | None = None) -> Iterator[str]:
     """The answer to each line with two digits, before the next line is read."""
     asked: deque[tuple[int, int]] = deque()
 
@@ -52,18 +53,20 @@ def calculate(lines: Iterable[str], engine: str) -> Iterator[str]:
 
     outputs = [*(f'S{bit}' for bit in range(BITS)), 'Carry']
     # The lamps would only make it larger, as the result is on the screen.
-    calculator = Stream(adder('Calculator', lamps=False), engine=engine, wait=True)
+    calculator = Stream(adder('Calculator', lamps=False), engine=engine, speed=speed, wait=True)
     for answer in calculator.answers(signals()):
         a, b = asked.popleft()
         yield f'{a} + {b} = {sum(answer[name] << bit for bit, name in enumerate(outputs))}'
 
 
 if __name__ == '__main__':
-    opts = GetOpt().option('engine=s', choices=ENGINES, default='model').parse()
+    opts = GetOpt().option('engine=s', choices=ENGINES, default='model').option('speed=i').parse()
     if not opts or sys.argv[1:]:
-        raise SystemExit(f'Usage: calculator.py [--engine <{"|".join(ENGINES)}>] < lines with two digits, as 7+5')
+        raise SystemExit(
+            f'Usage: calculator.py [--engine <{"|".join(ENGINES)}>] [--speed <1 to 10>] < lines with two digits, as 7+5'
+        )
     try:
-        for text in calculate(sys.stdin, opts.engine):
+        for text in calculate(sys.stdin, opts.engine, opts.speed):
             print(text, flush=True)
-    except GollyError as error:
+    except (GollyError, StreamError) as error:
         raise SystemExit(f'calculator.py: {error}') from None

@@ -577,11 +577,16 @@ the picture, so a circuit with many inputs and a long period takes much longer t
 - `Window` has the same operations in the window of Golly, for `--engine golly`. A copy of `window.lua` is opened there with `open_golly`, which works for scripts as well, also when Golly
   runs already. Lua in Golly has no input to read, so both sides append to a file each and read the one of the other. The script polls, and hands events over to Golly, or
   one could not zoom while it runs.
-- The script draws by generations (`STEP`) and not by commands, as those stop at each generation in which something is sent or read. The screen is the limit, about 60
-  pictures per second.
+- The script draws by generations and not by commands, as those stop at each generation in which something is sent or read. The screen is the limit, about 60
+  pictures per second at each speed, so faster means more generations between two pictures (`SPEEDS`). These steps are one more than a multiple of 12, as signals 4 or 6 apart
+  would seem to stand still or to go backwards with others. When no command comes for a while, the last generations are drawn too, or the picture that stays would be an older one.
+- The keys `+`, `-` and space are taken by the script. In Golly they are for its own clock, which does not run then. The speed changes only what one sees, as signals come and go in
+  generations. `--speed` is only the one at the start, and an error with other engines.
+  In a pause the script goes on saying `alive`, and looks for `quit` among the commands, or the other side could not give up.
 - Esc and closing the window raise an error in the script, which it reports. Golly that is killed says nothing, so the script says `alive` every 2 seconds, and after 20 seconds of
   silence it is an error too.
-- No test opens a window: `t/stream.py` has a program in the place of Golly that takes the same commands. So `window.lua` itself is not tested. After a change of it try
+- No test opens a window: `t/stream.py` has a program in the place of Golly that takes the same commands, and `t/window.py` runs `window.lua` itself in `lua`, without Golly, with a clock
+  and keys of its own. It is skipped without `lua`. What Golly really does is not tested, so after a change of the script try
   `echo 'Hi | SOS' | uv run python talk.py --engine golly` in `example/one-wire`.
 - `run --open` writes RLE, which needs no `bgolly`. On macOS it starts the `Golly.app` next to the real
   `bgolly` with `open`, as an application does not take files from its command line when it runs

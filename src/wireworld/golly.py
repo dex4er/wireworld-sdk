@@ -234,15 +234,20 @@ class Window:
 
     # Seconds until an answer. A script that is busy tells every now and then that it is alive.
     PATIENCE = 20
+    # As many as in window.lua. The usual one is slow enough to follow the signals.
+    SPEEDS = 10
+    SPEED = 5
 
-    def __init__(self, grid: Grid, name: str) -> None:
+    def __init__(self, grid: Grid, name: str, speed: int = SPEED) -> None:
         # Golly has no input that a script could read, so both sides write to files, and each reads the one of the other.
         directory = self._directory = tempdir()
         self._gone = False
         x0, y0, _, _ = grid.bounds()
         directory.child(f'{name}.rle').spew(f'#CXRLE Pos={x0},{y0}\n{to_rle(grid)}', 'UTF-8')
         script = path(__file__).sibling('window.lua').slurp('UTF-8') or ''
-        script = script.replace('DIRECTORY', str(directory)).replace('PATTERN', f'{name}.rle')
+        script = (
+            script.replace('DIRECTORY', str(directory)).replace('PATTERN', f'{name}.rle').replace('START', str(speed))
+        )
         directory.child('window.lua').spew(script, 'UTF-8')
         self._commands = open(str(directory.child('commands')), 'w', encoding='UTF-8')
         self._answers = open(str(directory.child('answers')), 'w+', encoding='UTF-8')

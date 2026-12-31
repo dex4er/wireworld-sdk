@@ -31,6 +31,19 @@ def refused(script: str, *args: str) -> None:
     throws_ok(call, SystemExit, f'{script} {" ".join(args)}')
 
 
+with subtest('The speed of the window'):
+    # Refused before a window is opened.
+    for script in (
+        'dice/throw.py',
+        'full-adder/calculator.py',
+        'one-wire/talk.py',
+        'pseudo-random/draw.py',
+        'ticker/news.py',
+    ):
+        for options in (('--speed', '8'), ('--engine', 'golly', '--speed', '11')):
+            with mock.patch('sys.stdin', io.StringIO('1+1\n')):
+                refused(script, *options)
+
 with subtest('accumulator'):
     script = 'accumulator/circuit.py'
     like_ok(run(script)[0], r'^0 3 6 9 12 15 2 ', 'the default')

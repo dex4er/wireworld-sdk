@@ -211,6 +211,7 @@ x0, y0 = map(int, text.split('Pos=')[1].split()[0].split(','))
 grid = from_rle(text).map(lambda p: (p[0] + x0, p[1] + y0))
 script = (directory / 'window.lua').read_text()
 assert f'[[{{directory}}]]' in script and '[[SerialAdder.rle]]' in script
+assert f"[[{{os.environ.get('SPEED', '5')}}]]" in script
 commands, answers = open(directory / 'commands'), open(directory / 'answers', 'a', buffering=1)
 print('ready', 'Life' if mode == 'rule' else 'WireWorld', file=answers)
 states, batches, line = [], 0, ''
@@ -254,6 +255,19 @@ with subtest('In the window of Golly'), tempdir() as directory:
         code, output, errors = run(text, 'SerialAdder', '--json', '--bits', '16', '--engine', 'golly')
         is_ok(code, 0, 'exit code')
         is_ok(output, '{"S":6912}\n{"S":7}\n', 'the answers come from there')
+        with mock.patch.dict('os.environ', SPEED='9'):
+            code, output, errors = run(
+                text, 'SerialAdder', '--json', '--bits', '16', '--engine', 'golly', '--speed', '9'
+            )
+        is_deeply_ok((code, output), (0, '{"S":6912}\n{"S":7}\n'), 'another speed')
+        for engine, speed, message in (
+            ('golly', '0', 'from 1 to 10, not 0'),
+            ('golly', '11', 'from 1 to 10, not 11'),
+            ('bgolly', '5', 'only the engine golly has a speed, not bgolly'),
+        ):
+            code, output, errors = run('01\n', 'Xor', '--engine', engine, '--speed', speed)
+            is_ok(code, 1, f'exit code, {engine} {speed}')
+            like_ok(errors, message, message)
         for mode, message in (
             ('rule', 'with the rule Life'),
             ('escape', r'was stopped\n$'),

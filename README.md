@@ -609,12 +609,23 @@ note: A of 16 bits, B of 16 bits -> S of 16 bits, 1 line later, a line is 64 gen
 
 - `--engine` chooses what runs the circuit: `model`, which has no cells, or the cells of WireWorld in `python` or in `bgolly`.
   All of them give the same. `golly` does it in the window of Golly, where you can watch your signals go through the circuit, about 100 generations per
-  second. You can zoom and scroll meanwhile, and Esc stops it, as closing the window does.
+  second. You can zoom and scroll meanwhile.
 - `--wait` takes the next line only when the answer to the one before is there, to type the lines by hand or to talk with
   another program. The bits of a number still follow each other without a pause.
 - `--period` sets the generations between the lines, the shortest that works without it.
 - `--name` chooses one of several circuits of a script.
 - A circuit without inputs, such as a counter, takes empty lines: `yes '' | head -20 | uv run wireworld stream circuit.py`.
+
+These keys work in the window of Golly, for the scripts of the examples as well. The speeds go from 1 to 10. It starts with 5, or with another one: `--speed 8`.
+
+| Key   | What it does                                                               |
+| ----- | -------------------------------------------------------------------------- |
+| `+`   | faster, up to some thousands of generations per second                     |
+| `-`   | slower, down to 2 or 3 generations per second, to follow a single electron |
+| space | a pause, and the same key goes on                                          |
+| Esc   | stops it, as closing the window does                                       |
+
+The answers are the same at each speed.
 
 A clock inside a circuit goes on between the lines. So with `--wait`, or with a longer `--period`, a circuit with a memory
 gets periods without signals after each line. A `FlipFlopD` keeps its bit then, but a `SerialAdder` forgets the carry. A `Rom`, and a `SevenSegmentDecoder`, which is made of one, looks at its
