@@ -261,6 +261,9 @@ animations, in [docs/gates](docs/gates).
 | `SerialAdder`             | `A`, `B` → `S`                   | adds two numbers bit by bit, from the lowest one, with a pair of bits each 4 or 6 generations                           |
 | `SevenSegmentDecoder`     | `B1`, `B2`, `B4`, `B8` → `A`…`G` | which bars of a display are lit for a number from 0 to F, looked up every 16 periods                                    |
 | `SevenSegment`            | `B1`, `B2`, `B4`, `B8` →         | the same with the bars, a display of one digit                                                                          |
+| `PixelDisplay`            | `D0`…`D14` →                     | a piece of a screen, 3 x 5 pixels, `D0` at the top left and `D1` next to it                                             |
+| `CharacterDisplay(text)`  | `B1`, `B2`, `B4`, `B8` →         | shows one of 2 to 16 characters of the text, the one with this number, from 0 on                                        |
+| `Pixel(rows)`             | `A` →                            | a square that is lit as long as signals come                                                                            |
 | `Bar(length, wires)`      | `A` →                            | a bundle of wires that is lit as long as signals come                                                                   |
 | `Doubler`                 | `A` → `Y`                        | two signals 3 generations apart for each one, for a brighter bar                                                        |
 | `Cross`                   | `A`, `B` → `Y`, `Z`              | two wires change sides, a large shape made of three `Xor` is there for fast signals                                     |
@@ -294,6 +297,10 @@ others in the next periods. Leave at least as many periods between two signals o
 `SevenSegment` shows the number on its inputs, as [example/seven-segment](example/seven-segment) does with a counter. Its bits have to
 be there in each period, as from flip-flops, and stand still for at least 500 generations, or there is no time to read the digit. For a
 moment after a change it may show a wrong one.
+
+`CharacterDisplay('0123456789ABCDEF')` does the same with pixels, and the characters can be any ones of ASCII. It needs more time than a
+`SevenSegment`, about 700 generations until a new character is complete. [example/text](example/text) shows a text with it, one letter after another. With
+a `PixelDisplay` you light the pixels yourself, for signs that are not in the font.
 
 `SerialAdder` takes a pair of bits in each period, so it has to be 4 or 6, as in `Memory(11, bits=5, period=6)`. Give the numbers one more
 bit than they need, a 0: it takes the last carry. A pause counts as a pair of zeros and loses the carry.

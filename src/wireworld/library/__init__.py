@@ -21,16 +21,29 @@ from .basic import (
     Nor,
     Not,
     Or,
+    Pixel,
     Shift,
     Xnor,
     Xor,
 )
-from .composite import And, Cross, CrossAnd, Rom, SerialAdder, Serializer, SevenSegment, SevenSegmentDecoder
+from .composite import (
+    And,
+    CharacterDisplay,
+    Cross,
+    CrossAnd,
+    PixelDisplay,
+    Rom,
+    SerialAdder,
+    Serializer,
+    SevenSegment,
+    SevenSegmentDecoder,
+)
 
 __all__ = [
     'Alarm',
     'And',
     'Bar',
+    'CharacterDisplay',
     'Clock',
     'Cross',
     'CrossAnd',
@@ -47,6 +60,8 @@ __all__ = [
     'Nor',
     'Not',
     'Or',
+    'Pixel',
+    'PixelDisplay',
     'Rom',
     'SerialAdder',
     'Serializer',

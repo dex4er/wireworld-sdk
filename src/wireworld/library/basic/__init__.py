@@ -6,6 +6,7 @@ from .flip_flops import FlipFlopD, FlipFlopRS, FlipFlopT
 from .gates import Imply, Nand, Nimply, Nor, Not, Or, Xnor, Xor
 from .lamp import Alarm, Lamp
 from .memory import Memory
+from .pixel import Pixel
 from .shift import Shift
 
 __all__ = [
@@ -25,6 +26,7 @@ __all__ = [
     'Nor',
     'Not',
     'Or',
+    'Pixel',
     'Shift',
     'Xnor',
     'Xor',

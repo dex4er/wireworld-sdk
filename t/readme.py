@@ -31,6 +31,7 @@ EXAMPLES = {
     'register': {'circuit.py': ['Register']},
     'serial-adder': {'circuit.py': ['SerialAdder']},
     'seven-segment': {'circuit.py': ['SevenSegment']},
+    'text': {'circuit.py': ['Text']},
     'universal': {'nand.py': ['NandXor']},
     'xor': {'circuit.py': ['XorWires']},
 }
