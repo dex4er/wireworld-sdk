@@ -83,7 +83,8 @@ Wires do not cross by themselves. Put a `Cross` where two of them have to: the s
 the one of `B` from `Z`. [example/half-adder](example/half-adder) needs one.
 
 [example/full-adder](example/full-adder) makes a half adder an element of the project, with `Composite`, and builds a
-full adder of two of them, and an adder of 4 bits of four such ones. It also compares it with a full adder of nine `Nor`.
+full adder of two of them, and an adder of 4 bits of four such ones. It also compares it with a full adder of nine `Nor`,
+and the adder of 4 bits with one that looks ahead for its carries.
 
 [example/flip-flop](example/flip-flop) is a memory of one bit, with signals on long wires that turn it on and off. Its
 comments explain what such a circuit is for and how it is built.

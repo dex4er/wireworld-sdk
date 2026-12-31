@@ -78,6 +78,10 @@ with subtest('full-adder'):
     output, _ = run(script, '-a', '6', '-b', '7', 'Adder')
     is_ok(output.splitlines()[1:], ['   6 +  7 = 13'], 'only the given numbers')
     refused(script, '-a', '16')
+    script = 'full-adder/lookahead.py'
+    output, names = run(script, '-a', '6', '-b', '7', 'Lookahead')
+    is_ok(output.splitlines()[1:], ['   6 +  7 = 13'], 'the same with lookahead')
+    is_deeply_ok(names, ['Lookahead'], 'only the named circuit')
     script = 'full-adder/nor.py'
     output, _ = run(script, '-a', '1', '--carry-in', '1', 'NorFullAdder')
     is_ok(output.splitlines()[1:], ['  1 + 0 + 1 = 10'], 'the same of NOR gates')

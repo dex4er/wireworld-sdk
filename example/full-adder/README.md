@@ -316,3 +316,185 @@ uv run wireworld run nor.py
 uv run wireworld run --open nor.py -a 1 -b 1 --carry-in 0 NorFullAdder
 uv run python compare.py
 ```
+
+## Looking ahead for the carry
+
+In a ripple-carry adder the last digit has to wait for the carries of all the others. `lookahead.py` has an adder that does not wait for each of
+them, a [carry-lookahead adder](https://en.wikipedia.org/wiki/Carry-lookahead_adder).
+
+Each digit knows from its own two bits what it will do with a carry, before any is there:
+
+| A   | B   |                                                   |                   |
+| --- | --- | ------------------------------------------------- | ----------------- |
+| 0   | 0   | no carry goes out                                 |                   |
+| 0   | 1   | it goes out when one comes in, so it _propagates_ | `P` = `A` xor `B` |
+| 1   | 0   | the same                                          | `P` = `A` xor `B` |
+| 1   | 1   | a carry goes out in any case, it is _generated_   | `G` = `A` and `B` |
+
+The same can be told about two digits together. They generate a carry when the higher one does, or when the lower one does and the higher one lets it
+through. They propagate one when both do:
+
+```text
+G = G1 or (P1 and G0)
+P = P1 and P0
+carry out = G or (P and carry in)
+```
+
+So the carry goes over two digits at once. `LookAhead` finds `P` and `G` of a pair, without waiting for anything, and `PairSums` makes the sums when the carry is there:
+
+```mermaid
+---
+title: "Lookahead"
+---
+flowchart LR
+    CarryIn(["CarryIn (CIN)"])
+    A0(["A0"])
+    B0(["B0"])
+    A1(["A1"])
+    B1(["B1"])
+    A2(["A2"])
+    B2(["B2"])
+    A3(["A3"])
+    B3(["B3"])
+    Lamp@{ shape: circle, label: " " }
+    LookAhead("LookAhead")
+    PairSums("PairSums")
+    Lamp_2@{ shape: circle, label: " " }
+    Lamp_3@{ shape: circle, label: " " }
+    Lamp_4@{ shape: circle, label: " " }
+    Lamp_5@{ shape: circle, label: " " }
+    Lamp_6@{ shape: circle, label: " " }
+    Lamp_7@{ shape: circle, label: " " }
+    LookAhead_2("LookAhead")
+    PairSums_2("PairSums")
+    Lamp_8@{ shape: circle, label: " " }
+    Lamp_9@{ shape: circle, label: " " }
+    Lamp_10@{ shape: circle, label: " " }
+    Lamp_11@{ shape: circle, label: " " }
+    Lamp_12@{ shape: circle, label: " " }
+    Lamp_13@{ shape: circle, label: " " }
+    Lamp_14@{ shape: circle, label: " " }
+    S0(["S0"])
+    S1(["S1"])
+    S2(["S2"])
+    S3(["S3"])
+    Carry(["Carry"])
+    Lamp_6 e1@--> S0
+    Lamp_7 e2@--> S1
+    Lamp_12 e3@--> S2
+    Lamp_13 e4@--> S3
+    Lamp_14 e5@--> Carry
+    CarryIn e6@--> Lamp
+    Lamp_2 e7@-->|"A0"| LookAhead
+    Lamp_3 e8@-->|"B0"| LookAhead
+    Lamp_4 e9@-->|"A1"| LookAhead
+    Lamp_5 e10@-->|"B1"| LookAhead
+    Lamp e11@-->|"CarryIn"| PairSums
+    LookAhead e12@-->|"P0 → P0"| PairSums
+    LookAhead e13@-->|"G0 → G0"| PairSums
+    LookAhead e14@-->|"P1 → P1"| PairSums
+    LookAhead e15@-->|"P → P"| PairSums
+    LookAhead e16@-->|"G → G"| PairSums
+    A0 e17@--> Lamp_2
+    B0 e18@--> Lamp_3
+    A1 e19@--> Lamp_4
+    B1 e20@--> Lamp_5
+    PairSums e21@-->|"S0 →"| Lamp_6
+    PairSums e22@-->|"S1 →"| Lamp_7
+    Lamp_8 e23@-->|"A0"| LookAhead_2
+    Lamp_9 e24@-->|"B0"| LookAhead_2
+    Lamp_10 e25@-->|"A1"| LookAhead_2
+    Lamp_11 e26@-->|"B1"| LookAhead_2
+    PairSums e27@-->|"Carry → CarryIn"| PairSums_2
+    LookAhead_2 e28@-->|"P0 → P0"| PairSums_2
+    LookAhead_2 e29@-->|"G0 → G0"| PairSums_2
+    LookAhead_2 e30@-->|"P1 → P1"| PairSums_2
+    LookAhead_2 e31@-->|"P → P"| PairSums_2
+    LookAhead_2 e32@-->|"G → G"| PairSums_2
+    A2 e33@--> Lamp_8
+    B2 e34@--> Lamp_9
+    A3 e35@--> Lamp_10
+    B3 e36@--> Lamp_11
+    PairSums_2 e37@-->|"S0 →"| Lamp_12
+    PairSums_2 e38@-->|"S1 →"| Lamp_13
+    PairSums_2 e39@-->|"Carry →"| Lamp_14
+    e1@{ step: 5 }
+    e2@{ step: 5 }
+    e3@{ step: 6 }
+    e4@{ step: 6 }
+    e5@{ step: 6 }
+    e6@{ step: 1 }
+    e7@{ step: 2 }
+    e8@{ step: 2 }
+    e9@{ step: 2 }
+    e10@{ step: 2 }
+    e11@{ step: 2 }
+    e12@{ step: 3 }
+    e13@{ step: 3 }
+    e14@{ step: 3 }
+    e15@{ step: 3 }
+    e16@{ step: 3 }
+    e17@{ step: 1 }
+    e18@{ step: 1 }
+    e19@{ step: 1 }
+    e20@{ step: 1 }
+    e21@{ step: 4 }
+    e22@{ step: 4 }
+    e23@{ step: 2 }
+    e24@{ step: 2 }
+    e25@{ step: 2 }
+    e26@{ step: 2 }
+    e27@{ step: 4 }
+    e28@{ step: 3 }
+    e29@{ step: 3 }
+    e30@{ step: 3 }
+    e31@{ step: 3 }
+    e32@{ step: 3 }
+    e33@{ step: 1 }
+    e34@{ step: 1 }
+    e35@{ step: 1 }
+    e36@{ step: 1 }
+    e37@{ step: 5 }
+    e38@{ step: 5 }
+    e39@{ step: 5 }
+    classDef lamp fill:#ffe066,stroke:#b08800,color:#000
+    class Lamp,Lamp_2,Lamp_3,Lamp_4,Lamp_5,Lamp_6,Lamp_7,Lamp_8,Lamp_9,Lamp_10,Lamp_11,Lamp_12,Lamp_13,Lamp_14 lamp
+    classDef pin fill:#ddf4ff,stroke:#54aeff,color:#000
+    class CarryIn,A0,B0,A1,B1,S0,S1,A2,B2,A3,B3,S2,S3,Carry pin
+```
+
+`Ripple` is the same without lookahead: a half adder for each digit finds its `P` and `G`, and `DigitSum` does the rest. `compare_carry.py` puts them
+side by side, together with the four full adders of `four_bits.py`. The last columns tell after how many generations each output comes:
+
+```text
+period  carry                    cells        size    S0    S1    S2    S3  Carry
+     6  lookahead                 7596   539 x 273   561   565   614   618    613
+     6  ripple                    5773   547 x 250   562   584   614   648    652
+     6  ripple, full adders       7104   766 x 167   777   793   809   825    829
+     4  lookahead                22641  1103 x 364  1301  1343  1442  1484   1492
+     4  ripple                   13151  1002 x 264  1067  1104  1145  1190   1196
+     4  ripple, full adders      16995  1494 x 250  1555  1624  1693  1762   1768
+```
+
+In electronics lookahead is the way to make a fast adder. Pairs can be joined to groups of four, these to groups of eight and so on, and for 64 bits the
+carry goes through 6 levels in place of 64 digits. Here the gain is small, and for signals 4 generations apart it is a loss:
+
+- **Wires that cross are expensive.** A chip has many layers of wires. In WireWorld each crossing is made of gates, and a pair needs seven of them more than two
+  digits without lookahead. Three are in the way of the carry. With all the elements on this way it takes 45 generations to get through a pair, and 46
+  through two digits that ripple. So the gates gain nothing, only the wires between them get shorter.
+- **For signals 4 generations apart** a crossing takes about 90 generations in place of 11. Then lookahead is slower and much larger.
+- **A wire takes time as well.** The carry has to get from the first digit to the last one in any case, one cell in a generation. So the time grows with
+  the number of digits, however clever the gates are.
+- **It makes the adder answer sooner, not more often.** All of them take new numbers every 6 or 4 generations, as many additions are on their way at the same
+  time. Lookahead helps only where the next addition has to wait for the result of the one before.
+
+What helps more is to do first what needs no carry. In `four_bits.py` a full adder is one element, and all its inputs have to come together, so `A` and `B` wait
+for the carry before anything is done with them. `Ripple` only splits it into two parts, and so it is faster and smaller.
+
+These are the drawings that the framework finds by itself. With elements placed by hand all the adders would be faster, and the differences would be others.
+
+```bash
+uv run wireworld run lookahead.py
+uv run wireworld run --open lookahead.py -a 15 -b 1 Lookahead
+uv run python compare_carry.py
+```

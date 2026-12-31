@@ -45,6 +45,11 @@ comes in at the top of the next one.
 Its `nor.py` has nested circuits in place of a `Composite`, so that the flowchart shows all the nine gates. Such an adder cannot be drawn
 flat, and with a single crossing neither. One in each block of four gates is enough, across the wire of the gate that knows "only A".
 `compare.py` leaves out the letters, as the two adders have different labels, and `t/examples.py` compares its output with the README.
+Its `lookahead.py` looks ahead over pairs only. The full formulas for the carries of 4 digits took about 50 crossings in the best drawing that a search found, and a pair takes 7.
+The order of the pins of `LookAhead` and `PairSums` keeps the wires between them from crossing, and the framework finds all the places itself. The adder is split into a part
+before the carry and one after it, as an element takes all its inputs at the same time. The carry crosses `P0`, `G0` and `P1` before the sums and not the wires of `S0` and `S1` after
+them: both signals of a `Cross` have to meet, so there it would wait for the sums. `Ripple` is split in the same way, to compare only the carries. `t/lookahead.py` compares
+the output of `compare_carry.py` with the README.
 `example/flip-flop` has pins far from the element, so that a row of signals fits on the wires: a wire of `n` cells holds
 what comes in the next `n` generations.
 `example/counter` chooses the variants of 6 itself, as `Circuit._choose` takes the smallest period: all of them work with the

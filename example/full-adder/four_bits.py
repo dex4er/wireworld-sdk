@@ -7,7 +7,7 @@ number, this carry is the overflow.
 It is called a ripple-carry adder, as the carry goes through it like a wave, and that is its weakness. The last digit
 is not known until the carries of all the others are, so each further bit adds to the time. 15 + 1 shows it best:
 there the carry is born in the lowest digit and goes through all of them. Fast processors have additional gates that
-calculate the carries ahead (carry-lookahead).
+calculate the carries ahead (carry-lookahead), as the one in lookahead.py.
 
 How it is built in WireWorld:
 
@@ -29,7 +29,7 @@ from functools import partial
 from circuit import full_adder, lamp
 from Pyjo.GetOpt import GetOpt
 
-from wireworld import Circuit, Composite, Input, Output, choose
+from wireworld import Circuit, Composite, Endpoint, Input, Output, choose
 
 BITS = 4
 # The circuit is large, and so are its lamps.
@@ -53,11 +53,15 @@ class FullAdder:
         self.Carry = total >= 2
 
 
-def adder(name: str, period: int | None = None) -> Circuit:
+def adder(name: str, period: int | None = None, lamps: bool = True) -> Circuit:
     """A + B + CarryIn, with the bits A0, A1 and so on, as S0, S1 and so on, and Carry."""
+
+    def show(signal: Endpoint) -> Endpoint:
+        return lamp(signal, RINGS) if lamps else signal
+
     circuit = Circuit(name, period=period)
     carry_in = circuit.add_input('CarryIn')
-    carry = lamp(carry_in, RINGS)
+    carry = show(carry_in)
 
     for bit in range(BITS):
         a, b = circuit.add_input(f'A{bit}'), circuit.add_input(f'B{bit}')
@@ -65,16 +69,16 @@ def adder(name: str, period: int | None = None) -> Circuit:
         total = circuit.add_output(f'S{bit}')
 
         carry >> one.CarryIn
-        lamp(a, RINGS) >> one.A
-        lamp(b, RINGS) >> one.B
-        lamp(one.Sum, RINGS) >> total
+        show(a) >> one.A
+        show(b) >> one.B
+        show(one.Sum) >> total
         carry = one.Carry
 
         for pin in (a, b, total):
             circuit.add_label(pin.name, pin)
 
     last = circuit.add_output('Carry')
-    lamp(carry, RINGS) >> last
+    show(carry) >> last
 
     circuit.add_label('CIN', carry_in)
     circuit.add_label('CARRY', last)
@@ -99,12 +103,11 @@ def result(circuit: Circuit) -> int:
     return sum(circuit.simulate().run(delay[name])[name] << bit for bit, name in enumerate(outputs))
 
 
-circuits = [adder('Adder'), adder('ClockedAdder', period=4)]
-
-if __name__ == '__main__':
+def answer(script: str, circuits: list[Circuit]) -> list[Circuit]:
+    """Print the results of the circuits that are named, for the numbers of the options or for a few of them."""
     opts = GetOpt().option('a=i').option('b=i').parse()
     if not opts or not all(0 <= (number or 0) < 2**BITS for number in (opts.a, opts.b)):
-        raise SystemExit(f'Usage: four_bits.py [-a <0 to {2**BITS - 1}>] [-b <0 to {2**BITS - 1}>] [circuit...]')
+        raise SystemExit(f'Usage: {script} [-a <0 to {2**BITS - 1}>] [-b <0 to {2**BITS - 1}>] [circuit...]')
     sums = [(0, 0), (5, 3), (9, 7), (15, 15), (15, 1)]
     if (opts.a, opts.b) != (None, None):
         sums = [(opts.a or 0, opts.b or 0)]
@@ -115,3 +118,10 @@ if __name__ == '__main__':
         for a, b in sums:
             put(circuit, a, b)
             print(f'  {a:2} + {b:2} = {result(circuit):2}')
+    return circuits
+
+
+circuits = [adder('Adder'), adder('ClockedAdder', period=4)]
+
+if __name__ == '__main__':
+    circuits = answer('four_bits.py', circuits)
