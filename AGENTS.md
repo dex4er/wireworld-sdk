@@ -82,12 +82,13 @@ need other places. Its `serial-adder.gif` has two rounds and goes around without
 --scale 3`.
 It stays with the full adder on purpose, to show such a loop. `SerialAdder` of the library is the one to use in circuits.
 `example/accumulator` works only when the way from `Tap` through the adder back to `D` makes a whole round of the loop, together with
-`tap`: 299 + 241 = 540. The framework makes the wires equal within a period, so a layout with longer wires compiles as well, but its
-bits come to other places and the results are wrong, which the test finds. Then take another turn of the loop for `tap`. The bits are two
-places further in the loop than in `STEP`, as the first sum comes after two ticks. There is no number to start with: its lowest bit would
-have to leave the tap before the generation 0. `adder.py` is a copy of the functions of `example/serial-adder`. Its
-`accumulator.gif` is made with `--leads 0 -g 16 --until 2696 --step 20 --scale 3`, so that the generation 216, when the bits are in
-order, is one of the pictures.
+`tap`: 60 + 36 = 96. The framework makes the wires equal within a period, so a layout with longer wires compiles as well, but its
+bits come to other places and the results are wrong, which the test finds. Then take another turn of the loop for `tap`, or another place for
+the adder: the places were found by trying many at random and counting the electrons in the loop. `write.Q` is made as late as the sum by
+the router, which needs room for its folds. There is no number to start with: its lowest bit would have to leave the tap before the
+generation 0. The number can be read in the second row of the loop in the generations from 59 to 63, and each round later.
+Its `accumulator.gif` has 16 rounds and stops where the number can be read: `--leads 0 -g 1596 --until 3124 --step 8 --scale 6`, and then
+`magick build/Accumulator.gif -coalesce -set delay '%[fx:t%12==0?100:5]' -layers optimize example/accumulator/accumulator.gif`.
 `example/seven-segment` makes a number into time, so it depends on whole periods that the framework does not see. The pulse has to
 leave the clock at least a period after the tick, through `tap` of a `Memory` with the period of 6 (`WAIT`): the wires of the counter are made
 equal with the pulse as if it came with the tick, but the `Shift` of a stage makes it late, so the first stage would see the old number
