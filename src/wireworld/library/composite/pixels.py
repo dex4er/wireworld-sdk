@@ -7,6 +7,7 @@ from wireworld.font import WIDTH, write
 from wireworld.library.basic import Doubler, Pixel
 
 from .rom import PLACES, lookup
+from .tower import SPREAD, stacked
 
 # The rows of wire in a half of a pixel, and the distance between two pixels, with room for two wires between them.
 ROWS = 8
@@ -28,13 +29,16 @@ def pin(column: int, row: int) -> str:
     return f'D{row * WIDTH + column}'
 
 
-def screen(circuit: Circuit, signals: Mapping[str, Endpoint], left: int, top: int, doubled: bool) -> None:
-    """The pixels, with the signals that come from above in their order."""
+def screen(circuit: Circuit, signals: Mapping[str, Endpoint], top: int, doublers: int | None) -> None:
+    """The pixels below the signals, which are in their order. With doublers there is one so many rows below each signal."""
+    first, last = (signals[pin(*ORDER[end])].at[0] for end in (0, -1))
+    # The wires come through a little to the right of the middle, with doublers and without them.
+    left = (first + last) // 2 - APART - 2 * ROWS + 4
     for column, row in ORDER:
         signal = signals[pin(column, row)]
-        if doubled:
+        if doublers is not None:
             x, y = signal.at
-            brighter = circuit.add(Doubler, at=(x, y + 3), orientation='r90')
+            brighter = circuit.add(Doubler, at=(x, y + doublers), orientation='r90')
             signal >> brighter.A
             signal = brighter.Y
         from_left = column == 0 or (column == 1 and row % 2 == 0)
@@ -45,14 +49,11 @@ def screen(circuit: Circuit, signals: Mapping[str, Endpoint], left: int, top: in
 
 def pixel_display(doubled: bool) -> Circuit:
     circuit = Circuit('PixelDisplayFor6' if doubled else 'PixelDisplayForFast', period=6 if doubled else None)
-    # With some other distances the wires do not get through.
-    apart = 14
     signals = {
-        pin(*place): circuit.add_input(pin(*place), at=(number * apart, 0), facing='N')
+        pin(*place): circuit.add_input(pin(*place), at=(number * SPREAD, 0), facing='N')
         for number, place in enumerate(ORDER)
     }
-    middle = (len(ORDER) - 1) * apart // 2
-    screen(circuit, signals, middle - APART - 2 * ROWS, FUNNEL, doubled)
+    screen(circuit, signals, FUNNEL, doublers=3 if doubled else None)
     return circuit
 
 
@@ -74,6 +75,8 @@ class PixelDisplay:
     In a flat world the way to the pixels in the middle is closed by the ones around them, and their wires have to get between these. There
     are four such pixels and two gaps, so two wires go through each. The wire that is closer to the middle ends first, so none of them cross, but the
     inputs are not in the order of their numbers at the top.
+
+    Larger pictures are made of such pieces side by side, one every 160 cells.
     """
 
     D0: Input
@@ -111,16 +114,16 @@ def character_display(period: int, characters: str) -> Circuit:
     columns = [(pin(*place), sum((place in shape) << number for number, shape in enumerate(shapes))) for place in ORDER]
     address = [f'B{2**bit}' for bit in range(lines(characters))]
     outputs = [name for name, _ in columns]
-    turns = Composite(partial(lookup, period, address, columns), turn=PLACES)
+    turns = Composite(partial(lookup, period, address, columns, stacked), turn=PLACES)
     memory = circuit.add(Table(Element('CharacterMemory', [turns.variant(address, outputs)])), at=(0, 0))
     for name in address:
         port = memory.ports[name]
         circuit.add_input(name, at=(port.at[0], -period), facing='N') >> port
 
     signals = {name: memory.ports[name] for name in outputs}
-    first, last = (memory.ports[outputs[end]].at for end in (0, -1))
-    left = (first[0] + last[0]) // 2 - APART - 2 * ROWS
-    screen(circuit, signals, left, first[1] + FUNNEL, doubled=period == 6)
+    top = memory.ports[outputs[0]].at[1] + FUNNEL
+    # The doublers have a clock, and in the rows above them the wires get the loops that make the signals come in time.
+    screen(circuit, signals, top, doublers=16 if period == 6 else None)
     return circuit
 
 
@@ -151,8 +154,14 @@ class CharacterDisplay:
     There is nothing to tell it when to look: it does that by itself, every 16 periods. Without signals it shows the first character. A
     number that does not have one gives an empty display.
 
-    Not all the pixels change at once. The memory looks up one after another, and the light needs time to fill a pixel and to
-    leave it. So a character has to stand still for some hundreds of generations, or nobody can read it.
+    It is hardly wider than its picture, so displays can stand side by side and show a whole word: one every 160 cells, with a gap of about one
+    and a half pixels between the characters. In a row, the 15 loops of the memory would be three times as wide as the picture. So they
+    are in pairs one below another. The pulse that looks up a word goes down between them, and what it finds goes down at the outer
+    sides, the highest pair outermost, so nothing crosses. The pulse comes to a lower pair later, but the way from there to the pixels is shorter by as
+    much, so all the pixels get their bits almost at the same time.
+
+    The light needs time to fill a pixel and to leave it. So a character has to stand still for some hundreds of generations, or
+    nobody can read it.
 
     Nothing comes out of it, as of a lamp at the end of a wire.
     """

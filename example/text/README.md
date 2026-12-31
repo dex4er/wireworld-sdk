@@ -64,11 +64,13 @@ uv run wireworld run --open circuit.py --text "3.14159265358979"
 It shows `HELLO WIREWORLD` over and over again. `--text` is another one, of 1 to 16 characters of ASCII. A shorter one ends with spaces. Two equal
 letters side by side look like a long one, as in `HELLO`.
 
-A letter takes 1536 generations, and for about half of them it stands still. Before that it changes from the right to the left, as the memory
-looks up one pixel after another, and it takes a while until the light has filled a pixel or left it.
+A letter takes 1536 generations, and for about half of them it stands still. Before that the display has to find it in its memory, and it
+takes a while until the light has filled a pixel or left it.
 
 In Golly you can see how the wires get to the pixels without crossing. The outer ones come from the sides, the lowest pixel from the farthest
 wire. The pixels in the middle are surrounded, so their wires go through the gaps between the others, two in each.
+
+In [the sign](../sign) such displays stand side by side and show a whole word.
 
 The comments in `circuit.py` explain how it is built, and the ones of `Pixel`, `PixelDisplay` and `CharacterDisplay` in the library tell how the
 display works.

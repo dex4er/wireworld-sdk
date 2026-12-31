@@ -117,10 +117,15 @@ wires between them. So another place of one of them may make wrong letters flash
 only the electrons differ. The bars have no output, so `check` has nothing to compare. Its `message.gif` is a whole round of 8 letters,
 from the first one: `--leads 0 -g 6620 --until 12727 --step 31 --scale 2`.
 `example/text` is a counter above `CharacterDisplay`, as `example/seven-segment`, with the letters in the memory of the display, so there is no `Rom` for them.
-The 15 columns are looked up within more than 300 generations and a pixel needs 256 to fill, so a tick is 16 rounds and not 8. `LATE` is clean from 10 to 18
-periods, and with 3 to 8 some pixels change twice, which `t/text.py` finds. The pixels have no output, so `check` has nothing to compare. Its `text.gif` is a whole
-round of 16 letters, from the first one: `--leads 0 -g 24700 --until 49155 --step 121 --scale 2`, and then `magick build/Text.gif -coalesce -set delay 10
+It takes more than 700 generations until a letter is complete, so a tick is 16 rounds and not 8. `LATE` is clean from 0 to 8
+periods, and with 9 to 15 some pixels change twice, which `t/text.py` finds. The pixels have no output, so `check` has nothing to compare. Its `text.gif` is a whole
+round of 16 letters, from the first one: `--leads 0 -g 24640 --until 49095 --step 121 --scale 2`, and then `magick build/Text.gif -coalesce -set delay 10
 -layers optimize example/text/text.gif`.
+`example/sign` is a row of `CharacterDisplay` with two letters in each, so a single net brings the bit to all of them. The bit comes to them about 160 generations apart, and so
+at any point of their rounds of 96. With one bit of the address this is harmless, as there is only an old one and a new one. More bits would need the same point for all, as
+`LATE` in `example/text`, and a `Cross` for each branch. A tick has to be longer than the way to the last letter and its change together, or the whole word is never there: this
+limits `LETTERS`. Its `sign.gif` is a whole round of both words, from the first one: `--leads 0 -g 6600 --until 12569 --step 127 --scale 1`, and then `magick build/Sign.gif
+-coalesce -set delay 10 -layers optimize example/sign/sign.gif`.
 `example/register` has the clock crossing each data wire, and `RIGHT` is what makes it neat: the way of the clock to the next bit
 is as long as the data wire gets longer, so no wire needs loops and all the outputs have the same delay, which the test
 checks. For that `RIGHT` has to be a multiple of 6, and the way down between two crossings not longer than the way to the
@@ -374,9 +379,14 @@ and `json`: `Pyjo.GetOpt`, `Pyjo.File` (`path`, `tempdir`), `Pyjo.JSON`,
 - `Pixel` is a folded wire and not a `Bar`: a bar whose length is twice its wires is all tip, so it is a rhomb and not a square. The turn is a single cell between
   two rows, as in the loops of `Delay`. Its two halves make it fill twice as fast.
 - `PixelDisplay` can be drawn flat only with its wires in the order of `ORDER`, two in each gap (`APART`), and `CharacterDisplay` has the columns of its memory in
-  the same order. The router finds all the wires itself, but not with each distance of the pins. In a circuit all the inputs of a `PixelDisplay` have to come together, so
+  the same order. The router finds all the wires to the pixels itself, but not with each distance of the pins or place of the picture. In a circuit all the inputs of a `PixelDisplay` have to come together, so
   its wires get loops. `CharacterDisplay` has the pixels themselves in it for that reason, as there the wires may be as long as they are. The shape with `Doubler` comes
   first, or the other one, which works with any period, would be taken for 6 as well.
+- `CharacterDisplay` has the memory of a `Rom` from `lookup`, but with another builder, `stacked` in `tower.py`, as a row of columns is three times as wide as the picture. All
+  the shapes of both displays have to be narrower than 160 cells, so that they can be placed side by side, which `t/pixels.py` checks. There is no room for the loops of
+  equal wires between the columns, so their distance from the pulse is one that needs none: `HIGH` is a multiple of both periods, and `left`, `right` and `last` of a `Tower` belong
+  together. The outputs go down in placed `Wire`s, as the router takes the shortest way and would close the one of the next column. For the same reason the lowest
+  columns are connected first and the pulse last.
 - The logic of the memory in `CharacterDisplay` is not used by anything, so it is empty (`Table`). `t/pixels.py` looks at the pixels.
 - What a `Memory` gets is written where its loop is at that moment. So a bit that comes `k` periods later, through wires or through gates,
   gets `k` places higher, also in a feedback loop: it does not repeat its bit as a flip-flop does. Its attribute `moving` says

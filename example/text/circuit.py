@@ -27,11 +27,12 @@ How it is built in WireWorld:
   pixel is lit. The display looks at them by itself, once in a round of 96 generations.
 
 - The letter must not change while the display looks for it, or it would take some bits of the old number and some of the new
-  one, and a wrong letter would flash. A tick is exactly 16 rounds, and the clock starts 14 periods late, so the number always
+  one, and a wrong letter would flash. A tick is exactly 16 rounds, and the clock starts 4 periods late, so the number always
   changes in the safe half of a round.
 
 - A lit pixel is a wire full of electrons, folded into a square. It takes about 260 generations until the light has filled it, and as long
-  until it is gone. And the 15 loops are looked up one after another, which takes more than 300. That is why a tick has 1536 generations: a letter has to stand still for a while after that.
+  until it is gone. Before that the display has to find the letter, and the bits have a long way to the pixels. That is why a tick has 1536
+  generations: a letter has to stand still for a while after that.
 
 - No wires cross on the way to the pixels. The ones for the pixels in the middle go through the gaps between the others, and the loops
   of the memory are in the order in which the wires arrive.
@@ -53,18 +54,18 @@ STEP = 6
 # The time for one letter, in generations. The display looks for it 16 times.
 TICK = 16 * 16 * STEP
 # How many periods after the start the first tick comes.
-LATE = 14
+LATE = 4
 
 
 def message(name: str, text: str) -> Circuit:
     """The clock and the counter at the top, and the display below them. A shorter text ends with spaces."""
     circuit = Circuit(name)
-    clock = circuit.add(Clock(TICK, first=LATE * STEP, pace=STEP), at=(145, -22))
+    clock = circuit.add(Clock(TICK, first=LATE * STEP, pace=STEP), at=(-57, -22))
     display = circuit.add(CharacterDisplay(text.ljust(LETTERS)), at=(0, 0))
     carry = clock.Y
 
     for bit in range(BITS):
-        x = 209 + bit * 40
+        x = 7 + bit * 39
         digit = circuit.add(FlipFlopT, at=(x, -23), orientation='m270')
 
         carry >> digit.T

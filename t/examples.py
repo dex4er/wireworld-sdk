@@ -62,6 +62,14 @@ with subtest('serial-adder'):
     refused(script, '-a', '16')
     refused(script, '-b', '-1')
 
+with subtest('sign'):
+    script = 'sign/circuit.py'
+    is_deeply_ok(run(script, '--first', 'OPEN', '--second', 'CLOSED')[1], ['Sign'], 'other words')
+    is_deeply_ok(run(script, '--first', 'A', '--second', ' ')[1], ['Sign'], 'a letter that blinks')
+    refused(script, '--first', '')
+    refused(script, '--second', 'x' * 9)
+    refused(script, '--second', 'Zażółć')
+
 with subtest('text'):
     script = 'text/circuit.py'
     is_deeply_ok(run(script, '--text', 'What?')[1], ['Text'], 'another text')

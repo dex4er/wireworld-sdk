@@ -302,7 +302,8 @@ be there in each period, as from flip-flops, and stand still for at least 500 ge
 moment after a change it may show a wrong one.
 
 `CharacterDisplay('0123456789ABCDEF')` does the same with pixels, and the characters can be any ones of ASCII. It needs more time than a
-`SevenSegment`, about 700 generations until a new character is complete. [example/text](example/text) shows a text with it, one letter after another. With
+`SevenSegment`, about 700 generations until a new character is complete. [example/text](example/text) shows a text with it, one letter after another, and
+[example/sign](example/sign) has a row of them for whole words. They are narrow enough to stand side by side, one every 160 cells. With
 a `PixelDisplay` you light the pixels yourself, for signs that are not in the font.
 
 `SerialAdder` takes a pair of bits in each period, so it has to be 4 or 6, as in `Memory(11, bits=5, period=6)`. Give the numbers one more

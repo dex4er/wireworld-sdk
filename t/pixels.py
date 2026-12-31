@@ -66,6 +66,7 @@ with subtest('Pixel'):
     throws_ok(lambda: Pixel(0), re.compile('at least 1 row'), 'no rows')
 
 with subtest('PixelDisplay'):
+    ok(all(shape.width < 160 for shape in Entity(PixelDisplay).element.variants), 'narrow enough for a row')
     for variant, doubled in enumerate((True, False)):
         shape = Entity(PixelDisplay).element.variants[variant]
         places = pixels(pixel_display(doubled), 'D0', shape.inputs['D0'].at)
@@ -108,6 +109,9 @@ with subtest('CharacterDisplay'):
                 != set(write(text[number]))
             ]
             is_deeply_ok(wrong, [], f'the characters in {name}, period {period}')
+    for count in (2, 4, 8, 16):
+        widths = [shape.width for shape in Entity(CharacterDisplay(text[:count])).element.variants]
+        ok(max(widths) < 160, f'{count} characters: narrow enough for a row')
     is_deeply_ok(list(Entity(CharacterDisplay('+-')).input), ['B1'], 'two characters need one bit')
     is_deeply_ok(list(Entity(CharacterDisplay('+-*')).input), ['B1', 'B2'], 'and three need two')
     throws_ok(lambda: CharacterDisplay('A'), re.compile('2 to 16 characters, not 1'), 'too few')

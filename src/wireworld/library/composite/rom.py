@@ -104,21 +104,44 @@ PLANS = {
 }
 
 
-def lookup(period: int, address: Sequence[str], columns: Sequence[tuple[str, int]]) -> Circuit:
+# From the period, the address, the columns, the periods before the pulse starts, and the places by which each column is turned.
+type Builder = Callable[
+    [int, Sequence[str], Sequence[tuple[str, int]], int, dict[str, int]], tuple[Circuit, dict[str, Part]]
+]
+
+
+def lookup(
+    period: int, address: Sequence[str], columns: Sequence[tuple[str, int]], build: Builder | None = None
+) -> Circuit:
     """A memory with these inputs, from the lowest bit of the address, and with these outputs from the left to the right.
 
     Each output has a number with its bit in all the words, the one of the first word is the lowest.
+    The columns are in a row, or where another builder puts them.
     """
-    circuit, parts = connected(period, address, columns, 0, {})
+    build = build or connected
+    circuit, parts = build(period, address, columns, 0, {})
     # The delays tell when the pulse comes to each column, and so which place is passing there.
     delay = circuit.element.variants[0].delay
-    wires = {link.sink.name: link.delay for link in circuit.connections}
     # The logic is called for the first time so many periods before the generation 0. The pulse has to start just then.
     start = max(delay.values()) // -period % PLACES
     turns = {
-        name: (delay[name] - wires[name] - part.variant.delay['Q']) // period + start for name, part in parts.items()
+        name: (delay[name] - way(circuit, part, name) - part.variant.delay['Q']) // period + start
+        for name, part in parts.items()
     }
-    return connected(period, address, columns, start, turns)[0]
+    return build(period, address, columns, start, turns)[0]
+
+
+def way(circuit: Circuit, part: Part, name: str) -> int:
+    """The time from the output Q of a part to a pin, along the wires between them."""
+    drivers = {link.sink: link for link in circuit.connections}
+    owners = {port: part for part in circuit.parts for port in part.ports.values()}
+    link = drivers[circuit.pins[name]]
+    time = link.delay
+    while link.source is not part.ports['Q']:
+        wire = owners[link.source]
+        link = drivers[wire.ports['A']]
+        time += wire.variant.delay['Y'] + link.delay
+    return time
 
 
 def connected(
