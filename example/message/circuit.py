@@ -40,7 +40,7 @@ import sys
 from Pyjo.GetOpt import GetOpt
 
 from wireworld import Circuit
-from wireworld.library import And, FlipFlopT, Memory, Rom, SevenSegment
+from wireworld.library import And, Clock, FlipFlopT, Rom, SevenSegment
 
 TEXT = 'DEADC0DE'
 # The counter has 3 bits, so there are 8 letters.
@@ -59,11 +59,10 @@ def message(name: str, text: str) -> Circuit:
     circuit = Circuit(name)
     # The last letter of a shorter word stays until the end.
     letters = [int(letter, 16) for letter in text.ljust(LETTERS, text[-1])]
-    # A number with a single 1 gives one signal in a round.
-    clock = circuit.add(Memory(1 << LATE, TICK // STEP, STEP), at=(131, -32), orientation='m0')
+    clock = circuit.add(Clock(TICK, first=LATE * STEP, pace=STEP), at=(131, -32), orientation='m0')
     memory = circuit.add(Rom(letters, bits=4), at=(18, 0), orientation='m0')
     display = circuit.add(SevenSegment, at=(0, 107))
-    carry = clock.Q
+    carry = clock.Y
 
     for bit in range(BITS):
         x = 120 - bit * 40

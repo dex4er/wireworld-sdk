@@ -17,7 +17,7 @@ This is what it is made of. The dots go along the wires as the signals do:
 title: "SevenSegment"
 ---
 flowchart LR
-    Memory("Memory (CLOCK)")
+    Clock@{ shape: hourglass, label: "Clock" }
     SevenSegment("SevenSegment")
     FlipFlopT("FlipFlopT (1)")
     And("And [#amp;]")
@@ -30,8 +30,8 @@ flowchart LR
     FlipFlopT_2 e2@-->|"B2"| SevenSegment
     FlipFlopT_3 e3@-->|"B4"| SevenSegment
     FlipFlopT_4 e4@-->|"B8"| SevenSegment
-    Memory e5@--> FlipFlopT
-    Memory e6@-->|"A"| And
+    Clock e5@--> FlipFlopT
+    Clock e6@-->|"A"| And
     FlipFlopT e7@-->|"B"| And
     And e8@--> FlipFlopT_2
     And e9@-->|"A"| And_2

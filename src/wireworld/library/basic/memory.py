@@ -24,7 +24,7 @@ class Memory:
 
     W has to be there for each bit that changes. When it is there for a whole round and D is silent, all the bits are 0.
     What comes a period later is written one place higher, as the loop has moved on in the meantime. To know where a number
-    begins, take one more memory with as many bits and the number 1: it gives a signal once in a round.
+    begins, take a Clock with a tick for each round, and with the period of the bits as its pace.
 
     In WireWorld a wire is such a tube: a signal needs time to get from one end to the other, so a long wire holds all
     the bits that are on their way. When its end is connected to its start, they never get lost. An electron is a 1, and

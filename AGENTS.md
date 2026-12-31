@@ -194,6 +194,8 @@ and `json`: `Pyjo.GetOpt`, `Pyjo.File` (`path`, `tempdir`), `Pyjo.JSON`,
 - `Clock` is a loop with as many cells as generations. No loop of 5 cells keeps from touching itself, so
   it is made of 10 with two electrons, and the one of 3 of 6. Its `delay` is the generation of the first
   signal, so the wires of a gate are made equal for the signal that starts with the clock.
+- `Clock` with `pace` has the cells of a `Memory` with a single 1, and a period of `pace`. Without it the period of the clock is the time between its ticks, so
+  the gates around are chosen for any fast signals that divide it, and the loop is a ring that is not folded.
 - A signal moves to any of the 8 neighbours in one generation, so the delay of a wire is its number
   of steps, `max(dx, dy)` without obstacles. A corner of 90 degrees would be cut by the signal, which
   is why `Wire` refuses a path that touches itself. A shortest path never does.

@@ -201,7 +201,7 @@ is needed, and an older one, from 11.5 on, shows only the arrows. This is [examp
 title: "Message"
 ---
 flowchart LR
-    Memory("Memory (CLOCK)")
+    Clock@{ shape: hourglass, label: "Clock" }
     Rom("Rom")
     SevenSegment("SevenSegment")
     FlipFlopT("FlipFlopT (1)")
@@ -216,8 +216,8 @@ flowchart LR
     Rom e5@-->|"Q1 → B2"| SevenSegment
     Rom e6@-->|"Q2 → B4"| SevenSegment
     Rom e7@-->|"Q3 → B8"| SevenSegment
-    Memory e8@--> FlipFlopT
-    Memory e9@-->|"A"| And
+    Clock e8@--> FlipFlopT
+    Clock e9@-->|"A"| And
     FlipFlopT e10@-->|"B"| And
     And e11@--> FlipFlopT_2
     And e12@-->|"A"| And_2
@@ -281,6 +281,9 @@ animations, in [docs/gates](docs/gates).
 signal on `W` puts the bit of `D` in the place of the one that is on `Q`. Keep `W` for `bits` periods to write the whole number, or to
 clear it when `D` is silent. `tap=20` gives the bits once more, 20 generations later. Not every place is possible for it, and the
 error tells which ones are.
+
+A `Clock(264)` is a ring of 264 cells. For slow ticks use `Clock(768, pace=6)`: its loop is folded, so it takes less room, and the circuit around it works
+with signals 6 generations apart. The time between the ticks has to be a multiple of `pace`.
 
 Wires are made equal for you, so a `Delay` before a gate makes the other input wait as well. When a signal has to meet a later one of the
 other input, use `Shift`.

@@ -1,6 +1,10 @@
+from dataclasses import replace
+
 from wireworld.element import DIRECTIONS, Element, Output, Period, Port, Variant
 from wireworld.grid import CONDUCTOR, HEAD, TAIL, Grid, Point
 from wireworld.wire import WIRE_PERIOD, around
+
+from .memory import Memory
 
 
 class Clock:
@@ -15,17 +19,33 @@ class Clock:
 
     A loop of 3 or 5 cells is not possible: its cells would touch across, and the electron would take a shortcut. So
     for these periods the loop is twice as long and has two electrons.
+
+    Most clocks tick much more slowly than the signals in the circuit follow each other: a counter that people can read changes every
+    768 generations, and what shows its number works with a signal every 6. Clock(768, pace=6) is for that. It
+    tells that its ticks belong to signals 6 generations apart, so the gates around it are the ones for 6. Its loop is folded in rows, as
+    a ring of 768 cells would take more room than the rest. It is the loop of a Memory with a single 1 among many 0.
     """
 
     Y: Output
 
     figure = 'hourglass'
 
-    def __init__(self, period: int, first: int = 0) -> None:
+    def __init__(self, period: int, first: int = 0, pace: int | None = None) -> None:
+        self.memory: Memory | None = None
         if period < WIRE_PERIOD:
             raise ValueError(f'a clock takes at least {WIRE_PERIOD} generations, not {period}')
         if not 0 <= first < period:
             raise ValueError(f'the first signal comes in a generation from 0 to {period - 1}, not {first}')
+        if pace is not None:
+            if pace < WIRE_PERIOD or period % pace or first % pace:
+                raise ValueError(
+                    f'the ticks have to be at multiples of the pace, {period} and {first} are not ones of {pace}'
+                )
+            self.memory = Memory(1 << first // pace, period // pace, pace)
+            shape = self.memory.element.variants[0]
+            output = replace(shape.outputs['Q'], name='Y')
+            self.element = Element('Clock', [replace(shape, outputs={'Y': output}, delay={'Y': shape.delay['Q']})])
+            return
         cells = ring(2 * period if period in (3, 5) else period)
         width = max(x for x, _ in cells) + 1
         # Beside the first cell of the ring only.
@@ -55,7 +75,9 @@ class Clock:
         self.element = Element('Clock', [variant])
 
     def logic(self) -> None:
-        self.Y = True
+        if self.memory:
+            self.memory.logic()
+        self.Y = self.memory.Q if self.memory else True
 
 
 def ring(length: int) -> list[Point]:

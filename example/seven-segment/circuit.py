@@ -30,7 +30,7 @@ How it is built in WireWorld:
 """
 
 from wireworld import Circuit
-from wireworld.library import And, FlipFlopT, Memory, SevenSegment
+from wireworld.library import And, Clock, FlipFlopT, SevenSegment
 
 BITS = 4
 # The distance between two signals.
@@ -44,10 +44,9 @@ LATE = 6
 def counter(name: str) -> Circuit:
     """The clock and the counter at the top, and the display below them."""
     circuit = Circuit(name)
-    # A number with a single 1 gives one signal in a round.
-    clock = circuit.add(Memory(1 << LATE, TICK // STEP, STEP), at=(-34, -22))
+    clock = circuit.add(Clock(TICK, first=LATE * STEP, pace=STEP), at=(-34, -22))
     display = circuit.add(SevenSegment, at=(0, 0))
-    carry = clock.Q
+    carry = clock.Y
 
     for bit in range(BITS):
         x = 30 + bit * 40
