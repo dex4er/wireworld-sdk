@@ -415,6 +415,17 @@ and `json`: `Pyjo.GetOpt`, `Pyjo.File` (`path`, `tempdir`), `Pyjo.JSON`,
   flowcharts are the same.
 - The tests compare the text only. To see whether Mermaid takes it, draw it with `mmdc -i build/Dice.mmd -o build/Dice.png`.
 
+## Pictures of the gates
+
+`docs/gates/gates.py` makes the animations of `docs/gates/README.md` and its list of shapes from the library, and `t/gates.py` fails when they or
+the tables of truth differ. After a change of a gate or of `to_gif`, `UPDATE=1 uv run python t/gates.py` makes them anew. The tables of truth and the text are written by hand.
+
+- Such an animation shows all the combinations of the inputs side by side, which `export` does not do, as it draws one state of the inputs.
+- All the gates are drawn with signals 6 apart, so the picture is the one of the first shape that takes 6. The other shapes are in the list only.
+- It starts when the slowest gate has settled (`START`), so it repeats after 6 generations and has no jump. The signals wait on wires of `LONG` cells
+  that are not drawn, and these have to be longer than `START` with a round.
+- These files are not packed with ImageMagick, as the test compares their bytes.
+
 ## Ports
 
 - A port is a single cell. The direction of its wire comes from the edge of the diagram, and the

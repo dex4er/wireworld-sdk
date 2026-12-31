@@ -240,7 +240,8 @@ flowchart LR
 
 ## An element
 
-The elements that come with the framework are in `wireworld.library`:
+The elements that come with the framework are in `wireworld.library`. What the basic gates are for and how they work is told, with
+animations, in [docs/gates](docs/gates).
 
 | Element                   | Ports                            |                                                                                                                         |
 | ------------------------- | -------------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
