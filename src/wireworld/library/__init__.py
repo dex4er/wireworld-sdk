@@ -21,6 +21,7 @@ from .basic import (
     Not,
     Or,
     Shift,
+    Xnor,
     Xor,
 )
 from .composite import And, Cross, CrossAnd, Rom, SerialAdder, Serializer, SevenSegment, SevenSegmentDecoder
@@ -50,5 +51,6 @@ __all__ = [
     'SevenSegment',
     'SevenSegmentDecoder',
     'Shift',
+    'Xnor',
     'Xor',
 ]

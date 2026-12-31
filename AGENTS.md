@@ -290,6 +290,9 @@ and `json`: `Pyjo.GetOpt`, `Pyjo.File` (`path`, `tempdir`), `Pyjo.JSON`,
   "A and not M" is "A and B" for M = A xor B. The mix has to be a xor: `A` must come back from it and `B`, whatever `B` is.
 - `Nimply` has no clock. The large shape is the upper half of the large `Xor`. In the small one a signal of `A` lights the bar as well, so
   a `B` 3 or 4 generations later would find it not ready, and this is why it needs 5.
+- `Xnor` is a shape of `Xor` with one of `Not` laid over its end, for 4 with one cell in common. For 6 the middle of the bar of `Not` is the
+  `Y` of `Xor`. Any closer and they do not work. The electrons of the loop are turned back by the way of the signal through `Xor`, as the
+  diagram of `Not` is for a signal on its own input.
 - `Imply` is `Nand` with a wire in the place of the inverter of `B`, so it has a clock, while `Nimply` has none. Neither has a `symbol`: in IEC
   60617-12 they are an OR and an AND with a negated input, and a text could not tell which input it is.
 - `Not`, `Nand` and `Nor` are made of the same inverter: a loop of 4 cells with one electron, whose way out a signal on the

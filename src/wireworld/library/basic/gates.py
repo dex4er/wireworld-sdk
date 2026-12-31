@@ -168,6 +168,73 @@ class Xor:
         self.Y = self.A != self.B
 
 
+class Xnor:
+    """Y is 1 when A and B are the same.
+
+    It is Xor with a Not after it, and it is the one that compares: two numbers are equal when Xnor says so for each pair
+    of their bits. So it is the first gate of a comparator, and of anything that waits for a certain number, such as a code
+    lock or a part of a memory that looks for its address. It is also the "if and only if" of logic, as it is Imply in both
+    directions.
+
+    Two electrons that meet stop each other, which gives Xor for free, but Xnor has to give 1 for no signals at all. So it
+    has its own source of electrons and its own rhythm, as Not.
+    """
+
+    A: Input
+    B: Input
+    Y: Output
+
+    symbol = '=1\\'
+
+    shapes = [
+        # The large shape of Xor, as its small one is too slow for this rhythm, and the inverter of Not with its loop of 4 cells
+        # right behind it. What comes out of Xor stops the loop for one round.
+        Shape(
+            """
+            ....++++.........
+            ...++##++++......
+            ..++#++#+#++.....
+            ..+#++###+#+.....
+            +++#+#+##+#+.+++.
+            A#+#++##++#+++#++
+            ++#++++#++#+##+*+
+            +######++####+@++
+            ++#++++#++#+###+.
+            B#+#++##++#++#+++
+            +++#+#+##+#+++*@Y
+            ..+#++###+#+.++++
+            ..++#++#+#++.....
+            ...++##++++......
+            ....++++.........
+            """,
+            delay=21,
+            period=4,
+        ),
+        # The small shape of Xor, with its inputs turned to the left, and the inverter with a loop of 6 cells. They are so close
+        # that a single cell is left between the column where A and B stop each other and the bar that stops the loop.
+        Shape(
+            """
+            +++.........
+            A#++........
+            ++#+++++++++
+            +####+#+###*
+            +#++####++++
+            +####+#+@++.
+            ++#+++++*@++
+            B#++..+#++#+
+            +++...++##++
+            .......++++.
+            """,
+            delay=11,
+            period=6,
+            at={'Y': (11, 3)},
+        ),
+    ]
+
+    def logic(self) -> None:
+        self.Y = self.A == self.B
+
+
 class Nimply:
     """Y is 1 when A is 1 and B is 0: A does not imply B.
 

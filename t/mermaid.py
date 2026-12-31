@@ -4,7 +4,7 @@ from Pyjo.File import curfile, tempdir
 from Pyjo.Test import *
 
 from wireworld import Circuit, Entity, Wire, render_entity
-from wireworld.library import And, Clock, Cross, CrossAnd, Delay, FlipFlopD, Lamp, Memory, Nand, Nor, Not, Or, Xor
+from wireworld.library import And, Clock, Cross, CrossAnd, Delay, FlipFlopD, Lamp, Memory, Nand, Nor, Not, Or, Xnor, Xor
 from wireworld.mermaid import named, to_mermaid, waves
 from wireworld.project import load_circuits
 
@@ -82,6 +82,7 @@ with subtest('Symbols'):
         (Nor, '≥1#92;'),
         (Not, '1#92;'),
         (Or, '≥1'),
+        (Xnor, '=1#92;'),
         (Xor, '=1'),
     ):
         is_ok(body(Entity(gate))[0], f'element("{gate.__name__} [{symbol}]")', gate.__name__)

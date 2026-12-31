@@ -188,7 +188,7 @@ Wires and crossings are only arrows there, and a circuit in another one is a fra
 inside, a `Clock` an hourglass, and a `Delay` has the shape of one. Lamps are yellow, and the inputs and outputs of the circuit light blue.
 
 The gates have their symbols of IEC 60617-12 in square brackets, with a backslash for a negated output: `And [&]`, `Or [≥1]`, `Xor [=1]`,
-`Not [1\]`, `Nand [&\]` and `Nor [≥1\]`. A label of an element or a pin is in round ones, as `FlipFlopT (4)`. One that says the name as
+`Not [1\]`, `Nand [&\]`, `Nor [≥1\]` and `Xnor [=1\]`. A label of an element or a pin is in round ones, as `FlipFlopT (4)`. One that says the name as
 well is there alone, as `HALF ADDER 1`, and one that says nothing more than the name is left out. A label with a place of its own counts only when
 `of` tells what it is about.
 
@@ -245,6 +245,7 @@ The elements that come with the framework are in `wireworld.library`:
 | Element                   | Ports                            |                                                                                                                         |
 | ------------------------- | -------------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
 | `Xor`                     | `A`, `B` → `Y`                   | exclusive or; a larger and slower shape is there for signals closer than 5 generations                                  |
+| `Xnor`                    | `A`, `B` → `Y`                   | 1 when both are the same, with a clock of 4 or 6 generations inside                                                     |
 | `And`                     | `A`, `B` → `Y`                   | and; made of `Nand` and `Not` for signals closer than 5 generations                                                     |
 | `Nimply`                  | `A`, `B` → `Y`                   | `A` and not `B`, a signal that another one can stop, without a clock inside                                             |
 | `Imply`                   | `A`, `B` → `Y`                   | if `A`, then `B`: not `A`, or `B`, with a clock of 4 or 6 generations inside                                            |

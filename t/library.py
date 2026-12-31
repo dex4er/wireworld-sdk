@@ -26,6 +26,7 @@ from wireworld.library import (
     SerialAdder,
     SevenSegment,
     SevenSegmentDecoder,
+    Xnor,
     Xor,
 )
 from wireworld.project import find_element
@@ -52,6 +53,7 @@ with subtest('Definitions'):
         SerialAdder,
         SevenSegment,
         SevenSegmentDecoder,
+        Xnor,
         Xor,
     ):
         name = kind.__name__
@@ -70,6 +72,7 @@ with subtest('Tables of truth'):
         (Nand, [True, True, True, False]),
         (Nor, [True, False, False, False]),
         (Or, [False, True, True, True]),
+        (Xnor, [True, False, False, True]),
         (Xor, [False, True, True, False]),
     ):
         entity = Entity(gate)
