@@ -12,9 +12,10 @@ from .entity import Entity
 from .golly import write_pattern
 from .grid import CONDUCTOR, HEAD, TAIL, Grid
 from .image import to_gif, to_png
+from .mermaid import to_mermaid
 
 # The formats with the suffixes of their files.
-FORMATS = {'rle': 'rle', 'mc': 'mc', 'png': 'png', 'gif': 'gif', 'text': 'txt'}
+FORMATS = {'rle': 'rle', 'mc': 'mc', 'png': 'png', 'gif': 'gif', 'text': 'txt', 'mermaid': 'mmd'}
 
 
 # The least generations of an animation, enough to see a clock work.
@@ -100,8 +101,11 @@ def render_entity(
     The suffix of the target is one of FORMATS. A .gif goes on until a later generation, with a picture each
     step of them. Without until it ends when each output could get its first signal. The scale is the size of a
     cell of a .gif or .png, in pixels. A .txt file has the diagram, as in a Shape: with the
-    electrons on the wires, but neither leads nor the signals of the inputs.
+    electrons on the wires, but neither leads nor the signals of the inputs. A .mmd file is a flowchart of Mermaid,
+    with the elements and what is connected to what, so all the rest has no meaning there.
     """
+    if target is not None and path(target).extname == 'mmd':
+        return path(target).spew(to_mermaid(entity), 'UTF-8')
     name = entity.element.name
     signals = [port for port, on in entity.input.items() if on]
     shape = entity.element.variants[variant]

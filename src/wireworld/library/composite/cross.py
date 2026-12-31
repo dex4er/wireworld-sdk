@@ -38,6 +38,8 @@ class Cross:
     Y: Output
     Z: Output
 
+    passes = {'Y': 'A', 'Z': 'B'}
+
     shapes = [
         # Three small shapes of Xor, packed so tightly that they share their cells: the one in the middle at the left,
         # the two others at the right, above and below. The outer ways take A and B to them, as long as the way

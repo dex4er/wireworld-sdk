@@ -171,13 +171,67 @@ with the clock that it has inside.
 
 ### Files
 
-`render_entity` writes the format of the suffix: `.mc` and `.rle` for Golly, `.png` for a picture, `.gif` for an animation and
-`.txt` for the diagram alone, as in a `Shape`.
+`render_entity` writes the format of the suffix: `.mc` and `.rle` for Golly, `.png` for a picture, `.gif` for an animation,
+`.txt` for the diagram alone, as in a `Shape`, and `.mmd` for a flowchart.
 
 ```python
 render_entity(circuit, "xor.mc")
 render_entity(circuit, "xor.png", generations=12)
 render_entity(circuit, "xor.gif", generations=12, until=60, step=2, scale=4)
+```
+
+`.mmd` is a flowchart of [Mermaid](https://mermaid.js.org), which GitHub draws in a
+block of code of the type `mermaid`. It shows the elements and what is connected to what, as a schematic of an electronic circuit does.
+Wires and crossings are only arrows there, and a circuit in another one is a frame.
+
+The gates have their symbols of IEC 60617-12 in square brackets, with a backslash for a negated output: `And [&]`, `Or [≥1]`, `Xor [=1]`,
+`Not [1\]`, `Nand [&\]` and `Nor [≥1\]`. A label of an element or a pin is in round ones, as `FlipFlopT (4)`, and one with a place of its
+own is left out, as it belongs to nothing.
+
+A dot goes along the arrows, step by step, as a signal goes from the inputs and the clocks through the elements. For this Mermaid 12.3
+is needed, and an older one, from 11.5 on, shows only the arrows. This is [example/message](example/message):
+
+```mermaid
+---
+title: "Message"
+---
+flowchart LR
+    Memory("Memory (CLOCK)")
+    Rom("Rom")
+    SevenSegment("SevenSegment")
+    FlipFlopT("FlipFlopT (1)")
+    And("And [#amp;]")
+    FlipFlopT_2("FlipFlopT (2)")
+    And_2("And [#amp;]")
+    FlipFlopT_3("FlipFlopT (4)")
+    FlipFlopT e1@-->|"A0"| Rom
+    FlipFlopT_2 e2@-->|"A1"| Rom
+    FlipFlopT_3 e3@-->|"A2"| Rom
+    Rom e4@-->|"Q0 → B1"| SevenSegment
+    Rom e5@-->|"Q1 → B2"| SevenSegment
+    Rom e6@-->|"Q2 → B4"| SevenSegment
+    Rom e7@-->|"Q3 → B8"| SevenSegment
+    Memory e8@--> FlipFlopT
+    Memory e9@-->|"A"| And
+    FlipFlopT e10@-->|"B"| And
+    And e11@--> FlipFlopT_2
+    And e12@-->|"A"| And_2
+    FlipFlopT_2 e13@-->|"B"| And_2
+    And_2 e14@--> FlipFlopT_3
+    e1@{ step: 2 }
+    e2@{ step: 4 }
+    e3@{ step: 6 }
+    e4@{ step: 7 }
+    e5@{ step: 7 }
+    e6@{ step: 7 }
+    e7@{ step: 7 }
+    e8@{ step: 1 }
+    e9@{ step: 1 }
+    e10@{ step: 2 }
+    e11@{ step: 3 }
+    e12@{ step: 3 }
+    e13@{ step: 4 }
+    e14@{ step: 5 }
 ```
 
 ## An element
@@ -346,6 +400,8 @@ Characters of the diagram:
 - `delay`: generations from the inputs to the output, one number or one for each output, `{"Y": 4}`.
 - `registered = True` in the class, next to `shapes`, says that the outputs do not depend on the signals of the same period, so
   that a loop can go through the element. `wireworld check` compares it with `logic()`.
+- `symbol = "&"` in the class is what a flowchart shows in square brackets next to the name.
+- `passes = {"Y": "A"}` in the class says that `Y` is only the other end of the wire of `A`, so a flowchart has an arrow in its place.
 - `period`: how many generations apart signals can be, `"5+"` for at least 5, or a range such as `"4-6"`. An element
   with a clock inside has a single number, the period of the clock, and the electrons of the diagram are where
   they have to be when signals are on the inputs.
@@ -370,12 +426,13 @@ uv run wireworld run --open --name FullAdder circuit.py
 uv run wireworld check Xor
 uv run wireworld check circuit.py
 
-# Write files into build: rle, mc, png, gif or text, which is the diagram alone
+# Write files into build: rle, mc, png, gif, text, which is the diagram alone, or mermaid, a flowchart
 uv run wireworld export Xor --orientations
 uv run wireworld export circuit.py --format mc
 uv run wireworld export Xor --format text
 uv run wireworld export circuit.py --format png --generations 12
 uv run wireworld export circuit.py --format gif --generations 12 --until 60 --step 2 --scale 4
+uv run wireworld export circuit.py --format mermaid
 ```
 
 What comes after the script are arguments of its own. With `choose`, a script makes only the circuits that they name,

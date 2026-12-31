@@ -17,6 +17,9 @@ class Delay(Wire):
     between them, as a signal would jump over otherwise.
     """
 
+    # It is there to be seen, so it is not only a wire in a diagram.
+    passes: dict[str, str] = {}
+
     def __init__(self, generations: int) -> None:
         if generations < 1:
             raise ValueError(f'a delay takes at least 1 generation, not {generations}')

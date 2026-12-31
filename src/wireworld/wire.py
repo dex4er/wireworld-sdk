@@ -45,6 +45,8 @@ class Wire:
     A: Input
     Y: Output
 
+    passes = {'Y': 'A'}
+
     def __init__(self, path: list[Point], electrons: Iterable[int] = ()) -> None:
         if touches_itself(path):
             raise RouteError('the wire is broken or touches itself')

@@ -83,6 +83,16 @@ class Entity:
         """Whether it gives another bit in each period, so a signal that comes back later finds another place there."""
         return getattr(self.instance, 'moving', False)
 
+    @property
+    def passes(self) -> dict[str, str]:
+        """The outputs that only have the signal of an input, as the other end of its wire, each with this input."""
+        return getattr(self.instance, 'passes', {})
+
+    @property
+    def symbol(self) -> str:
+        """The sign of its function in IEC 60617-12, with a backslash for a negated output, or nothing without one."""
+        return getattr(self.instance, 'symbol', '')
+
     @cached_property
     def needs(self) -> dict[str, frozenset[str]]:
         """The inputs without which each output is always silent, as both of an AND.

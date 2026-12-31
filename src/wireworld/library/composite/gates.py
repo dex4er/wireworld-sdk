@@ -27,6 +27,8 @@ class And:
     B: Input
     Y: Output
 
+    symbol = '&'
+
     shapes = [
         # B goes two ways. The long one, at the right, leads to Y. The short one lights a bar beside the end of the
         # long one just in time to stop the signal there, so B alone never gets out. A takes the wire of the short way

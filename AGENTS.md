@@ -21,6 +21,7 @@ The project and its distribution are `wireworld-sdk`, while the package to impor
   `composite` imports `basic` and never the other way.
 - `simulation.py`: `Simulation`, the model of a circuit in motion, without cells.
 - `render.py`: files of elements and circuits, `image.py`: PNG and GIF, without a library for them.
+- `mermaid.py`: circuits as flowcharts of Mermaid, from their connections alone.
 - `project.py`: loads the scripts of a project, with elements and circuits.
 - `golly.py`: RLE and the calls of `bgolly`.
 - `verify.py`: the test bench: `verify` against `logic()`, `probe` to measure an unknown element.
@@ -377,6 +378,23 @@ and `json`: `Pyjo.GetOpt`, `Pyjo.File` (`path`, `tempdir`), `Pyjo.JSON`,
 - `run` compiles what is in the variables at the end of the script. So a script that puts the result of `choose`
   into the variable of its list is not compiled or opened as a whole, while `--name` narrows only what `run` does
   after the script. The state of the inputs at that moment is what `--open` draws.
+
+## Flowcharts
+
+- `to_mermaid` takes only what the script says, `connections`, `parts`, `pins` and `labels`. Nothing is compiled for it, so it is fast, and it
+  draws a circuit whose wires do not fit yet as well. Only nested circuits have to fit, as `add` compiles them.
+- `passes` in the class of an element tells which outputs only have the signal of an input. The arrow then goes from where the
+  signal comes from, and an element all of whose outputs are such ones is not drawn, as `Wire` and `Cross`. `CrossAnd` stays, but its `Z` does
+  not count as an output. `Delay` is a `Wire` that is drawn, as it is there on purpose. `Lamp` has no `passes`, or it would not be drawn.
+- The pins of a nested circuit are not nodes, and the arrows go through its frame.
+- `symbol` in the class of an element is its sign in IEC 60617-12, where a negated output is a small triangle or a circle on the line. As a
+  text has no place for that, it is a backslash at the end. Labels are in round brackets, so the two do not mix.
+- A label with coordinates is left out, as nothing tells what it is about: the nearest element is often another one.
+- The dots go by `step` of an arrow. An element sends its own when all of its signals have come (`waves`), and arrows that close a loop are
+  not waited for. The steps are an order only, not generations, and a flip-flop waits for its input there as a gate does.
+- `step` needs Mermaid 12.3, and an older one ignores it. The names of arrows, as `e1@-->`, need Mermaid 11.5, or the whole diagram is an error.
+  GitHub had 12.4.1 in December 2026: it is in the script of `https://viewscreen.githubusercontent.com/markdown/mermaid`.
+- The tests compare the text only. To see whether Mermaid takes it, draw it with `mmdc -i build/Dice.mmd -o build/Dice.png`.
 
 ## Ports
 

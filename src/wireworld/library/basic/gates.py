@@ -29,6 +29,8 @@ class Not:
     A: Input
     Y: Output
 
+    symbol = '1\\'
+
     shapes = [
         # A loop of 4 cells, the shortest one. It touches a bar of three cells and lights two of them in each round,
         # and they light the way to Y. A signal on A lights the third one at the same time, and Y stays dark.
@@ -81,6 +83,8 @@ class Or:
     B: Input
     Y: Output
 
+    symbol = '≥1'
+
     shapes = [
         # This is what the bar is for. A signal from A or B lights all of it, so the other input sees three heads and
         # stays dark, while Y, at the end of the bar, sees only one. Two signals at once light the same bar, and give
@@ -114,6 +118,8 @@ class Xor:
     A: Input
     B: Input
     Y: Output
+
+    symbol = '=1'
 
     shapes = [
         # A lights a bar at the top and B one at the bottom, and between them and Y there are three cells in a column.
@@ -233,6 +239,8 @@ class Nand:
     B: Input
     Y: Output
 
+    symbol = '&\\'
+
     shapes = [
         # "Not both" is the same as "not A, or not B". So there are two inverters of Not, one for each input, and
         # their outputs meet in the bar of an Or in the middle. Y is silent only when both of them are stopped.
@@ -299,6 +307,8 @@ class Nor:
     A: Input
     B: Input
     Y: Output
+
+    symbol = '≥1\\'
 
     shapes = [
         # "Neither" needs only one inverter: A and B are joined first, in the bar of an Or at the left, and any of

@@ -197,6 +197,11 @@ class Circuit:
         assert self.element  # compiled, so the ways are known
         return max([self._loop, *(part.entity.loop for part in self.parts if isinstance(part.entity, Circuit))])
 
+    @property
+    def labels(self) -> list[tuple[str, Point | Part | Endpoint]]:
+        """The texts, each one with its place or with what it is near to."""
+        return list(self._labels)
+
     def changed(self) -> None:
         if self._placed:
             raise CircuitError(f'{self.name} is a part of another circuit, it cannot change now')

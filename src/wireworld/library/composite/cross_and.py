@@ -74,6 +74,8 @@ class CrossAnd:
     Y: Output
     Z: Output
 
+    passes = {'Z': 'A'}
+
     shapes = [
         # The mix is made at the left and goes to the right between the two other gates. At the top right it meets B again and
         # gives A back, and at the bottom it stops A, unless B was there too. A and Z are in the same row, and B and Y at the top and

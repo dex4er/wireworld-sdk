@@ -159,6 +159,12 @@ with subtest('export of a circuit'), tempdir() as directory:
     is_ok(directory.child('XorWires.txt').slurp('UTF-8'), diagram + '\n', 'the diagram alone')
     code, output = run('export', CIRCUIT, '-o', directory, '--format', 'text', '-g', '1')
     is_ok(code, 1, 'no diagram after generations')
+    code, output = run('export', CIRCUIT, 'Xor', '-o', directory, '--format', 'mermaid')
+    is_ok(code, 0, 'mermaid')
+    like_ok(directory.child('XorWires.mmd').slurp('UTF-8'), r'flowchart LR\n', 'flowchart of a circuit')
+    ok(directory.child('Xor.mmd').stat(), 'and one of an element, whatever shapes it has')
+    for args in (['-g', '1'], ['--orientations'], ['--scale', '2']):
+        is_ok(run('export', CIRCUIT, '-o', directory, '--format', 'mermaid', *args)[0], 1, f'no {args[0]} there')
 
 with subtest('usage'):
     code, output = run('--help')

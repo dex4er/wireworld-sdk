@@ -13,6 +13,7 @@ wireworld - check elements and circuits, and exchange them with Golly
       wireworld export circuit.py --format mc
       wireworld export circuit.py --format png --generations 12
       wireworld export circuit.py --format gif --until 200 --step 2
+      wireworld export circuit.py --format mermaid
       wireworld import gate.rle
       wireworld import gate.rle --in A=1,0 --in B=1,4 --out Y=5,2 -o gate.py
 
@@ -41,7 +42,8 @@ wireworld - check elements and circuits, and exchange them with Golly
     Options:
           --format <name>   Format of the files: rle or mc for Golly, png for a picture,
                             gif for an animation, text for the diagram alone, as .txt,
-                            defaults to rle
+                            mermaid for a flowchart of the elements and of what is
+                            connected to what, as .mmd, defaults to rle
       -g, --generations <number>   Run the pattern first, defaults to 0
           --leads <number>   Cells of wire added to each port, defaults to 4 for
                              circuits and to 0 for elements
@@ -187,7 +189,18 @@ def export(argv: list[str]) -> int:
     opts, files = parse(getopt, argv)
     if opts.generations < 0 or (opts.leads or 0) < 0:
         raise UsageError
+    if opts.format == 'mermaid' and (opts.generations or opts.until is not None or opts.step != 1 or opts.scale):
+        raise ValueError('a flowchart has no cells, so neither generations nor a scale')
+    if opts.format == 'mermaid' and opts.orientations:
+        raise ValueError('a flowchart has no orientations')
     output = path(opts.output).make_path()
+    if opts.format == 'mermaid':
+        for file in files:
+            for subject in load_subjects(file):
+                entity = subject if isinstance(subject, Circuit) else Entity(subject)
+                name = entity.name if isinstance(entity, Circuit) else entity.element.name
+                print(render_entity(entity, output.child(f'{name}.{FORMATS[opts.format]}')))
+        return 0
     for file in files:
         # The shapes to write, with the inputs that have a signal and the cells of wire on the ports.
         subjects: list[tuple[str, Variant, list[str], int]] = []
