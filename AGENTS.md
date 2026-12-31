@@ -89,6 +89,12 @@ the router, which needs room for its folds. There is no number to start with: it
 generation 0. The number can be read in the second row of the loop in the generations from 59 to 63, and each round later.
 Its `accumulator.gif` has 16 rounds and stops where the number can be read: `--leads 0 -g 1596 --until 3124 --step 8 --scale 6`, and then
 `magick build/Accumulator.gif -coalesce -set delay '%[fx:t%12==0?100:5]' -layers optimize example/accumulator/accumulator.gif`.
+`example/adding-machine` has the accumulator of `example/accumulator`, with the same places of its parts, as they make the way of a bit a
+whole round. The loop of `write` is `ROUNDS` times as long. `FIRST` moves the number to other places of the loops, and so the change of the
+display to another time of its round of 96: with 3 to 8 it is clean, and with the others a bar changes twice, which `t/adding_machine.py`
+finds. It can be at most 11, or the number does not fit. The rest of the places were found by trying many at random. The output `Q` is
+there for `run` and `check`, which would have nothing to look at without it. Its `adding-machine.gif` is a whole round of 16 results, from the
+moment when the 1 is complete: `--leads 0 -g 1800 --until 14045 --step 31 --scale 2`.
 `example/seven-segment` is a counter above `SevenSegment`. The display takes the number each 96 generations at a time of its own, which the
 framework does not see, and `LATE` of the clock keeps the changes away from it: with 4 to 8 they are clean, and with 0 or 12 a bar
 changes twice in a tick, which `t/seven_segment.py` finds. Other places of the elements may need another number. The bars have no output, so
