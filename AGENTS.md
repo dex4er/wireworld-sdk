@@ -101,6 +101,12 @@ changes twice in a tick, which `t/seven_segment.py` finds. Other places of the e
 `check` has nothing to compare. Its `seven-segment.gif` is a whole round of 16 ticks, from the moment when the 1 is complete:
 `--leads 0 -g 13224 --until 25469 --step 31 --scale 2`. Signals are 6 apart in the wires and 3 apart in the bars, so only a step of one
 more than a multiple of 6 shows both going forward.
+`example/message` is `Rom` between a counter and `SevenSegment`. `Rom` and the counter are mirrored, as the display has its lowest bit at
+the left. Two rounds of 96 generations have to fit: `LATE` moves the change of the counter in the round of `Rom`, and is clean from 0
+to 11, while what `Rom` gives to the display changes always at the same point of its round, which depends only on the
+wires between them. So another place of one of them may make wrong letters flash, which `t/message.py` finds. The cells are the same for each word,
+only the electrons differ. The bars have no output, so `check` has nothing to compare. Its `message.gif` is a whole round of 8 letters,
+from the first one: `--leads 0 -g 6620 --until 12727 --step 31 --scale 2`.
 `example/register` has the clock crossing each data wire, and `RIGHT` is what makes it neat: the way of the clock to the next bit
 is as long as the data wire gets longer, so no wire needs loops and all the outputs have the same delay, which the test
 checks. For that `RIGHT` has to be a multiple of 6, and the way down between two crossings not longer than the way to the

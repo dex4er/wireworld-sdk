@@ -46,6 +46,14 @@ with subtest('adding-machine'):
     refused(script, '--step', 'x')
     refused(script, '3')
 
+with subtest('message'):
+    script = 'message/circuit.py'
+    is_deeply_ok(run(script, '--text', 'c0ffee')[1], ['Message'], 'a single circuit is left')
+    refused(script, '--text', 'HELLO')
+    refused(script, '--text', 'DEADC0DE0')
+    refused(script, '--text', '')
+    refused(script, 'CAFE')
+
 with subtest('serial-adder'):
     script = 'serial-adder/circuit.py'
     output, names = run(script, '-a', '7', '-b', '15')

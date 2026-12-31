@@ -222,7 +222,8 @@ other input, use `Shift`.
 `Rom([3, 5, 2, 7], bits=4)` has 4 words, so the inputs `A0` and `A1` choose one of them, and it comes out on `Q0` to `Q3`. There can be up to
 16 words. The address has to be there in each period, as from flip-flops, and the word follows within two rounds of 16 periods and the
 delay of the element. For a moment after a change it may be a wrong one. With the inputs as an address, it is also any table of truth:
-`Rom([0, 1, 1, 0], bits=1)` is an `Xor`, only much slower.
+`Rom([0, 1, 1, 0], bits=1)` is an `Xor`, only much slower. [example/message](example/message) keeps a word in it, and shows its letters one
+after another.
 
 `Serializer(4)` is the way from `Rom` to `SerialAdder`: it takes `D0` to `D3` when a signal comes on `C`, and sends `D0` at once and the
 others in the next periods. Leave at least as many periods between two signals on `C` as there are bits, or both numbers are mixed.
