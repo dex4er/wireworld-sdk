@@ -293,6 +293,8 @@ and `json`: `Pyjo.GetOpt`, `Pyjo.File` (`path`, `tempdir`), `Pyjo.JSON`,
   loop, so these have to be in the start state too (`beside`). `Q` leaves before the gates and `Tap` behind them,
   on the outer side or at a turn at the right (`turns`), of which there is one for each pair of rows. A tap in the same
   period as the write would depend on `D`, so it would not be `registered`, and that is why the first ones are refused.
+- `Shift` has the cells of a `Delay`, but its `delay` is 0 and `logic()` keeps the bits, so nothing waits for what is inside. It is `moving`
+  too. A `Delay` in its place would be made equal with the other wires, which take the same time then, and nothing would come later.
 - What a `Memory` gets is written where its loop is at that moment. So a bit that comes `k` periods later, through wires or through gates,
   gets `k` places higher, also in a feedback loop: it does not repeat its bit as a flip-flop does. Its attribute `moving` says
   that, and keeps such a loop out of `Circuit.loop`, as no clock has to wait for it. The simulation has the real times, so it agrees with

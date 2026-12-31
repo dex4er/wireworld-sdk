@@ -4,7 +4,7 @@ The basic ones have cells of their own, from a diagram or from the code that mak
 ones are made of others, in all of their shapes or in some of them.
 """
 
-from .basic import Clock, Delay, FlipFlopD, FlipFlopRS, FlipFlopT, Lamp, Memory, Nand, Nor, Not, Or, Xor
+from .basic import Clock, Delay, FlipFlopD, FlipFlopRS, FlipFlopT, Lamp, Memory, Nand, Nor, Not, Or, Shift, Xor
 from .composite import And, Cross
 
 __all__ = [
@@ -21,5 +21,6 @@ __all__ = [
     'Nor',
     'Not',
     'Or',
+    'Shift',
     'Xor',
 ]

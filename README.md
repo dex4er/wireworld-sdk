@@ -197,6 +197,7 @@ The elements that come with the framework are in `wireworld.library`:
 | `Cross`                   | `A`, `B` → `Y`, `Z`   | two wires change sides, a large shape made of three `Xor` is there for fast signals                                     |
 | `Lamp(n)`                 | `A` → `Y`             | a wire with a ring beside it, or `n` of them, which stay lit after the first signal, or go out with `hold=False`        |
 | `Delay(n)`                | `A` → `Y`             | a signal comes out after `n` generations, `circuit.add(Delay(20), at=(5, 0))`                                           |
+| `Shift(bits, period)`     | `A` → `Y`             | a shift register: each bit comes out so many periods later, and meets those of a later step                             |
 | `Clock(n)`                | → `Y`                 | a signal every `n` generations, at least 3, `Clock(8, first=2)` starts in the generation 2                              |
 | `Memory(n, bits, period)` | `D`, `W` → `Q`, `Tap` | the bits of the number `n` over and over again, from the lowest one; `write=True` adds `D` and `W`, `tap=20` adds `Tap` |
 
