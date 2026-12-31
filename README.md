@@ -188,6 +188,7 @@ The elements that come with the framework are in `wireworld.library`:
 | ------------------------- | -------------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
 | `Xor`                     | `A`, `B` → `Y`                   | exclusive or; a larger and slower shape is there for signals closer than 5 generations                                  |
 | `And`                     | `A`, `B` → `Y`                   | and; made of `Nand` and `Not` for signals closer than 5 generations                                                     |
+| `AndNot`                  | `A`, `B` → `Y`                   | `A` and not `B`, a signal that another one can stop, without a clock inside                                             |
 | `Or`                      | `A`, `B` → `Y`                   | or                                                                                                                      |
 | `Nand`                    | `A`, `B` → `Y`                   | not and, with a clock of 4 or 6 generations inside                                                                      |
 | `Nor`                     | `A`, `B` → `Y`                   | not or, with a clock of 4 or 6 generations inside                                                                       |
@@ -201,9 +202,11 @@ The elements that come with the framework are in `wireworld.library`:
 | `Bar(length, wires)`      | `A` →                            | a bundle of wires that is lit as long as signals come                                                                   |
 | `Doubler`                 | `A` → `Y`                        | two signals 3 generations apart for each one, for a brighter bar                                                        |
 | `Cross`                   | `A`, `B` → `Y`, `Z`              | two wires change sides, a large shape made of three `Xor` is there for fast signals                                     |
+| `CrossAnd`                | `A`, `B` → `Y`, `Z`              | `A` goes across the wire of `B` to `Z`, and `Y` is `A` and `B`, for one signal that opens many wires in a row           |
 | `Lamp(n)`                 | `A` → `Y`                        | a wire with a ring beside it, or `n` of them, which stay lit after the first signal, or go out with `hold=False`        |
 | `Delay(n)`                | `A` → `Y`                        | a signal comes out after `n` generations, `circuit.add(Delay(20), at=(5, 0))`                                           |
 | `Shift(bits, period)`     | `A` → `Y`                        | a shift register: each bit comes out so many periods later, and meets those of a later step                             |
+| `Serializer(bits)`        | `D0`…, `C` → `Q`                 | takes all the bits at once with a signal on `C`, and sends them one in each period, from the lowest one                 |
 | `Clock(n)`                | → `Y`                            | a signal every `n` generations, at least 3, `Clock(8, first=2)` starts in the generation 2                              |
 | `Memory(n, bits, period)` | `D`, `W` → `Q`, `Tap`            | the bits of the number `n` over and over again, from the lowest one; `write=True` adds `D` and `W`, `tap=20` adds `Tap` |
 | `Rom(words, bits)`        | `A0`… → `Q0`…                    | a memory that is only read: the word whose number is on the address inputs, looked up every 16 periods                  |
@@ -220,6 +223,9 @@ other input, use `Shift`.
 16 words. The address has to be there in each period, as from flip-flops, and the word follows within two rounds of 16 periods and the
 delay of the element. For a moment after a change it may be a wrong one. With the inputs as an address, it is also any table of truth:
 `Rom([0, 1, 1, 0], bits=1)` is an `Xor`, only much slower.
+
+`Serializer(4)` is the way from `Rom` to `SerialAdder`: it takes `D0` to `D3` when a signal comes on `C`, and sends `D0` at once and the
+others in the next periods. Leave at least as many periods between two signals on `C` as there are bits, or both numbers are mixed.
 
 `SevenSegment` shows the number on its inputs, as [example/seven-segment](example/seven-segment) does with a counter. Its bits have to
 be there in each period, as from flip-flops, and stand still for at least 500 generations, or there is no time to read the digit. For a

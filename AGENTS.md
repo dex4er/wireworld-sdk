@@ -275,6 +275,11 @@ and `json`: `Pyjo.GetOpt`, `Pyjo.File` (`path`, `tempdir`), `Pyjo.JSON`,
   lamps.
 - `Cross` has a small shape for a period of 5 and more. For the 4 of `Nand` it is made of three `Xor` of the
   fast variant: with M = A xor B, A xor M is B and B xor M is A. The router does not add crossings itself.
+- `CrossAnd` is for a signal that opens the gates of three or more wires in a row: such a net cannot be drawn flat, as its wire, the one
+  that collects the results and the outside are three points that each gate has to reach. It is cheaper than `Cross` with `And`, as
+  "A and not M" is "A and B" for M = A xor B. The mix has to be a xor: `A` must come back from it and `B`, whatever `B` is.
+- `AndNot` has no clock. The large shape is the upper half of the large `Xor`. In the small one a signal of `A` lights the bar as well, so
+  a `B` 3 or 4 generations later would find it not ready, and this is why it needs 5.
 - `Not`, `Nand` and `Nor` are made of the same inverter: a loop of 4 cells with one electron, whose way out a signal on the
   input closes for one round. `Not` is one of it, `Nand` joins the outputs of two,
   `Nor` joins the inputs of one.
@@ -316,6 +321,10 @@ and `json`: `Pyjo.GetOpt`, `Pyjo.File` (`path`, `tempdir`), `Pyjo.JSON`,
   period as the write would depend on `D`, so it would not be `registered`, and that is why the first ones are refused.
 - `Shift` has the cells of a `Delay`, but its `delay` is 0 and `logic()` keeps the bits, so nothing waits for what is inside. It is `moving`
   too. A `Delay` in its place would be made equal with the other wires, which take the same time then, and nothing would come later.
+- `Serializer` is a row of `CrossAnd` with a `Shift` of one period between the bits, so no wire is measured by hand. The data of the lower
+  bits wait for the order in folded wires at the top, about 4 rows more for each bit. How high they have to be is not regular, as a wire
+  may miss a single step, so `register` tries one height after another. The start (`HIGHER`) is only there to save time: with 16 bits an
+  attempt takes about a second. The last gate has a `Z` that leads nowhere. Its `logic()` mixes two numbers that overlap, as the cells do.
 - `SerialAdder` has no feedback loop between its elements: the carry is in `FlipFlopD`, which takes `A` when `A` and `B` are equal. So it works in
   the period of the flip-flop, while an adder whose carry goes back through gates, as in `example/serial-adder`, needs as long as
   `Circuit.loop`. Setting the carry with `And` and clearing it with `Nor` would do the same, but not without a `Cross`: three gates with

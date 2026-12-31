@@ -162,6 +162,63 @@ class Xor:
         self.Y = self.A != self.B
 
 
+class AndNot:
+    """Y is 1 when A is 1 and B is 0.
+
+    B is a stop for A: a signal passes unless it is forbidden. It is also called the inhibit gate, and it is what an alarm
+    has that can be switched off, or a machine that does not start while its door is open.
+
+    Most signals in WireWorld are stopped in this way, so it is hidden in many other gates: Not is "a signal of the loop,
+    and not A". Here the signal comes from the outside in place of a loop, so there is no rhythm to keep. Two of them
+    make an And, as A and not (A and not B) is A and B.
+    """
+
+    A: Input
+    B: Input
+    Y: Output
+
+    shapes = [
+        # A goes down to a single cell above the middle of a bar, and up again to Y. B lights the whole bar at the moment
+        # before, and next to three heads that cell stays dark. A alone lights the bar too, but from the middle, so
+        # all of it at once, and nothing gets out to B. The bar needs time to get ready again, so it works for signals at
+        # least 5 generations apart.
+        Shape(
+            """
+            +++++
+            A#+#Y
+            ++#++
+            +###+
+            ++B++
+            """,
+            delay=4,
+            period='5+',
+        ),
+        # For signals that follow faster: the upper half of the large Xor. In the middle A and B are joined as in Or, and
+        # this "A or B" goes up. B goes around the top as well and meets it at a bar. There it stops what comes with it, so
+        # only A alone gets to Y.
+        Shape(
+            """
+            ....++++...
+            ...++##++++
+            ..++#++#+#Y
+            ..+#++###++
+            +++#+#+##+.
+            B#+#++##++.
+            ++#++++#+..
+            +######++..
+            ++#++++....
+            A#++.......
+            +++........
+            """,
+            delay=12,
+            period='3+',
+        ),
+    ]
+
+    def logic(self) -> None:
+        self.Y = self.A and not self.B
+
+
 class Nand:
     """Y is 0 only when both A and B are 1.
 
