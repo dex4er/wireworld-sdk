@@ -1,3 +1,5 @@
+import re
+
 from Pyjo.Test import *
 
 from wireworld import HEAD, CollisionError, Entity, Grid, Layout, Wire
@@ -19,6 +21,9 @@ with subtest('Collisions'):
     throws_ok(lambda: place_wire((0, 0)), CollisionError, 'reserved cell')
     throws_ok(lambda: place_wire((3, 1), (3, 0)), CollisionError, 'conductor without a port')
     throws_ok(lambda: layout.place(xor, 2, 0), CollisionError, 'overlapping elements')
+    throws_ok(
+        lambda: place_wire((8, 0), (7, 1), (8, 2)), re.compile('touch another'), 'a cell inside beside another element'
+    )
 
 with subtest('Two elements joined by their ports'):
     second = xor.oriented('r270')  # its A faces west, towards Y of the first one

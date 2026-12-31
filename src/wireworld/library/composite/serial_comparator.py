@@ -5,14 +5,14 @@ from wireworld.library.basic import FlipFlopD, FlipFlopRS, Nimply, Shift, Xor
 
 def for_4() -> Circuit:
     circuit = Circuit('SerialComparatorFor4', period=4)
-    a = circuit.add_input('A', at=(-1, 0))
-    b = circuit.add_input('B', at=(-1, 11))
-    start = circuit.add_input('Start', at=(-1, 26))
-    different = circuit.add(Xor, at=(2, 2), orientation='r90')
-    larger = circuit.add(FlipFlopD, at=(25, -6))
-    same = circuit.add(FlipFlopRS, at=(18, 12), orientation='r270')
-    later = circuit.add(Shift(1, 4), at=(33, 9), orientation='r90')
-    greater = circuit.add(Nimply, at=(33, 13), orientation='m270')
+    a = circuit.add_input('A', at=(0, 8))
+    b = circuit.add_input('B', at=(0, 19))
+    start = circuit.add_input('Start', at=(0, 25))
+    different = circuit.add(Xor, at=(1, 11), orientation='r90', variant=1)
+    larger = circuit.add(FlipFlopD, at=(14, 0))
+    same = circuit.add(FlipFlopRS, at=(15, 17), orientation='r270')
+    later = circuit.add(Shift(1, 4), at=(22, 15), orientation='r90')
+    greater = circuit.add(Nimply, at=(24, 14), orientation='m180', variant=1)
 
     a >> different.A
     b >> different.B
@@ -23,8 +23,8 @@ def for_4() -> Circuit:
     same.Q >> later.A
     larger.Q >> greater.A
     later.Y >> greater.B
-    greater.Y >> circuit.add_output('Greater', at=(43, 19))
-    later.Y >> circuit.add_output('Equal', at=(43, 26))
+    greater.Y >> circuit.add_output('Greater', at=(33, 20))
+    later.Y >> circuit.add_output('Equal', at=(33, 22))
     return circuit
 
 

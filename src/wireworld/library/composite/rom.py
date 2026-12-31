@@ -17,12 +17,12 @@ APART = 24
 def late_for_4(weight: int) -> Circuit:
     """The pulse P goes on to Y, and it comes so many periods later when there is a signal on B."""
     circuit = Circuit(f'Late{weight}', period=4)
-    pulse = circuit.add_input('P', at=(-1, 2))
-    bit = circuit.add_input('B', at=(13, -2), facing='N')
-    long = circuit.add(And, at=(0, 0), orientation='m270', variant=1)
-    short = circuit.add(Xor, at=(6, 51), orientation='m180', variant=1)
-    wait = circuit.add(Shift(weight, 4), at=(12, 42), orientation='m270')
-    either = circuit.add(Or, at=(19, 59))
+    pulse = circuit.add_input('P', at=(0, 2))
+    bit = circuit.add_input('B', at=(16, 0), facing='N')
+    long = circuit.add(And, at=(3, 6), orientation='m270', variant=2)
+    short = circuit.add(Xor, at=(3, 25), orientation='m180', variant=1)
+    wait = circuit.add(Shift(weight, 4), at=(15, 13), orientation='m180')
+    either = circuit.add(Or, at=(17, 31))
 
     pulse >> long.A
     bit >> long.B
@@ -31,7 +31,7 @@ def late_for_4(weight: int) -> Circuit:
     long.Y >> wait.A
     wait.Y >> either.A
     short.Y >> either.B
-    either.Y >> circuit.add_output('Y', at=(24, 61))
+    either.Y >> circuit.add_output('Y', at=(27, 30))
     return circuit
 
 
@@ -99,7 +99,7 @@ class Plan:
 
 
 PLANS = {
-    4: Plan(late_for_4, column_for_4, (-32, -2), 29, (14, -36), (6, 78), (6, 110)),
+    4: Plan(late_for_4, column_for_4, (-23, 3), 33, (16, -26), (3, 39), (3, 71)),
     6: Plan(late_for_6, column_for_6, (-24, 0), 39, (5, -34), (16, 24), (33, 56)),
 }
 

@@ -137,30 +137,70 @@ class Xor:
             delay=4,
             period='5+',
         ),
-        # For signals that follow faster. It is made of two AND-NOT gates. In the middle A and B are joined as in Or,
-        # and this "A or B" goes both up and down. A goes also around the top, and B around the bottom, to meet it at
+        # For signals 4 generations apart. The column before Y works as in the small one: one signal lights two of its cells, and two signals light all
+        # three. The small one is not ready for the next signals so soon, as an electron goes back from there to the other input. Here each signal
+        # sends a copy of itself through the middle to the other side, one generation later. The two electrons meet there and stop each other.
+        Shape(
+            """
+            ++++++....
+            A+###++...
+            +#+++#++..
+            ++#+###+++
+            ++#++#+##+
+            +####+++#Y
+            ++#++#+##+
+            ++#+###+++
+            +#+++#++..
+            B+###++...
+            ++++++....
+            """,
+            delay=9,
+            period='4+',
+            facing={'A': 'W', 'B': 'W'},
+        ),
+        # For signals that follow as fast as they can. It is made of two AND-NOT gates. At the left A and B are joined as in Or,
+        # and this "A or B" goes both up and down on the way to the right. A goes also around the top, and B around the bottom, to meet it at
         # a bar. What passes at the top is "A or B, but not A", so only B, and at the bottom only A. At the end both
         # are joined.
         Shape(
             """
-            ....++++....
-            ...++##++++.
-            ..++#++#+#++
-            ..+#++###+#+
-            +++#+#+##+#+
-            A#+#++##++#+
-            ++#++++#++#+
-            +######++##Y
-            ++#++++#++#+
-            B#+#++##++#+
-            +++#+#+##+#+
-            ..+#++###+#+
-            ..++#++#+#++
-            ...++##++++.
-            ....++++....
+            ..++++.....
+            .++##++++..
+            ++#++#+#++.
+            +#++###+#+.
+            +#+#+##+#+.
+            A#++##++#+.
+            ++#+#++#+++
+            +###++####Y
+            ++#+#++#+++
+            B#++##++#+.
+            +#+#+##+#+.
+            +#++###+#+.
+            ++#++#+#++.
+            .++##++++..
+            ..++++.....
             """,
-            delay=16,
+            delay=15,
             period='3+',
+        ),
+        # For a rhythm of exactly 4, the fastest one. It is the small one with a loop at the top. A and B come down at both sides, and an electron
+        # of the loop follows each of them one generation later. So it stops what comes back from the other side, as the copies do above.
+        Shape(
+            """
+            ..+++..
+            .++#++.
+            .+#+@+.
+            +++*+++
+            +#+@+#+
+            A##+##B
+            +#+++#+
+            ++#+#++
+            .+###+.
+            .++Y++.
+            """,
+            delay=4,
+            period=4,
+            facing={'B': 'E'},
         ),
     ]
 
@@ -187,27 +227,23 @@ class Xnor:
     symbol = '=1\\'
 
     shapes = [
-        # The large shape of Xor, as its small one is too slow for this rhythm, and the inverter of Not with its loop of 4 cells
-        # right behind it. What comes out of Xor stops the loop for one round.
+        # The shape of Xor for signals 4 generations apart, and the inverter of Not with its loop of 4 cells right behind it. They have one cell
+        # in common. What comes out of Xor stops the loop for one round.
         Shape(
             """
-            ....++++.........
-            ...++##++++......
-            ..++#++#+#++.....
-            ..+#++###+#+.....
-            +++#+#+##+#+.+++.
-            A#+#++##++#+++#++
-            ++#++++#++#+##+*+
-            +######++####+@++
-            ++#++++#++#+###+.
-            B#+#++##++#++#+++
-            +++#+#+##+#+++*@Y
-            ..+#++###+#+.++++
-            ..++#++#+#++.....
-            ...++##++++......
-            ....++++.........
+            ++++++.........
+            A+###++........
+            +#+++#++...+++.
+            ++#+###+++++*++
+            ++#++#+##+*#+@+
+            +####+++##*+#++
+            ++#++#+##+*##+.
+            ++#+###++++*+++
+            +#+++#++..++@#Y
+            B+###++....++++
+            ++++++.........
             """,
-            delay=21,
+            delay=14,
             period=4,
         ),
         # The small shape of Xor, with its inputs turned to the left, and the inverter with a loop of 6 cells. They are so close
@@ -228,6 +264,30 @@ class Xnor:
             delay=11,
             period=6,
             at={'Y': (11, 3)},
+        ),
+        # The same of the fastest Xor, which has a loop of its own. It is the smallest one for a rhythm of 4, but A and B come from both
+        # sides and Y leaves at the bottom.
+        Shape(
+            """
+            ..+++...
+            .++#++..
+            .+#+@+..
+            +++*+++.
+            +#+@+#+.
+            A##+##B.
+            +#+++#+.
+            ++#+#++.
+            .+###+..
+            .++#++..
+            .+###++.
+            ++#+##++
+            +#+@#+*+
+            ++*+++@+
+            .+++.+Y+
+            """,
+            delay=9,
+            period=4,
+            facing={'A': 'W', 'B': 'E', 'Y': 'S'},
         ),
     ]
 
@@ -267,25 +327,43 @@ class Nimply:
             delay=4,
             period='5+',
         ),
-        # For signals that follow faster: the upper half of the large Xor. In the middle A and B are joined as in Or, and
-        # this "A or B" goes up. B goes around the top as well and meets it at a bar. There it stops what comes with it, so
-        # only A alone gets to Y.
+        # For signals that follow faster: the upper half of the large Xor. At the left A and B are joined as in Or, and this "A or B"
+        # goes along the bottom and lights a bar from below, before Y. B goes around the top as well and comes to the same bar from above, at the same
+        # moment. Then each cell of it has three heads around and stays dark, so only A alone gets to Y. The stop never comes without the
+        # signal that it has to stop, so it does not light the bar itself, and the next signal finds it ready.
         Shape(
             """
-            ....++++...
-            ...++##++++
-            ..++#++#+#Y
-            ..+#++###++
-            +++#+#+##+.
-            B#+#++##++.
-            ++#++++#+..
-            +######++..
-            ++#++++....
-            A#++.......
-            +++........
+            ...+++++..
+            ..++###+++
+            .++#+++#+Y
+            .B+#++###+
+            ++#++#+##+
+            +###++##++
+            ++#+#+#++.
+            .A+++#++..
+            .+..+++...
             """,
-            delay=12,
+            delay=9,
             period='3+',
+            facing={'A': 'W', 'B': 'W'},
+        ),
+        # For a rhythm of exactly 4: the small one with a loop beside it. When A comes alone, it lights the bar and runs back towards B, where it would
+        # meet the next signal. The loop sends an electron there in each period, just behind B, so that one finds only cells that are not
+        # ready.
+        Shape(
+            """
+            ..+++++++.
+            +B#+@++*++
+            +++#@*#+@+
+            A#++@++#++
+            +#+###+++.
+            +#++#++...
+            ++##+Y+...
+            .++++.....
+            """,
+            delay=6,
+            period=4,
+            facing={'B': 'W', 'Y': 'S'},
         ),
     ]
 

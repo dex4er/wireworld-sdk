@@ -9,14 +9,14 @@ a ripple-carry adder.
 `circuit.py` has:
 
 - `HalfAdder`, an element of this project. It is made of elements of the library with `Composite`, and used like a
-  gate. It has two shapes, for signals 5 or more generations apart, and one with a clock inside, for
-  signals each 4 generations.
+  gate. It has two shapes, for signals 5 or more generations apart, and a larger one for
+  signals 4 generations apart.
 - `FullAdder` takes signals 5 or more generations apart.
-- `ClockedFullAdder` has `period=4`, so the shape of `HalfAdder` with a clock is chosen. It is larger and takes longer
-  to answer, but it works together with `Nand`, `Nor` and `Not`, which have the same clock.
+- `FastFullAdder` has `period=4`, so the faster shape of `HalfAdder` is chosen. It is larger and takes longer
+  to answer, but it works together with `Nand`, `Nor` and `Not`, whose clocks give a signal every 4 generations.
 
 `four_bits.py` makes `FullAdder` an element in the same way, and joins four of them: the carry of each one goes to
-the next. `Adder` and `ClockedAdder` add two numbers from 0 to 15. The bits of the result do not leave together: a
+the next. `Adder` and `FastAdder` add two numbers from 0 to 15. The bits of the result do not leave together: a
 higher one waits for the carry of the lower ones, so it comes later.
 
 This is the full adder. The dots go along the wires as the signals do:
@@ -181,7 +181,7 @@ flowchart LR
 ```bash
 uv run wireworld run circuit.py
 uv run wireworld run circuit.py FullAdder
-uv run wireworld run --open circuit.py -a 1 -b 0 --carry-in 1 ClockedFullAdder
+uv run wireworld run --open circuit.py -a 1 -b 0 --carry-in 1 FastFullAdder
 uv run wireworld run --open four_bits.py -a 6 -b 7 Adder
 uv run wireworld check circuit.py
 uv run wireworld export circuit.py --format png
@@ -194,7 +194,7 @@ Golly shows both numbers and the result when all the other electrons are gone.
 `-a`, `-b` and, in `circuit.py`, `--carry-in` are the numbers to add. Without them `run` prints a table, and in Golly the circuits of
 `circuit.py` start with 1 + 1 + 1, and the ones of `four_bits.py` with 15 + 1, where the carry goes through all the bits.
 
-`check` of `four_bits.py` takes a while, mostly for `ClockedAdder` in the built-in simulator. `--engine bgolly` is faster.
+`check` of `four_bits.py` takes a while, mostly in the built-in simulator. `--engine bgolly` is faster.
 
 ## The same of nine NOR gates
 
@@ -290,8 +290,8 @@ flowchart LR
 period  made of         cells       size   Sum  Carry
      6  half adders       825   175 x 79   186    190
      6  NOR              1451   278 x 62   321    321
-     4  half adders      2319   357 x 86   418    424
-     4  NOR              2388   364 x 78   453    463
+     4  half adders      1389   219 x 68   250    252
+     4  NOR              1818   288 x 62   357    359
 ```
 
 With half adders it is better in everything but the height, for signals 6 generations apart by far. There are three reasons:
@@ -301,8 +301,8 @@ With half adders it is better in everything but the height, for signals 6 genera
   after 9.
 - The way to the sum leads through six gates in place of two. A signal that skips some of them has to wait for the others, so its
   wire gets loops.
-- For signals 4 generations apart the small `Xor` is too slow. The adder of half adders needs large gates then, while the `Nor` for 4 is as
-  small as the one for 6. So there the two are nearly equal. In both, the largest parts are the two crossings, each made of three large
+- For signals 4 generations apart the small `Xor` is too slow. The adder of half adders needs larger gates then, while the `Nor` for 4 is as
+  small as the one for 6. So there the difference is smaller. In both, the largest parts are the two crossings, each made of three large
   `Xor`.
 
 In a chip it is the other way round: `NOR` is one of the cheapest gates, and `XOR` is made of several. The point of such a circuit is that
@@ -471,9 +471,9 @@ period  carry                    cells        size    S0    S1    S2    S3  Carr
      6  lookahead                 7596   539 x 273   561   565   614   618    613
      6  ripple                    5773   547 x 250   562   584   614   648    652
      6  ripple, full adders       7104   766 x 167   777   793   809   825    829
-     4  lookahead                22641  1103 x 364  1301  1343  1442  1484   1492
-     4  ripple                   13151  1002 x 264  1067  1104  1145  1190   1196
-     4  ripple, full adders      16995  1494 x 250  1555  1624  1693  1762   1768
+     4  lookahead                13879   681 x 282   796   812   893   909    911
+     4  ripple                    8265   657 x 212   690   712   740   770    772
+     4  ripple, full adders      10368   942 x 166   973  1007  1041  1075   1077
 ```
 
 In electronics lookahead is the way to make a fast adder. Pairs can be joined to groups of four, these to groups of eight and so on, and for 64 bits the
@@ -482,7 +482,7 @@ carry goes through 6 levels in place of 64 digits. Here the gain is small, and f
 - **Wires that cross are expensive.** A chip has many layers of wires. In WireWorld each crossing is made of gates, and a pair needs seven of them more than two
   digits without lookahead. Three are in the way of the carry. With all the elements on this way it takes 45 generations to get through a pair, and 46
   through two digits that ripple. So the gates gain nothing, only the wires between them get shorter.
-- **For signals 4 generations apart** a crossing takes about 90 generations in place of 11. Then lookahead is slower and much larger.
+- **For signals 4 generations apart** a crossing takes 39 generations in place of 11. Then lookahead is slower and much larger.
 - **A wire takes time as well.** The carry has to get from the first digit to the last one in any case, one cell in a generation. So the time grows with
   the number of digits, however clever the gates are.
 - **It makes the adder answer sooner, not more often.** All of them take new numbers every 6 or 4 generations, as many additions are on their way at the same

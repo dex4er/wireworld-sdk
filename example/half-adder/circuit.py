@@ -22,7 +22,7 @@ How it is built in WireWorld:
   wires have loops to make up for it, so that both signals of a gate meet.
 
 - Two versions. In the first one a new sum can start every 5 generations. The second one takes one every 4, in the
-  rhythm of NAND and NOR, but gates for such dense signals are more complicated. So it is much larger, and each answer
+  rhythm of NAND and NOR, but gates for such dense signals are more complicated. So it is larger, and each answer
   takes longer, although more of them come in the same time. This choice, between a quick answer and many answers,
   comes back in every processor.
 """
@@ -79,7 +79,7 @@ def half_adder(name: str, period: int | None = None) -> Circuit:
 circuits = [
     half_adder('HalfAdder'),
     # For sums that follow every 4 generations.
-    half_adder('ClockedHalfAdder', period=4),
+    half_adder('FastHalfAdder', period=4),
 ]
 
 if __name__ == '__main__':

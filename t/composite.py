@@ -59,7 +59,7 @@ with subtest('Element made of others'):
 
 with subtest('Half adder'):
     circuit = half_adder()
-    is_ok(circuit.element.variants[0].period, Period(4, 4), 'period')
+    is_ok(circuit.element.variants[0].period, Period(4), 'period')
     cross = circuit.parts[0]
     ok(cross.variant == cross.shapes[1], 'the crossing for fast signals is chosen')
     both = circuit.parts[2]
@@ -76,7 +76,7 @@ with subtest('Half adder for slower signals'):
     slow, fast = (half_adder(period).element.variants[0] for period in (None, 4))
     is_ok(slow.period, Period(5), 'period')
     ok(not slow.clocked, 'without a clock')
-    ok(slow.width < fast.width / 2 and slow.height < fast.height, 'much smaller')
+    ok(slow.width < fast.width and len(slow.cells) < len(fast.cells), 'smaller')
     for engine in engines:
         check_entity(lambda: half_adder(None), engine=ENGINES[engine])
         pass_ok(f'works in {engine}')

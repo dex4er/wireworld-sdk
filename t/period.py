@@ -29,9 +29,10 @@ def chosen(circuit: Circuit) -> tuple[list[Period | None], Period | None]:
 
 with subtest('Period of a circuit'):
     is_deeply_ok(chosen(gate(Xor)), ([Period(5)], Period(5)), 'the first variant without a reason for another')
-    is_deeply_ok(chosen(gate(Xor, 4)), ([Period(3)], Period(3)), 'a faster one for signals that follow faster')
+    is_deeply_ok(chosen(gate(Xor, 4)), ([Period(4)], Period(4)), 'a faster one for signals that follow faster')
+    is_deeply_ok(chosen(gate(Xor, 3)), ([Period(3)], Period(3)), 'the fastest one')
     is_deeply_ok(chosen(gate(Xor, 7)), ([Period(5)], Period(5)), 'slower signals')
-    is_deeply_ok(chosen(gate(Xor, variant=1)), ([Period(3)], Period(3)), 'chosen by hand')
+    is_deeply_ok(chosen(gate(Xor, variant=1)), ([Period(4)], Period(4)), 'chosen by hand')
     is_deeply_ok(chosen(gate(Nand, 8)), ([Period(4, 4)], Period(8, 8)), 'a multiple of the clock')
     throws_ok(lambda: gate(Xor, 4, variant=0).element, re.compile('4 generations apart, .* works with 5'), 'too fast')
     is_deeply_ok(chosen(gate(Nand, 6)), ([Period(6, 6)], Period(6, 6)), 'another clock')
@@ -55,7 +56,7 @@ with subtest('Clocks give the pace'):
         last.Y >> circuit.add_output('Y')
         return circuit
 
-    is_deeply_ok(chosen(clocked(4)), ([Period(3), Period(4, 4), Period(4, 4)], Period(4, 4)), 'the same')
+    is_deeply_ok(chosen(clocked(4)), ([Period(4), Period(4, 4), Period(4, 4)], Period(4, 4)), 'the same')
     is_deeply_ok(chosen(clocked(8)), ([Period(5), Period(4, 4), Period(8, 8)], Period(8, 8)), 'slower clock')
     is_deeply_ok(chosen(clocked(6)), ([Period(5), Period(6, 6), Period(6, 6)], Period(6, 6)), 'a gate for the clock')
     throws_ok(lambda: clocked(5).element, re.compile('Nand gets signals'), 'clocks that do not go together')

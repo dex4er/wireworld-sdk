@@ -5,21 +5,21 @@ from wireworld.library.basic import FlipFlopD, Not, Xor
 
 def for_4() -> Circuit:
     circuit = Circuit('SerialAdderFor4', period=4)
-    a = circuit.add_input('A', at=(-1, 0))
-    b = circuit.add_input('B', at=(-1, 14))
-    different = circuit.add(Xor, at=(0, 0))
-    equal = circuit.add(Not, at=(11, -8), orientation='m180')
-    carry = circuit.add(FlipFlopD, at=(20, -6), orientation='m180')
-    total = circuit.add(Xor, at=(33, -9))
+    a = circuit.add_input('A', at=(0, 2))
+    b = circuit.add_input('B', at=(0, 10))
+    different = circuit.add(Xor, at=(2, 6), variant=1)
+    equal = circuit.add(Not, at=(13, 7))
+    carry = circuit.add(FlipFlopD, at=(19, 0))
+    total = circuit.add(Xor, at=(30, 10), orientation='r270', variant=3)
 
     a >> different.A
     b >> different.B
-    b >> carry.D
+    a >> carry.D
     different.Y >> equal.A
     equal.Y >> carry.C
     different.Y >> total.A
     carry.Q >> total.B
-    total.Y >> circuit.add_output('S', at=(44, -2))
+    total.Y >> circuit.add_output('S', at=(39, 13))
     return circuit
 
 

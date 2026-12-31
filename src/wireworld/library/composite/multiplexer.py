@@ -22,14 +22,14 @@ def of_small_gates() -> Circuit:
     return circuit
 
 
-def of_large_gates() -> Circuit:
-    circuit = Circuit('MultiplexerOfLargeGates', period=4)
-    a = circuit.add_input('A', at=(0, 7))
-    b = circuit.add_input('B', at=(0, 11))
+def of_faster_gates() -> Circuit:
+    circuit = Circuit('MultiplexerOfFasterGates')
+    a = circuit.add_input('A', at=(0, 3))
+    b = circuit.add_input('B', at=(0, 13))
     select = circuit.add_input('S', at=(1, 0), facing='N')
-    differ = circuit.add(Xor, at=(1, 1))
-    change = circuit.add(Nimply, at=(14, 2))
-    chosen = circuit.add(Xor, at=(25, 2))
+    differ = circuit.add(Xor, at=(1, 3), variant=1)
+    change = circuit.add(Nimply, at=(10, 1), variant=1)
+    chosen = circuit.add(Xor, at=(19, 2), variant=1)
 
     a >> differ.A
     b >> differ.B
@@ -37,7 +37,26 @@ def of_large_gates() -> Circuit:
     select >> change.B
     change.Y >> chosen.A
     b >> chosen.B
-    chosen.Y >> circuit.add_output('Y', at=(36, 9))
+    chosen.Y >> circuit.add_output('Y', at=(28, 7))
+    return circuit
+
+
+def of_fastest_gates() -> Circuit:
+    circuit = Circuit('MultiplexerOfFastestGates')
+    a = circuit.add_input('A', at=(0, 5))
+    b = circuit.add_input('B', at=(0, 7))
+    select = circuit.add_input('S', at=(14, 0), facing='N')
+    differ = circuit.add(Xor, at=(2, 0), variant=2)
+    change = circuit.add(Nimply, at=(14, 4), variant=1)
+    chosen = circuit.add(Xor, at=(23, 1), variant=2)
+
+    a >> differ.A
+    b >> differ.B
+    differ.Y >> change.A
+    select >> change.B
+    change.Y >> chosen.A
+    b >> chosen.B
+    chosen.Y >> circuit.add_output('Y', at=(33, 8))
     return circuit
 
 
@@ -81,8 +100,10 @@ class Multiplexer:
         # The Xor at the left finds the change, and the one at the right makes it. B goes to both of them along the bottom. The
         # gate at the top, between them, is where S stops the change. It works for signals at least 5 generations apart, as its gates.
         Composite(of_small_gates),
-        # The same, with the large shapes of the gates for signals that follow faster.
-        Composite(of_large_gates),
+        # The same for signals 4 generations apart, with the second shape of Xor.
+        Composite(of_faster_gates),
+        # And with the largest one, for signals that follow as fast as they can.
+        Composite(of_fastest_gates),
     ]
 
     def logic(self) -> None:

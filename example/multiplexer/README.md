@@ -225,8 +225,8 @@ needs no `Not`, and each signal of `S` goes to a single gate. `compare.py` shows
 inputs  period  made of                 cells     size  delay
      2       6  And, Or, Not              151  24 x 22     45
      2       6  the one of the library     58  17 x 12     16
-     2       4  And, Or, Not              240  60 x 23     66
-     2       4  the one of the library    204  37 x 18     51
+     2       4  And, Or, Not              138  24 x 19     29
+     2       4  the one of the library    124  29 x 16     29
      4       6  And, Or, Not             1119  72 x 65    153
      4       6  three of the library      263  35 x 33     49
 ```

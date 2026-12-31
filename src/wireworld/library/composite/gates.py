@@ -1,15 +1,20 @@
 from wireworld.circuit import Circuit, Composite
 from wireworld.element import Input, Output, Shape
-from wireworld.library.basic import Nand, Not
+from wireworld.library.basic import Nimply
 
 
-def of_nand_and_not() -> Circuit:
-    circuit = Circuit('AndOfNandAndNot')
-    first, last = circuit.add(Nand), circuit.add(Not)
-    circuit.add_input('A') >> first.A
-    circuit.add_input('B') >> first.B
-    first.Y >> last.A
-    last.Y >> circuit.add_output('Y')
+def of_two_stops() -> Circuit:
+    circuit = Circuit('AndOfTwoStops')
+    a = circuit.add_input('A', at=(0, 4))
+    b = circuit.add_input('B', at=(0, 9))
+    stop = circuit.add(Nimply, at=(0, 1), variant=1)
+    stopped = circuit.add(Nimply, at=(9, 0), variant=1)
+
+    b >> stop.A
+    a >> stop.B
+    b >> stopped.A
+    stop.Y >> stopped.B
+    stopped.Y >> circuit.add_output('Y', at=(18, 2))
     return circuit
 
 
@@ -49,8 +54,27 @@ class And:
             delay=10,
             period='5+',
         ),
-        # For signals that follow faster: a Nand, and a Not after it. It is much larger, and has a rhythm of its own.
-        Composite(of_nand_and_not),
+        # For signals that follow faster: the same of two Nimply. The first one makes the stop, "B and not A", and the second one is "B and not
+        # the stop".
+        Composite(of_two_stops),
+        # For a rhythm of exactly 4: a stop, and before it a Not that makes the stop of A.
+        Shape(
+            """
+            ..++++.........
+            ..+##++........
+            ..A++#++++++++.
+            ..++###++*++*++
+            ..++@+@##**#+@+
+            ..+#+*@++*++#++
+            ..++#+++@@@+++.
+            +++++++++#++++.
+            B########+###Y.
+            ++++++++++++++.
+            """,
+            delay=13,
+            period=4,
+            facing={'A': 'W', 'Y': 'E'},
+        ),
     ]
 
     def logic(self) -> None:

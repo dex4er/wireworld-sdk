@@ -37,7 +37,7 @@ the files of the repository from their own place, so they run from any directory
 `example/xor` is a project to start from, with a `pyproject.toml` of its own that takes the framework
 from this repository. The tests run its files.
 `example/universal` makes all the gates of `Nand` and of `Nor`. None of them needs wires that cross.
-`example/half-adder` does, and it shows one function that makes a small circuit and a clocked one, by `period`.
+`example/half-adder` does, and it shows one function that makes a small circuit and a faster one, by `period`.
 `example/full-adder` has the half adder as a `Composite` with a shape for each period, in place of a nested
 `Circuit`, so the full adder chooses the shape and `period` is given only once. Its `four_bits.py` does the same with
 the full adder. The order of the pins there keeps wires from crossing: a carry leaves at the bottom of an adder and
@@ -278,7 +278,7 @@ and `json`: `Pyjo.GetOpt`, `Pyjo.File` (`path`, `tempdir`), `Pyjo.JSON`,
   its way inside. What left it before is lost, as the wires after it are empty at the start. The first
   outputs of a circuit of such gates are therefore not those of its table of truth.
 - An idle `Nand`, `Nor` or `Not` gives a signal each period, so what it feeds has to be at least as fast. With the clock
-  of 4 the first variant of `Xor`, with its 5, is not, but the second one is. That one takes 16 generations instead of 4, so
+  of 4 the first variant of `Xor`, with its 5, is not, but the second one is. That one takes 9 generations instead of 4, so
   it is not the default.
 - Shapes of one logic with different delays or periods are variants of one element, not elements.
   `Circuit._choose` takes for each part the first variant that works with the distance of its signals
@@ -286,7 +286,7 @@ and `json`: `Pyjo.GetOpt`, `Pyjo.File` (`path`, `tempdir`), `Pyjo.JSON`,
   common divisor of what comes in from the others. The period is the smallest one that suits all, and with a
   clock a fast variant is preferred to a slower circuit. Without a clock nothing sets the pace, so the first
   variants are kept unless `period` is given. A clock counts when it is in the first variant of an element: `And`
-  has one only for fast signals, so it does not make a circuit fast.
+  has one only in the last variant, so it does not make a circuit fast.
 - An output is not faster than an input without which it is always silent (`Entity.needs`, tried out with `logic()`). So what an `And`
   lets through with a slow clock counts as slow, also when its other input is a flip-flop that gives a signal in each period. An
   element with a state has no such inputs, as its output may come from an earlier signal.
@@ -316,16 +316,19 @@ and `json`: `Pyjo.GetOpt`, `Pyjo.File` (`path`, `tempdir`), `Pyjo.JSON`,
   direction and never get back to the wire. The larger ones of `Alarm(n)` get a signal each time an electron of the
   ring before them passes, and fill up with electrons, so they are brighter. A shape for others, as `FullAdder` in `four_bits.py`, is made without
   lamps.
-- `Cross` has a small shape for a period of 5 and more. For the 4 of `Nand` it is made of three `Xor` of the
-  fast variant: with M = A xor B, A xor M is B and B xor M is A. The router does not add crossings itself.
+- `Cross` has a small shape for a period of 5 and more. For faster signals it is made of three `Xor` of the
+  fastest variant: with M = A xor B, A xor M is B and B xor M is A. The router does not add crossings itself.
+- Several variants for the same period are welcome, as one that is larger or slower may fit a circuit better. `_choose` takes only the first one that
+  works, so the order in `shapes` matters: first the ones without a clock and with inputs at the left and outputs at the right, as elements without `at` are placed
+  for such ports. The small `Cross`, `Xor` and `Xnor` for a rhythm of 4 have `B` at the right, so they come last and are taken with `variant`.
 - `CrossAnd` is for a signal that opens the gates of three or more wires in a row: such a net cannot be drawn flat, as its wire, the one
   that collects the results and the outside are three points that each gate has to reach. It is cheaper than `Cross` with `And`, as
   "A and not M" is "A and B" for M = A xor B. The mix has to be a xor: `A` must come back from it and `B`, whatever `B` is.
 - `Multiplexer` is `B xor ((A xor B) and not S)`, and not two `And` with an `Or`: it is smaller and without a clock, needs `S` once, and has `S` beside `A` and not between `A` and `B`. Two of the usual ones with a common
-  `S`, with all inputs at one side and the outputs at the other, cannot be drawn flat, and two of these can. Both shapes have the ports in the same order.
-- `Nimply` has no clock. The large shape is the upper half of the large `Xor`. In the small one a signal of `A` lights the bar as well, so
+  `S`, with all inputs at one side and the outputs at the other, cannot be drawn flat, and two of these can. All shapes have the ports in the same order.
+- `Nimply` has no clock, but for the last shape. The large one is the upper half of the large `Xor`. In the small one a signal of `A` lights the bar as well, so
   a `B` 3 or 4 generations later would find it not ready, and this is why it needs 5.
-- `Xnor` is a shape of `Xor` with one of `Not` laid over its end, for 4 with one cell in common. For 6 the middle of the bar of `Not` is the
+- `Xnor` is a shape of `Xor` with one of `Not` laid over its end, for 4 with one cell in common, and with the loop of `Not` in time with what comes out there. For 6 the middle of the bar of `Not` is the
   `Y` of `Xor`. Any closer and they do not work. The electrons of the loop are turned back by the way of the signal through `Xor`, as the
   diagram of `Not` is for a signal on its own input.
 - `Imply` is `Nand` with a wire in the place of the inverter of `B`, so it has a clock, while `Nimply` has none. Neither has a `symbol`: in IEC
@@ -390,7 +393,7 @@ and `json`: `Pyjo.GetOpt`, `Pyjo.File` (`path`, `tempdir`), `Pyjo.JSON`,
   turned, so nothing is measured by hand and the places may change. `logic()` is called for the first time
   `-max(delay) // period` periods before the generation 0, and the pulse starts just then, in both shapes. `check` finds a mistake in it.
   The loops have 16 places for fewer words too, as the columns are the same then. More words need other places in the stages, as `Shift` gets
-  too large there. The places were found by trying many at random. In the stage for 4, the `Xor` stands below the large `And`, as their wires
+  too large there. The places were found by trying many at random. In the stage for 4, the `Xor` stands below the `And`, as their wires
   would cross elsewhere.
 - `SevenSegmentDecoder` is made by `lookup` too, with other names of its ports. Its columns are in the order in which the wires to the bars do
   not cross.
@@ -488,6 +491,8 @@ the tables of truth differ. After a change of a gate or of `to_gif`, `UPDATE=1 u
 - A port is a single cell. The direction of its wire comes from the edge of the diagram, and the
   tail of an electron is the next cell in that direction, so a two-cell port would add nothing.
 - Two elements may share a cell only where both have a port. Everything else is a `CollisionError`.
+- A cell inside an element must not touch another element either (`Layout._apart`), or electrons get in with no wire there. A diagram with a cell at its edge
+  that is not a port needs a `+` beside it. Two ports may touch, as a wire of two cells joins them.
 - `.` is preferred over a space in diagrams: spaces at the start of all lines are the indentation of the code.
 - `Input` and `Output` are both `bool`, with an annotation that `define` reads with `get_type_hints`. So the
   direction of a port is written once, and a letter of the diagram that is not a port of the class is an error.

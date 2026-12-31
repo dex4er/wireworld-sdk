@@ -21,16 +21,16 @@ with subtest('The half adder is an element of the project'):
     is_deeply_ok([kind.__name__ for kind in elements], ['HalfAdder'], 'elements')
     for kind in elements:
         variants = Entity(kind).element.variants
-        is_deeply_ok([variant.period for variant in variants], [Period(5), Period(4, 4)], 'a shape for each period')
+        is_deeply_ok([variant.period for variant in variants], [Period(5), Period(4)], 'a shape for each period')
         for number in range(len(variants)):
             for engine in engines:
                 check_entity(lambda: Entity(kind), number, ENGINES[engine])
                 pass_ok(f'variant {number} in {engine}')
 
 with subtest('The full adders'):
-    is_deeply_ok([circuit.name for circuit in circuits], ['FullAdder', 'ClockedFullAdder'], 'circuits')
+    is_deeply_ok([circuit.name for circuit in circuits], ['FullAdder', 'FastFullAdder'], 'circuits')
     periods = [circuit.element.variants[0].period for circuit in circuits]
-    is_deeply_ok(periods, [Period(5), Period(4, 4)], 'periods')
+    is_deeply_ok(periods, [Period(5), Period(4)], 'periods')
     for circuit in circuits:
         for a, b, c in product((False, True), repeat=3):
             circuit.input.update(A=a, B=b, CarryIn=c)

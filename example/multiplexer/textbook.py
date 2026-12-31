@@ -31,10 +31,10 @@ from Pyjo.GetOpt import GetOpt
 from wireworld import Circuit
 from wireworld.library import And, Not, Or
 
-# The places for signals 6 generations apart, and for faster ones, whose gates are larger.
+# The places for signals 6 generations apart, and for the ones 4 generations apart, whose gates have other shapes.
 PLACES = {
     6: {'A': (0, 0), 'S': (0, 3), 'B': (0, 14), 'Y': (23, 18)},
-    4: {'A': (0, 0), 'S': (0, 3), 'B': (0, 11), 'Y': (59, 11)},
+    4: {'A': (0, 1), 'S': (0, 12), 'B': (0, 17), 'Y': (23, 11)},
 }
 
 
@@ -53,10 +53,10 @@ def textbook(
         second = circuit.add(And, at=(0, 9))
         either = circuit.add(Or, at=(20, 13), orientation='r90')
     else:
-        closed = circuit.add(Not, at=(3, 3), orientation='m180')
-        first = circuit.add(And, at=(9, -2))
-        second = circuit.add(And, at=(4, 8))
-        either = circuit.add(Or, at=(55, 10))
+        closed = circuit.add(Not, at=(1, 4), orientation='m180')
+        first = circuit.add(And, at=(8, 0), variant=2)
+        second = circuit.add(And, at=(6, 9), variant=2)
+        either = circuit.add(Or, at=(19, 10))
 
     pin_a >> first.A
     pin_s >> closed.A

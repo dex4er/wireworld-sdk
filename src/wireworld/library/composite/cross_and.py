@@ -3,25 +3,6 @@ from wireworld.element import Input, Output
 from wireworld.library.basic import Nimply, Xor
 
 
-def of_large_gates() -> Circuit:
-    circuit = Circuit('CrossAndOfLargeGates')
-    a = circuit.add_input('A', at=(0, 14))
-    b = circuit.add_input('B', at=(4, 13), facing='N')
-    mix = circuit.add(Xor, at=(1, 19), orientation='m270', variant=1)
-    back = circuit.add(Xor, at=(18, 15), orientation='m180', variant=1)
-    both = circuit.add(Nimply, at=(15, 28), variant=1)
-
-    a >> mix.A
-    b >> mix.B
-    mix.Y >> back.A
-    b >> back.B
-    a >> both.A
-    mix.Y >> both.B
-    back.Y >> circuit.add_output('Z', at=(29, 22))
-    both.Y >> circuit.add_output('Y', at=(29, 29))
-    return circuit
-
-
 def of_small_gates() -> Circuit:
     circuit = Circuit('CrossAndOfSmallGates')
     a = circuit.add_input('A', at=(-2, 18))
@@ -38,6 +19,44 @@ def of_small_gates() -> Circuit:
     mix.Y >> both.B
     back.Y >> circuit.add_output('Z', at=(13, 18))
     both.Y >> circuit.add_output('Y', at=(11, 20), facing='S')
+    return circuit
+
+
+def of_faster_gates() -> Circuit:
+    circuit = Circuit('CrossAndOfFasterGates')
+    a = circuit.add_input('A', at=(0, 6))
+    b = circuit.add_input('B', at=(7, 0), facing='N')
+    mix = circuit.add(Xor, at=(2, 4), orientation='m270', variant=1)
+    back = circuit.add(Xor, at=(17, 0), orientation='m180', variant=1)
+    both = circuit.add(Nimply, at=(15, 10), variant=1)
+
+    a >> mix.A
+    b >> mix.B
+    mix.Y >> back.A
+    b >> back.B
+    a >> both.A
+    mix.Y >> both.B
+    back.Y >> circuit.add_output('Z', at=(26, 5))
+    both.Y >> circuit.add_output('Y', at=(25, 18), facing='S')
+    return circuit
+
+
+def of_fastest_gates() -> Circuit:
+    circuit = Circuit('CrossAndOfFastestGates')
+    a = circuit.add_input('A', at=(0, 3))
+    b = circuit.add_input('B', at=(3, 0), facing='N')
+    mix = circuit.add(Xor, at=(1, 7), orientation='m270', variant=2)
+    back = circuit.add(Xor, at=(19, 2), orientation='m180', variant=2)
+    both = circuit.add(Nimply, at=(14, 15), variant=1)
+
+    a >> mix.A
+    b >> mix.B
+    mix.Y >> back.A
+    b >> back.B
+    a >> both.A
+    mix.Y >> both.B
+    back.Y >> circuit.add_output('Z', at=(29, 9))
+    both.Y >> circuit.add_output('Y', at=(25, 23), facing='S')
     return circuit
 
 
@@ -82,8 +101,10 @@ class CrossAnd:
         # at the bottom, so that a row of these needs only straight wires. It works for signals at least 5 generations
         # apart, as its gates.
         Composite(of_small_gates),
-        # The same, with the large shapes of the gates for signals that follow faster.
-        Composite(of_large_gates),
+        # The same for signals 4 generations apart, with the second shape of Xor.
+        Composite(of_faster_gates),
+        # And with the largest one, for signals that follow as fast as they can.
+        Composite(of_fastest_gates),
     ]
 
     def logic(self) -> None:

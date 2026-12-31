@@ -110,7 +110,8 @@ uv run wireworld run circuit.py
   mirror image.
 - An element with several shapes gets the first one that works with the period of its signals. The period comes
   from the clocks and from gates such as `Nand`. Without them, give it when signals come faster than the first
-  shape takes: `Circuit("Sum", period=4)`. `circuit.add(Xor, variant=1)` takes a shape by its number.
+  shape takes: `Circuit("Sum", period=4)`. `circuit.add(Xor, variant=1)` takes a shape by its number, counted from 0. So you can choose another one for the
+  same period too, which is smaller, or whose ports are at better sides.
 - Pins find their places when the circuit is compiled: inputs on the left and outputs on the right,
   near the ports that they connect to, unless `facing` says `N`, `E`, `S` or `W`. A pin with a place
   of its own, `circuit.add_input("A", at=(0, 0))`, has to be on the edge of the circuit.
@@ -293,9 +294,9 @@ animations, in [docs/gates](docs/gates).
 
 | Element                   | Ports                                  |                                                                                                                                           |
 | ------------------------- | -------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
-| `Xor`                     | `A`, `B` → `Y`                         | exclusive or; a larger and slower shape is there for signals closer than 5 generations                                                    |
+| `Xor`                     | `A`, `B` → `Y`                         | exclusive or; larger and slower shapes are there for signals closer than 5 generations                                                    |
 | `Xnor`                    | `A`, `B` → `Y`                         | 1 when both are the same, with a clock of 4 or 6 generations inside                                                                       |
-| `And`                     | `A`, `B` → `Y`                         | and; made of `Nand` and `Not` for signals closer than 5 generations                                                                       |
+| `And`                     | `A`, `B` → `Y`                         | and; larger and slower shapes are there for signals closer than 5 generations                                                             |
 | `Nimply`                  | `A`, `B` → `Y`                         | `A` and not `B`, a signal that another one can stop, without a clock inside                                                               |
 | `Imply`                   | `A`, `B` → `Y`                         | if `A`, then `B`: not `A`, or `B`, with a clock of 4 or 6 generations inside                                                              |
 | `Or`                      | `A`, `B` → `Y`                         | or                                                                                                                                        |
@@ -315,7 +316,7 @@ animations, in [docs/gates](docs/gates).
 | `Pixel(rows)`             | `A` →                                  | a square that is lit as long as signals come                                                                                              |
 | `Bar(length, wires)`      | `A` →                                  | a bundle of wires that is lit as long as signals come                                                                                     |
 | `Doubler`                 | `A` → `Y`                              | two signals 3 generations apart for each one, for a brighter bar                                                                          |
-| `Cross`                   | `A`, `B` → `Y`, `Z`                    | two wires change sides, a large shape made of three `Xor` is there for fast signals                                                       |
+| `Cross`                   | `A`, `B` → `Y`, `Z`                    | two wires change sides; a large shape made of three `Xor` is there for fast signals                                                       |
 | `Multiplexer`             | `A`, `B`, `S` → `Y`                    | a switch: `A` when `S` is 0, and `B` when it is 1                                                                                         |
 | `CrossAnd`                | `A`, `B` → `Y`, `Z`                    | `A` goes across the wire of `B` to `Z`, and `Y` is `A` and `B`, for one signal that opens many wires in a row                             |
 | `Lamp(n)`                 | `A` → `Y`                              | a wire with a ring beside it, or `n` of them, lit as long as signals come                                                                 |
@@ -395,9 +396,11 @@ A `Lamp` goes out by itself, so it shows what is on the wire now. After one sign
 with 1 ring, 29 with 2 and 58 with 3, and signals that follow in each period keep it lit. Use it for what changes, such as the
 state of a flip-flop.
 
-The second shape of `Xor` is by Nyles Heise and the first one of `Cross` by Karl Scherer, both taken from the
-paper on [Wireworld++](https://doi.org/10.25088/ComplexSystems.27.1.19). The first shape of `And` is a faster variation
-of [the one by Nyles Heise](http://www.heise.ws/fourticklogic.html), and `Nand` and `Not` are from the collection of
+The first shape of `Cross` is by Karl Scherer, taken from the
+paper on [Wireworld++](https://doi.org/10.25088/ComplexSystems.27.1.19). The shapes of `Xor` and `Nimply` for signals 3 generations apart are by
+Michael Greene, and the ones for 4 were made in the same way by Nyles Heise, who has [all of them on a page](http://www.heise.ws/threeticklogic.html),
+with the `Cross` for a rhythm of 4. The gates with a loop of 4 beside them are from [the page about 4 generations](http://www.heise.ws/fourticklogic.html), where
+the `And` is laid out by Karl Scherer. The first shape of `And` is a faster variation of one from there too, and `Nand` and `Not` are from the collection of
 [Jakester](https://jake-ster.itch.io/wireworld). The shapes for a clock of 6 are made with
 [the AND-NOT gate of Quinapalus](https://www.quinapalus.com/wires5.html). `FlipFlopRS` and `FlipFlopT` for 4 are by
 Nyles Heise, and `FlipFlopRS` for 6 is a variation of [the one of Quinapalus](https://www.quinapalus.com/wires7.html).
@@ -516,14 +519,14 @@ What comes after the script are arguments of its own. With `choose`, a script ma
 and all of them without any:
 
 ```python
-circuits = [half_adder("HalfAdder"), half_adder("ClockedHalfAdder", period=4)]
+circuits = [half_adder("HalfAdder"), half_adder("FastHalfAdder", period=4)]
 
 if __name__ == "__main__":
     circuits = choose(circuits, sys.argv[1:])
 ```
 
 ```bash
-uv run wireworld run --open circuit.py ClockedHalfAdder
+uv run wireworld run --open circuit.py FastHalfAdder
 ```
 
 A script can take the numbers for its circuit in the same way, with `Pyjo.GetOpt`. The circuit that is in the variable at

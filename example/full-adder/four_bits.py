@@ -121,7 +121,7 @@ def answer(script: str, circuits: list[Circuit]) -> list[Circuit]:
     return circuits
 
 
-circuits = [adder('Adder'), adder('ClockedAdder', period=4)]
+circuits = [adder('Adder'), adder('FastAdder', period=4)]
 
 if __name__ == '__main__':
     circuits = answer('four_bits.py', circuits)

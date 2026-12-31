@@ -136,7 +136,7 @@ with subtest('projects with files of the same name'), tempdir() as directory:
 with subtest('export and import'), tempdir() as directory:
     code, _ = run('export', 'Xor', '-o', directory, '--orientations')
     is_ok(code, 0, 'exit code of export')
-    is_ok(len(directory.list()), 16, 'all orientations of both variants')
+    is_ok(len(directory.list()), 32, 'all orientations of all variants')
 
     target = directory.child('gate.py')
     command = ['import', directory.child('Xor-0-r0.rle'), '-o', target]

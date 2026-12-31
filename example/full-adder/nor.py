@@ -19,7 +19,7 @@ How it is built in WireWorld:
   signal "neither" leaves the block across the wire of one of its own gates.
 
 - NOR gives 1 for no signals at all, so each gate has a clock inside, and the whole adder works only in its rhythm, of
-  6 or 4 generations. The adder of half adders for 5 and more has no clock.
+  6 or 4 generations. The adder of half adders has no clock.
 """
 
 from circuit import alarm, answer

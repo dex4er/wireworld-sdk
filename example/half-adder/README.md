@@ -16,8 +16,8 @@ them make a [full adder](../full-adder).
 `circuit.py` has it twice, made by the same function:
 
 - `HalfAdder` takes signals 5 or more generations apart.
-- `ClockedHalfAdder` takes them every 4 generations, in the rhythm of `Nand`, `Nor` and `Not`. More sums come in the same
-  time, but the circuit is larger, and each of them takes longer.
+- `FastHalfAdder` takes them 4 or more generations apart, so it keeps up with the rhythm of `Nand`, `Nor` and `Not`. More sums come in the
+  same time, but the circuit is larger, and each of them takes longer.
 
 This is what it is made of. The dots go along the wires as the signals do:
 
@@ -65,7 +65,7 @@ flowchart LR
 ```bash
 uv run wireworld run circuit.py
 uv run wireworld run circuit.py HalfAdder
-uv run wireworld run --open circuit.py -a 1 -b 0 ClockedHalfAdder
+uv run wireworld run --open circuit.py -a 1 -b 0 FastHalfAdder
 uv run wireworld check circuit.py
 uv run wireworld export circuit.py --format png
 ```

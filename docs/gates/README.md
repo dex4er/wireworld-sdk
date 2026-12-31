@@ -59,7 +59,8 @@ A cell cannot tell two electrons from one, so they do not add up to anything. Al
 a stop that is itself stopped. `B` goes two ways, and the short one leads to a bar where it closes the long one, so `B` alone never gets out. `A` runs
 through the short way a moment earlier. The cells behind it are not ready yet, the stop does not come, and `B` gets through.
 
-For signals 4 generations apart it is a `Nand` with a `Not` behind it, which is much larger.
+For signals 3 or 4 generations apart it is made of two `Nimply`: `B` and not "`B` and not `A`". There is also one for a rhythm of exactly 4, where a `Not` makes the
+stop from `A`.
 
 ## Nand
 
@@ -99,7 +100,8 @@ every adder. And it negates on demand: `A` xor 1 is not `A`.
 In electronics it takes several other gates. In WireWorld it is one of the smallest, as electrons that meet stop each other. Between the inputs and the output there
 are three cells in a column. One signal lights two of them and goes on, and two signals light all three.
 
-For signals 3 or 4 generations apart there is a larger shape, made of two `Nimply`: "only `A`" at the bottom, "only `B`" at the top.
+For signals 3 generations apart there is a larger shape, made of two `Nimply`: "only `A`" at the bottom, "only `B`" at the top. In between is the one for 4. There
+each signal sends a copy of itself to the other side, which stops what would come back.
 
 ## Xnor
 
@@ -139,24 +141,29 @@ gate    period  clock  delay     size  cells
 Not          4    yes      5    6 x 8     14
 Not          6    yes      6    7 x 8     16
 And         5+     no     10    9 x 9     23
-And          4    yes     49  50 x 13     91
+And         3+     no     20  19 x 12     62
+And          4    yes     13  15 x 10     40
 Nand         4    yes      5   6 x 13     27
 Nand         6    yes      6   7 x 17     32
 Or          3+     no      2    5 x 3      6
 Nor          4    yes      7    8 x 8     20
 Nor          6    yes      9   10 x 9     23
 Xor         5+     no      4    7 x 5     14
-Xor         3+     no     16  12 x 15     57
-Xnor         4    yes     21  17 x 15     70
+Xor         4+     no      9  10 x 11     34
+Xor         3+     no     15  11 x 15     54
+Xor          4    yes      4   7 x 10     21
+Xnor         4    yes     14  15 x 11     47
 Xnor         6    yes     11  12 x 10     32
+Xnor         4    yes      9   8 x 15     34
 Imply        4    yes      5   6 x 10     19
 Imply        6    yes      6   7 x 12     23
 Nimply      5+     no      4    5 x 5      9
-Nimply      3+     no     12  11 x 11     30
+Nimply      3+     no      9   10 x 9     25
+Nimply       4    yes      6   10 x 8     22
 ```
 
-Two things are worth noticing. A shape that is faster in taking signals, for 4 generations in place of 6, may be much slower in answering, as `And`, `Xor` and
-`Xnor` are. And 4 is not always the better choice for a circuit: when all of it works with 6, the small shapes of `Xor`, `And` and of the crossing can be used.
+Two things are worth noticing. A shape that is faster in taking signals, for 4 generations in place of 6, may be slower in answering, as the ones of `And` and
+`Xor` without a clock are. And 4 is not always the better choice for a circuit: when all of it works with 6, the small shapes of `Xor`, `And` and of the crossing can be used.
 
 How the shapes are built, cell by cell, is told in the comments of [gates.py](../../src/wireworld/library/basic/gates.py) and, for `And`, of
 [its own file](../../src/wireworld/library/composite/gates.py). To see one in Golly or to check it:

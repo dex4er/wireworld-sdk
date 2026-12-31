@@ -32,9 +32,9 @@ def lit(circuit: Circuit) -> int:
 with subtest('example/half-adder/circuit.py'):
     circuits = load_circuits(EXAMPLE)
     names = [circuit.name for circuit in circuits]
-    is_deeply_ok(names, ['HalfAdder', 'ClockedHalfAdder'], 'circuits')
+    is_deeply_ok(names, ['HalfAdder', 'FastHalfAdder'], 'circuits')
     periods = [circuit.element.variants[0].period for circuit in circuits]
-    is_deeply_ok(periods, [Period(5), Period(4, 4)], 'periods')
+    is_deeply_ok(periods, [Period(5), Period(4)], 'periods')
     for number, circuit in enumerate(circuits):
         for a, b in product((False, True), repeat=2):
             circuit.input.update(A=a, B=b)

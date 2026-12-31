@@ -138,11 +138,24 @@ class Layout:
         def move(point: Point) -> Point:
             return (point[0] + x, point[1] + y)
 
-        self.add(
-            variant.cells.map(move),
-            {move(p) for p in variant.reserved},
-            {move(p.at) for p in variant.ports.values()},
-        )
+        cells = variant.cells.map(move)
+        ports = {move(p.at) for p in variant.ports.values()}
+        self._apart(cells, ports)
+        self.add(cells, {move(p) for p in variant.reserved}, ports)
+
+    def _apart(self, cells: Mapping[Point, int], ports: set[Point]) -> None:
+        # A cell inside an element that touches another element gets its electrons, although no wire joins them. Only the ports may touch.
+        shared = cells.keys() & self.cells.keys()
+        touching = {
+            (x, y)
+            for x, y in (cells.keys() & self.beside) - shared
+            for dx, dy in NEIGHBOURS
+            if (near := (x + dx, y + dy)) in self.cells
+            and near not in shared
+            and not ((x, y) in ports and near in self._ports)
+        }
+        if touching:
+            raise CollisionError(f'cells touch another element: {sorted(touching)}')
 
     def add(self, cells: Mapping[Point, int], reserved: set[Point], ports: set[Point]) -> None:
         # Two elements may share a cell only where both have a port: that is how they connect.
