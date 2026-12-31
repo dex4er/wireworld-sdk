@@ -49,7 +49,9 @@ How it is built in WireWorld:
 - The clock. The carry has to be back at the gate before the next tick. It goes through the gate, the second half adder, the
   Or and the crossing, and then into the flip-flop and back, and this takes 108 generations. The clock ticks exactly at this
   pace. With 6 generations less, the next bits would get an old carry. This is why the elements stand so close to each other:
-  each cell of this loop costs time with each bit.
+  each cell of this loop costs time with each bit. There is a way without the loop. When both bits are equal, they tell the next
+  carry by themselves, and otherwise it stays as it was. The Wireworld computer by David Moore and Mark Owen adds like this, and so
+  does the SerialAdder of the library, with a bit every 6 generations.
 
 - The lamps. A sum comes out 97 generations after its bits have come in, when the next ones are already on their way. So the
   lamps of A and B get their signals later, from another place of the loops, and the one of the carry from a long wire. All

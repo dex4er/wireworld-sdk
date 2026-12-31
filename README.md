@@ -194,6 +194,7 @@ The elements that come with the framework are in `wireworld.library`:
 | `FlipFlopRS`              | `S`, `R` → `Q`        | a memory of one bit: `S` sets it, `R` clears it, with a signal each 4 or 6 generations while it is set                  |
 | `FlipFlopD`               | `D`, `C` → `Q`        | a memory of one bit that takes the one of `D` when a signal comes on `C`, and shows it from the next period on          |
 | `FlipFlopT`               | `T` → `Q`             | a memory of one bit that changes with each signal on `T`, and shows the new state from the next period on               |
+| `SerialAdder`             | `A`, `B` → `S`        | adds two numbers bit by bit, from the lowest one, with a pair of bits each 4 or 6 generations                           |
 | `Cross`                   | `A`, `B` → `Y`, `Z`   | two wires change sides, a large shape made of three `Xor` is there for fast signals                                     |
 | `Lamp(n)`                 | `A` → `Y`             | a wire with a ring beside it, or `n` of them, which stay lit after the first signal, or go out with `hold=False`        |
 | `Delay(n)`                | `A` → `Y`             | a signal comes out after `n` generations, `circuit.add(Delay(20), at=(5, 0))`                                           |
@@ -209,6 +210,9 @@ error tells which ones are.
 Wires are made equal for you, so a `Delay` before a gate makes the other input wait as well. When a signal has to meet a later one of the
 other input, use `Shift`. [example/seven-segment](example/seven-segment) shows the numbers of a counter as digits with both of these elements:
 the shapes of the digits go around in loops of `Memory`, and a pulse that `Shift` makes later for a larger number finds the right place there.
+
+`SerialAdder` takes a pair of bits in each period, so it has to be 4 or 6, as in `Memory(11, bits=5, period=6)`. Give the numbers one more
+bit than they need, a 0: it takes the last carry. A pause counts as a pair of zeros and loses the carry.
 
 `Nand`, `Nor` and `Not` make a signal out of no signal, so they have a clock inside and work in the generations
 0, 4, 8 and so on. Send the signals of a circuit with them at multiples of 4, `simulation.send("A", at=8)`.

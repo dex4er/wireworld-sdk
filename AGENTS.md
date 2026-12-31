@@ -80,6 +80,7 @@ router has little room there, so the clock stands right above its input. The num
 together, which the test checks, and depend on the wires to them. With more `BITS` the loops get higher, so they and the lamps
 need other places. Its `serial-adder.gif` has two rounds and goes around without a jump: `--leads 0 -g 1080 --until 2152 --step 8
 --scale 3`.
+It stays with the full adder on purpose, to show such a loop. `SerialAdder` of the library is the one to use in circuits.
 `example/accumulator` works only when the way from `Tap` through the adder back to `D` makes a whole round of the loop, together with
 `tap`: 299 + 241 = 540. The framework makes the wires equal within a period, so a layout with longer wires compiles as well, but its
 bits come to other places and the results are wrong, which the test finds. Then take another turn of the loop for `tap`. The bits are two
@@ -307,6 +308,10 @@ and `json`: `Pyjo.GetOpt`, `Pyjo.File` (`path`, `tempdir`), `Pyjo.JSON`,
   period as the write would depend on `D`, so it would not be `registered`, and that is why the first ones are refused.
 - `Shift` has the cells of a `Delay`, but its `delay` is 0 and `logic()` keeps the bits, so nothing waits for what is inside. It is `moving`
   too. A `Delay` in its place would be made equal with the other wires, which take the same time then, and nothing would come later.
+- `SerialAdder` has no feedback loop between its elements: the carry is in `FlipFlopD`, which takes `A` when `A` and `B` are equal. So it works in
+  the period of the flip-flop, while an adder whose carry goes back through gates, as in `example/serial-adder`, needs as long as
+  `Circuit.loop`. Setting the carry with `And` and clearing it with `Nor` would do the same, but not without a `Cross`: three gates with
+  three common points cannot be drawn flat. The places of both shapes were found by trying many at random.
 - What a `Memory` gets is written where its loop is at that moment. So a bit that comes `k` periods later, through wires or through gates,
   gets `k` places higher, also in a feedback loop: it does not repeat its bit as a flip-flop does. Its attribute `moving` says
   that, and keeps such a loop out of `Circuit.loop`, as no clock has to wait for it. The simulation has the real times, so it agrees with
