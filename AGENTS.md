@@ -89,18 +89,12 @@ the router, which needs room for its folds. There is no number to start with: it
 generation 0. The number can be read in the second row of the loop in the generations from 59 to 63, and each round later.
 Its `accumulator.gif` has 16 rounds and stops where the number can be read: `--leads 0 -g 1596 --until 3124 --step 8 --scale 6`, and then
 `magick build/Accumulator.gif -coalesce -set delay '%[fx:t%12==0?100:5]' -layers optimize example/accumulator/accumulator.gif`.
-`example/seven-segment` makes a number into time, so it depends on whole periods that the framework does not see. The pulse has to
-leave the clock at least a period after the tick, through `tap` of a `Memory` with the period of 6 (`WAIT`): the wires of the counter are made
-equal with the pulse as if it came with the tick, but the `Shift` of a stage makes it late, so the first stage would see the old number
-and the last one the new one. For the same reason `FIRST` is measured: the bars show another digit when it is wrong, and by how
-many steps tells the right value, the same for all the bars. A change of the places may need a new one, while `WAY` holds as long as the
-line of the pulse is straight. All the stages have the same delay, whatever their `weight` is, so they are all the same but for the
-`Shift`. The places were found by trying many at random; the drivers have to be a multiple of 6 apart, so that one of them in time means all. The
-bars have no output, so `check` has nothing to compare, and only `t/seven_segment.py` finds a mistake. `Doubler` works in
-periods of 3, so its `logic()` is called twice in each period of 6 and gives a signal for the one before too. The wires from it to the
-bars are full, which is why they have to be correct for signals 3 apart, as `period` of `Bar` says. Its `seven-segment.gif` is a
-whole round of 16 ticks, from the moment when the 1 is complete: `--leads 0 -g 12967 --until 25212 --step 31 --scale 2`. Signals are
-6 apart in the wires and 3 apart in the bars, so only a step of one more than a multiple of 6 shows both going forward.
+`example/seven-segment` is a counter above `SevenSegment`. The display takes the number each 96 generations at a time of its own, which the
+framework does not see, and `LATE` of the clock keeps the changes away from it: with 4 to 8 they are clean, and with 0 or 12 a bar
+changes twice in a tick, which `t/seven_segment.py` finds. Other places of the elements may need another number. The bars have no output, so
+`check` has nothing to compare. Its `seven-segment.gif` is a whole round of 16 ticks, from the moment when the 1 is complete:
+`--leads 0 -g 13224 --until 25469 --step 31 --scale 2`. Signals are 6 apart in the wires and 3 apart in the bars, so only a step of one
+more than a multiple of 6 shows both going forward.
 `example/register` has the clock crossing each data wire, and `RIGHT` is what makes it neat: the way of the clock to the next bit
 is as long as the data wire gets longer, so no wire needs loops and all the outputs have the same delay, which the test
 checks. For that `RIGHT` has to be a multiple of 6, and the way down between two crossings not longer than the way to the
@@ -265,7 +259,9 @@ and `json`: `Pyjo.GetOpt`, `Pyjo.File` (`path`, `tempdir`), `Pyjo.JSON`,
 - `Composite` makes a shape of a circuit. Unlike a circuit that is a part of another one, which the simulation
   goes into, it is an element with its own `logic()`, delay and period, and `check` compares it with that logic.
   So it can have variants next to a `Shape`, and a composite with a clock is taken after it has worked for a
-  while (`settled`): the electrons of its idle state are in its cells, as in the diagram of `Nand`.
+  while (`settled`): the electrons of its idle state are in its cells, as in the diagram of `Nand`. With a loop of many periods
+  inside, as of a `Memory`, `turn` tells how many. The cells are taken after whole turns, so that `logic()` starts where the loops do. It is
+  not found by looking, as an element whose clock is not the one that it says would then pass as one with a longer turn.
 - `Lamp` has a state only in its cells: its `logic()` is the one of a wire, so `check` does not look into the ring, and
   tests do. The ring is an `Or` whose output is one of its inputs, which is why electrons go around in one
   direction and never get back to the wire. The larger ones of `Lamp(n)` get a signal each time an electron of the
@@ -318,6 +314,17 @@ and `json`: `Pyjo.GetOpt`, `Pyjo.File` (`path`, `tempdir`), `Pyjo.JSON`,
   the period of the flip-flop, while an adder whose carry goes back through gates, as in `example/serial-adder`, needs as long as
   `Circuit.loop`. Setting the carry with `And` and clearing it with `Nor` would do the same, but not without a `Cross`: three gates with
   three common points cannot be drawn flat. The places of both shapes were found by trying many at random.
+- `SevenSegmentDecoder` makes a number into time, so it depends on whole periods that the framework does not see. The table and the flip-flop of
+  a column are a circuit of their own, or the wire from the table would be made as long as the whole way of the pulse. The pulse
+  is made inside, as one from the outside would have to come at a certain period of 16, and each circuit would have to measure it.
+  `first` and `turn` depend on the delays of the shape, so a change of the places needs new ones. `logic()` is called for the first time
+  `-max(delay) // period` periods before the generation 0, and `first` makes the pulse start just then, in both shapes. With a wrong
+  `turn` the digits are wrong by the same number, all of them. `check` finds both. The delays of the outputs have to be `APART` from each
+  other, which only holds when the line of the pulse is straight; otherwise the bars show parts of different digits.
+  The places were found by trying many at random. In the one for 4, the `Xor` stands below the large `And`, as their wires would cross elsewhere.
+- `SevenSegment` has no output, so `check` finds only echoes there, and `t/seven_segment.py` looks at the bars. `Doubler` works in periods
+  of 3, so its `logic()` is called twice in each period of 6 and gives a signal for the one before too. The wires from it to the bars are
+  full, which is why they have to be correct for signals 3 apart, as `period` of `Bar` says.
 - What a `Memory` gets is written where its loop is at that moment. So a bit that comes `k` periods later, through wires or through gates,
   gets `k` places higher, also in a feedback loop: it does not repeat its bit as a flip-flop does. Its attribute `moving` says
   that, and keeps such a loop out of `Circuit.loop`, as no clock has to wait for it. The simulation has the real times, so it agrees with

@@ -183,24 +183,28 @@ render_entity(circuit, "xor.gif", generations=12, until=60, step=2, scale=4)
 
 The elements that come with the framework are in `wireworld.library`:
 
-| Element                   | Ports                 |                                                                                                                         |
-| ------------------------- | --------------------- | ----------------------------------------------------------------------------------------------------------------------- |
-| `Xor`                     | `A`, `B` → `Y`        | exclusive or; a larger and slower shape is there for signals closer than 5 generations                                  |
-| `And`                     | `A`, `B` → `Y`        | and; made of `Nand` and `Not` for signals closer than 5 generations                                                     |
-| `Or`                      | `A`, `B` → `Y`        | or                                                                                                                      |
-| `Nand`                    | `A`, `B` → `Y`        | not and, with a clock of 4 or 6 generations inside                                                                      |
-| `Nor`                     | `A`, `B` → `Y`        | not or, with a clock of 4 or 6 generations inside                                                                       |
-| `Not`                     | `A` → `Y`             | not, with a clock of 4 or 6 generations inside                                                                          |
-| `FlipFlopRS`              | `S`, `R` → `Q`        | a memory of one bit: `S` sets it, `R` clears it, with a signal each 4 or 6 generations while it is set                  |
-| `FlipFlopD`               | `D`, `C` → `Q`        | a memory of one bit that takes the one of `D` when a signal comes on `C`, and shows it from the next period on          |
-| `FlipFlopT`               | `T` → `Q`             | a memory of one bit that changes with each signal on `T`, and shows the new state from the next period on               |
-| `SerialAdder`             | `A`, `B` → `S`        | adds two numbers bit by bit, from the lowest one, with a pair of bits each 4 or 6 generations                           |
-| `Cross`                   | `A`, `B` → `Y`, `Z`   | two wires change sides, a large shape made of three `Xor` is there for fast signals                                     |
-| `Lamp(n)`                 | `A` → `Y`             | a wire with a ring beside it, or `n` of them, which stay lit after the first signal, or go out with `hold=False`        |
-| `Delay(n)`                | `A` → `Y`             | a signal comes out after `n` generations, `circuit.add(Delay(20), at=(5, 0))`                                           |
-| `Shift(bits, period)`     | `A` → `Y`             | a shift register: each bit comes out so many periods later, and meets those of a later step                             |
-| `Clock(n)`                | → `Y`                 | a signal every `n` generations, at least 3, `Clock(8, first=2)` starts in the generation 2                              |
-| `Memory(n, bits, period)` | `D`, `W` → `Q`, `Tap` | the bits of the number `n` over and over again, from the lowest one; `write=True` adds `D` and `W`, `tap=20` adds `Tap` |
+| Element                   | Ports                            |                                                                                                                         |
+| ------------------------- | -------------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
+| `Xor`                     | `A`, `B` → `Y`                   | exclusive or; a larger and slower shape is there for signals closer than 5 generations                                  |
+| `And`                     | `A`, `B` → `Y`                   | and; made of `Nand` and `Not` for signals closer than 5 generations                                                     |
+| `Or`                      | `A`, `B` → `Y`                   | or                                                                                                                      |
+| `Nand`                    | `A`, `B` → `Y`                   | not and, with a clock of 4 or 6 generations inside                                                                      |
+| `Nor`                     | `A`, `B` → `Y`                   | not or, with a clock of 4 or 6 generations inside                                                                       |
+| `Not`                     | `A` → `Y`                        | not, with a clock of 4 or 6 generations inside                                                                          |
+| `FlipFlopRS`              | `S`, `R` → `Q`                   | a memory of one bit: `S` sets it, `R` clears it, with a signal each 4 or 6 generations while it is set                  |
+| `FlipFlopD`               | `D`, `C` → `Q`                   | a memory of one bit that takes the one of `D` when a signal comes on `C`, and shows it from the next period on          |
+| `FlipFlopT`               | `T` → `Q`                        | a memory of one bit that changes with each signal on `T`, and shows the new state from the next period on               |
+| `SerialAdder`             | `A`, `B` → `S`                   | adds two numbers bit by bit, from the lowest one, with a pair of bits each 4 or 6 generations                           |
+| `SevenSegmentDecoder`     | `B1`, `B2`, `B4`, `B8` → `A`…`G` | which bars of a display are lit for a number from 0 to F, looked up every 16 periods                                    |
+| `SevenSegment`            | `B1`, `B2`, `B4`, `B8` →         | the same with the bars, a display of one digit                                                                          |
+| `Bar(length, wires)`      | `A` →                            | a bundle of wires that is lit as long as signals come                                                                   |
+| `Doubler`                 | `A` → `Y`                        | two signals 3 generations apart for each one, for a brighter bar                                                        |
+| `Cross`                   | `A`, `B` → `Y`, `Z`              | two wires change sides, a large shape made of three `Xor` is there for fast signals                                     |
+| `Lamp(n)`                 | `A` → `Y`                        | a wire with a ring beside it, or `n` of them, which stay lit after the first signal, or go out with `hold=False`        |
+| `Delay(n)`                | `A` → `Y`                        | a signal comes out after `n` generations, `circuit.add(Delay(20), at=(5, 0))`                                           |
+| `Shift(bits, period)`     | `A` → `Y`                        | a shift register: each bit comes out so many periods later, and meets those of a later step                             |
+| `Clock(n)`                | → `Y`                            | a signal every `n` generations, at least 3, `Clock(8, first=2)` starts in the generation 2                              |
+| `Memory(n, bits, period)` | `D`, `W` → `Q`, `Tap`            | the bits of the number `n` over and over again, from the lowest one; `write=True` adds `D` and `W`, `tap=20` adds `Tap` |
 
 `Memory(11, bits=5, period=6)` gives a bit every 6 generations. With `write=True` this is only the number at the start, and a
 signal on `W` puts the bit of `D` in the place of the one that is on `Q`. Keep `W` for `bits` periods to write the whole number, or to
@@ -208,8 +212,11 @@ clear it when `D` is silent. `tap=20` gives the bits once more, 20 generations l
 error tells which ones are.
 
 Wires are made equal for you, so a `Delay` before a gate makes the other input wait as well. When a signal has to meet a later one of the
-other input, use `Shift`. [example/seven-segment](example/seven-segment) shows the numbers of a counter as digits with both of these elements:
-the shapes of the digits go around in loops of `Memory`, and a pulse that `Shift` makes later for a larger number finds the right place there.
+other input, use `Shift`.
+
+`SevenSegment` shows the number on its inputs, as [example/seven-segment](example/seven-segment) does with a counter. Its bits have to
+be there in each period, as from flip-flops, and stand still for at least 500 generations, or there is no time to read the digit. For a
+moment after a change it may show a wrong one.
 
 `SerialAdder` takes a pair of bits in each period, so it has to be 4 or 6, as in `Memory(11, bits=5, period=6)`. Give the numbers one more
 bit than they need, a 0: it takes the last carry. A pause counts as a pair of zeros and loses the carry.

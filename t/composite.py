@@ -4,7 +4,7 @@ from Pyjo.Test import *
 
 from wireworld import Circuit, Composite, ElementError, Entity, Input, Output, Period, Shape
 from wireworld.golly import find_bgolly
-from wireworld.library import And, Cross, Delay, Nand, Nor, Xor
+from wireworld.library import And, Cross, Delay, Memory, Nand, Nor, Xor
 from wireworld.verify import ENGINES, check_entity
 
 engines = {name: engine for name, engine in ENGINES.items() if name != 'bgolly' or find_bgolly()}
@@ -126,5 +126,23 @@ with subtest('Mistakes'):
     wrong = Circuit('Wrong')
     wrong.add(Wrong).Y >> wrong.add_output('Y')
     like_ok(error(wrong, ''), r'does not settle', 'an element with another period than it says')
+
+with subtest('A loop of many periods'):
+
+    def noted() -> Circuit:
+        """A number bit by bit, which A turns over."""
+        circuit = Circuit('Noted', period=6)
+        number, xor = circuit.add(Memory(11, 5, 6)), circuit.add(Xor)
+        circuit.add_input('A') >> xor.A
+        number.Q >> xor.B
+        xor.Y >> circuit.add_output('Y')
+        return circuit
+
+    shape = Composite(noted, turn=5).variant(['A'], ['Y'])
+    is_ok(shape.cells.run(5 * 6), shape.cells, 'the same after a round')
+    is_ok(noted().element.variants[0].cells.run(20 * 5 * 6), shape.cells, 'the bits are where they are in the circuit')
+    throws_ok(
+        lambda: Composite(noted).variant(['A'], ['Y']), re.compile('does not settle'), 'its length has to be told'
+    )
 
 done_testing()

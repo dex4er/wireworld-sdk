@@ -4,14 +4,32 @@ The basic ones have cells of their own, from a diagram or from the code that mak
 ones are made of others, in all of their shapes or in some of them.
 """
 
-from .basic import Clock, Delay, FlipFlopD, FlipFlopRS, FlipFlopT, Lamp, Memory, Nand, Nor, Not, Or, Shift, Xor
-from .composite import And, Cross, SerialAdder
+from .basic import (
+    Bar,
+    Clock,
+    Delay,
+    Doubler,
+    FlipFlopD,
+    FlipFlopRS,
+    FlipFlopT,
+    Lamp,
+    Memory,
+    Nand,
+    Nor,
+    Not,
+    Or,
+    Shift,
+    Xor,
+)
+from .composite import And, Cross, SerialAdder, SevenSegment, SevenSegmentDecoder
 
 __all__ = [
     'And',
+    'Bar',
     'Clock',
     'Cross',
     'Delay',
+    'Doubler',
     'FlipFlopD',
     'FlipFlopRS',
     'FlipFlopT',
@@ -22,6 +40,8 @@ __all__ = [
     'Not',
     'Or',
     'SerialAdder',
+    'SevenSegment',
+    'SevenSegmentDecoder',
     'Shift',
     'Xor',
 ]

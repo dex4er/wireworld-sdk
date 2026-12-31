@@ -1,5 +1,7 @@
+from .bar import Bar
 from .clock import Clock
 from .delay import Delay
+from .doubler import Doubler
 from .flip_flops import FlipFlopD, FlipFlopRS, FlipFlopT
 from .gates import Nand, Nor, Not, Or, Xor
 from .lamp import Lamp
@@ -7,8 +9,10 @@ from .memory import Memory
 from .shift import Shift
 
 __all__ = [
+    'Bar',
     'Clock',
     'Delay',
+    'Doubler',
     'FlipFlopD',
     'FlipFlopRS',
     'FlipFlopT',

@@ -21,6 +21,8 @@ from .wire import WIRE_PERIOD, Net, RouteError, around, branch, lengthen, obstac
 ROUTE_MARGIN = 10
 # The empty cells between two labels, more than between two letters.
 LABEL_SPACING = 3
+# How often to look whether a composite works in its rhythm already.
+SETTLE_ATTEMPTS = 16
 
 
 class CircuitError(ValueError):
@@ -834,13 +836,15 @@ def choose(circuits: Iterable[Circuit], names: Sequence[str]) -> list[Circuit]:
 class Composite:
     """A shape made of other elements, by a function that returns a circuit with the ports of the class.
 
-    It becomes an element as any other, with the logic() of its class in place of the ones inside.
+    It becomes an element as any other, with the logic() of its class in place of the ones inside. The loops inside
+    may take many periods for a round, as the one of a Memory: then turn says how many.
     """
 
     build: Callable[[], Circuit]
+    turn: int = 1
 
     def variant(self, inputs: list[str], outputs: list[str]) -> Variant:
-        shape = settled(self.build)
+        shape = settled(self.build, self.turn)
         for names, ports in ((inputs, shape.inputs), (outputs, shape.outputs)):
             if set(names) != ports.keys():
                 raise ElementError(f'the circuit has the ports {list(ports)} in place of {names}')
@@ -851,7 +855,7 @@ class Composite:
 
 
 @cache
-def settled(build: Callable[[], Circuit]) -> Variant:
+def settled(build: Callable[[], Circuit], turn: int = 1) -> Variant:
     """The shape of a circuit that has worked for a while, so that its first signals are right already."""
     shape = build().element.variants[0]
     if HEAD not in shape.cells.values():
@@ -859,9 +863,13 @@ def settled(build: Callable[[], Circuit]) -> Variant:
     if not shape.clocked or not shape.period:
         raise ElementError('the wires inside have electrons at the start, which logic() does not know of')
     period = shape.period.least
-    # The signals from the start of the wires are at the end by then.
+    # The signals from the start of the wires are at the end by then. The loops have to be where they are at the start, or
+    # their bits would come at other times, so these are whole turns.
     rounds = 2 * max(shape.delay.values(), default=0) // period + 2
-    cells = shape.cells.run(rounds * period)
-    if cells != cells.run(period):
-        raise ElementError('the circuit does not settle without signals')
-    return replace(shape, cells=cells)
+    cells = shape.cells.run(-(-rounds // turn) * turn * period)
+    for _ in range(SETTLE_ATTEMPTS):
+        later = cells.run(turn * period)
+        if later == cells:
+            return replace(shape, cells=cells)
+        cells = later
+    raise ElementError('the circuit does not settle without signals')

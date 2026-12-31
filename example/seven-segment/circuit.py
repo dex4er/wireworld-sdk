@@ -1,200 +1,72 @@
-"""A seven-segment display with its decoder. It counts from 0 to F and shows each number as a digit.
+"""A counter that shows its number as a digit. It counts from 0 to F, and then begins anew.
 
-A computer keeps a number as bits, and people want to see a digit. A display of seven bars is enough for that,
-as in a calculator, a clock or a lift. Between the bits and the bars there is a decoder, which knows for each
-number which bars have to be lit:
+The same is in each thing with digits that change: a clock, a petrol pump, the display of a lift. The number itself is
+kept as bits, one flip-flop for each of them, and a seven-segment display makes a digit of them that people can read.
 
-          A              A  B  C  D  E  F  G
-        -----         0  #  #  #  #  #  #  .
-     F |     | B      1  .  #  #  .  .  .  .
-       |  G  |        2  #  #  .  #  #  .  #
-        -----         3  #  #  #  #  .  .  #
-     E |     | C      4  .  #  #  .  .  #  #
-       |     |        ...
-        -----         E  #  .  .  #  #  #  #
-          D           F  #  .  .  .  #  #  #
-
-It can be made of gates, some for each bar, and then their wires cross each other in many places. The other way is to
-write the table into a memory that is only read, a ROM, and to look up the number there. Such a memory with the shapes of
-letters was the character generator of old terminals. Here each bar has its own column of the table.
-
-    clock --+--> counter
-            |     | | | |
-            +--> 1 2 4 8 -----> table A, flip-flop, doubler --> bar A
-                 the pulse  +-> table B, flip-flop, doubler --> bar B
-                 waits      +-> ...
+    clock --+--> bit 1 --> bit 2 --> bit 4 --> bit 8
+                   |         |         |         |
+                 +-----------------------------------+
+                 |  decoder and seven bars of light  |
+                 +-----------------------------------+
 
 How it is built in WireWorld:
 
-- The table turns. A memory of wire has no addresses. The 16 bits of each column go around in a loop, one every 6
-  generations, and all that one can choose is the moment to look. So the number has to be made into time: a pulse that
-  comes n steps later finds the bit of the number n. The first computers with mercury tubes or magnetic drums waited for
-  their data in the same way.
+- The counter is a row of T flip-flops, and each of them changes with a signal. The bit of 1 changes with each tick of the
+  clock. The next one changes only when all the bits before it are 1, which the And gates between them find out. So the
+  carry goes from one bit to the next.
 
-- From a number to time. The pulse goes through four stages, one for each bit of the counter. In each of them there are
-  two ways. When the bit is 0, it takes the short one. When it is 1, it takes the long one, which has 1, 2, 4 or 8 steps
-  more. For a 13, which is 8 + 4 + 1, these are 13 steps together. An AND gate opens the long way, and an XOR closes the
-  short one at the same moment, as two signals there cancel each other. No wires cross in it.
+- The display needs all the bits of the number together. The ones of the higher bits are later, as the carry has a longer way
+  to them, so the wires of the lower ones go around to be as long.
 
-- What is found has to stay. The bit is at the exit of the table for a single moment, and the light is needed until the
-  next digit. A D flip-flop takes the bit when the pulse comes, and sends a signal every 6 generations as long as it keeps
-  a 1.
+- The display looks at the number by itself, every 96 generations. A tick is 8 times as long. So the display is at
+  the same point of its round each time a new number comes, and what happens with one digit happens with all of them.
 
-- The light has to be bright. A signal every 6 generations leaves most of a wire dark. So behind each flip-flop there is a
-  frequency doubler, and the bars are bundles of 8 wires. A third of the cells of a lit bar are heads then, and as many are
-  tails, which is all that a wire can hold.
+- The clock starts 6 periods late. The display takes the bits one after another, which needs up to half of its round. If the
+  number changed at that moment, it would take some bits of the old number and some of the new one, and show a wrong
+  digit for a while. With the later start the number changes in the other half.
 
-- The pulse is not everywhere at once. It goes along the seven flip-flops from the right to the left, and needs 24
-  generations from one to the next. In this time the tables turn by 4 bits. So each of them starts turned by 4 bits more
-  than the one before it, and the pulse finds the same digit in all of them.
-
-- The clock is a loop of 768 generations. In one tick the tables turn exactly 8 times, so each pulse finds them in the same
-  position.
-
-- The pulse starts 18 generations after the tick, from a second exit of the same loop. The tick changes the counter, and
-  the pulse has to see all the bits of the new number. If both started together, it would be at the first stage before the
-  change and at the last one after it.
-
-- A digit does not change as a whole. The pulse comes later for a larger number, and from bar to bar, so the bars change one
-  after another. When all have changed, the digit stands still for more than 500 generations. Only the F is shorter, as its
-  pulse waits the longest and the one of the 0 after it does not wait at all.
+- A digit does not change as a whole. The bars get their signals one after another, and the light needs time to run
+  through a bar. Then the digit stands still for most of the 768 generations.
 """
 
-from bar import Bar, Doubler
-
 from wireworld import Circuit
-from wireworld.circuit import Part
-from wireworld.library import And, FlipFlopD, FlipFlopT, Memory, Or, Shift, Xor
+from wireworld.library import And, FlipFlopT, Memory, SevenSegment
 
-# The distance between two bits that follow each other in a table, and between the electrons of a lit bar.
-STEP = 6
 BITS = 4
-DIGITS = 2**BITS
-# The time for one digit, in generations. The tables turn in it exactly 8 times.
-TICK = 8 * DIGITS * STEP
-# How many generations the pulse starts after the tick of the counter.
-WAIT = 18
-
-# The digits for which each bar is lit.
-LIT = {
-    'A': '02356789ACEF',
-    'B': '01234789AD',
-    'C': '013456789ABD',
-    'D': '0235689BCDE',
-    'E': '0268ABCDEF',
-    'F': '045689ABCEF',
-    'G': '2345689ABDEF',
-}
-# The bars from the left to the right, as their wires go down without crossing. The pulse comes from the right.
-ORDER = 'DEGFABC'
-# The place of each bar on the display, and how it is turned.
-BARS = {
-    'A': (11, 0, 'r180'),
-    'B': (47, 12, 'r90'),
-    'C': (47, 59, 'r90'),
-    'D': (12, 94, 'r0'),
-    'E': (0, 59, 'r90'),
-    'F': (0, 12, 'r90'),
-    'G': (12, 47, 'r0'),
-}
-LENGTH = 40
-WIRES = 8
-# The distance between two drivers, and for how many steps the pulse goes from one to the next.
-DRIVER = 24
-WAY = DRIVER // STEP
-# The place in the table that passes the first driver when the pulse for a 0 comes.
-FIRST = 8
+# The distance between two signals.
+STEP = 6
+# The time for one digit, in generations. The display looks at the number 8 times in it.
+TICK = 8 * 2**BITS * STEP
+# How many periods after the start the first tick comes.
+LATE = 6
 
 
-def late(weight: int) -> Circuit:
-    """The pulse P goes on to Y, and it comes so many steps later when there is a signal on B."""
-    circuit = Circuit(f'Late{weight}', period=STEP)
-    pulse = circuit.add_input('P', at=(-1, 14))
-    bit = circuit.add_input('B', at=(5, -2), facing='N')
-
-    # The elements.
-    long = circuit.add(And, at=(0, 0), orientation='m90', variant=0)
-    short = circuit.add(Xor, at=(14, 10), orientation='m180', variant=0)
-    wait = circuit.add(Shift(weight, STEP), at=(20, 0), orientation='m180')
-    either = circuit.add(Or, at=(28, 12))
-
-    # The connections between them.
-    pulse >> long.A
-    bit >> long.B
-    pulse >> short.A
-    long.Y >> short.B
-    long.Y >> wait.A
-    wait.Y >> either.A
-    short.Y >> either.B
-    either.Y >> circuit.add_output('Y', at=(33, 14))
-    return circuit
-
-
-def driver(name: str, digits: str, turn: int) -> Circuit:
-    """Its Q is on after a pulse on C when the digit that is just passing is one of these."""
-    circuit = Circuit(name, period=STEP)
-    pulse = circuit.add_input('C', at=(-3, -3), facing='N')
-    table = sum(1 << (int(digit, DIGITS) + turn) % DIGITS for digit in digits)
-
-    # The elements.
-    column = circuit.add(Memory(table, DIGITS, STEP), at=(-6, 7), orientation='m180')
-    kept = circuit.add(FlipFlopD, at=(0, 0), orientation='m270', variant=1)
-    brighter = circuit.add(Doubler(), at=(7, 26), orientation='r90')
-
-    # The connections between them.
-    column.Q >> kept.D
-    pulse >> kept.C
-    kept.Q >> brighter.A
-    brighter.Y >> circuit.add_output('Q', at=(11, 33), facing='S')
-    return circuit
-
-
-def display(name: str) -> Circuit:
-    """A counter at the top, the decoder below it, and the digit at the bottom."""
+def counter(name: str) -> Circuit:
+    """The clock and the counter at the top, and the display below them."""
     circuit = Circuit(name)
-    clock = circuit.add(Memory(1, TICK // STEP, STEP, tap=WAIT), at=(-61, -30))
+    # A number with a single 1 gives one signal in a round.
+    clock = circuit.add(Memory(1 << LATE, TICK // STEP, STEP), at=(-34, -22))
+    display = circuit.add(SevenSegment, at=(0, 0))
     carry = clock.Q
-    pulse = clock.Tap
 
-    # The counter, and the pulse that waits for as many steps as the number says.
     for bit in range(BITS):
-        x = bit * 43
-        digit = circuit.add(FlipFlopT, at=(x + 7, -25), orientation='m270', variant=1)
-        stage = circuit.add(late(2**bit), at=(x, 0))
+        x = 30 + bit * 40
+        digit = circuit.add(FlipFlopT, at=(x, -23), orientation='m270')
 
         carry >> digit.T
-        digit.Q >> stage.B
-        pulse >> stage.P
-        pulse = stage.Y
+        digit.Q >> display.ports[f'B{2**bit}']
 
         if bit < BITS - 1:
-            gate = circuit.add(And, at=(x + 11, -33), variant=0)
+            gate = circuit.add(And, at=(x + 4, -34))
 
             carry >> gate.A
             digit.Q >> gate.B
             carry = gate.Y
 
-        circuit.add_label(str(2**bit), (x + 14, -10))
+        circuit.add_label(str(2**bit), digit)
 
-    # The tables with the flip-flops, from the right to the left as the pulse comes to them.
-    drivers: dict[str, Part] = {}
-    for number, letter in enumerate(reversed(ORDER)):
-        part = driver(f'Driver{letter}', LIT[letter], FIRST + number * WAY)
-        drivers[letter] = circuit.add(part, at=((len(ORDER) - 1 - number) * DRIVER - 5, 24))
-
-        pulse >> drivers[letter].C
-
-    # What shows it.
-    for letter in 'FGEDABC':
-        x, y, turned = BARS[letter]
-        bar = circuit.add(Bar(LENGTH, WIRES), at=(x + 56, y + 62), orientation=turned)
-
-        drivers[letter].Q >> bar.A
-
-        circuit.add_label(letter, drivers[letter].Q)
-
-    circuit.add_label('CLOCK', (-52, 6))
+    circuit.add_label('CLOCK', clock)
     return circuit
 
 
-circuit = display('SevenSegment')
+circuit = counter('SevenSegment')

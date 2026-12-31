@@ -11,6 +11,7 @@ from wireworld.library import (
     Clock,
     Cross,
     Delay,
+    Doubler,
     FlipFlopD,
     FlipFlopRS,
     FlipFlopT,
@@ -20,6 +21,8 @@ from wireworld.library import (
     Not,
     Or,
     SerialAdder,
+    SevenSegment,
+    SevenSegmentDecoder,
     Xor,
 )
 from wireworld.project import find_element
@@ -28,7 +31,23 @@ from wireworld.verify import ENGINES, bench, check_entity
 engines = {name: engine for name, engine in ENGINES.items() if name != 'bgolly' or find_bgolly()}
 
 with subtest('Definitions'):
-    for kind in (And, Cross, FlipFlopD, FlipFlopRS, FlipFlopT, Lamp, Nand, Nor, Not, Or, SerialAdder, Xor):
+    for kind in (
+        And,
+        Cross,
+        Doubler,
+        FlipFlopD,
+        FlipFlopRS,
+        FlipFlopT,
+        Lamp,
+        Nand,
+        Nor,
+        Not,
+        Or,
+        SerialAdder,
+        SevenSegment,
+        SevenSegmentDecoder,
+        Xor,
+    ):
         name = kind.__name__
         is_ok(find_element(name), kind, f'{name} is found by its name')
         for variant, engine in product(range(len(Entity(kind).element.variants)), engines):

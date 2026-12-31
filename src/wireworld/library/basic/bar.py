@@ -1,56 +1,14 @@
-"""The parts of the display: a bar, and what makes its light brighter.
-
-In a real display a bar is a light-emitting diode or a strip of a liquid crystal, which is lit as long as there is
-current. Here it is a bundle of wires side by side, so that it can be seen from far away, and it is lit as long as
-electrons run through it. The more of them there are, the brighter it is.
-"""
-
-from wireworld.element import DIRECTIONS, Element, Input, Output, Period, Port, Shape, Variant
+from wireworld.element import DIRECTIONS, Element, Input, Period, Port, Variant
 from wireworld.grid import CONDUCTOR, Grid, Point
 from wireworld.wire import WIRE_PERIOD, around
 
 
-class Doubler:
-    """Makes two signals of each one, so that they follow each other every 3 generations and not every 6.
-
-    A frequency doubler is an old trick of electronics: a signal is put together with its own copy that comes half a
-    period later. A flip-flop here has a loop of 6 cells, so it cannot give more than a signal every 6 generations. A
-    wire holds twice as many, as an electron needs only 3 cells: a head, a tail and one that rests.
-    """
-
-    A: Input
-    Y: Output
-
-    shapes = [
-        # The signal parts at the bottom. One half goes straight up along the right side, and the other one around the left
-        # side, which is 3 cells longer. They meet at the bar of 3 cells, as in an Or: the half that is first lights
-        # the bar, and then too many cells are lit around the end of the other way for it to go back there.
-        Shape(
-            """
-            ...##...
-            ..#..#..
-            ..#.###Y
-            ..#..#..
-            ..###...
-            .#......
-            A.......
-            """,
-            delay=7,
-            period=3,
-            facing={'A': 'S'},
-        ),
-    ]
-
-    def __init__(self) -> None:
-        self.before = False
-
-    def logic(self) -> None:
-        self.Y = self.A or self.before
-        self.before = self.A
-
-
 class Bar:
-    """A bundle of wires with a tip at both ends, 2, 4, 8 or more of them. It is as long as it says, with the tips.
+    """A bar that is lit as long as signals come to A, so that it can be seen from far away. Bar(40, wires=8) is 40 cells long.
+
+    Displays are made of such bars, and in a real one each of them is a light-emitting diode or a strip of a liquid crystal,
+    which is lit as long as there is current. Here it is a bundle of 2, 4, 8 or more wires side by side, with a tip at both
+    ends. The more electrons run through it, the brighter it is.
 
     The wire that comes to the tip parts into two, and each of them again and again, until there are enough. All the
     ways are equally long, so the electrons run side by side. At the other end they meet and are gone. Nothing has to
@@ -60,6 +18,10 @@ class Bar:
     A: Input
 
     def __init__(self, length: int, wires: int) -> None:
+        if wires < 2 or wires & (wires - 1):
+            raise ValueError(f'each wire of a bar parts into two, so there are 2, 4, 8 or more, not {wires}')
+        if length < 2 * wires:
+            raise ValueError(f'a bar of {wires} wires is at least {2 * wires} cells long, not {length}')
         # The tip is at the left, in the row 0. Each parting goes half as far to the sides as the one before it.
         tip: set[Point] = {(0, 0)}
         rows = [0]
