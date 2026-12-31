@@ -37,6 +37,7 @@ from .composite import (
     Serializer,
     SevenSegment,
     SevenSegmentDecoder,
+    TickerDisplay,
 )
 
 __all__ = [
@@ -67,6 +68,7 @@ __all__ = [
     'Serializer',
     'SevenSegment',
     'SevenSegmentDecoder',
+    'TickerDisplay',
     'Shift',
     'Xnor',
     'Xor',

@@ -17,6 +17,11 @@ and blue are the electrons that run along the wires, and the lamps show the numb
 And this is [the scanner of KITT](example/kitt), the car of Knight Rider. A few electrons go around in a loop of wire, and light
 one lamp after another on their way there and back.
 
+[![The text HELLO WIREWORLD runs from the right to the left](example/ticker/screen.gif)](example/ticker)
+
+This is the screen of [a running text](example/ticker). Each pixel is a folded wire full of electrons, and the whole text comes to the six letters on
+a single wire.
+
 ## Installation
 
 You need [uv](https://docs.astral.sh/uv/) and Golly (`brew install --cask golly`), whose `bgolly`
@@ -244,38 +249,39 @@ flowchart LR
 The elements that come with the framework are in `wireworld.library`. What the basic gates are for and how they work is told, with
 animations, in [docs/gates](docs/gates).
 
-| Element                   | Ports                            |                                                                                                                         |
-| ------------------------- | -------------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
-| `Xor`                     | `A`, `B` → `Y`                   | exclusive or; a larger and slower shape is there for signals closer than 5 generations                                  |
-| `Xnor`                    | `A`, `B` → `Y`                   | 1 when both are the same, with a clock of 4 or 6 generations inside                                                     |
-| `And`                     | `A`, `B` → `Y`                   | and; made of `Nand` and `Not` for signals closer than 5 generations                                                     |
-| `Nimply`                  | `A`, `B` → `Y`                   | `A` and not `B`, a signal that another one can stop, without a clock inside                                             |
-| `Imply`                   | `A`, `B` → `Y`                   | if `A`, then `B`: not `A`, or `B`, with a clock of 4 or 6 generations inside                                            |
-| `Or`                      | `A`, `B` → `Y`                   | or                                                                                                                      |
-| `Nand`                    | `A`, `B` → `Y`                   | not and, with a clock of 4 or 6 generations inside                                                                      |
-| `Nor`                     | `A`, `B` → `Y`                   | not or, with a clock of 4 or 6 generations inside                                                                       |
-| `Not`                     | `A` → `Y`                        | not, with a clock of 4 or 6 generations inside                                                                          |
-| `FlipFlopRS`              | `S`, `R` → `Q`                   | a memory of one bit: `S` sets it, `R` clears it, with a signal each 4 or 6 generations while it is set                  |
-| `FlipFlopD`               | `D`, `C` → `Q`                   | a memory of one bit that takes the one of `D` when a signal comes on `C`, and shows it from the next period on          |
-| `FlipFlopT`               | `T` → `Q`                        | a memory of one bit that changes with each signal on `T`, and shows the new state from the next period on               |
-| `SerialAdder`             | `A`, `B` → `S`                   | adds two numbers bit by bit, from the lowest one, with a pair of bits each 4 or 6 generations                           |
-| `SevenSegmentDecoder`     | `B1`, `B2`, `B4`, `B8` → `A`…`G` | which bars of a display are lit for a number from 0 to F, looked up every 16 periods                                    |
-| `SevenSegment`            | `B1`, `B2`, `B4`, `B8` →         | the same with the bars, a display of one digit                                                                          |
-| `PixelDisplay`            | `D0`…`D14` →                     | a piece of a screen, 3 x 5 pixels, `D0` at the top left and `D1` next to it                                             |
-| `CharacterDisplay(text)`  | `B1`, `B2`, `B4`, `B8` →         | shows one of 2 to 16 characters of the text, the one with this number, from 0 on                                        |
-| `Pixel(rows)`             | `A` →                            | a square that is lit as long as signals come                                                                            |
-| `Bar(length, wires)`      | `A` →                            | a bundle of wires that is lit as long as signals come                                                                   |
-| `Doubler`                 | `A` → `Y`                        | two signals 3 generations apart for each one, for a brighter bar                                                        |
-| `Cross`                   | `A`, `B` → `Y`, `Z`              | two wires change sides, a large shape made of three `Xor` is there for fast signals                                     |
-| `CrossAnd`                | `A`, `B` → `Y`, `Z`              | `A` goes across the wire of `B` to `Z`, and `Y` is `A` and `B`, for one signal that opens many wires in a row           |
-| `Lamp(n)`                 | `A` → `Y`                        | a wire with a ring beside it, or `n` of them, lit as long as signals come                                               |
-| `Alarm(n)`                | `A` → `Y`                        | the same, but it stays lit after the first signal                                                                       |
-| `Delay(n)`                | `A` → `Y`                        | a signal comes out after `n` generations, `circuit.add(Delay(20), at=(5, 0))`                                           |
-| `Shift(bits, period)`     | `A` → `Y`                        | a shift register: each bit comes out so many periods later, and meets those of a later step                             |
-| `Serializer(bits)`        | `D0`…, `C` → `Q`                 | takes all the bits at once with a signal on `C`, and sends them one in each period, from the lowest one                 |
-| `Clock(n)`                | → `Y`                            | a signal every `n` generations, at least 3, `Clock(8, first=2)` starts in the generation 2                              |
-| `Memory(n, bits, period)` | `D`, `W` → `Q`, `Tap`            | the bits of the number `n` over and over again, from the lowest one; `write=True` adds `D` and `W`, `tap=20` adds `Tap` |
-| `Rom(words, bits)`        | `A0`… → `Q0`…                    | a memory that is only read: the word whose number is on the address inputs, looked up every 16 periods                  |
+| Element                   | Ports                            |                                                                                                                                           |
+| ------------------------- | -------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
+| `Xor`                     | `A`, `B` → `Y`                   | exclusive or; a larger and slower shape is there for signals closer than 5 generations                                                    |
+| `Xnor`                    | `A`, `B` → `Y`                   | 1 when both are the same, with a clock of 4 or 6 generations inside                                                                       |
+| `And`                     | `A`, `B` → `Y`                   | and; made of `Nand` and `Not` for signals closer than 5 generations                                                                       |
+| `Nimply`                  | `A`, `B` → `Y`                   | `A` and not `B`, a signal that another one can stop, without a clock inside                                                               |
+| `Imply`                   | `A`, `B` → `Y`                   | if `A`, then `B`: not `A`, or `B`, with a clock of 4 or 6 generations inside                                                              |
+| `Or`                      | `A`, `B` → `Y`                   | or                                                                                                                                        |
+| `Nand`                    | `A`, `B` → `Y`                   | not and, with a clock of 4 or 6 generations inside                                                                                        |
+| `Nor`                     | `A`, `B` → `Y`                   | not or, with a clock of 4 or 6 generations inside                                                                                         |
+| `Not`                     | `A` → `Y`                        | not, with a clock of 4 or 6 generations inside                                                                                            |
+| `FlipFlopRS`              | `S`, `R` → `Q`                   | a memory of one bit: `S` sets it, `R` clears it, with a signal each 4 or 6 generations while it is set                                    |
+| `FlipFlopD`               | `D`, `C` → `Q`                   | a memory of one bit that takes the one of `D` when a signal comes on `C`, and shows it from the next period on                            |
+| `FlipFlopT`               | `T` → `Q`                        | a memory of one bit that changes with each signal on `T`, and shows the new state from the next period on                                 |
+| `SerialAdder`             | `A`, `B` → `S`                   | adds two numbers bit by bit, from the lowest one, with a pair of bits each 4 or 6 generations                                             |
+| `SevenSegmentDecoder`     | `B1`, `B2`, `B4`, `B8` → `A`…`G` | which bars of a display are lit for a number from 0 to F, looked up every 16 periods                                                      |
+| `SevenSegment`            | `B1`, `B2`, `B4`, `B8` →         | the same with the bars, a display of one digit                                                                                            |
+| `PixelDisplay`            | `D0`…`D14` →                     | a piece of a screen, 3 x 5 pixels, `D0` at the top left and `D1` next to it                                                               |
+| `CharacterDisplay(text)`  | `B1`, `B2`, `B4`, `B8` →         | shows one of 2 to 16 characters of the text, the one with this number, from 0 on                                                          |
+| `TickerDisplay(text)`     | `A` → `Y`                        | one place of a moving text: the moment of a signal on `A` tells the character, and `Y` gives it to the next display 768 generations later |
+| `Pixel(rows)`             | `A` →                            | a square that is lit as long as signals come                                                                                              |
+| `Bar(length, wires)`      | `A` →                            | a bundle of wires that is lit as long as signals come                                                                                     |
+| `Doubler`                 | `A` → `Y`                        | two signals 3 generations apart for each one, for a brighter bar                                                                          |
+| `Cross`                   | `A`, `B` → `Y`, `Z`              | two wires change sides, a large shape made of three `Xor` is there for fast signals                                                       |
+| `CrossAnd`                | `A`, `B` → `Y`, `Z`              | `A` goes across the wire of `B` to `Z`, and `Y` is `A` and `B`, for one signal that opens many wires in a row                             |
+| `Lamp(n)`                 | `A` → `Y`                        | a wire with a ring beside it, or `n` of them, lit as long as signals come                                                                 |
+| `Alarm(n)`                | `A` → `Y`                        | the same, but it stays lit after the first signal                                                                                         |
+| `Delay(n)`                | `A` → `Y`                        | a signal comes out after `n` generations, `circuit.add(Delay(20), at=(5, 0))`                                                             |
+| `Shift(bits, period)`     | `A` → `Y`                        | a shift register: each bit comes out so many periods later, and meets those of a later step                                               |
+| `Serializer(bits)`        | `D0`…, `C` → `Q`                 | takes all the bits at once with a signal on `C`, and sends them one in each period, from the lowest one                                   |
+| `Clock(n)`                | → `Y`                            | a signal every `n` generations, at least 3, `Clock(8, first=2)` starts in the generation 2                                                |
+| `Memory(n, bits, period)` | `D`, `W` → `Q`, `Tap`            | the bits of the number `n` over and over again, from the lowest one; `write=True` adds `D` and `W`, `tap=20` adds `Tap`                   |
+| `Rom(words, bits)`        | `A0`… → `Q0`…                    | a memory that is only read: the word whose number is on the address inputs, looked up every 16 periods                                    |
 
 `Memory(11, bits=5, period=6)` gives a bit every 6 generations. With `write=True` this is only the number at the start, and a
 signal on `W` puts the bit of `D` in the place of the one that is on `Q`. Keep `W` for `bits` periods to write the whole number, or to
@@ -303,7 +309,8 @@ moment after a change it may show a wrong one.
 
 `CharacterDisplay('0123456789ABCDEF')` does the same with pixels, and the characters can be any ones of ASCII. It needs more time than a
 `SevenSegment`, about 700 generations until a new character is complete. [example/text](example/text) shows a text with it, one letter after another, and
-[example/sign](example/sign) has a row of them for whole words. They are narrow enough to stand side by side, one every 160 cells. With
+[example/sign](example/sign) has a row of them for whole words. They are narrow enough to stand side by side, one every 160 cells. In
+[example/ticker](example/ticker) a text runs along a row of `TickerDisplay`, which needs a single wire for all of them. With
 a `PixelDisplay` you light the pixels yourself, for signs that are not in the font.
 
 `SerialAdder` takes a pair of bits in each period, so it has to be 4 or 6, as in `Memory(11, bits=5, period=6)`. Give the numbers one more

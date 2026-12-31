@@ -78,6 +78,14 @@ with subtest('text'):
     refused(script, '--text', 'x' * 17)
     refused(script, '--text', 'Zażółć')
 
+with subtest('ticker'):
+    script = 'ticker/circuit.py'
+    is_deeply_ok(run(script, '--text', 'To be or not...')[1], ['Ticker'], 'another text')
+    refused(script, '--text', '')
+    refused(script, '--text', 'x' * 17)
+    refused(script, '--text', 'ABCDEFGHIJKLMNOP')
+    refused(script, '--text', 'Zażółć')
+
 with subtest('half-adder'):
     script = 'half-adder/circuit.py'
     output, names = run(script, '-a', '1', 'HalfAdder')

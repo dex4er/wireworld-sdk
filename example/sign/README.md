@@ -49,4 +49,6 @@ A word takes 3072 generations. It changes from the left to the right, as the bit
 In Golly you can see how a display is built. The bit comes in at the top. Below it are the 15 loops of the memory in pairs, one for each pixel, with an
 electron for each letter that has this pixel lit. The wires from the loops go down at both sides, and spread to the pixels at the bottom.
 
+In [the ticker](../ticker) a text of any letters runs along such a row.
+
 The comments in `circuit.py` explain how it is built, and the ones of `CharacterDisplay` in the library tell how a single display works.

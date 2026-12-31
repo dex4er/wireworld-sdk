@@ -107,11 +107,21 @@ class PixelDisplay:
         """Nothing comes out of it."""
 
 
+def check_characters(characters: str) -> None:
+    if not 2 <= len(characters) <= PLACES:
+        raise ValueError(f'there can be 2 to {PLACES} characters, not {len(characters)}')
+
+
+def columns_of(characters: str) -> list[tuple[str, int]]:
+    """What each pixel is in all the characters, for the columns of their memory from the left to the right."""
+    shapes = [write(character) for character in characters]
+    return [(pin(*place), sum((place in shape) << number for number, shape in enumerate(shapes))) for place in ORDER]
+
+
 def character_display(period: int, characters: str) -> Circuit:
     """The memory with the shapes of the characters at the top, and the pixels below it."""
     circuit = Circuit(f'CharacterDisplayFor{period}', period=period)
-    shapes = [write(character) for character in characters]
-    columns = [(pin(*place), sum((place in shape) << number for number, shape in enumerate(shapes))) for place in ORDER]
+    columns = columns_of(characters)
     address = [f'B{2**bit}' for bit in range(lines(characters))]
     outputs = [name for name, _ in columns]
     turns = Composite(partial(lookup, period, address, columns, stacked), turn=PLACES)
@@ -167,8 +177,7 @@ class CharacterDisplay:
     """
 
     def __init__(self, characters: str) -> None:
-        if not 2 <= len(characters) <= PLACES:
-            raise ValueError(f'there can be 2 to {PLACES} characters, not {len(characters)}')
+        check_characters(characters)
         self.characters = characters
         self.element = characters_element(characters)
 

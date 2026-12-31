@@ -6,6 +6,7 @@ from .rom import Rom
 from .serial_adder import SerialAdder
 from .serializer import Serializer
 from .seven_segment import SevenSegment, SevenSegmentDecoder
+from .ticker import TickerDisplay
 
 __all__ = [
     'And',
@@ -18,4 +19,5 @@ __all__ = [
     'Serializer',
     'SevenSegment',
     'SevenSegmentDecoder',
+    'TickerDisplay',
 ]

@@ -33,6 +33,7 @@ EXAMPLES = {
     'seven-segment': {'circuit.py': ['SevenSegment']},
     'sign': {'circuit.py': ['Sign']},
     'text': {'circuit.py': ['Text']},
+    'ticker': {'circuit.py': ['Ticker']},
     'universal': {'nand.py': ['NandXor']},
     'xor': {'circuit.py': ['XorWires']},
 }

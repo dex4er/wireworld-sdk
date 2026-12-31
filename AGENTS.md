@@ -126,6 +126,11 @@ at any point of their rounds of 96. With one bit of the address this is harmless
 `LATE` in `example/text`, and a `Cross` for each branch. A tick has to be longer than the way to the last letter and its change together, or the whole word is never there: this
 limits `LETTERS`. Its `sign.gif` is a whole round of both words, from the first one: `--leads 0 -g 6600 --until 12569 --step 127 --scale 1`, and then `magick build/Sign.gif
 -coalesce -set delay 10 -layers optimize example/sign/sign.gif`.
+`example/ticker` has a `Memory` with one electron for each letter, in the first of the 8 rounds that a letter has. The way from it to the first display has to be a multiple of a round, 96, or
+all the letters are other ones: the 64 in its place is where `Q` is in the turned memory, so a change of `LETTERS` or `TICK` may need another number. The framework does not
+see that, only `t/ticker.py` does. A letter is complete about 1000 generations after its signal, when the next one is on its way already. Its `ticker.gif` is a whole round of 16 letters,
+from `HELLO` on: `--leads 0 -g 4936 --until 17001 --step 127 --scale 1`, and then `magick build/Ticker.gif -coalesce -set delay 10 -layers optimize example/ticker/ticker.gif`.
+The main `README.md` shows only its pixels, `screen.gif`: `magick build/Ticker.gif -coalesce -crop 957x193+8+411 +repage -set delay 10 -layers optimize example/ticker/screen.gif`.
 `example/register` has the clock crossing each data wire, and `RIGHT` is what makes it neat: the way of the clock to the next bit
 is as long as the data wire gets longer, so no wire needs loops and all the outputs have the same delay, which the test
 checks. For that `RIGHT` has to be a multiple of 6, and the way down between two crossings not longer than the way to the
@@ -387,6 +392,10 @@ and `json`: `Pyjo.GetOpt`, `Pyjo.File` (`path`, `tempdir`), `Pyjo.JSON`,
   equal wires between the columns, so their distance from the pulse is one that needs none: `HIGH` is a multiple of both periods, and `left`, `right` and `last` of a `Tower` belong
   together. The outputs go down in placed `Wire`s, as the router takes the shortest way and would close the one of the next column. For the same reason the lowest
   columns are connected first and the pulse last.
+- `TickerDisplay` has the same columns without the stages of the address, from another builder of `lookup` (`moment`), as its signal is the pulse. Its `delay` is a whole tick, so
+  its `logic()` is the one of a wire, and `check` does not look at the pixels, `t/ticker.py` does. The rounds are counted from the generation 0 and the framework does not
+  see them, so all the ways between displays have to be whole rounds. This is why `Y` and `A` of neighbours share a cell, and why `waiting` looks for the `Delay` that makes exactly a tick with the
+  straight wire beside it. The loops of 16 places are the only limit for the number of characters there, not the stages as in `Rom`.
 - The logic of the memory in `CharacterDisplay` is not used by anything, so it is empty (`Table`). `t/pixels.py` looks at the pixels.
 - What a `Memory` gets is written where its loop is at that moment. So a bit that comes `k` periods later, through wires or through gates,
   gets `k` places higher, also in a feedback loop: it does not repeat its bit as a flip-flop does. Its attribute `moving` says

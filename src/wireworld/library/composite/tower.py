@@ -1,7 +1,7 @@
 from collections.abc import Sequence
 from dataclasses import dataclass
 
-from wireworld.circuit import Circuit, Part
+from wireworld.circuit import Circuit, Endpoint, Part
 from wireworld.library.basic import Memory
 from wireworld.wire import Wire
 
@@ -62,22 +62,35 @@ def stacked(
         pulse >> stage.P
         pulse = stage.Y
 
-    pairs = (len(columns) + 1) // 2
-    bottom = tower.top + pairs * HIGH
+    return circuit, pairs(circuit, period, tower, pulse, columns, turns)
+
+
+def pairs(
+    circuit: Circuit,
+    period: int,
+    tower: Tower,
+    pulse: Endpoint,
+    columns: Sequence[tuple[str, int]],
+    turns: dict[str, int],
+) -> dict[str, Part]:
+    """The columns in pairs, with the pulse for them, and an output below for each one."""
+    plan = PLANS[period]
+    half = (len(columns) + 1) // 2
+    bottom = tower.top + half * HIGH
     # The number of each column, from the highest pair.
     order = sorted(range(len(columns)), key=lambda number: min(number, len(columns) - 1 - number))
     parts: dict[str, Part] = {}
     # A wire takes the shortest way, so the inner ones come first, and the pulse goes where they have left room for it.
     for number in reversed(order):
         name, bits = columns[number]
-        at_left = number < pairs
+        at_left = number < half
         pair = min(number, len(columns) - 1 - number)
         y = tower.top + pair * HIGH
         turned = sum(1 << (place + turns.get(name, 0)) % PLACES for place in range(PLACES) if bits >> place & 1)
         x, orientation = tower.left if at_left else tower.right
         part = parts[name] = circuit.add(plan.column(name, turned), at=(x, y), orientation=orientation)
 
-        away = (pairs - pair) * LANE
+        away = (half - pair) * LANE
         lane = x - away if at_left else x + WIDTH + away
         down = Wire([(lane, row) for row in range(y + OUTPUT, bottom + 1)])
         wire = circuit.add(down, at=down.at)
@@ -86,4 +99,4 @@ def stacked(
         wire.Y >> circuit.add_output(name, at=at, facing='S')
     for number in order:
         pulse >> parts[columns[number][0]].C
-    return circuit, parts
+    return parts
