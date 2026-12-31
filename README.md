@@ -22,6 +22,48 @@ one lamp after another on their way there and back.
 This is the screen of [a running text](example/ticker). Each pixel is a folded wire full of electrons, and the whole text comes to the six letters on
 a single wire.
 
+## What WireWorld is
+
+WireWorld is a world of cells on a flat grid, a relative of the Game of Life, which Brian Silverman invented in 1987. A cell is empty, or it is a
+piece of wire, or the head or the tail of an electron. In each step, a _generation_, all the cells change at once by the same few rules:
+
+- an empty cell stays empty,
+- a head becomes a tail, and a tail becomes wire again,
+- a wire becomes a head when one or two of its 8 neighbours are heads.
+
+That is all there is. An electron moves along a wire by one cell in each generation, as the head lights the next cell, and the tail keeps it from going back:
+
+```text
+##*@######      # wire
+###*@#####      @ head, blue in the pictures
+####*@####      * tail, white in the pictures
+#####*@###
+```
+
+A bit is an electron that comes at its time: 1 when it is there, and 0 when there is none. The words "one or two" in the last rule are what makes a computer possible. A
+cell that has three heads around it stays dark, so one signal can stop another one. All the gates are made of that.
+
+### NOT
+
+![Without a signal the electrons of the loop get out, and with one they do not](docs/gates/not.gif)
+
+In the left picture 0 goes in and 1 comes out, and in the right one it is the other way round. A 1 has to come from somewhere when no electron goes in, so there is a loop with
+an electron that goes around for ever. In each round it sends a signal to the output. A signal at the input comes to the same place at the same moment. The next cell has
+three heads around it then, and nothing gets out.
+
+### AND
+
+![Only two signals at once get through](docs/gates/and.gif)
+
+The inputs are 00, 01, 10 and 11, from the left to the right. The first one is above the gate, and the second one below it. Only the last pair gives a signal.
+
+The signal from below goes two ways, and the short one closes the long one, so alone it stops itself. The signal from above runs through the short way a moment earlier.
+A cell that an electron has just left cannot light up again at once, so nothing closes the long way, and the signal gets out.
+
+With these two gates any logic can be built, up to a whole computer. [All the basic gates](docs/gates) are described in the same way. What makes it hard is time: signals work together only
+when they come in the same generation, and each wire takes as many generations as it has cells. This project is about that. You say what is connected to what,
+and it finds the places and the ways, and makes the wires equally long.
+
 ## Installation
 
 You need [uv](https://docs.astral.sh/uv/) and Golly (`brew install --cask golly`), whose `bgolly`
