@@ -173,7 +173,7 @@ class Alarm:
     A: Input
     Y: Output
 
-    figure = 'circle'
+    figure = 'dbl-circ'
 
     shapes = [Shape(SMALL, delay=8, period='3+')]
 

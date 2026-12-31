@@ -13,7 +13,7 @@ from .entity import Entity
 # The shapes that Mermaid draws without their text.
 WORDLESS = {'hourglass'}
 # The ones that tell what the element is, so its name is not needed.
-TELLING = {'circle'}
+TELLING = {'circle', 'dbl-circ'}
 # The colours of lamps and of pins. The text has its own as well, or it would be white in a dark theme.
 COLOURS = {
     'lamp': 'fill:#ffe066,stroke:#b08800,color:#000',

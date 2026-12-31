@@ -4,7 +4,23 @@ from Pyjo.File import curfile, tempdir
 from Pyjo.Test import *
 
 from wireworld import Circuit, Entity, Wire, render_entity
-from wireworld.library import And, Clock, Cross, CrossAnd, Delay, FlipFlopD, Lamp, Memory, Nand, Nor, Not, Or, Xnor, Xor
+from wireworld.library import (
+    Alarm,
+    And,
+    Clock,
+    Cross,
+    CrossAnd,
+    Delay,
+    FlipFlopD,
+    Lamp,
+    Memory,
+    Nand,
+    Nor,
+    Not,
+    Or,
+    Xnor,
+    Xor,
+)
 from wireworld.mermaid import named, to_mermaid, waves
 from wireworld.project import load_circuits
 
@@ -114,6 +130,12 @@ with subtest('Shapes'):
     circuit.add_label('TICK', clock)
     ok('Clock("Clock (TICK)")' in body(circuit), 'a clock with a label has the usual one, as an hourglass has no text')
     is_ok(body(Entity(Lamp))[0], 'element@{ shape: circle, label: " " }', 'an element alone')
+    is_ok(body(Entity(Alarm))[0], 'element@{ shape: dbl-circ, label: " " }', 'a lamp that stays lit has two')
+    circuit = Circuit('Kept')
+    circuit.add_label('SUM', circuit.add(Alarm(3)))
+    lines = body(circuit)
+    is_ok(lines[0], 'Alarm@{ shape: dbl-circ, label: "SUM" }', 'only the label is in it')
+    is_ok(lines[-1], 'class Alarm lamp', 'and it is yellow too')
 
 with subtest('Ports'):
     circuit = Circuit('Loop')

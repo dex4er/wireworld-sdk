@@ -20,9 +20,9 @@ flowchart LR
     A(["A"])
     B(["B"])
     Xor("Xor [=1]")
-    Alarm@{ shape: circle, label: " " }
-    Alarm_2@{ shape: circle, label: " " }
-    Alarm_3@{ shape: circle, label: " " }
+    Alarm@{ shape: dbl-circ, label: " " }
+    Alarm_2@{ shape: dbl-circ, label: " " }
+    Alarm_3@{ shape: dbl-circ, label: " " }
     Y(["Y"])
     Alarm_3 e1@--> Y
     Alarm e2@-->|"A"| Xor

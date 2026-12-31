@@ -18,8 +18,8 @@ title: "NandXor"
 flowchart LR
     A(["A"])
     B(["B"])
-    Alarm@{ shape: circle, label: " " }
-    Alarm_2@{ shape: circle, label: " " }
+    Alarm@{ shape: dbl-circ, label: " " }
+    Alarm_2@{ shape: dbl-circ, label: " " }
     Nand("Nand [#amp;#92;]")
     Nand_2("Nand [#amp;#92;]")
     Nand_3("Nand [#amp;#92;]")

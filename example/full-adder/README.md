@@ -32,11 +32,11 @@ flowchart LR
     HalfAdder("HALF ADDER 1")
     HalfAdder_2("HALF ADDER 2")
     Or("Or [≥1]")
-    Alarm@{ shape: circle, label: " " }
-    Alarm_2@{ shape: circle, label: " " }
-    Alarm_3@{ shape: circle, label: " " }
-    Alarm_4@{ shape: circle, label: " " }
-    Alarm_5@{ shape: circle, label: " " }
+    Alarm@{ shape: dbl-circ, label: " " }
+    Alarm_2@{ shape: dbl-circ, label: " " }
+    Alarm_3@{ shape: dbl-circ, label: " " }
+    Alarm_4@{ shape: dbl-circ, label: " " }
+    Alarm_5@{ shape: dbl-circ, label: " " }
     Sum(["Sum"])
     Carry(["Carry"])
     Alarm_4 e1@--> Sum
@@ -87,24 +87,24 @@ flowchart LR
     B2(["B2"])
     A3(["A3"])
     B3(["B3"])
-    Alarm@{ shape: circle, label: " " }
+    Alarm@{ shape: dbl-circ, label: " " }
     FullAdder("FullAdder")
-    Alarm_2@{ shape: circle, label: " " }
-    Alarm_3@{ shape: circle, label: " " }
-    Alarm_4@{ shape: circle, label: " " }
+    Alarm_2@{ shape: dbl-circ, label: " " }
+    Alarm_3@{ shape: dbl-circ, label: " " }
+    Alarm_4@{ shape: dbl-circ, label: " " }
     FullAdder_2("FullAdder")
-    Alarm_5@{ shape: circle, label: " " }
-    Alarm_6@{ shape: circle, label: " " }
-    Alarm_7@{ shape: circle, label: " " }
+    Alarm_5@{ shape: dbl-circ, label: " " }
+    Alarm_6@{ shape: dbl-circ, label: " " }
+    Alarm_7@{ shape: dbl-circ, label: " " }
     FullAdder_3("FullAdder")
-    Alarm_8@{ shape: circle, label: " " }
-    Alarm_9@{ shape: circle, label: " " }
-    Alarm_10@{ shape: circle, label: " " }
+    Alarm_8@{ shape: dbl-circ, label: " " }
+    Alarm_9@{ shape: dbl-circ, label: " " }
+    Alarm_10@{ shape: dbl-circ, label: " " }
     FullAdder_4("FullAdder")
-    Alarm_11@{ shape: circle, label: " " }
-    Alarm_12@{ shape: circle, label: " " }
-    Alarm_13@{ shape: circle, label: " " }
-    Alarm_14@{ shape: circle, label: " " }
+    Alarm_11@{ shape: dbl-circ, label: " " }
+    Alarm_12@{ shape: dbl-circ, label: " " }
+    Alarm_13@{ shape: dbl-circ, label: " " }
+    Alarm_14@{ shape: dbl-circ, label: " " }
     S0(["S0"])
     S1(["S1"])
     S2(["S2"])
@@ -226,9 +226,9 @@ flowchart LR
         Nor_7("Nor [≥1#92;]")
         Nor_8("Nor [≥1#92;]")
     end
-    Alarm@{ shape: circle, label: " " }
-    Alarm_2@{ shape: circle, label: " " }
-    Alarm_3@{ shape: circle, label: " " }
+    Alarm@{ shape: dbl-circ, label: " " }
+    Alarm_2@{ shape: dbl-circ, label: " " }
+    Alarm_3@{ shape: dbl-circ, label: " " }
     Nor_9("Nor [≥1#92;]")
     Sum(["Sum"])
     Carry(["Carry"])
@@ -356,24 +356,24 @@ flowchart LR
     B2(["B2"])
     A3(["A3"])
     B3(["B3"])
-    Alarm@{ shape: circle, label: " " }
+    Alarm@{ shape: dbl-circ, label: " " }
     LookAhead("LookAhead")
     PairSums("PairSums")
-    Alarm_2@{ shape: circle, label: " " }
-    Alarm_3@{ shape: circle, label: " " }
-    Alarm_4@{ shape: circle, label: " " }
-    Alarm_5@{ shape: circle, label: " " }
-    Alarm_6@{ shape: circle, label: " " }
-    Alarm_7@{ shape: circle, label: " " }
+    Alarm_2@{ shape: dbl-circ, label: " " }
+    Alarm_3@{ shape: dbl-circ, label: " " }
+    Alarm_4@{ shape: dbl-circ, label: " " }
+    Alarm_5@{ shape: dbl-circ, label: " " }
+    Alarm_6@{ shape: dbl-circ, label: " " }
+    Alarm_7@{ shape: dbl-circ, label: " " }
     LookAhead_2("LookAhead")
     PairSums_2("PairSums")
-    Alarm_8@{ shape: circle, label: " " }
-    Alarm_9@{ shape: circle, label: " " }
-    Alarm_10@{ shape: circle, label: " " }
-    Alarm_11@{ shape: circle, label: " " }
-    Alarm_12@{ shape: circle, label: " " }
-    Alarm_13@{ shape: circle, label: " " }
-    Alarm_14@{ shape: circle, label: " " }
+    Alarm_8@{ shape: dbl-circ, label: " " }
+    Alarm_9@{ shape: dbl-circ, label: " " }
+    Alarm_10@{ shape: dbl-circ, label: " " }
+    Alarm_11@{ shape: dbl-circ, label: " " }
+    Alarm_12@{ shape: dbl-circ, label: " " }
+    Alarm_13@{ shape: dbl-circ, label: " " }
+    Alarm_14@{ shape: dbl-circ, label: " " }
     S0(["S0"])
     S1(["S1"])
     S2(["S2"])

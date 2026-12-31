@@ -185,8 +185,8 @@ render_entity(circuit, "xor.gif", generations=12, until=60, step=2, scale=4)
 
 `.mmd` is a flowchart of [Mermaid](https://mermaid.js.org), which GitHub draws in a
 block of code of the type `mermaid`. It shows the elements and what is connected to what, as a schematic of an electronic circuit does.
-Wires and crossings are only arrows there, and a circuit in another one is a frame. A lamp of both kinds is a circle with only its label
-inside, a `Clock` an hourglass, and a `Delay` has the shape of one. Lamps are yellow, and the inputs and outputs of the circuit light blue.
+Wires and crossings are only arrows there, and a circuit in another one is a frame. A `Lamp` is a circle with only its label inside, and an
+`Alarm` a double one, a `Clock` an hourglass, and a `Delay` has the shape of one. Lamps are yellow, and the inputs and outputs of the circuit light blue.
 
 The gates have their symbols of IEC 60617-12 in square brackets, with a backslash for a negated output: `And [&]`, `Or [≥1]`, `Xor [=1]`,
 `Not [1\]`, `Nand [&\]`, `Nor [≥1\]` and `Xnor [=1\]`. A label of an element or a pin is in round ones, as `FlipFlopT (4)`. One that says the name as

@@ -30,10 +30,10 @@ flowchart LR
     B(["B"])
     Xor("Xor [=1]")
     And("And [#amp;]")
-    Alarm@{ shape: circle, label: " " }
-    Alarm_2@{ shape: circle, label: " " }
-    Alarm_3@{ shape: circle, label: " " }
-    Alarm_4@{ shape: circle, label: " " }
+    Alarm@{ shape: dbl-circ, label: " " }
+    Alarm_2@{ shape: dbl-circ, label: " " }
+    Alarm_3@{ shape: dbl-circ, label: " " }
+    Alarm_4@{ shape: dbl-circ, label: " " }
     Sum(["Sum"])
     Carry(["Carry"])
     Alarm_3 e1@--> Sum

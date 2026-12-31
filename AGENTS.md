@@ -405,7 +405,7 @@ and `json`: `Pyjo.GetOpt`, `Pyjo.File` (`path`, `tempdir`), `Pyjo.JSON`,
   text has no place for that, it is a backslash at the end. The name stays next to it, as few people know these signs.
 - A label either repeats the name of its element (`ROM`), adds to it (`4` at a `FlipFlopT`), or does both (`HALF ADDER 1`), so neither one alone is
   right for all. `named` compares their words, not letters, as `A` would be a part of `And` then.
-- `figure` in the class of an element is its shape in Mermaid. A circle is enough to tell that it is a lamp (`TELLING`), so only its label is
+- `figure` in the class of an element is its shape in Mermaid. A circle is enough to tell that it is a `Lamp`, and a double one an `Alarm` (`TELLING`), so only its label is
   in it. The circle with a cross, `cross-circ`, would be the lamp of IEC 60617, but Mermaid draws some shapes without their text (`WORDLESS`),
   whatever `label` says, and the lamps show what a bit is worth. The hourglass is one of these, so a clock with a label of its own has the usual
   shape.
