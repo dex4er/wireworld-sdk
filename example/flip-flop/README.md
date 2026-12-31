@@ -18,6 +18,7 @@ signal after another comes out on `Q`.
 
 ```bash
 uv run wireworld run circuit.py
+uv run wireworld run circuit.py -s '.#....#' -r '....#'
 uv run wireworld run --open circuit.py FlipFlopOf6
 ```
 
@@ -29,8 +30,8 @@ R .......#.......#..#.
 Q ..#####....####.....
 ```
 
-In Golly these signals come to the flip-flop one after another. Run it slowly and look at the loop. Then change
-`SIGNALS` in `circuit.py` and see what the flip-flop makes of it.
+In Golly these signals come to the flip-flop one after another. Run it slowly and look at the loop. Then give
+it other signals with `-s` and `-r`, and see what the flip-flop makes of them.
 
 There are two of them. `FlipFlopOf6` has a loop of 6 cells, so it works in a rhythm of 6 generations. `FlipFlopOf4` is
 faster, but it needs a second loop to be ready for `R` in time, so it is larger. The comments in `circuit.py` explain how

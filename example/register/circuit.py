@@ -37,6 +37,10 @@ How it is built in WireWorld:
   had happened.
 """
 
+import sys
+
+from Pyjo.GetOpt import GetOpt
+
 from wireworld import Circuit, Connection
 from wireworld.library import Cross, FlipFlopD, Lamp
 
@@ -51,16 +55,16 @@ PERIOD = 6
 # The lamps go out 58 generations after the last signal, about 10 numbers, so the clock waits longer than that.
 DATA = '314159265358979323846264338327950288'
 CLOCK = '....#.............#.............#...'
-SLOTS = len(DATA)
 # From one bit to the next one. The clock needs as many generations as they are apart from left to right.
 RIGHT, DOWN = 36, 26
 
 
-def register(name: str) -> Circuit:
+def register(name: str, numbers: str, ticks: str) -> Circuit:
     """The bits from the highest one, at the top, to the lowest one."""
     circuit = Circuit(name, period=PERIOD)
     # The signals wait on long wires: the closest one is the first to come.
-    start = -SLOTS * PERIOD
+    slots = len(numbers)
+    start = -slots * PERIOD
     clock = circuit.add_input('C', at=(start, 4))
     signals: dict[str, Connection] = {}
     tick = clock
@@ -91,8 +95,8 @@ def register(name: str) -> Circuit:
 
     circuit.add_label('C', clock)
 
-    for slot, (digit, on) in enumerate(zip(DATA, CLOCK, strict=True)):
-        steps = (SLOTS - slot) * PERIOD
+    for slot, (digit, on) in enumerate(zip(numbers, ticks, strict=True)):
+        steps = (slots - slot) * PERIOD
         if on == '#':
             signals['C'].put(steps)
         for bit in range(BITS):
@@ -102,21 +106,28 @@ def register(name: str) -> Circuit:
     return circuit
 
 
-def result(circuit: Circuit) -> str:
+def result(circuit: Circuit, slots: int) -> str:
     """What the register has, in the same form as DATA."""
     delay = circuit.element.variants[0].delay
     simulation = circuit.simulate()
     simulation.run(max(delay.values()))
     history = simulation.history
     return ''.join(
-        str(sum(1 << bit for bit in range(BITS) if delay[f'Q{bit}'] - (SLOTS - slot) * PERIOD in history[f'Q{bit}']))
-        for slot in range(SLOTS)
+        str(sum(1 << bit for bit in range(BITS) if delay[f'Q{bit}'] - (slots - slot) * PERIOD in history[f'Q{bit}']))
+        for slot in range(slots)
     )
 
 
-circuit = register('Register')
+circuit = register('Register', DATA, CLOCK)
 
 if __name__ == '__main__':
+    opts = GetOpt().option('data=s', default=DATA).option('clock=s', default=CLOCK).parse()
+    if not opts or sys.argv[1:] or not opts.data or set(opts.data) - set('0123456789') or set(opts.clock) - set('.#'):
+        raise SystemExit("Usage: circuit.py [--data <digits>] [--clock '<. and #>']")
+    slots = len(opts.data)
+    ticks = opts.clock[:slots].ljust(slots, '.')
+
+    circuit = register('Register', opts.data, ticks)
     print(f'{circuit.name}, a number each {circuit.period} generations:')
-    for name, slots in (('D', DATA), ('C', CLOCK), ('Q', result(circuit))):
-        print(f'  {name} {slots}')
+    for name, row in (('D', opts.data), ('C', ticks), ('Q', result(circuit, slots))):
+        print(f'  {name} {row}')

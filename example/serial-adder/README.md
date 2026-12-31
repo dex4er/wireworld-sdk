@@ -13,7 +13,8 @@ loop the lowest bit is at the bottom, in the lower one at the top, both next to 
 
 ```bash
 uv run wireworld run circuit.py
-uv run wireworld run --open circuit.py
+uv run wireworld run circuit.py -a 7 -b 15
+uv run wireworld run --open circuit.py -a 7 -b 15
 ```
 
 `run` prints the whole addition:
@@ -28,7 +29,7 @@ S       1 1 0 0 1   25
 The lamps show it column by column, from the right to the left. A lamp that is lit is a 1. A column takes 108 generations, and
 after the fifth one the addition begins anew.
 
-To add other numbers, change `FIRST` and `SECOND` in `circuit.py`. They can have up to 4 bits. The adder itself
+`-a` and `-b` are the numbers to add, from 0 to 15. The adder itself
 takes numbers of any length, and only the loops would have to be longer.
 
 The comments in `circuit.py` explain how it is built.

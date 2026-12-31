@@ -63,6 +63,8 @@ How it is built in WireWorld. This is the one with a loop of 6 cells:
 
 import sys
 
+from Pyjo.GetOpt import GetOpt
+
 from wireworld import Circuit, choose
 from wireworld.library import FlipFlopRS
 
@@ -77,17 +79,17 @@ SIGNALS = {
     'S': '..#........##.....#.',
     'R': '.......#.......#..#.',
 }
-SLOTS = len(SIGNALS['S'])
 
 
-def memory(name: str, period: int, variant: int) -> Circuit:
+def memory(name: str, period: int, variant: int, signals: dict[str, str]) -> Circuit:
     """A flip-flop, and the signals on their way to it."""
     circuit = Circuit(name, period=period)
     flip_flop = circuit.add(FlipFlopRS, at=(0, 0), variant=variant)
     (_, row_s), (_, row_r), (_, row_q) = (port.at for port in (flip_flop.S, flip_flop.R, flip_flop.Q))
 
     # The signals wait on long wires: the closest one is the first to come.
-    length = SLOTS * period
+    slots = len(signals['S'])
+    length = slots * period
     s = circuit.add_input('S', at=(-length, row_s))
     r = circuit.add_input('R', at=(-length, row_r))
     q = circuit.add_output('Q', at=(length // 2, row_q))
@@ -96,9 +98,9 @@ def memory(name: str, period: int, variant: int) -> Circuit:
     flip_flop.Q >> q
 
     for wire_name, wire in wires.items():
-        for slot, char in enumerate(SIGNALS[wire_name]):
+        for slot, char in enumerate(signals[wire_name]):
             if char == '#':
-                wire.put((SLOTS - slot) * period)
+                wire.put((slots - slot) * period)
 
     for text, place in (('S', s), ('R', r), ('Q', q), ('RS', flip_flop)):
         circuit.add_label(text, place)
@@ -106,26 +108,36 @@ def memory(name: str, period: int, variant: int) -> Circuit:
     return circuit
 
 
-def result(circuit: Circuit) -> str:
+def result(circuit: Circuit, slots: int) -> str:
     """What comes out, in the same form as SIGNALS."""
     shape = circuit.element.variants[0]
     assert circuit.period
-    first = shape.delay['Q'] - SLOTS * circuit.period
+    first = shape.delay['Q'] - slots * circuit.period
     simulation = circuit.simulate()
     simulation.run(shape.delay['Q'] - 1)
     times = simulation.history['Q']
-    return ''.join('#' if first + slot * circuit.period in times else '.' for slot in range(SLOTS))
+    return ''.join('#' if first + slot * circuit.period in times else '.' for slot in range(slots))
 
 
-circuits = [
-    # The same flip-flop twice: a faster one, with a loop of 4 cells, and a smaller one, with a loop of 6.
-    memory('FlipFlopOf4', period=4, variant=0),
-    memory('FlipFlopOf6', period=6, variant=1),
-]
+def flip_flops(signals: dict[str, str]) -> list[Circuit]:
+    """The same flip-flop twice: a faster one, with a loop of 4 cells, and a smaller one, with a loop of 6."""
+    return [
+        memory('FlipFlopOf4', period=4, variant=0, signals=signals),
+        memory('FlipFlopOf6', period=6, variant=1, signals=signals),
+    ]
+
+
+circuits = flip_flops(SIGNALS)
 
 if __name__ == '__main__':
-    circuits = choose(circuits, sys.argv[1:])
+    opts = GetOpt().option('s=s', default=SIGNALS['S']).option('r=s', default=SIGNALS['R']).parse()
+    if not opts or not opts.s + opts.r or set(opts.s + opts.r) - set('.#'):
+        raise SystemExit("Usage: circuit.py [-s '<. and #>'] [-r '<. and #>'] [circuit...]")
+    slots = max(len(opts.s), len(opts.r))
+    signals = {'S': opts.s.ljust(slots, '.'), 'R': opts.r.ljust(slots, '.')}
+
+    circuits = choose(flip_flops(signals), sys.argv[1:])
     for circuit in circuits:
         print(f'{circuit.name}, a slot has {circuit.period} generations:')
-        for name, slots in (*SIGNALS.items(), ('Q', result(circuit))):
-            print(f'  {name} {slots}')
+        for name, row in (*signals.items(), ('Q', result(circuit, slots))):
+            print(f'  {name} {row}')

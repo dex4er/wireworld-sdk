@@ -106,6 +106,11 @@ is as long as the data wire gets longer, so no wire needs loops and all the outp
 checks. For that `RIGHT` has to be a multiple of 6, and the way down between two crossings not longer than the way to the
 right. Its `register.gif` can be made in the same way, with `--until 438 --step 2 --scale 3`.
 
+What an example works on, such as the numbers to add, is an option of its script, read with `Pyjo.GetOpt` under `__main__`. The
+defaults are constants of the module, and the circuit in the variable is made with them, as `check`, `export` and the tests import
+it. Under `__main__` it is made again with the options, for `--open`. An option is limited to what the layout has room for, as more
+bits need other places. `t/examples.py` runs the scripts with options. `example/xor/circuit.py` writes `XorWires.mc` into the current directory.
+
 The examples teach as well, so their comments and READMEs describe the circuit as an electronic one, what it is for and
 how it behaves, and then what in WireWorld and in its construction makes it work. How the script uses the framework is not
 explained there: that is in the main `README.md`.

@@ -13,6 +13,7 @@ its registers for all that it works on right now: the numbers to add, the result
 
 ```bash
 uv run wireworld run circuit.py
+uv run wireworld run circuit.py --data 2718281828 --clock '..#...#'
 uv run wireworld run --open circuit.py
 ```
 
@@ -25,8 +26,8 @@ Q 000005555555555555588888888888888000
 ```
 
 The digits of pi come one after another, and it takes only three of them. In Golly they wait on the wires at the left, and
-the lamps at the right show 5 = 4 + 1, then 8, and go out with the 0 at the end. Change `DATA` and `CLOCK` in
-`circuit.py` to give it other digits.
+the lamps at the right show 5 = 4 + 1, then 8, and go out with the 0 at the end. `--data` gives it
+other digits, and `--clock` tells when it takes them.
 
 The flip-flops stand on stairs, as the clock gets to each next one later. The comments in `circuit.py` explain why, and what
 the round things before them are for.

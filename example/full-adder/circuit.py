@@ -24,6 +24,8 @@ import sys
 from functools import partial
 from itertools import product
 
+from Pyjo.GetOpt import GetOpt
+
 from wireworld import Circuit, Composite, Endpoint, Input, Output, choose
 from wireworld.library import And, Cross, Lamp, Or, Xor
 
@@ -111,11 +113,22 @@ circuits = [
 ]
 
 if __name__ == '__main__':
+    getopt = GetOpt()
+    for name in ('a', 'b', 'carry-in'):
+        getopt.option(f'{name}=i', choices=[0, 1])
+    opts = getopt.parse()
+    if not opts:
+        raise SystemExit('Usage: circuit.py [-a <0 or 1>] [-b <0 or 1>] [--carry-in <0 or 1>] [circuit...]')
+    given = (opts.a, opts.b, opts.carry_in)
+    triples = list(product((0, 1), repeat=3))
+    if given != (None, None, None):
+        triples = [(opts.a or 0, opts.b or 0, opts.carry_in or 0)]
+
     circuits = choose(circuits, sys.argv[1:])
     for circuit in circuits:
         shape = circuit.element.variants[0]
         print(f'{circuit.name}, a result each {shape.period} generations:')
-        for a, b, carry_in in product((False, True), repeat=3):
-            circuit.input.update(A=a, B=b, CarryIn=carry_in)
+        for a, b, carry_in in triples:
+            circuit.input.update(A=bool(a), B=bool(b), CarryIn=bool(carry_in))
             total, carry = (circuit.simulate().run(shape.delay[name])[name] for name in ('Sum', 'Carry'))
-            print(f'  {a:d} + {b:d} + {carry_in:d} = {carry:d}{total:d}')
+            print(f'  {a} + {b} + {carry_in} = {carry:d}{total:d}')

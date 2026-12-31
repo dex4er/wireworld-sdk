@@ -1,0 +1,83 @@
+"""The scripts of the examples with options for what they work on."""
+
+import contextlib
+import io
+
+from Pyjo.File import curfile, tempdir
+from Pyjo.Test import *
+
+from wireworld.project import run_script
+
+EXAMPLES = curfile().dirname().sibling('example')
+
+
+def run(script: str, *args: str) -> tuple[str, list[str]]:
+    """What a script prints, and the names of the circuits that it leaves for --open."""
+    output = io.StringIO()
+    with contextlib.redirect_stdout(output):
+        circuits = run_script(EXAMPLES.child(*script.split('/')), list(args))
+    return output.getvalue(), [circuit.name for circuit in circuits]
+
+
+def refused(script: str, *args: str) -> None:
+    def call() -> None:
+        with contextlib.redirect_stderr(io.StringIO()):
+            run(script, *args)
+
+    throws_ok(call, SystemExit, f'{script} {" ".join(args)}')
+
+
+with subtest('accumulator'):
+    script = 'accumulator/circuit.py'
+    like_ok(run(script)[0], r'^0 3 6 9 12 15 2 ', 'the default')
+    like_ok(run(script, '--step', '5')[0], r'^0 5 10 15 4 ', 'another number')
+    like_ok(run(script, '--step', '-1')[0], r'^0 15 14 13 ', 'counting down')
+    like_ok(run(script, '--step', '1000', '--bits', '15')[0], r'^0 1000 2000 .* 16000$', 'more bits')
+    refused(script, '--step', 'x')
+    refused(script, '--bits', '16')
+    refused(script, '5')
+
+with subtest('serial-adder'):
+    script = 'serial-adder/circuit.py'
+    output, names = run(script, '-a', '7', '-b', '15')
+    like_ok(output, r'S       1 0 1 1 0   22', 'the sum')
+    is_deeply_ok(names, ['SerialAdder'], 'a single circuit is left')
+    refused(script, '-a', '16')
+    refused(script, '-b', '-1')
+
+with subtest('half-adder'):
+    script = 'half-adder/circuit.py'
+    output, names = run(script, '-a', '1', 'HalfAdder')
+    is_ok(output.splitlines()[1:], ['  1 + 0 = 01'], 'only the given bits')
+    is_deeply_ok(names, ['HalfAdder'], 'only the named circuit')
+    is_ok(len(run(script, 'HalfAdder')[0].splitlines()), 5, 'the whole table without them')
+    refused(script, '-a', '2')
+
+with subtest('full-adder'):
+    script = 'full-adder/circuit.py'
+    output, _ = run(script, '-a', '1', '--carry-in', '1', 'FullAdder')
+    is_ok(output.splitlines()[1:], ['  1 + 0 + 1 = 10'], 'only the given bits')
+    script = 'full-adder/four_bits.py'
+    output, _ = run(script, '-a', '6', '-b', '7', 'Adder')
+    is_ok(output.splitlines()[1:], ['   6 +  7 = 13'], 'only the given numbers')
+    refused(script, '-a', '16')
+
+with subtest('xor'), tempdir() as directory, contextlib.chdir(directory):
+    script = 'xor/circuit.py'
+    like_ok(run(script)[0], r'Y gets a signal in the generation 76', 'the default')
+    like_ok(run(script, '-b', '1')[0], r'Y gets no signal', 'the same signals')
+    refused(script, '-a', '2')
+
+with subtest('flip-flop'):
+    script = 'flip-flop/circuit.py'
+    output, _ = run(script, '-s', '.#....#', '-r', '....#', 'FlipFlopOf6')
+    is_ok(output.splitlines()[1:], ['  S .#....#', '  R ....#..', '  Q .###..#'], 'other signals')
+    refused(script, '-s', '01')
+
+with subtest('register'):
+    script = 'register/circuit.py'
+    output, _ = run(script, '--data', '2718281828', '--clock', '..#...#')
+    is_ok(output.splitlines()[1:], ['  D 2718281828', '  C ..#...#...', '  Q 0001111111'], 'other digits')
+    refused(script, '--data', 'abc')
+
+done_testing()

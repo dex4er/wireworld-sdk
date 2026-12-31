@@ -27,6 +27,7 @@ import sys
 from functools import partial
 
 from circuit import full_adder, lamp
+from Pyjo.GetOpt import GetOpt
 
 from wireworld import Circuit, Composite, Input, Output, choose
 
@@ -101,9 +102,16 @@ def result(circuit: Circuit) -> int:
 circuits = [adder('Adder'), adder('ClockedAdder', period=4)]
 
 if __name__ == '__main__':
+    opts = GetOpt().option('a=i').option('b=i').parse()
+    if not opts or not all(0 <= (number or 0) < 2**BITS for number in (opts.a, opts.b)):
+        raise SystemExit(f'Usage: four_bits.py [-a <0 to {2**BITS - 1}>] [-b <0 to {2**BITS - 1}>] [circuit...]')
+    sums = [(0, 0), (5, 3), (9, 7), (15, 15), (15, 1)]
+    if (opts.a, opts.b) != (None, None):
+        sums = [(opts.a or 0, opts.b or 0)]
+
     circuits = choose(circuits, sys.argv[1:])
     for circuit in circuits:
         print(f'{circuit.name}, a result each {circuit.element.variants[0].period} generations:')
-        for a, b in ((0, 0), (5, 3), (9, 7), (15, 15), (15, 1)):
+        for a, b in sums:
             put(circuit, a, b)
             print(f'  {a:2} + {b:2} = {result(circuit):2}')

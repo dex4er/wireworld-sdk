@@ -371,6 +371,23 @@ if __name__ == "__main__":
 uv run wireworld run --open circuit.py ClockedHalfAdder
 ```
 
+A script can take the numbers for its circuit in the same way, with `Pyjo.GetOpt`. The circuit that is in the variable at
+the end is the one that `--open` shows:
+
+```python
+circuit = accumulator("Accumulator", STEP)
+
+if __name__ == "__main__":
+    opts = GetOpt().option("step=i", default=STEP).parse()
+    if not opts:
+        raise SystemExit("Usage: circuit.py [--step <number>]")
+    circuit = accumulator("Accumulator", opts.step)
+```
+
+```bash
+uv run wireworld run --open circuit.py --step 5
+```
+
 To make an element of a pattern from Golly, print it first and find the ports. The one below
 comes with Golly, in `Patterns/WireWorld`:
 

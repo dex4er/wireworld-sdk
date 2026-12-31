@@ -42,6 +42,10 @@ How it is built in WireWorld:
 - The start. It counts from 0, so the result is an empty loop.
 """
 
+import sys
+
+from Pyjo.GetOpt import GetOpt
+
 from wireworld import Circuit
 from wireworld.library import Memory, SerialAdder
 
@@ -61,7 +65,7 @@ def accumulator(name: str, number: int, bits: int = BITS) -> Circuit:
 
     # The elements. The result is mirrored, so that its gates are at the side where the sum comes out.
     result = circuit.add(Memory(0, PLACES, BIT, tap=36, write=True), at=(0, 0), orientation='m0')
-    step = circuit.add(Memory(number, PLACES, BIT), at=(-18, -3), orientation='r90')
+    step = circuit.add(Memory(number % 2**bits, PLACES, BIT), at=(-18, -3), orientation='r90')
     write = circuit.add(Memory(2**bits - 1, PLACES, BIT), at=(35, -18), orientation='m270')
     adder = circuit.add(SerialAdder, at=(3, -18), variant=1)
 
@@ -75,7 +79,7 @@ def accumulator(name: str, number: int, bits: int = BITS) -> Circuit:
     result.Q >> circuit.add_output('Q', at=(23, 21), facing='S')
 
     circuit.add_label('RESULT', (-3, 16))
-    added = f'+{number}'
+    added = f'{number:+}'
     circuit.add_label(added, (-6 - 4 * len(added), -12))
     circuit.add_label('WRITE', (32, 16))
     return circuit
@@ -95,4 +99,9 @@ def results(circuit: Circuit, count: int) -> list[int]:
 circuit = accumulator('Accumulator', STEP)
 
 if __name__ == '__main__':
-    print(' '.join(map(str, results(circuit, 2**BITS + 1))))
+    opts = GetOpt().option('step=i', default=STEP).option('bits=i', default=BITS).parse()
+    if not opts or sys.argv[1:] or not 1 <= opts.bits < PLACES:
+        raise SystemExit(f'Usage: circuit.py [--step <number>] [--bits <1 to {PLACES - 1}>]')
+
+    circuit = accumulator('Accumulator', opts.step, opts.bits)
+    print(' '.join(map(str, results(circuit, min(2**opts.bits, 16) + 1))))

@@ -22,7 +22,7 @@ them make a [full adder](../full-adder).
 ```bash
 uv run wireworld run circuit.py
 uv run wireworld run circuit.py HalfAdder
-uv run wireworld run --open circuit.py ClockedHalfAdder
+uv run wireworld run --open circuit.py -a 1 -b 0 ClockedHalfAdder
 uv run wireworld check circuit.py
 uv run wireworld export circuit.py --format png
 ```
@@ -30,4 +30,5 @@ uv run wireworld export circuit.py --format png
 The rings on the wires of inputs and outputs are lamps: an electron stays in each one that a signal has passed, so
 Golly shows both numbers and the result when all the other electrons are gone.
 
-`run` prints the results, taken from the simulation. With names of circuits after the script, only these are made. In Golly, both start with 1 + 1.
+`run` prints the results, taken from the simulation. With names of circuits after the script, only these are made. `-a` and `-b`
+are the bits to add, and without them it prints the whole table. In Golly, both start with 1 + 1 then.

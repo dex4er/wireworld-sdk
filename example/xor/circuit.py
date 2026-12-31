@@ -28,6 +28,10 @@ How it works in WireWorld:
   goes around for ever. At the end the picture shows what was on the inputs and what the answer is.
 """
 
+import sys
+
+from Pyjo.GetOpt import GetOpt
+
 from wireworld import Circuit, Endpoint, render_entity
 from wireworld.library import Lamp, Xor
 
@@ -59,6 +63,11 @@ circuit.add_label('Y', y)
 circuit.input['A'] = True
 
 if __name__ == '__main__':
-    simulation = circuit.simulate()
-    print(f'Y gets a signal in the generation {simulation.run_until(Y=True)}')
+    opts = GetOpt().option('a=i', default=1, choices=[0, 1]).option('b=i', default=0, choices=[0, 1]).parse()
+    if not opts or sys.argv[1:]:
+        raise SystemExit('Usage: circuit.py [-a <0 or 1>] [-b <0 or 1>]')
+
+    circuit.input.update(A=bool(opts.a), B=bool(opts.b))
+    generation = circuit.simulate().run_until(Y=True)
+    print('Y gets no signal' if generation is None else f'Y gets a signal in the generation {generation}')
     print(render_entity(circuit, 'XorWires.mc'))

@@ -30,6 +30,8 @@ How it is built in WireWorld:
 import sys
 from itertools import product
 
+from Pyjo.GetOpt import GetOpt
+
 from wireworld import Circuit, Endpoint, choose
 from wireworld.library import And, Cross, Lamp, Xor
 
@@ -81,11 +83,18 @@ circuits = [
 ]
 
 if __name__ == '__main__':
+    opts = GetOpt().option('a=i', choices=[0, 1]).option('b=i', choices=[0, 1]).parse()
+    if not opts:
+        raise SystemExit('Usage: circuit.py [-a <0 or 1>] [-b <0 or 1>] [circuit...]')
+    pairs = list(product((0, 1), repeat=2))
+    if (opts.a, opts.b) != (None, None):
+        pairs = [(opts.a or 0, opts.b or 0)]
+
     circuits = choose(circuits, sys.argv[1:])
     for circuit in circuits:
         shape = circuit.element.variants[0]
         print(f'{circuit.name}, a result each {shape.period} generations:')
-        for a, b in product((False, True), repeat=2):
-            circuit.input.update(A=a, B=b)
+        for a, b in pairs:
+            circuit.input.update(A=bool(a), B=bool(b))
             total, carry = (circuit.simulate().run(shape.delay[name])[name] for name in ('Sum', 'Carry'))
-            print(f'  {a:d} + {b:d} = {carry:d}{total:d}')
+            print(f'  {a} + {b} = {carry:d}{total:d}')

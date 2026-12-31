@@ -58,6 +58,10 @@ How it is built in WireWorld:
   four show one column of the addition at the same time.
 """
 
+import sys
+
+from Pyjo.GetOpt import GetOpt
+
 from wireworld import Circuit
 from wireworld.library import And, Clock, Cross, FlipFlopD, Lamp, Memory, Or, Xor
 
@@ -123,14 +127,14 @@ def serial_adder(name: str) -> Circuit:
     return circuit
 
 
-def demonstration(name: str) -> Circuit:
+def demonstration(name: str, first: int, second: int) -> Circuit:
     """The adder with a clock and two numbers, and with lamps."""
     circuit = Circuit(name)
 
     # The elements. The second number is upside down, so that both have their lowest bit next to the adder.
     clock = circuit.add(Clock(TICK), at=(-4, -34), orientation='m270')
-    a = circuit.add(Memory(FIRST, BITS, TICK, tap=99), at=(-62, 14))
-    b = circuit.add(Memory(SECOND, BITS, TICK, tap=108), at=(-62, 51), orientation='m180')
+    a = circuit.add(Memory(first, BITS, TICK, tap=99), at=(-62, 14))
+    b = circuit.add(Memory(second, BITS, TICK, tap=108), at=(-62, 51), orientation='m180')
     adder = circuit.add(serial_adder('Adder'), at=(0, 0))
 
     # The connections between them.
@@ -155,7 +159,7 @@ def demonstration(name: str) -> Circuit:
     circuit.add_label('B', (-28, 101))
     circuit.add_label('S', (97, 4))
     circuit.add_label('CLOCK', (2, -22))
-    circuit.add_label(f'{FIRST}+{SECOND}={FIRST + SECOND}', (40, 80))
+    circuit.add_label(f'{first}+{second}={first + second}', (40, 80))
     return circuit
 
 
@@ -173,15 +177,21 @@ def add(first: int, second: int, bits: int) -> dict[str, list[bool]]:
     }
 
 
-circuit = demonstration('SerialAdder')
+circuit = demonstration('SerialAdder', FIRST, SECOND)
 
 if __name__ == '__main__':
+    opts = GetOpt().option('a=i', default=FIRST).option('b=i', default=SECOND).parse()
+    largest = 2 ** (BITS - 1) - 1
+    if not opts or sys.argv[1:] or not all(0 <= number <= largest for number in (opts.a, opts.b)):
+        raise SystemExit(f'Usage: circuit.py [-a <0 to {largest}>] [-b <0 to {largest}>]')
+
+    circuit = demonstration('SerialAdder', opts.a, opts.b)
 
     def row(name: str, bits: list[bool]) -> str:
         return f'{name:7} {" ".join("01"[bit] for bit in reversed(bits))}'
 
-    result = add(FIRST, SECOND, BITS)
+    result = add(opts.a, opts.b, BITS)
     print(row('carry', result['Carry']))
-    for name, number in (('A', FIRST), ('B', SECOND)):
+    for name, number in (('A', opts.a), ('B', opts.b)):
         print(f'{row(name, [bool(number >> bit & 1) for bit in range(BITS)])}  {number:3}')
     print(f'{row("S", result["S"])}  {sum(1 << bit for bit, on in enumerate(result["S"]) if on):3}')
