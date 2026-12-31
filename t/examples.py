@@ -78,6 +78,12 @@ with subtest('full-adder'):
     output, _ = run(script, '-a', '6', '-b', '7', 'Adder')
     is_ok(output.splitlines()[1:], ['   6 +  7 = 13'], 'only the given numbers')
     refused(script, '-a', '16')
+    script = 'full-adder/nor.py'
+    output, _ = run(script, '-a', '1', '--carry-in', '1', 'NorFullAdder')
+    is_ok(output.splitlines()[1:], ['  1 + 0 + 1 = 10'], 'the same of NOR gates')
+    output, _ = run('full-adder/compare.py')
+    text = EXAMPLES.child('full-adder', 'README.md').slurp('UTF-8') or ''
+    ok(f'```text\n{output}```\n' in text, 'the comparison in the README is the one of the script')
 
 with subtest('xor'), tempdir() as directory, contextlib.chdir(directory):
     script = 'xor/circuit.py'

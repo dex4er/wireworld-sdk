@@ -5,7 +5,6 @@ ones are made of others, in all of their shapes or in some of them.
 """
 
 from .basic import (
-    AndNot,
     Bar,
     Clock,
     Delay,
@@ -13,9 +12,11 @@ from .basic import (
     FlipFlopD,
     FlipFlopRS,
     FlipFlopT,
+    Imply,
     Lamp,
     Memory,
     Nand,
+    Nimply,
     Nor,
     Not,
     Or,
@@ -26,7 +27,6 @@ from .composite import And, Cross, CrossAnd, Rom, SerialAdder, Serializer, Seven
 
 __all__ = [
     'And',
-    'AndNot',
     'Bar',
     'Clock',
     'Cross',
@@ -36,9 +36,11 @@ __all__ = [
     'FlipFlopD',
     'FlipFlopRS',
     'FlipFlopT',
+    'Imply',
     'Lamp',
     'Memory',
     'Nand',
+    'Nimply',
     'Nor',
     'Not',
     'Or',

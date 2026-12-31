@@ -3,13 +3,12 @@ from .clock import Clock
 from .delay import Delay
 from .doubler import Doubler
 from .flip_flops import FlipFlopD, FlipFlopRS, FlipFlopT
-from .gates import AndNot, Nand, Nor, Not, Or, Xor
+from .gates import Imply, Nand, Nimply, Nor, Not, Or, Xor
 from .lamp import Lamp
 from .memory import Memory
 from .shift import Shift
 
 __all__ = [
-    'AndNot',
     'Bar',
     'Clock',
     'Delay',
@@ -17,9 +16,11 @@ __all__ = [
     'FlipFlopD',
     'FlipFlopRS',
     'FlipFlopT',
+    'Imply',
     'Lamp',
     'Memory',
     'Nand',
+    'Nimply',
     'Nor',
     'Not',
     'Or',

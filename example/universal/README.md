@@ -3,8 +3,8 @@
 `NAND` alone is enough to make any other gate, and so is `NOR`. So a whole computer can be built of one kind of
 part, as the Apollo Guidance Computer was of `NOR`. The price is time: each gate on the way adds its own delay.
 
-- `nand.py`: `NOT`, `AND`, `OR`, `NOR`, `XOR` and `XNOR` made of `Nand`.
-- `nor.py`: `NOT`, `OR`, `AND`, `NAND`, `XNOR` and `XOR` made of `Nor`.
+- `nand.py`: `NOT`, `AND`, `OR`, `NOR`, `XOR`, `XNOR`, `IMPLY` and `NIMPLY` made of `Nand`.
+- `nor.py`: `NOT`, `OR`, `AND`, `NAND`, `XNOR`, `XOR`, `NIMPLY` and `IMPLY` made of `Nor`.
 - `mixed.py`: `AND` and `OR` made of one gate of each kind.
 - `gates.py`: what they share. A gate is a function there, which takes signals and returns a signal, so
   others are made as in `not_(nand(a, b))`.

@@ -42,6 +42,9 @@ from this repository. The tests run its files.
 `Circuit`, so the full adder chooses the shape and `period` is given only once. Its `four_bits.py` does the same with
 the full adder. The order of the pins there keeps wires from crossing: a carry leaves at the bottom of an adder and
 comes in at the top of the next one.
+Its `nor.py` has nested circuits in place of a `Composite`, so that the flowchart shows all the nine gates. Such an adder cannot be drawn
+flat, and with a single crossing neither. One in each block of four gates is enough, across the wire of the gate that knows "only A".
+`compare.py` leaves out the letters, as the two adders have different labels, and `t/examples.py` compares its output with the README.
 `example/flip-flop` has pins far from the element, so that a row of signals fits on the wires: a wire of `n` cells holds
 what comes in the next `n` generations.
 `example/counter` chooses the variants of 6 itself, as `Circuit._choose` takes the smallest period: all of them work with the
@@ -285,8 +288,10 @@ and `json`: `Pyjo.GetOpt`, `Pyjo.File` (`path`, `tempdir`), `Pyjo.JSON`,
 - `CrossAnd` is for a signal that opens the gates of three or more wires in a row: such a net cannot be drawn flat, as its wire, the one
   that collects the results and the outside are three points that each gate has to reach. It is cheaper than `Cross` with `And`, as
   "A and not M" is "A and B" for M = A xor B. The mix has to be a xor: `A` must come back from it and `B`, whatever `B` is.
-- `AndNot` has no clock. The large shape is the upper half of the large `Xor`. In the small one a signal of `A` lights the bar as well, so
+- `Nimply` has no clock. The large shape is the upper half of the large `Xor`. In the small one a signal of `A` lights the bar as well, so
   a `B` 3 or 4 generations later would find it not ready, and this is why it needs 5.
+- `Imply` is `Nand` with a wire in the place of the inverter of `B`, so it has a clock, while `Nimply` has none. Neither has a `symbol`: in IEC
+  60617-12 they are an OR and an AND with a negated input, and a text could not tell which input it is.
 - `Not`, `Nand` and `Nor` are made of the same inverter: a loop of 4 cells with one electron, whose way out a signal on the
   input closes for one round. `Not` is one of it, `Nand` joins the outputs of two,
   `Nor` joins the inputs of one.

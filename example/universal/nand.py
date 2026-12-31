@@ -51,6 +51,16 @@ def xnor(a: Endpoint, b: Endpoint) -> Endpoint:
     return not_(xor(a, b))
 
 
+# "If A, then B" is broken only by A without B, and "A without B" is "A, but not both".
+def imply(a: Endpoint, b: Endpoint) -> Endpoint:
+    return nand(a, nand(a, b))
+
+
+# "A without B" itself.
+def nimply(a: Endpoint, b: Endpoint) -> Endpoint:
+    return not_(imply(a, b))
+
+
 circuits = [
     build('NandNot', not_, 'A'),
     build('NandAnd', and_),
@@ -58,6 +68,8 @@ circuits = [
     build('NandNor', nor),
     build('NandXor', xor),
     build('NandXnor', xnor),
+    build('NandImply', imply),
+    build('NandNimply', nimply),
 ]
 
 if __name__ == '__main__':

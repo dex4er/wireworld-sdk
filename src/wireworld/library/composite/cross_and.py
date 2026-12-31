@@ -1,6 +1,6 @@
 from wireworld.circuit import Circuit, Composite
 from wireworld.element import Input, Output
-from wireworld.library.basic import AndNot, Xor
+from wireworld.library.basic import Nimply, Xor
 
 
 def of_large_gates() -> Circuit:
@@ -9,7 +9,7 @@ def of_large_gates() -> Circuit:
     b = circuit.add_input('B', at=(4, 13), facing='N')
     mix = circuit.add(Xor, at=(1, 19), orientation='m270', variant=1)
     back = circuit.add(Xor, at=(18, 15), orientation='m180', variant=1)
-    both = circuit.add(AndNot, at=(15, 28), variant=1)
+    both = circuit.add(Nimply, at=(15, 28), variant=1)
 
     a >> mix.A
     b >> mix.B
@@ -28,7 +28,7 @@ def of_small_gates() -> Circuit:
     b = circuit.add_input('B', at=(3, 8), facing='N')
     mix = circuit.add(Xor, at=(-2, 11), orientation='m180')
     back = circuit.add(Xor, at=(8, 9), orientation='r90')
-    both = circuit.add(AndNot, at=(6, 16), orientation='m180')
+    both = circuit.add(Nimply, at=(6, 16), orientation='m180')
 
     a >> mix.A
     b >> mix.B
@@ -66,7 +66,7 @@ class CrossAnd:
         M xor B        = A
         A and not M    = A and B
 
-    So there are three gates: two Xor, and an AndNot in the place of the third one of the Cross and of the whole And.
+    So there are three gates: two Xor, and an Nimply in the place of the third one of the Cross and of the whole And.
     """
 
     A: Input

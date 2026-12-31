@@ -168,11 +168,12 @@ class Xor:
         self.Y = self.A != self.B
 
 
-class AndNot:
-    """Y is 1 when A is 1 and B is 0.
+class Nimply:
+    """Y is 1 when A is 1 and B is 0: A does not imply B.
 
-    B is a stop for A: a signal passes unless it is forbidden. It is also called the inhibit gate, and it is what an alarm
-    has that can be switched off, or a machine that does not start while its door is open.
+    B is a stop for A: a signal passes unless it is forbidden. It is also called AND-NOT or the inhibit gate, and it is what
+    an alarm has that can be switched off, or a machine that does not start while its door is open. For two bits as
+    numbers it tells that A is greater than B.
 
     Most signals in WireWorld are stopped in this way, so it is hidden in many other gates: Not is "a signal of the loop,
     and not A". Here the signal comes from the outside in place of a loop, so there is no rhythm to keep. Two of them
@@ -223,6 +224,68 @@ class AndNot:
 
     def logic(self) -> None:
         self.Y = self.A and not self.B
+
+
+class Imply:
+    """Y is 0 only when A is 1 and B is 0: if A, then B.
+
+    It checks a rule. "When the machine runs, the door is closed" is broken in one case only, when the machine runs and the
+    door is not closed. While the machine stands, the rule holds, whatever the door does. For two bits as numbers it tells that A is
+    not greater than B. It is Nimply with a Not after it, and the only gate next to Nimply for which it matters which of
+    the inputs is which.
+
+    "If A, then B" is the same as "not A, or B", and it is made like that. As Not, it gives 1 for no signals at all, so it
+    has its own source of electrons and its own rhythm.
+    """
+
+    A: Input
+    B: Input
+    Y: Output
+
+    shapes = [
+        # The upper half is the inverter of Not, with its loop of 4 cells. Its signal comes from above into the middle of
+        # a bar, and B from below at the same moment. Any of them lights all of the bar, so it gets to Y and not into the way of
+        # the other one. It is Nand with a plain wire in the place of the second inverter.
+        Shape(
+            """
+            ..+++.
+            +++#++
+            +##+*+
+            A#+@++
+            +###+.
+            ++#+++
+            +***@Y
+            ++#+++
+            B#++..
+            +++...
+            """,
+            delay=5,
+            period=4,
+        ),
+        # The same, with an inverter whose loop has 6 cells.
+        Shape(
+            """
+            ..++++.
+            .++##++
+            .+*++#+
+            +++@#++
+            +#+#++.
+            A##++..
+            +#+#++.
+            ++++#++
+            ..+***@
+            ++++#++
+            B###++.
+            +++++..
+            """,
+            delay=6,
+            period=6,
+            at={'Y': (6, 8)},
+        ),
+    ]
+
+    def logic(self) -> None:
+        self.Y = not self.A or self.B
 
 
 class Nand:

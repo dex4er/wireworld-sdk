@@ -8,7 +8,6 @@ from wireworld import CONDUCTOR, HEAD, TAIL, Circuit, CircuitError, Entity, Grid
 from wireworld.golly import find_bgolly
 from wireworld.library import (
     And,
-    AndNot,
     Clock,
     Cross,
     CrossAnd,
@@ -17,8 +16,10 @@ from wireworld.library import (
     FlipFlopD,
     FlipFlopRS,
     FlipFlopT,
+    Imply,
     Lamp,
     Nand,
+    Nimply,
     Nor,
     Not,
     Or,
@@ -35,15 +36,16 @@ engines = {name: engine for name, engine in ENGINES.items() if name != 'bgolly' 
 with subtest('Definitions'):
     for kind in (
         And,
-        AndNot,
         Cross,
         CrossAnd,
         Doubler,
         FlipFlopD,
         FlipFlopRS,
         FlipFlopT,
+        Imply,
         Lamp,
         Nand,
+        Nimply,
         Nor,
         Not,
         Or,
@@ -62,7 +64,8 @@ with subtest('Definitions'):
 with subtest('Tables of truth'):
     for gate, table in (
         (And, [False, False, False, True]),
-        (AndNot, [False, False, True, False]),
+        (Imply, [True, True, False, True]),
+        (Nimply, [False, False, True, False]),
         (CrossAnd, [False, False, False, True]),
         (Nand, [True, True, True, False]),
         (Nor, [True, False, False, False]),

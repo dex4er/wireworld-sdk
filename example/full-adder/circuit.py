@@ -106,19 +106,14 @@ def full_adder(name: str, period: int | None = None, lamps: bool = False) -> Cir
     return circuit
 
 
-circuits = [
-    full_adder('FullAdder', lamps=True),
-    # For sums that follow every 4 generations.
-    full_adder('ClockedFullAdder', period=4, lamps=True),
-]
-
-if __name__ == '__main__':
+def answer(script: str, circuits: list[Circuit]) -> list[Circuit]:
+    """Print the results of the circuits that are named, for the bits of the options or for all of them."""
     getopt = GetOpt()
     for name in ('a', 'b', 'carry-in'):
         getopt.option(f'{name}=i', choices=[0, 1])
     opts = getopt.parse()
     if not opts:
-        raise SystemExit('Usage: circuit.py [-a <0 or 1>] [-b <0 or 1>] [--carry-in <0 or 1>] [circuit...]')
+        raise SystemExit(f'Usage: {script} [-a <0 or 1>] [-b <0 or 1>] [--carry-in <0 or 1>] [circuit...]')
     given = (opts.a, opts.b, opts.carry_in)
     triples = list(product((0, 1), repeat=3))
     if given != (None, None, None):
@@ -132,3 +127,14 @@ if __name__ == '__main__':
             circuit.input.update(A=bool(a), B=bool(b), CarryIn=bool(carry_in))
             total, carry = (circuit.simulate().run(shape.delay[name])[name] for name in ('Sum', 'Carry'))
             print(f'  {a} + {b} + {carry_in} = {carry:d}{total:d}')
+    return circuits
+
+
+circuits = [
+    full_adder('FullAdder', lamps=True),
+    # For sums that follow every 4 generations.
+    full_adder('ClockedFullAdder', period=4, lamps=True),
+]
+
+if __name__ == '__main__':
+    circuits = answer('circuit.py', circuits)

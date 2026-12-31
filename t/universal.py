@@ -17,6 +17,8 @@ TABLES = {
     'Nor': [True, False, False, False],
     'Xor': [False, True, True, False],
     'Xnor': [True, False, False, True],
+    'Imply': [True, True, False, True],
+    'Nimply': [False, False, True, False],
 }
 
 engines = {name: engine for name, engine in ENGINES.items() if name != 'bgolly' or find_bgolly()}
@@ -32,8 +34,8 @@ def table(circuit: Circuit) -> list[bool]:
 
 
 for family, gates in (
-    ('Nand', ['Not', 'And', 'Or', 'Nor', 'Xor', 'Xnor']),
-    ('Nor', ['Not', 'Or', 'And', 'Nand', 'Xnor', 'Xor']),
+    ('Nand', ['Not', 'And', 'Or', 'Nor', 'Xor', 'Xnor', 'Imply', 'Nimply']),
+    ('Nor', ['Not', 'Or', 'And', 'Nand', 'Xnor', 'Xor', 'Nimply', 'Imply']),
     ('Mixed', ['And', 'Or']),
 ):
     with subtest(f'example/universal/{family.lower()}.py'):

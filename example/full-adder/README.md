@@ -195,3 +195,124 @@ Golly shows both numbers and the result when all the other electrons are gone.
 `circuit.py` start with 1 + 1 + 1, and the ones of `four_bits.py` with 15 + 1, where the carry goes through all the bits.
 
 `check` of `four_bits.py` takes a while, mostly for `ClockedAdder` in the built-in simulator. `--engine bgolly` is faster.
+
+## The same of nine NOR gates
+
+`NOR` alone is enough for any logic, so there is a full adder of nine such gates, the one that
+[Wikipedia shows](https://en.wikipedia.org/wiki/File:Full_Adder_using_NOR_gates.svg). `nor.py` makes it: `NorFullAdder` takes signals every 6
+generations, and `FastNorFullAdder` every 4.
+
+It has the same plan as the other one. In place of each half adder there is a block of four gates, which tells whether its two signals are the
+same. Two of these one after the other give the sum. The first gate of a block tells that neither signal is there, and the ninth gate makes
+the carry of that:
+
+```mermaid
+---
+title: "NorFullAdder"
+---
+flowchart LR
+    CarryIn(["CarryIn (CIN)"])
+    A(["A"])
+    B(["B"])
+    subgraph First["First"]
+        Nor("Nor [≥1#92;]")
+        Nor_2("Nor [≥1#92;]")
+        Nor_3("Nor [≥1#92;]")
+        Nor_4("Nor [≥1#92;]")
+    end
+    subgraph Second["Second"]
+        Nor_5("Nor [≥1#92;]")
+        Nor_6("Nor [≥1#92;]")
+        Nor_7("Nor [≥1#92;]")
+        Nor_8("Nor [≥1#92;]")
+    end
+    Lamp@{ shape: circle, label: " " }
+    Lamp_2@{ shape: circle, label: " " }
+    Lamp_3@{ shape: circle, label: " " }
+    Nor_9("Nor [≥1#92;]")
+    Sum(["Sum"])
+    Carry(["Carry"])
+    Nor_8 e1@--> Sum
+    Nor_9 e2@--> Carry
+    Lamp e3@-->|"A"| Nor
+    Lamp_2 e4@-->|"B"| Nor
+    Lamp e5@-->|"A"| Nor_2
+    Nor e6@-->|"B"| Nor_2
+    Nor e7@-->|"A"| Nor_3
+    Lamp_2 e8@-->|"B"| Nor_3
+    Nor_2 e9@-->|"A"| Nor_4
+    Nor_3 e10@-->|"B"| Nor_4
+    Lamp_3 e11@-->|"A"| Nor_5
+    Nor_4 e12@-->|"B"| Nor_5
+    Lamp_3 e13@-->|"A"| Nor_6
+    Nor_5 e14@-->|"B"| Nor_6
+    Nor_5 e15@-->|"A"| Nor_7
+    Nor_4 e16@-->|"B"| Nor_7
+    Nor_6 e17@-->|"A"| Nor_8
+    Nor_7 e18@-->|"B"| Nor_8
+    A e19@--> Lamp
+    B e20@--> Lamp_2
+    CarryIn e21@--> Lamp_3
+    Nor_5 e22@-->|"A"| Nor_9
+    Nor e23@-->|"B"| Nor_9
+    e1@{ step: 8 }
+    e2@{ step: 7 }
+    e3@{ step: 2 }
+    e4@{ step: 2 }
+    e5@{ step: 2 }
+    e6@{ step: 3 }
+    e7@{ step: 3 }
+    e8@{ step: 2 }
+    e9@{ step: 4 }
+    e10@{ step: 4 }
+    e11@{ step: 2 }
+    e12@{ step: 5 }
+    e13@{ step: 2 }
+    e14@{ step: 6 }
+    e15@{ step: 6 }
+    e16@{ step: 5 }
+    e17@{ step: 7 }
+    e18@{ step: 7 }
+    e19@{ step: 1 }
+    e20@{ step: 1 }
+    e21@{ step: 1 }
+    e22@{ step: 6 }
+    e23@{ step: 3 }
+    classDef lamp fill:#ffe066,stroke:#b08800,color:#000
+    class Lamp,Lamp_2,Lamp_3 lamp
+    classDef pin fill:#ddf4ff,stroke:#54aeff,color:#000
+    class CarryIn,A,B,Sum,Carry pin
+```
+
+`compare.py` puts both adders side by side, in the same rhythm:
+
+```text
+period  made of         cells       size   Sum  Carry
+     6  half adders       825   175 x 79   186    190
+     6  NOR              1451   278 x 62   321    321
+     4  half adders      2319   357 x 86   418    424
+     4  NOR              2388   364 x 78   453    463
+```
+
+With half adders it is better in everything but the height, for signals 6 generations apart by far. There are three reasons:
+
+- `XOR` is cheap in WireWorld and `NOR` is not. Two electrons that meet stop each other by themselves, so a small `Xor` has only a few cells and
+  answers after 4 generations. A `Nor` has to give 1 when nothing comes, so each one has a loop with an electron of its own, and it answers
+  after 9.
+- The way to the sum leads through six gates in place of two. A signal that skips some of them has to wait for the others, so its
+  wire gets loops.
+- For signals 4 generations apart the small `Xor` is too slow. The adder of half adders needs large gates then, while the `Nor` for 4 is as
+  small as the one for 6. So there the two are nearly equal. In both, the largest parts are the two crossings, each made of three large
+  `Xor`.
+
+In a chip it is the other way round: `NOR` is one of the cheapest gates, and `XOR` is made of several. The point of such a circuit is that
+one kind of part is enough. The Apollo Guidance Computer was built like that.
+
+There are no lamps on the outputs, as they would always be lit: until the first signals have gone through all the wires, the last gate gets nothing
+and gives 1.
+
+```bash
+uv run wireworld run nor.py
+uv run wireworld run --open nor.py -a 1 -b 1 --carry-in 0 NorFullAdder
+uv run python compare.py
+```

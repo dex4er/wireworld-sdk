@@ -18,7 +18,7 @@ EXAMPLES = {
     'counter': {'circuit.py': ['Counter']},
     'dice': {'circuit.py': ['Dice']},
     'flip-flop': {'circuit.py': ['FlipFlopOf6']},
-    'full-adder': {'circuit.py': ['FullAdder'], 'four_bits.py': ['Adder']},
+    'full-adder': {'circuit.py': ['FullAdder'], 'four_bits.py': ['Adder'], 'nor.py': ['NorFullAdder']},
     'half-adder': {'circuit.py': ['HalfAdder']},
     'kitt': {'circuit.py': ['Kitt']},
     'message': {'circuit.py': ['Message']},

@@ -83,7 +83,7 @@ Wires do not cross by themselves. Put a `Cross` where two of them have to: the s
 the one of `B` from `Z`. [example/half-adder](example/half-adder) needs one.
 
 [example/full-adder](example/full-adder) makes a half adder an element of the project, with `Composite`, and builds a
-full adder of two of them, and an adder of 4 bits of four such ones.
+full adder of two of them, and an adder of 4 bits of four such ones. It also compares it with a full adder of nine `Nor`.
 
 [example/flip-flop](example/flip-flop) is a memory of one bit, with signals on long wires that turn it on and off. Its
 comments explain what such a circuit is for and how it is built.
@@ -246,7 +246,8 @@ The elements that come with the framework are in `wireworld.library`:
 | ------------------------- | -------------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
 | `Xor`                     | `A`, `B` → `Y`                   | exclusive or; a larger and slower shape is there for signals closer than 5 generations                                  |
 | `And`                     | `A`, `B` → `Y`                   | and; made of `Nand` and `Not` for signals closer than 5 generations                                                     |
-| `AndNot`                  | `A`, `B` → `Y`                   | `A` and not `B`, a signal that another one can stop, without a clock inside                                             |
+| `Nimply`                  | `A`, `B` → `Y`                   | `A` and not `B`, a signal that another one can stop, without a clock inside                                             |
+| `Imply`                   | `A`, `B` → `Y`                   | if `A`, then `B`: not `A`, or `B`, with a clock of 4 or 6 generations inside                                            |
 | `Or`                      | `A`, `B` → `Y`                   | or                                                                                                                      |
 | `Nand`                    | `A`, `B` → `Y`                   | not and, with a clock of 4 or 6 generations inside                                                                      |
 | `Nor`                     | `A`, `B` → `Y`                   | not or, with a clock of 4 or 6 generations inside                                                                       |

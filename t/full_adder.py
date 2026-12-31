@@ -6,7 +6,7 @@ from Pyjo.Test import *
 from wireworld import Circuit, Period
 from wireworld.entity import Entity
 from wireworld.golly import find_bgolly
-from wireworld.project import load_subjects
+from wireworld.project import load_circuits, load_subjects
 from wireworld.verify import ENGINES, check_entity
 
 EXAMPLE = curfile().dirname().sibling('example', 'full-adder', 'circuit.py')
@@ -31,6 +31,20 @@ with subtest('The full adders'):
     is_deeply_ok([circuit.name for circuit in circuits], ['FullAdder', 'ClockedFullAdder'], 'circuits')
     periods = [circuit.element.variants[0].period for circuit in circuits]
     is_deeply_ok(periods, [Period(5), Period(4, 4)], 'periods')
+    for circuit in circuits:
+        for a, b, c in product((False, True), repeat=3):
+            circuit.input.update(A=a, B=b, CarryIn=c)
+            circuit.logic()
+            result = 2 * circuit.output['Carry'] + circuit.output['Sum']
+            is_ok(result, a + b + c, f'{circuit.name}: {a:d} + {b:d} + {c:d}')
+        for engine in engines:
+            check_entity(lambda: circuit, engine=ENGINES[engine])
+            pass_ok(f'{circuit.name} in {engine}')
+
+with subtest('The full adders of NOR gates'):
+    circuits = load_circuits(EXAMPLE.sibling('nor.py'))
+    periods = [circuit.element.variants[0].period for circuit in circuits]
+    is_deeply_ok(periods, [Period(6, 6), Period(4, 4)], 'periods')
     for circuit in circuits:
         for a, b, c in product((False, True), repeat=3):
             circuit.input.update(A=a, B=b, CarryIn=c)

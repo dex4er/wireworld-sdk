@@ -48,6 +48,16 @@ def xor(a: Endpoint, b: Endpoint) -> Endpoint:
     return not_(xnor(a, b))
 
 
+# "A without B" is "not B, but not neither of them".
+def nimply(a: Endpoint, b: Endpoint) -> Endpoint:
+    return nor(nor(a, b), b)
+
+
+# "If A, then B" is broken only by A without B.
+def imply(a: Endpoint, b: Endpoint) -> Endpoint:
+    return not_(nimply(a, b))
+
+
 circuits = [
     build('NorNot', not_, 'A'),
     build('NorOr', or_),
@@ -55,6 +65,8 @@ circuits = [
     build('NorNand', nand),
     build('NorXnor', xnor),
     build('NorXor', xor),
+    build('NorNimply', nimply),
+    build('NorImply', imply),
 ]
 
 if __name__ == '__main__':
