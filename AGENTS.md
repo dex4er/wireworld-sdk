@@ -105,6 +105,12 @@ pins and the links, and with 5 bits there is not enough room. `t/comparator.py` 
 is above `D0`. All its loops start together, so nothing is measured there. The lamp needs `MOMENT` of at least 4, or its rings do not go dark between two flashes. Its `multiplexer.gif` is a whole round of four
 rhythms: `--leads 0 -g 1000 --until 1760 --step 8 --scale 3`. `textbook.py` and `gates` of `four_inputs.py` are the ones of the textbooks, and `t/examples.py` compares the output of `compare.py` with the README. The
 places of all of them, and of `tree`, were found by trying many at random for the smallest area and delay, so that the comparison is fair. `gates` cannot be drawn flat, whatever the order of its pins.
+`example/one-wire` has both ends of the wire as nested circuits, in `exchange.py`, so that each one has its counter beside its switches. In one flat circuit the framework would make the wires of
+the far counter as long as the whole way of the data, which would be two more wires along the first one. The framework does not see that both counters have to be in step: `receiver(late)` is
+turned by the signals between both switches, and `WAY` makes the wire as long as that needs, so only `t/one_wire.py` finds a mistake there. `far` has to stand so that the wire is straight, or it is longer than `WAY` says.
+The places in both ends were found by trying many at random, for the smallest area. A dot of 2 turns gives two signals to each lamp of the receiver, wherever it begins, and a `Lamp(2)` stays lit between
+signals 24 generations apart. `talk.py` keeps each bit for a whole turn for the same reason, so it does not have to know where the turn of the counter begins. It has no circuit in a variable.
+Its `one-wire.gif` is a whole round of the letters: `--leads 0 -g 960 --until 1432 --step 8 --scale 3`.
 `example/accumulator` works only when the way from `Tap` through the adder back to `D` makes a whole round of the loop, together with
 `tap`: 60 + 36 = 96. The framework makes the wires equal within a period, so a layout with longer wires compiles as well, but its
 bits come to other places and the results are wrong, which the test finds. Then take another turn of the loop for `tap`, or another place for
@@ -333,6 +339,8 @@ and `json`: `Pyjo.GetOpt`, `Pyjo.File` (`path`, `tempdir`), `Pyjo.JSON`,
   "A and not M" is "A and B" for M = A xor B. The mix has to be a xor: `A` must come back from it and `B`, whatever `B` is.
 - `Multiplexer` is `B xor ((A xor B) and not S)`, and not two `And` with an `Or`: it is smaller and without a clock, needs `S` once, and has `S` beside `A` and not between `A` and `B`. Two of the usual ones with a common
   `S`, with all inputs at one side and the outputs at the other, cannot be drawn flat, and two of these can. All shapes have the ports in the same order.
+- `Demultiplexer` is two `Nimply`, and `Z` is "`A` and not `Y`", so `S` goes to one gate only and nothing crosses. Its small shape is the one of Jakester's page, with `A` and `S` cut so that
+  both come together. As no signal of `S` is needed for `Z` to be silent, there is no clock.
 - `Nimply` has no clock, but for the last shape. The large one is the upper half of the large `Xor`. In the small one a signal of `A` lights the bar as well, so
   a `B` 3 or 4 generations later would find it not ready, and this is why it needs 5.
 - `Xnor` is a shape of `Xor` with one of `Not` laid over its end, for 4 with one cell in common, and with the loop of `Not` in time with what comes out there. For 6 the middle of the bar of `Not` is the

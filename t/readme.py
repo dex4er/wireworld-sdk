@@ -33,6 +33,7 @@ EXAMPLES = {
     'kitt': {'circuit.py': ['Kitt']},
     'message': {'circuit.py': ['Message']},
     'multiplexer': {'circuit.py': ['Multiplexer'], 'textbook.py': ['Textbook'], 'four_inputs.py': ['Gates']},
+    'one-wire': {'circuit.py': ['OneWire']},
     'pseudo-random': {'circuit.py': ['Random']},
     'register': {'circuit.py': ['Register']},
     'serial-adder': {'circuit.py': ['SerialAdder']},

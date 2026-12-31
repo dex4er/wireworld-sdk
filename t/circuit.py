@@ -372,6 +372,11 @@ with subtest('Mistakes'):
     circuit = xor_wires()
     circuit.add_input('C', at=(5, 7))
     throws_ok(lambda: circuit.element, re.compile('C .* on the edge'), 'pin inside')
+    throws_ok(
+        lambda: circuit.add_input('Twin', at=circuit.pins['C'].at),
+        re.compile('pins C and Twin are both at'),
+        'two pins',
+    )
 
     circuit = Circuit('Crossed')
     a = circuit.add_input('A', at=(0, 0))

@@ -13,6 +13,7 @@ from wireworld.library import (
     Cross,
     CrossAnd,
     Delay,
+    Demultiplexer,
     Doubler,
     FlipFlopD,
     FlipFlopRS,
@@ -44,6 +45,7 @@ with subtest('Definitions'):
         And,
         Cross,
         CrossAnd,
+        Demultiplexer,
         Doubler,
         FlipFlopD,
         FlipFlopRS,
@@ -103,6 +105,13 @@ with subtest('Multiplexer'):
         entity.input.update(A=a, B=b, S=select)
         entity.logic()
         is_ok(entity.output['Y'], b if select else a, f'S={select:d} A={a:d} B={b:d}')
+
+with subtest('Demultiplexer'):
+    entity = Entity(Demultiplexer)
+    for select, a in product((False, True), repeat=2):
+        entity.input.update(A=a, S=select)
+        entity.logic()
+        is_deeply_ok(dict(entity.output), {'Y': a and not select, 'Z': a and select}, f'S={select:d} A={a:d}')
 
 with subtest('Alarm'):
     shape = Entity(Alarm).element.variants[0]

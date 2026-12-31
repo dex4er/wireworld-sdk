@@ -88,6 +88,25 @@ with subtest('comparator'):
     text = EXAMPLES.child('comparator', 'README.md').slurp('UTF-8') or ''
     ok(f'```text\n{output}```\n' in text, 'the comparison in the README is the one of the script')
 
+with subtest('one-wire'):
+    script = 'one-wire/circuit.py'
+    output, names = run(script)
+    text = EXAMPLES.child('one-wire', 'README.md').slurp('UTF-8') or ''
+    ok(f'```text\n{output}```\n' in text, 'the letters in the README are the ones of the script')
+    is_deeply_ok(names, ['OneWire'], 'the circuit')
+    is_deeply_ok([line[0] for line in run(script, '-l', 'unit')[0].splitlines()], [*'UNIT'], 'other letters')
+    refused(script, '-l', 'ABCD')
+    refused(script, '-l', 'TEA')
+    for engine in STREAM_ENGINES:
+        if engine == 'bgolly' and not find_bgolly():
+            continue
+        lines = 'Hello | Hi! | How are you? | SOS\n\n|||Tak\n1|2|3|4|5\nŁódź\n'
+        with mock.patch('sys.stdin', io.StringIO(lines)), contextlib.redirect_stderr(io.StringIO()):
+            output, _ = run('one-wire/talk.py', '--engine', engine)
+        expected = ['Hello', 'Hi!', 'How are you?', 'SOS', '', '', '', 'Tak', 'Łódź', '', '', '']
+        is_ok(output, ''.join(f'{i % 4}: {text}\n' for i, text in enumerate(expected)), f'texts in {engine}')
+    refused('one-wire/talk.py', 'Hello')
+
 with subtest('multiplexer'):
     script = 'multiplexer/circuit.py'
     is_deeply_ok(run(script, '-c', '3,1'), ('D3  ####....\nD1  #.#.....\n', ['Multiplexer']), 'other lighthouses')

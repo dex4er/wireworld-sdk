@@ -329,6 +329,7 @@ animations, in [docs/gates](docs/gates).
 | `Doubler`                 | `A` → `Y`                              | two signals 3 generations apart for each one, for a brighter bar                                                                          |
 | `Cross`                   | `A`, `B` → `Y`, `Z`                    | two wires change sides; a large shape made of three `Xor` is there for fast signals                                                       |
 | `Multiplexer`             | `A`, `B`, `S` → `Y`                    | a switch: `A` when `S` is 0, and `B` when it is 1                                                                                         |
+| `Demultiplexer`           | `A`, `S` → `Y`, `Z`                    | a switch the other way round: `A` goes to `Y` when `S` is 0, and to `Z` when it is 1                                                      |
 | `CrossAnd`                | `A`, `B` → `Y`, `Z`                    | `A` goes across the wire of `B` to `Z`, and `Y` is `A` and `B`, for one signal that opens many wires in a row                             |
 | `Lamp(n)`                 | `A` → `Y`                              | a wire with a ring beside it, or `n` of them, lit as long as signals come                                                                 |
 | `Alarm(n)`                | `A` → `Y`                              | the same, but it stays lit after the first signal                                                                                         |
@@ -372,6 +373,9 @@ a `PixelDisplay` you light the pixels yourself, for signs that are not in the fo
 `Multiplexer` chooses one of two signals. Three of them choose one of four, as in [example/multiplexer](example/multiplexer), which also has
 the multiplexers of the textbooks to compare. When numbers come bit by bit, one is enough for numbers of any length: keep `S` for all the bits.
 
+`Demultiplexer` sends one signal one of two ways, and three of them one of four. With multiplexers at the other end, many calls share a single wire, as in
+[example/one-wire](example/one-wire). Keep `A` at 1, and it is a decoder: the signal comes out where `S` tells.
+
 `SerialComparator` shows the answer until the next `Start`, and a pause changes nothing. `Greater` and `Equal` are both 0 when `A` is less. While the
 bits are coming, the answer changes, so take it into flip-flops with the next `Start`, as [example/comparator](example/comparator) does. It also has a comparator of 4 bits at once, to compare them.
 
@@ -412,7 +416,7 @@ paper on [Wireworld++](https://doi.org/10.25088/ComplexSystems.27.1.19). The sha
 Michael Greene, and the ones for 4 were made in the same way by Nyles Heise, who has [all of them on a page](http://www.heise.ws/threeticklogic.html),
 with the `Cross` for a rhythm of 4. The gates with a loop of 4 beside them are from [the page about 4 generations](http://www.heise.ws/fourticklogic.html), where
 the `And` is laid out by Karl Scherer. The first shape of `And` is a faster variation of one from there too, and `Nand` and `Not` are from the collection of
-[Jakester](https://jake-ster.itch.io/wireworld). The shapes for a clock of 6 are made with
+[Jakester](https://jake-ster.itch.io/wireworld), where the small `Demultiplexer` is from as well. The shapes for a clock of 6 are made with
 [the AND-NOT gate of Quinapalus](https://www.quinapalus.com/wires5.html). `FlipFlopRS` and `FlipFlopT` for 4 are by
 Nyles Heise, and `FlipFlopRS` for 6 is a variation of [the one of Quinapalus](https://www.quinapalus.com/wires7.html).
 

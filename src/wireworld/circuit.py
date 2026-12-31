@@ -256,6 +256,9 @@ class Circuit:
         self.changed()
         if name in self.pins:
             raise CircuitError(f'there is a pin {name} already')
+        other = next((pin for pin in self.pins.values() if at is not None and pin.place == at), None)
+        if other:
+            raise CircuitError(f'pins {other.name} and {name} are both at {at}')
         pin = Endpoint(self, name, at, source)
         self.pins[name] = pin
         self._facings[pin] = DIRECTIONS[facing]
