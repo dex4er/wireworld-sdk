@@ -24,8 +24,9 @@ from exchange import CALLS, STEP, receiver, sender
 from Pyjo.GetOpt import GetOpt
 
 from wireworld import Circuit, Stream
+from wireworld.golly import GollyError
 
-ENGINES = ['model', 'python', 'bgolly']
+ENGINES = ['model', 'python', 'bgolly', 'golly']
 BITS = 8
 # Signals on the way between both switches.
 WAY = 20
@@ -94,6 +95,9 @@ if __name__ == '__main__':
     opts = GetOpt().option('engine=s', choices=ENGINES, default='model').parse()
     if not opts or sys.argv[1:]:
         raise SystemExit(f'Usage: talk.py [--engine <{"|".join(ENGINES)}>] < lines as Hello | Hi! | How are you? | SOS')
-    for texts in talk(sys.stdin, opts.engine):
-        for number, text in enumerate(texts):
-            print(f'{number}: {text}', flush=True)
+    try:
+        for texts in talk(sys.stdin, opts.engine):
+            for number, text in enumerate(texts):
+                print(f'{number}: {text}', flush=True)
+    except GollyError as error:
+        raise SystemExit(f'talk.py: {error}') from None

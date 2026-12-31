@@ -69,7 +69,8 @@ wireworld - check elements and circuits, and exchange them with Golly
           --bits <number>   With --json, a number comes to an input as so many bits, one after
                             another from the lowest one, and a line takes as many periods
           --engine <name>   What runs the circuit: model, the simulation without cells, or
-                            the cells of WireWorld in python or bgolly, defaults to model
+                            the cells of WireWorld in python or bgolly, or in the window of
+                            golly, to watch them, defaults to model
           --json   Lines of JSON, where A0, A1 and so on are the bits of a number A
           --name <name>   The circuit or the element of this name, when there are more
           --period <number>   Generations between lines, defaults to the shortest one

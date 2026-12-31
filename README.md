@@ -218,7 +218,7 @@ simulation.run_until(1000)        # None, nothing in the next 1000 generations
 ```
 
 `Stream` runs a circuit with signals that come while it works, a dictionary of its inputs each period, and gives the outputs that belong to each of them.
-With `engine="python"` or `engine="bgolly"` it is WireWorld in place of the model:
+With `engine="python"`, `engine="bgolly"` or `engine="golly"` it is WireWorld in place of the model:
 
 ```python
 from wireworld import Stream
@@ -598,7 +598,8 @@ note: A of 16 bits, B of 16 bits -> S of 16 bits, 1 line later, a line is 64 gen
 ```
 
 - `--engine` chooses what runs the circuit: `model`, which has no cells, or the cells of WireWorld in `python` or in `bgolly`.
-  All of them give the same.
+  All of them give the same. `golly` does it in the window of Golly, where you can watch your signals go through the circuit, about 100 generations per
+  second. You can zoom and scroll meanwhile, and Esc stops it, as closing the window does.
 - `--wait` takes the next line only when the answer to the one before is there, to type the lines by hand or to talk with
   another program. The bits of a number still follow each other without a pause.
 - `--period` sets the generations between the lines, the shortest that works without it.

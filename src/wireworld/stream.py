@@ -9,7 +9,7 @@ from collections.abc import Callable, Generator, Iterable
 from .circuit import Circuit
 from .element import DIRECTIONS, Port
 from .entity import Entity, Model
-from .golly import Session
+from .golly import Session, Window
 from .grid import HEAD, Grid
 from .verify import Inputs, Outputs, first_slot
 
@@ -54,10 +54,10 @@ class _Python(_Runner):
         return {name for name, port in self.variant.outputs.items() if self.grid[port.at] == HEAD}
 
 
-class _Bgolly(_Runner):
-    def __init__(self, circuit: Circuit) -> None:
+class _Golly(_Runner):
+    def __init__(self, circuit: Circuit, start: Callable[[Grid, str], Session | Window]) -> None:
         self.variant = circuit.element.variants[0]
-        self.session = Session(self.variant.cells)
+        self.session = start(self.variant.cells, circuit.name)
         self.time = 0
 
     def go(self, time: int, names: list[str]) -> set[str]:
@@ -71,7 +71,12 @@ class _Bgolly(_Runner):
         self.session.close()
 
 
-STREAM_ENGINES: dict[str, Callable[[Circuit], _Runner]] = {'model': _Model, 'python': _Python, 'bgolly': _Bgolly}
+STREAM_ENGINES: dict[str, Callable[[Circuit], _Runner]] = {
+    'model': _Model,
+    'python': _Python,
+    'bgolly': lambda circuit: _Golly(circuit, lambda grid, _: Session(grid)),
+    'golly': lambda circuit: _Golly(circuit, Window),
+}
 
 
 def alone(kind: type[Model], period: int | None = None) -> Circuit:

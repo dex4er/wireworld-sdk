@@ -12,7 +12,7 @@ from Pyjo.Test import *
 
 from wireworld import Circuit
 from wireworld.cli import main
-from wireworld.golly import find_bgolly
+from wireworld.golly import Window, find_bgolly
 from wireworld.library import Lamp, Nand, Nimply, SerialAdder, SerialComparator, SevenSegmentDecoder, Xor
 from wireworld.project import load_circuits
 from wireworld.stream import STREAM_ENGINES, Stream, StreamError, alone
@@ -20,7 +20,8 @@ from wireworld.verify import Inputs, Outputs
 
 EXAMPLE = curfile().dirname().sibling('example')
 FULL_ADDER = EXAMPLE.child('full-adder', 'circuit.py')
-ENGINES = [engine for engine in STREAM_ENGINES if engine != 'bgolly' or find_bgolly()]
+# No test opens a window.
+ENGINES = [engine for engine in STREAM_ENGINES if engine != 'golly' and (engine != 'bgolly' or find_bgolly())]
 
 
 def example(*names: str, name: str | None = None) -> Circuit:
@@ -193,6 +194,77 @@ with subtest('wireworld stream --json'):
     code, output, _ = run('\n{}\n', str(EXAMPLE.child('counter', 'circuit.py')), '--json')
     is_ok(output, '{"Q":3}\n{"Q":4}\n', 'a circuit without inputs')
     like_ok(run('', 'Xor', '--bits', '3')[2], 'need --json', 'bits of what')
+
+# A program that does what window.lua does in Golly, without a window. MODE makes it stop on the way.
+GOLLY = """#!{python}
+import os, sys, time
+from pathlib import Path
+from wireworld import Grid
+from wireworld.golly import from_rle
+
+directory = Path(sys.argv[1]).parent
+mode = os.environ.get('MODE')
+if mode == 'missing':
+    sys.exit()
+text = next(directory.glob('*.rle')).read_text()
+x0, y0 = map(int, text.split('Pos=')[1].split()[0].split(','))
+grid = from_rle(text).map(lambda p: (p[0] + x0, p[1] + y0))
+script = (directory / 'window.lua').read_text()
+assert f'[[{{directory}}]]' in script and '[[SerialAdder.rle]]' in script
+commands, answers = open(directory / 'commands'), open(directory / 'answers', 'a', buffering=1)
+print('ready', 'Life' if mode == 'rule' else 'WireWorld', file=answers)
+states, batches, line = [], 0, ''
+while True:
+    line += commands.readline()
+    if not line.endswith('\\n'):
+        time.sleep(0.001)
+        continue
+    verb, *numbers = line.split()
+    line = ''
+    numbers = [*map(int, numbers)]
+    if verb == 'step':
+        print('alive', file=answers)
+        grid = grid.run(*numbers)
+    elif verb == 'set':
+        grid[tuple(numbers)] = 1
+    elif verb == 'get':
+        states.append(grid[tuple(numbers)])
+    elif verb == 'end':
+        batches += 1
+        if mode == 'escape' and batches > 9:
+            print('closed GOLLY: ABORT SCRIPT', file=answers)
+            sys.exit()
+        if mode == 'error' and batches > 9:
+            print('closed a mistake', file=answers)
+            sys.exit()
+        if mode == 'dead' and batches > 9:
+            sys.exit()
+        print('states', *states, file=answers)
+        states = []
+    elif verb == 'quit':
+        print('closed ', file=answers)
+        sys.exit()
+"""
+
+with subtest('In the window of Golly'), tempdir() as directory:
+    program = directory.child('golly').spew(GOLLY.format(python=sys.executable), 'UTF-8')
+    program.chmod(0o755)
+    with mock.patch.dict('os.environ', GOLLY=str(program)):
+        text = '{"A": 1234, "B": 5678}\n{"A": 3, "B": 4}\n'
+        code, output, errors = run(text, 'SerialAdder', '--json', '--bits', '16', '--engine', 'golly')
+        is_ok(code, 0, 'exit code')
+        is_ok(output, '{"S":6912}\n{"S":7}\n', 'the answers come from there')
+        for mode, message in (
+            ('rule', 'with the rule Life'),
+            ('escape', r'was stopped\n$'),
+            ('error', 'was stopped: a mistake'),
+            ('dead', 'is it still running'),
+            ('missing', 'is it still running'),
+        ):
+            with mock.patch.dict('os.environ', MODE=mode), mock.patch.object(Window, 'PATIENCE', 2):
+                code, output, errors = run(text, 'SerialAdder', '--json', '--bits', '16', '--engine', 'golly')
+            is_ok(code, 1, f'exit code, {mode}')
+            like_ok(errors, message, message)
 
 with subtest('In a pipe'):
     script = 'import sys; from wireworld.cli import main; sys.exit(main())'

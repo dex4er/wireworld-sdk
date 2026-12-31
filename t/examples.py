@@ -3,6 +3,7 @@
 import contextlib
 import io
 import re
+import sys
 from unittest import mock
 
 from Pyjo.File import curfile, tempdir
@@ -10,7 +11,6 @@ from Pyjo.Test import *
 
 from wireworld.golly import find_bgolly
 from wireworld.project import load_module, run_script
-from wireworld.stream import STREAM_ENGINES
 
 EXAMPLES = curfile().dirname().sibling('example')
 
@@ -97,7 +97,7 @@ with subtest('one-wire'):
     is_deeply_ok([line[0] for line in run(script, '-l', 'unit')[0].splitlines()], [*'UNIT'], 'other letters')
     refused(script, '-l', 'ABCD')
     refused(script, '-l', 'TEA')
-    for engine in STREAM_ENGINES:
+    for engine in ('model', 'python', 'bgolly'):
         if engine == 'bgolly' and not find_bgolly():
             continue
         lines = 'Hello | Hi! | How are you? | SOS\n\n|||Tak\n1|2|3|4|5\nŁódź\n'
@@ -106,6 +106,8 @@ with subtest('one-wire'):
         expected = ['Hello', 'Hi!', 'How are you?', 'SOS', '', '', '', 'Tak', 'Łódź', '', '', '']
         is_ok(output, ''.join(f'{i % 4}: {text}\n' for i, text in enumerate(expected)), f'texts in {engine}')
     refused('one-wire/talk.py', 'Hello')
+    with mock.patch.dict('os.environ', BGOLLY=sys.executable), mock.patch('sys.stdin', io.StringIO('7 5\n')):
+        refused('one-wire/talk.py', '--engine', 'bgolly')
 
 with subtest('multiplexer'):
     script = 'multiplexer/circuit.py'
@@ -166,7 +168,7 @@ with subtest('full-adder'):
     output, _ = run(script, '-a', '6', '-b', '7', 'Adder')
     is_ok(output.splitlines()[1:], ['   6 +  7 = 13'], 'only the given numbers')
     refused(script, '-a', '16')
-    for engine in STREAM_ENGINES:
+    for engine in ('model', 'python', 'bgolly'):
         if engine == 'bgolly' and not find_bgolly():
             continue
         with (
@@ -176,6 +178,8 @@ with subtest('full-adder'):
             output, _ = run('full-adder/calculator.py', '--engine', engine)
         is_ok(output, '7 + 5 = 12\n9 + 9 = 18\n0 + 3 = 3\n', f'the calculator in {engine}')
     refused('full-adder/calculator.py', '7', '5')
+    with mock.patch.dict('os.environ', BGOLLY=sys.executable), mock.patch('sys.stdin', io.StringIO('7 5\n')):
+        refused('full-adder/calculator.py', '--engine', 'bgolly')
     shape = load_module(EXAMPLES.child(*script.split('/'))).adder('Calculator', lamps=False).element.variants[0]
     text = EXAMPLES.child('full-adder', 'README.md').slurp('UTF-8') or ''
     ok(f'all the {len(shape.cells)} cells of the adder' in text, 'its cells in the README')

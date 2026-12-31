@@ -156,7 +156,8 @@ A letter is a number of 8 bits, and they go one after another, from the lowest o
 | Whose it is        | 0   | 1   | 2   | 3   | 0   | 1   | 2   | 3   |
 | Bit of the letter  | 1   | 1   | 1   | 1   | 2   | 2   | 2   | 2   |
 
-`--engine model` is a simulation without WireWorld, and the default. With `python` or `bgolly` each letter is made of electrons that go through the wire.
+`--engine model` is a simulation without WireWorld, and the default. With `python` or `bgolly` each letter is made of electrons that go through the wire. `golly` shows it in its window, and there you can
+see all the four texts on their way through the one wire.
 
 A letter takes 32 signals, or 192 generations, also when only one of the four has something to say: the turns of the others stay empty. Computer networks share a wire in another way. There
 each piece of data has an address with it, so nobody has to count, and who is silent takes no time.

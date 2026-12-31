@@ -27,8 +27,9 @@ from four_bits import BITS, adder
 from Pyjo.GetOpt import GetOpt
 
 from wireworld import Stream
+from wireworld.golly import GollyError
 
-ENGINES = ['model', 'python', 'bgolly']
+ENGINES = ['model', 'python', 'bgolly', 'golly']
 
 
 def calculate(lines: Iterable[str], engine: str) -> Iterator[str]:
@@ -61,5 +62,8 @@ if __name__ == '__main__':
     opts = GetOpt().option('engine=s', choices=ENGINES, default='model').parse()
     if not opts or sys.argv[1:]:
         raise SystemExit(f'Usage: calculator.py [--engine <{"|".join(ENGINES)}>] < lines with two digits, as 7+5')
-    for text in calculate(sys.stdin, opts.engine):
-        print(text, flush=True)
+    try:
+        for text in calculate(sys.stdin, opts.engine):
+            print(text, flush=True)
+    except GollyError as error:
+        raise SystemExit(f'calculator.py: {error}') from None

@@ -11,6 +11,7 @@ import re
 import shutil
 import subprocess
 import sys
+import time
 from collections.abc import Iterable, Iterator
 from itertools import groupby
 
@@ -220,3 +221,72 @@ class Session:
     def close(self) -> None:
         # At the end of its input it stops by itself.
         self._process.communicate()
+
+
+class Window:
+    """The same in the window of Golly, where one can watch it. The window stays open at the end."""
+
+    # Seconds until an answer. A script that is busy tells every now and then that it is alive.
+    PATIENCE = 20
+
+    def __init__(self, grid: Grid, name: str) -> None:
+        # Golly has no input that a script could read, so both sides write to files, and each reads the one of the other.
+        directory = self._directory = tempdir()
+        self._gone = False
+        x0, y0, _, _ = grid.bounds()
+        directory.child(f'{name}.rle').spew(f'#CXRLE Pos={x0},{y0}\n{to_rle(grid)}', 'UTF-8')
+        script = path(__file__).sibling('window.lua').slurp('UTF-8') or ''
+        script = script.replace('DIRECTORY', str(directory)).replace('PATTERN', f'{name}.rle')
+        directory.child('window.lua').spew(script, 'UTF-8')
+        self._commands = open(str(directory.child('commands')), 'w', encoding='UTF-8')
+        self._answers = open(str(directory.child('answers')), 'w+', encoding='UTF-8')
+        try:
+            open_golly([directory.child('window.lua')])
+            rule = self._answer('ready')
+            if rule != 'WireWorld':
+                raise GollyError(f'Golly runs the pattern with the rule {rule}')
+        except BaseException:
+            self.close()
+            raise
+
+    def _answer(self, wanted: str) -> str:
+        line, last = '', time.monotonic()
+        while time.monotonic() - last < self.PATIENCE:
+            more = self._answers.readline()
+            line += more
+            if not line.endswith('\n'):
+                if not more:
+                    time.sleep(0.001)
+                continue
+            kind, _, rest = line.strip().partition(' ')
+            if kind == wanted:
+                return rest
+            if kind == 'closed':
+                self._gone = True
+                # This is all that Golly says when somebody has pressed Esc or closed the window.
+                reason = '' if 'ABORT SCRIPT' in rest else f': {rest}'
+                raise GollyError(f'the script in the window of Golly was stopped{reason}')
+            line, last = '', time.monotonic()
+        self._gone = True
+        raise GollyError('Golly does not answer: is it still running?')
+
+    def run(self, generations: int, heads: Iterable[Point], ask: Iterable[Point]) -> list[int]:
+        """As the one of Session."""
+        commands = [f'step {generations}'] if generations else []
+        commands += [f'set {x} {y}' for x, y in heads]
+        commands += [f'get {x} {y}' for x, y in ask]
+        self._commands.write('\n'.join([*commands, 'end', '']))
+        self._commands.flush()
+        return [int(state) for state in self._answer('states').split()]
+
+    def close(self) -> None:
+        if self._commands.closed:
+            return
+        self._commands.write('quit\n')
+        self._commands.close()
+        if not self._gone:
+            # The files have to be there until the script has read this.
+            with contextlib.suppress(GollyError):
+                self._answer('closed')
+        self._answers.close()
+        self._directory.remove_tree()

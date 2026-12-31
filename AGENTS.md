@@ -23,7 +23,7 @@ The project and its distribution are `wireworld-sdk`, while the package to impor
 - `render.py`: files of elements and circuits, `image.py`: PNG and GIF, without a library for them.
 - `mermaid.py`: circuits as flowcharts of Mermaid, from their connections alone.
 - `project.py`: loads the scripts of a project, with elements and circuits.
-- `golly.py`: RLE and the calls of `bgolly`.
+- `golly.py`: RLE, the calls of `bgolly`, and Golly that goes on with a pattern, without a window or, with `window.lua`, in one.
 - `stream.py`: `Stream`, signals that come to a circuit while it works, for `wireworld stream`.
 - `words.py`: `Words`, numbers for the slots of a `Stream` and back, side by side on several wires or bit after bit on one.
 - `verify.py`: the test bench: `verify` against `logic()`, `probe` to measure an unknown element.
@@ -563,6 +563,15 @@ the picture, so a circuit with many inputs and a long period takes much longer t
   input. Its help calls this a testing script and tells nothing more, so another version may not have it, and a cell is read after `load` to
   find out. It writes no end of an answer, so each batch of commands ends with a question about a cell far away. `step` knows no state of
   its own to save, so files need `bgolly()`.
+- `Window` has the same operations in the window of Golly, for `--engine golly`. A copy of `window.lua` is opened there with `open_golly`, which works for scripts as well, also when Golly
+  runs already. Lua in Golly has no input to read, so both sides append to a file each and read the one of the other. The script polls, and hands events over to Golly, or
+  one could not zoom while it runs.
+- The script draws by generations (`STEP`) and not by commands, as those stop at each generation in which something is sent or read. The screen is the limit, about 60
+  pictures per second.
+- Esc and closing the window raise an error in the script, which it reports. Golly that is killed says nothing, so the script says `alive` every 2 seconds, and after 20 seconds of
+  silence it is an error too.
+- No test opens a window: `t/stream.py` has a program in the place of Golly that takes the same commands. So `window.lua` itself is not tested. After a change of it try
+  `echo 'Hi | SOS' | uv run python talk.py --engine golly` in `example/one-wire`.
 - `run --open` writes RLE, which needs no `bgolly`. On macOS it starts the `Golly.app` next to the real
   `bgolly` with `open`, as an application does not take files from its command line when it runs
   already. Elsewhere it is `golly` of the `PATH`. `GOLLY` overrides both, and the tests put a script

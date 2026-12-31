@@ -220,11 +220,12 @@ A 1 is an electron that is put on the end of a wire, and a 0 is no electron. The
 later, and `Carry`, which had to go through all the digits, after 829. Nothing in the circuit tells that the result is ready. Who reads it
 has to know the time, or takes an empty wire for a 0.
 
-There are two ways to run it:
+There are three ways to run it:
 
 - `--engine model` is a simulation without WireWorld, and the default. It knows only what each gate does and how long the signals take.
 - `--engine python` and `--engine bgolly` are WireWorld: all the 8822 cells of the adder change in each generation, in Python or in Golly. The
   electrons on the wires are what adds the digits.
+- `--engine golly` is the same in the window of Golly, to watch the electrons of your digits go through the adder.
 
 While it waits for a line, no generation passes. So the world of the adder stands still, and for it the next digits come at once.
 
