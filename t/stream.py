@@ -1,0 +1,180 @@
+import contextlib
+import io
+import random
+import re
+import subprocess
+import sys
+from collections.abc import Iterator
+from unittest import mock
+
+from Pyjo.File import curfile, tempdir
+from Pyjo.Test import *
+
+from wireworld import Circuit
+from wireworld.cli import main
+from wireworld.golly import find_bgolly
+from wireworld.library import Lamp, Nand, Nimply, SerialAdder, SerialComparator, SevenSegmentDecoder, Xor
+from wireworld.project import load_circuits
+from wireworld.stream import STREAM_ENGINES, Stream, StreamError, alone
+from wireworld.verify import Inputs, Outputs
+
+EXAMPLE = curfile().dirname().sibling('example')
+FULL_ADDER = EXAMPLE.child('full-adder', 'circuit.py')
+ENGINES = [engine for engine in STREAM_ENGINES if engine != 'bgolly' or find_bgolly()]
+
+
+def example(*names: str, name: str | None = None) -> Circuit:
+    circuits = load_circuits(EXAMPLE.child(*names))
+    return next(circuit for circuit in circuits if name in (None, circuit.name))
+
+
+def run(text: str, *args: str) -> tuple[int, str, str]:
+    output, errors = io.StringIO(), io.StringIO()
+    with contextlib.redirect_stdout(output), contextlib.redirect_stderr(errors):
+        with mock.patch('sys.stdin', io.StringIO(text)):
+            code = main(['stream', *args])
+    return code, output.getvalue(), errors.getvalue()
+
+
+def digits(number: int, count: int) -> list[bool]:
+    return [bool(number >> i & 1) for i in range(count)]
+
+
+def number(bits: list[bool]) -> int:
+    return sum(bit << i for i, bit in enumerate(bits))
+
+
+rng = random.Random(1)
+
+for engine in ENGINES:
+    with subtest(f'Engine {engine}'):
+        a, b = rng.getrandbits(99), rng.getrandbits(99)
+        slots: list[Inputs] = [{'A': x, 'B': y} for x, y in zip(digits(a, 100), digits(b, 100), strict=True)]
+        for period in (4, 6):
+            answers = list(Stream(alone(SerialAdder, period), period, engine).answers(slots))
+            is_ok(number([answer['S'] for answer in answers]), a + b, f'a long number, each {period} generations')
+
+        # Its clock goes on between the lines, and a pause is a pair of zeros, which takes the carry.
+        flow = Stream(alone(SerialAdder), 12, engine)
+        carried = [answer['S'] for answer in flow.answers([{'A': True, 'B': True}, {'A': False, 'B': False}])]
+        is_deeply_ok(carried, [False, False], 'the carry does not wait for the next line')
+
+        # The outputs of a slot come at different times, some of them after the ones of the next slots.
+        adder = example('full-adder', 'four_bits.py', name='Adder')
+        flow = Stream(adder, engine=engine)
+        ok(len(set(flow.variant.delay.values())) > 1 and flow.behind > 9, 'outputs with different delays')
+        sums = [(rng.randrange(16), rng.randrange(16), rng.randrange(2)) for _ in range(40)]
+        slots = [
+            {f'A{i}': bit for i, bit in enumerate(digits(x, 4))}
+            | {f'B{i}': bit for i, bit in enumerate(digits(y, 4))}
+            | {'CarryIn': bool(c)}
+            for x, y, c in sums
+        ]
+        names = ['S0', 'S1', 'S2', 'S3', 'Carry']
+        answers = [number([answer[name] for name in names]) for answer in flow.answers(slots)]
+        is_deeply_ok(answers, [x + y + c for x, y, c in sums], 'sums that overlap on their way')
+        answers = [
+            number([answer[name] for name in names])
+            for answer in Stream(adder, engine=engine, wait=True).answers(slots[:5])
+        ]
+        is_deeply_ok(answers, [x + y + c for x, y, c in sums[:5]], 'and one by one')
+
+with subtest('The engines agree'):
+    for circuit, count in (
+        (alone(Nand), 40),
+        # Its variant for 4 has a port behind the edge.
+        (alone(Nimply, 4), 40),
+        (alone(SerialComparator), 100),
+        (example('pseudo-random', 'circuit.py'), 40),
+        (example('register', 'circuit.py'), 60),
+    ):
+        slots = [{name: rng.random() < 0.5 for name in circuit.input} for _ in range(count)]
+        found = {engine: list(Stream(circuit, engine=engine).answers(slots)) for engine in ENGINES}
+        ok(any(any(answer.values()) for answer in found['model']), f'{circuit.name} gives signals')
+        for engine in ENGINES[1:]:
+            is_deeply_ok(found[engine], found['model'], f'{circuit.name} in {engine}')
+
+with subtest('When a slot is taken'):
+    taken: list[int] = []
+
+    def asked(count: int) -> Iterator[Inputs]:
+        for i in range(count):
+            taken.append(i)
+            yield {'A': i % 3 == 0, 'B': False}
+
+    for engine in ENGINES:
+        flow = Stream(alone(Xor), engine=engine)
+        for wait, behind in ((False, flow.behind), (True, 0)):
+            flow = Stream(alone(Xor), engine=engine, wait=wait)
+            is_ok(flow.behind, behind, 'lines behind')
+            taken.clear()
+            seen: list[tuple[int, Outputs]] = [(len(taken), answer) for answer in flow.answers(asked(9))]
+            is_deeply_ok([n for n, _ in seen], [min(i + 1 + behind, 9) for i in range(9)], f'{engine}, wait={wait}')
+            is_deeply_ok([out['Y'] for _, out in seen], [i % 3 == 0 for i in range(9)], 'answers')
+
+with subtest('What is on the inputs at the start does not count'):
+    circuit = alone(Xor)
+    circuit.input['A'] = True
+    for engine in ENGINES:
+        is_deeply_ok(list(Stream(circuit, engine=engine).answers([{'A': False, 'B': False}])), [{'Y': False}], engine)
+        circuit.input['A'] = True
+
+with subtest('A single element'):
+    is_deeply_ok(alone(Xor).element.variants[0].delay, {'Y': 4}, 'the pins add nothing')
+    is_ok(Stream(alone(SevenSegmentDecoder)).variant.width > 100, True, 'one with many ports')
+
+with subtest('Mistakes'):
+    throws_ok(lambda: Stream(alone(Xor), 4), re.compile(r'Xor works with the period 5\+, not 4'), 'too fast')
+    throws_ok(lambda: Stream(alone(Nand), 6), re.compile('a multiple of 4'), 'not in time with a clock')
+    circuit = Circuit('Dark')
+    circuit.add_input('A') >> circuit.add(Lamp).A
+    throws_ok(lambda: Stream(circuit), StreamError, 'no output')
+
+with subtest('wireworld stream'):
+    code, output, errors = run('01\n1 1\n10\n00\n', 'SerialAdder')
+    is_ok(code, 0, 'exit code')
+    is_ok(output, '1\n0\n0\n1\n', '6 + 3, from the lowest bit')
+    like_ok(errors, r'^note: A B -> S, \d+ lines later, a line is 4 generations\n$', 'the order of the digits')
+    code, output, errors = run('000\n011\n111\n', str(FULL_ADDER), '--name', 'FullAdder', '--period', '6', '--wait')
+    is_ok(output, '0 0\n0 1\n1 1\n', 'a circuit of a script')
+    unlike_ok(errors, r'later', 'no line behind')
+    is_ok(run('', 'Xor')[:2], (0, ''), 'nothing to do')
+
+    code, output, errors = run('11\n1\n', 'Xor', '--wait')
+    is_ok(code, 1, 'exit code of a wrong line')
+    is_ok(output, '0\n', 'the lines before it')
+    like_ok(errors, r"line 2: '1' is not a digit 0 or 1 for each of A, B", 'its number')
+    like_ok(run('12\n', 'Xor')[2], r'line 1: ', 'another digit')
+    like_ok(run('1\n', str(EXAMPLE.child('pseudo-random', 'circuit.py')))[2], r'an empty line', 'no inputs')
+    is_ok(
+        run('\n\n', str(EXAMPLE.child('pseudo-random', 'circuit.py')))[1].count('\n'), 2, 'an empty line for a period'
+    )
+    like_ok(run('', str(FULL_ADDER))[2], r'choose one with --name: .*FullAdder, FastFullAdder', 'several circuits')
+    like_ok(run('', str(FULL_ADDER), '--name', 'Nope')[2], r'no Nope, there is', 'a wrong name')
+    is_ok(run('', 'Xor', '--engine', 'nope')[0], 2, 'a wrong engine')
+    is_ok(run('', 'Xor', 'Or')[0], 2, 'two files')
+    with tempdir() as directory, mock.patch.dict('os.environ', BGOLLY=str(directory.child('missing'))):
+        is_ok(run('01\n', 'Xor', '--engine', 'bgolly')[0], 1, 'no bgolly')
+
+with subtest('In a pipe'):
+    script = 'import sys; from wireworld.cli import main; sys.exit(main())'
+    command = [sys.executable, '-c', script, 'stream', 'Xor']
+    for engine in ENGINES:
+        pipe = subprocess.PIPE
+        with subprocess.Popen(
+            [*command, '--engine', engine, '--wait'], stdin=pipe, stdout=pipe, stderr=pipe, text=True
+        ) as process:
+            assert process.stdin and process.stdout and process.stderr
+            for line, answer in (('01', '1'), ('11', '0'), ('10', '1')):
+                process.stdin.write(f'{line}\n')
+                process.stdin.flush()
+                is_ok(process.stdout.readline(), f'{answer}\n', f'{line} in {engine}, while the pipe is open')
+            # The reader goes away, as head does.
+            process.stdout.close()
+            with contextlib.suppress(BrokenPipeError):
+                process.stdin.write('01\n' * 9)
+                process.stdin.close()
+            is_ok(process.wait(), 0, 'exit code without a reader')
+            is_ok(process.stderr.read().count('\n'), 1, 'and no complaint')
+
+done_testing()

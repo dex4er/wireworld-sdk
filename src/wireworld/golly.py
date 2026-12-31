@@ -5,6 +5,7 @@ RLE is the only format handled here. bgolly converts the others and runs the pat
 
 from __future__ import annotations
 
+import contextlib
 import os
 import re
 import shutil
@@ -15,7 +16,7 @@ from itertools import groupby
 
 from Pyjo.File import File, path, tempdir
 
-from .grid import EMPTY, Grid
+from .grid import EMPTY, Grid, Point
 
 
 class GollyError(RuntimeError):
@@ -125,16 +126,20 @@ def find_bgolly() -> str | None:
     return os.environ.get('BGOLLY') or shutil.which('bgolly')
 
 
-def bgolly(pattern: File, output: File, generations: int = 0) -> None:
-    """Run a pattern and save the result; both formats follow the suffixes of the files."""
+def _command() -> list[str]:
+    """bgolly with the options that WireWorld needs."""
     binary = find_bgolly()
     if not binary:
         raise GollyError('bgolly not found: install Golly or set BGOLLY')
     # Homebrew links only the binary; the rules stay next to the real one.
     rules = os.environ.get('GOLLY_RULES') or path(binary).realpath().sibling('Rules')
     # The default algorithm knows only two-state rules and WireWorld needs RuleLoader.
-    command = [binary, '-q', '-q', '-a', 'RuleLoader', '-s', f'{rules}/', '-r', 'WireWorld']
-    command += ['-m', str(generations), '-o', str(output), str(pattern)]
+    return [binary, '-a', 'RuleLoader', '-s', f'{rules}/', '-r', 'WireWorld']
+
+
+def bgolly(pattern: File, output: File, generations: int = 0) -> None:
+    """Run a pattern and save the result; both formats follow the suffixes of the files."""
+    command = [*_command(), '-q', '-q', '-m', str(generations), '-o', str(output), str(pattern)]
     result = subprocess.run(command, capture_output=True, text=True)
     if result.returncode:
         raise GollyError(f'{" ".join(command)}\n{result.stdout}{result.stderr}')
@@ -150,3 +155,68 @@ def bgolly_engine(grid: Grid, generations: int) -> Grid:
         # bounding box is the same before and after, and its corner restores the position.
         x0, y0, _, _ = grid.bounds()
         return from_rle(slurp_rle(after)).map(lambda p: (p[0] + x0, p[1] + y0))
+
+
+class Session:
+    """A bgolly that keeps a pattern and goes on with it when it is told to."""
+
+    # The answer about a cell far from any circuit tells that all the commands before it are done.
+    _END: Point = (-999_999_999, -999_999_999)
+
+    def __init__(self, grid: Grid) -> None:
+        with tempdir() as directory:
+            x0, y0, _, _ = grid.bounds()
+            pattern = f'#CXRLE Pos={x0},{y0}\n{to_rle(grid)}'
+            directory.child('start.rle').spew(pattern, 'UTF-8')
+            self._process = subprocess.Popen(
+                [*_command(), '--exec', '-'],
+                stdin=subprocess.PIPE,
+                stdout=subprocess.PIPE,
+                stderr=subprocess.STDOUT,
+                text=True,
+                # A command cannot have a space in its argument, and the path of the directory may.
+                cwd=str(directory),
+            )
+            try:
+                # A cell that is where it should be tells that this bgolly knows the commands and the rule.
+                (point, state), *_ = grid.items()
+                if self._ask(['load start.rle', self._get(point)]) != [state]:
+                    raise GollyError('bgolly does not take commands as the one of Golly 5.1')
+            except BaseException:
+                self.close()
+                raise
+
+    @staticmethod
+    def _get(point: Point) -> str:
+        return f'get {point[0]} {point[1]}'
+
+    def _ask(self, commands: list[str]) -> list[int]:
+        """Give commands, and return the states of the cells that they ask for."""
+        assert self._process.stdin and self._process.stdout
+        # When it has stopped already, what it has written tells why.
+        with contextlib.suppress(BrokenPipeError):
+            self._process.stdin.write('\n'.join([*commands, self._get(self._END), '']))
+            self._process.stdin.flush()
+        states: list[int] = []
+        lines: list[str] = []
+        end = f'At {self._END[0]},{self._END[1]} -> '
+        for line in self._process.stdout:
+            # Its prompt has no end of a line, so it stands before an answer.
+            answer = line.replace('bgolly> ', '')
+            if answer.startswith(end):
+                return states
+            if found := re.match(r'At \S+ -> (\d+)', answer):
+                states.append(int(found[1]))
+            lines.append(answer)
+        raise GollyError(f'bgolly has stopped: {"".join(lines).strip()}')
+
+    def run(self, generations: int, heads: Iterable[Point], ask: Iterable[Point]) -> list[int]:
+        """Go forward, make heads of some cells, and return the states of others."""
+        commands = [f'step {generations}'] if generations else []
+        # The command knows only the state 1, which is the one of a head.
+        commands += [f'set {x} {y}' for x, y in heads]
+        return self._ask(commands + [self._get(point) for point in ask])
+
+    def close(self) -> None:
+        # At the end of its input it stops by itself.
+        self._process.communicate()

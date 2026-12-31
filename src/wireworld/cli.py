@@ -14,6 +14,8 @@ wireworld - check elements and circuits, and exchange them with Golly
       wireworld export circuit.py --format png --generations 12
       wireworld export circuit.py --format gif --until 200 --step 2
       wireworld export circuit.py --format mermaid
+      wireworld stream Xor < bits.txt
+      wireworld stream circuit.py --engine bgolly < bits.txt
       wireworld import gate.rle
       wireworld import gate.rle --in A=1,0 --in B=1,4 --out Y=5,2 -o gate.py
 
@@ -56,6 +58,18 @@ wireworld - check elements and circuits, and exchange them with Golly
           --until <number>   The last generation of a gif, defaults to the one when a signal
                              has got through
 
+    wireworld stream FILE
+    Read signals from the standard input, a line for each period, and write what comes out
+    of the circuit, a line for each line. A line has a digit for each input, 0 or 1, in
+    the order that is shown at the start, as 01 or 0 1.
+
+    Options:
+          --engine <name>   What runs the circuit: model, the simulation without cells, or
+                            the cells of WireWorld in python or bgolly, defaults to model
+          --name <name>   The circuit or the element of this name, when there are more
+          --period <number>   Generations between lines, defaults to the shortest one
+          --wait   Take the next line only when the answer to the one before is there
+
     wireworld import PATTERN
     Make a class of an element of a pattern, .rle or any other format that Golly opens.
     Without --out it only prints the pattern, to find the coordinates of its ports.
@@ -78,10 +92,11 @@ wireworld - check elements and circuits, and exchange them with Golly
 
 from __future__ import annotations
 
+import os
 import re
 import sys
 import traceback
-from collections.abc import Callable
+from collections.abc import Callable, Iterable, Iterator
 from dataclasses import replace
 from functools import partial
 
@@ -102,6 +117,7 @@ from .grid import CONDUCTOR, EMPTY, NEIGHBOURS, CollisionError, Grid, Point
 from .project import load_subjects, run_script
 from .render import FORMATS, render_entity, write_shape
 from .simulation import SimulationError
+from .stream import STREAM_ENGINES, Stream, alone
 from .verify import ENGINES, Inputs, Outputs, VerifyError, check_entity, probe
 from .wire import RouteError
 
@@ -330,7 +346,56 @@ def import_(argv: list[str]) -> int:
     return 0
 
 
-COMMANDS = {'run': run, 'check': check, 'export': export, 'import': import_}
+def read_slots(lines: Iterable[str], names: list[str]) -> Iterator[Inputs]:
+    """The signals of each line, in the order of names."""
+    for number, line in enumerate(lines, 1):
+        bits = ''.join(line.split())
+        if len(bits) != len(names) or set(bits) - set('01'):
+            wanted = (
+                f'a digit 0 or 1 for each of {", ".join(names)}' if names else 'an empty line, as there are no inputs'
+            )
+            raise ValueError(f'line {number}: {line.strip()!r} is not {wanted}')
+        yield {name: bit == '1' for name, bit in zip(names, bits, strict=True)}
+
+
+def stream(argv: list[str]) -> int:
+    getopt = GetOpt()
+    getopt.option('engine=s', choices=list(STREAM_ENGINES), default='model')
+    getopt.option('name=s')
+    getopt.option('period=i')
+    getopt.option('wait')
+    opts, (file,) = parse(getopt, argv, most=1)
+    subjects = {s.name if isinstance(s, Circuit) else Entity(s).element.name: s for s in load_subjects(file)}
+    if opts.name is not None:
+        if opts.name not in subjects:
+            raise ValueError(f'{file}: no {opts.name}, there is {", ".join(subjects)}')
+        subject = subjects[opts.name]
+    else:
+        # The elements of a script are there for its circuits.
+        found = [s for s in subjects.values() if isinstance(s, Circuit)] or list(subjects.values())
+        if len(found) > 1:
+            raise ValueError(f'{file}: choose one with --name: {", ".join(subjects)}')
+        subject = found[0]
+    circuit = subject if isinstance(subject, Circuit) else alone(subject, opts.period)
+    flow = Stream(circuit, opts.period, opts.engine, opts.wait)
+    inputs, outputs = list(flow.variant.inputs), list(flow.variant.outputs)
+    late = f', {flow.behind} line{"s" if flow.behind > 1 else ""} later' if flow.behind else ''
+    print(
+        f'note: {" ".join(inputs) or "an empty line"} -> {" ".join(outputs)}{late}, a line is {flow.step} generations',
+        file=sys.stderr,
+    )
+    try:
+        for answer in flow.answers(read_slots(sys.stdin, inputs)):
+            print(*(int(answer[name]) for name in outputs), flush=True)
+    except BrokenPipeError:
+        # The next program of the pipe, as head, has enough. Python would complain once more at its end.
+        os.dup2(os.open(os.devnull, os.O_WRONLY), sys.stdout.fileno())
+    except KeyboardInterrupt:
+        return 130
+    return 0
+
+
+COMMANDS = {'run': run, 'check': check, 'export': export, 'stream': stream, 'import': import_}
 
 
 def main(argv: list[str] | None = None) -> int:

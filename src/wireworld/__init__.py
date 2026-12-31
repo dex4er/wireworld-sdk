@@ -4,6 +4,7 @@ from .entity import Entity
 from .grid import CONDUCTOR, EMPTY, HEAD, TAIL, CollisionError, Grid, Layout
 from .render import render_entity
 from .simulation import Simulation, SimulationError
+from .stream import Stream, StreamError
 from .wire import RouteError, Wire
 
 __all__ = [
@@ -30,6 +31,8 @@ __all__ = [
     'Shape',
     'Simulation',
     'SimulationError',
+    'Stream',
+    'StreamError',
     'TimingError',
     'Variant',
     'Wire',

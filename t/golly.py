@@ -1,11 +1,15 @@
+import os
 import random
 import re
+from unittest import mock
 
 from Pyjo.File import tempdir
 from Pyjo.Test import *
 
-from wireworld import Grid
+from wireworld import HEAD, Grid
 from wireworld.golly import (
+    GollyError,
+    Session,
     bgolly_engine,
     find_bgolly,
     from_rle,
@@ -35,6 +39,28 @@ with subtest('bgolly runs as the simulator'):
         for generations in (0, 1, 7, 50):
             same = bgolly_engine(grid, generations) == grid.run(generations)
             ok(same, f'pattern {seed} after {generations} generations')
+
+with subtest('A bgolly that goes on'):
+    if not find_bgolly():
+        plan(skip_all='bgolly is not installed')
+    grid = random_grid(3)
+    session = Session(grid)
+    points = [*grid]
+    is_deeply_ok(session.run(0, [], points[:50]), [grid[point] for point in points[:50]], 'cells where they were')
+    for generations, heads in ((1, points[:9]), (7, []), (0, points[9:12]), (50, points[20:30])):
+        grid = grid.run(generations)
+        grid.update(dict.fromkeys(heads, HEAD))
+        same = session.run(generations, heads, points) == [grid[point] for point in points]
+        ok(same, f'{generations} generations more and {len(heads)} new heads')
+    session.close()
+    throws_ok(lambda: session.run(1, [], []), ValueError, 'it takes nothing after it is closed')
+
+with subtest('A program that is not bgolly'), tempdir() as directory:
+    program = directory.child('bgolly').spew('#!/bin/sh\necho no such option\n', 'UTF-8')
+    program.chmod(0o755)
+    with mock.patch.dict(os.environ, BGOLLY=str(program)):
+        throws_ok(lambda: Session(random_grid(1)), re.compile('bgolly has stopped: no such option'), 'its message')
+        throws_ok(lambda: Session(random_grid(1)), GollyError, 'and the class of the error')
 
 with subtest('Macrocell through bgolly'):
     if not find_bgolly():

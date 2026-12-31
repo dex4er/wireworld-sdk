@@ -132,7 +132,7 @@ the one of `B` from `Z`. [example/half-adder](example/half-adder) needs one.
 
 [example/full-adder](example/full-adder) makes a half adder an element of the project, with `Composite`, and builds a
 full adder of two of them, and an adder of 4 bits of four such ones. It also compares it with a full adder of nine `Nor`,
-and the adder of 4 bits with one that looks ahead for its carries.
+and the adder of 4 bits with one that looks ahead for its carries. Its `calculator.py` adds the digits that you type.
 
 [example/flip-flop](example/flip-flop) is a memory of one bit, with signals on long wires that turn it on and off. Its
 comments explain what such a circuit is for and how it is built.
@@ -217,7 +217,18 @@ simulation.run_until()            # 50, stops at a signal on any output
 simulation.run_until(1000)        # None, nothing in the next 1000 generations
 ```
 
-It raises a `SimulationError` when signals come to an element closer than its `period`, or not in time
+`Stream` runs a circuit with signals that come while it works, a dictionary of its inputs each period, and gives the outputs that belong to each of them.
+With `engine="python"` or `engine="bgolly"` it is WireWorld in place of the model:
+
+```python
+from wireworld import Stream
+
+stream = Stream(circuit, engine="bgolly", wait=True)
+for output in stream.answers({"A": a, "B": b} for a, b in [(True, False), (True, True)]):
+    print(output)                 # {"Y": True} and {"Y": False}
+```
+
+The simulation raises a `SimulationError` when signals come to an element closer than its `period`, or not in time
 with the clock that it has inside.
 
 ### Files
@@ -514,6 +525,9 @@ uv run wireworld export Xor --format text
 uv run wireworld export circuit.py --format png --generations 12
 uv run wireworld export circuit.py --format gif --generations 12 --until 60 --step 2 --scale 4
 uv run wireworld export circuit.py --format mermaid
+
+# Send signals through a circuit, a line of the standard input each period
+uv run wireworld stream Xor < bits.txt
 ```
 
 What comes after the script are arguments of its own. With `choose`, a script makes only the circuits that they name,
@@ -546,6 +560,32 @@ if __name__ == "__main__":
 ```bash
 uv run wireworld run --open circuit.py --step 5
 ```
+
+`stream` makes a filter of a circuit. Each line has a digit for each input, 0 or 1, and gives a line with the outputs. This adds
+6 and 3, from the lowest bit on:
+
+```console
+$ printf '01\n11\n10\n00\n' | uv run wireworld stream SerialAdder
+note: A B -> S, 11 lines later, a line is 4 generations
+1
+0
+0
+1
+```
+
+The lines follow each other in the wires, so an answer comes out when some more lines have gone in, or at the end of the input. The
+note tells how many, and the order of the digits.
+
+- `--engine` chooses what runs the circuit: `model`, which has no cells, or the cells of WireWorld in `python` or in `bgolly`.
+  All of them give the same.
+- `--wait` takes the next line only when the answer to the one before is there, to type the lines by hand or to talk with
+  another program.
+- `--period` sets the generations between the lines, the shortest that works without it.
+- `--name` chooses one of several circuits of a script.
+- A circuit without inputs, such as a counter, takes empty lines: `yes '' | head -20 | uv run wireworld stream circuit.py`.
+
+A clock inside a circuit goes on between the lines. So with `--wait`, or with a longer `--period`, a circuit with a memory
+gets periods without signals after each line. A `FlipFlopD` keeps its bit then, but a `SerialAdder` forgets the carry.
 
 To make an element of a pattern from Golly, print it first and find the ports. The one below
 comes with Golly, in `Patterns/WireWorld`:

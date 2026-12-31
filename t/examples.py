@@ -2,11 +2,15 @@
 
 import contextlib
 import io
+import re
+from unittest import mock
 
 from Pyjo.File import curfile, tempdir
 from Pyjo.Test import *
 
-from wireworld.project import run_script
+from wireworld.golly import find_bgolly
+from wireworld.project import load_module, run_script
+from wireworld.stream import STREAM_ENGINES
 
 EXAMPLES = curfile().dirname().sibling('example')
 
@@ -143,6 +147,21 @@ with subtest('full-adder'):
     output, _ = run(script, '-a', '6', '-b', '7', 'Adder')
     is_ok(output.splitlines()[1:], ['   6 +  7 = 13'], 'only the given numbers')
     refused(script, '-a', '16')
+    for engine in STREAM_ENGINES:
+        if engine == 'bgolly' and not find_bgolly():
+            continue
+        with (
+            mock.patch('sys.stdin', io.StringIO('7 5\n9+9\n12+3\n 0 + 3\n')),
+            contextlib.redirect_stderr(io.StringIO()),
+        ):
+            output, _ = run('full-adder/calculator.py', '--engine', engine)
+        is_ok(output, '7 + 5 = 12\n9 + 9 = 18\n0 + 3 = 3\n', f'the calculator in {engine}')
+    refused('full-adder/calculator.py', '7', '5')
+    shape = load_module(EXAMPLES.child(*script.split('/'))).adder('Calculator', lamps=False).element.variants[0]
+    text = EXAMPLES.child('full-adder', 'README.md').slurp('UTF-8') or ''
+    ok(f'all the {len(shape.cells)} cells of the adder' in text, 'its cells in the README')
+    ok(re.search(rf'`S0` {shape.delay["S0"]} generations\s+later', text), 'when the first bit comes')
+    ok(re.search(rf'after {shape.delay["Carry"]}\.', text), 'when the last one comes')
     script = 'full-adder/lookahead.py'
     output, names = run(script, '-a', '6', '-b', '7', 'Lookahead')
     is_ok(output.splitlines()[1:], ['   6 +  7 = 13'], 'the same with lookahead')

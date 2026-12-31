@@ -196,6 +196,38 @@ Golly shows both numbers and the result when all the other electrons are gone.
 
 `check` of `four_bits.py` takes a while, mostly in the built-in simulator. `--engine bgolly` is faster.
 
+## A calculator with a keyboard and a screen
+
+`calculator.py` adds digits that come while the circuit works. Type two of them, and the answer is there before the next line:
+
+```console
+$ uv run python calculator.py --engine bgolly
+7 5
+7 + 5 = 12
+9+9
+9 + 9 = 18
+```
+
+The electrons get in and out as in any device that is connected to a computer. The keyboard knows digits, and the adder only signals, so there
+is an interface between them:
+
+| Digits    | `A3 A2 A1 A0` | `B3 B2 B1 B0` | `Carry S3 S2 S1 S0` | Result |
+| --------- | ------------- | ------------- | ------------------- | ------ |
+| `7` + `5` | `0 1 1 1`     | `0 1 0 1`     | `0 1 1 0 0`         | 12     |
+| `9` + `9` | `1 0 0 1`     | `1 0 0 1`     | `1 0 0 1 0`         | 18     |
+
+A 1 is an electron that is put on the end of a wire, and a 0 is no electron. The result is read from the ends of the other wires: `S0` 777 generations
+later, and `Carry`, which had to go through all the digits, after 829. Nothing in the circuit tells that the result is ready. Who reads it
+has to know the time, or takes an empty wire for a 0.
+
+There are two ways to run it:
+
+- `--engine model` is a simulation without WireWorld, and the default. It knows only what each gate does and how long the signals take.
+- `--engine python` and `--engine bgolly` are WireWorld: all the 8822 cells of the adder change in each generation, in Python or in Golly. The
+  electrons on the wires are what adds the digits.
+
+While it waits for a line, no generation passes. So the world of the adder stands still, and for it the next digits come at once.
+
 ## The same of nine NOR gates
 
 `NOR` alone is enough for any logic, so there is a full adder of nine such gates, the one that

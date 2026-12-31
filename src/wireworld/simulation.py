@@ -7,7 +7,7 @@ number of signals and not on the size of the circuit or on the generations betwe
 from __future__ import annotations
 
 from heapq import heappop, heappush
-from itertools import count
+from itertools import count, takewhile
 from typing import TYPE_CHECKING
 
 from .entity import Entity
@@ -147,7 +147,9 @@ class Simulation:
     def output(self) -> dict[str, bool]:
         """The outputs that have an electron on them in this very generation."""
         self._process_until(self.time)
-        now = {name for time, names in self._changes if time == self.time for name in names}
+        # They are in order, and a long run has too many of them to look at all.
+        last = takewhile(lambda change: change[0] == self.time, reversed(self._changes))
+        now = {name for _, names in last for name in names}
         return {name: name in now for name in self._outputs.values()}
 
     @property

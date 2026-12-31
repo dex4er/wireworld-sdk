@@ -24,8 +24,9 @@ The project and its distribution are `wireworld-sdk`, while the package to impor
 - `mermaid.py`: circuits as flowcharts of Mermaid, from their connections alone.
 - `project.py`: loads the scripts of a project, with elements and circuits.
 - `golly.py`: RLE and the calls of `bgolly`.
+- `stream.py`: `Stream`, signals that come to a circuit while it works, for `wireworld stream`.
 - `verify.py`: the test bench: `verify` against `logic()`, `probe` to measure an unknown element.
-- `cli.py`: `wireworld run | check | export | import`.
+- `cli.py`: `wireworld run | check | export | stream | import`.
 
 Commands: `uv run pyjo-prove -r -j 4 t`, `uv run wireworld check Xor`.
 Subtests that need `bgolly` are skipped without it, so look for skips before you call a change verified.
@@ -45,6 +46,8 @@ comes in at the top of the next one.
 Its `nor.py` has nested circuits in place of a `Composite`, so that the flowchart shows all the nine gates. Such an adder cannot be drawn
 flat, and with a single crossing neither. One in each block of four gates is enough, across the wire of the gate that knows "only A".
 `compare.py` leaves out the letters, as the two adders have different labels, and `t/examples.py` compares its output with the README.
+Its `calculator.py` has no circuit in a variable, only a `Stream` of `four_bits.py` without lamps, so `check` has nothing to do there. `t/examples.py` compares the numbers of cells and generations in
+the README with it.
 Its `lookahead.py` looks ahead over pairs only. The full formulas for the carries of 4 digits took about 50 crossings in the best drawing that a search found, and a pair takes 7.
 The order of the pins of `LookAhead` and `PairSums` keeps the wires between them from crossing, and the framework finds all the places itself. The adder is split into a part
 before the carry and one after it, as an element takes all its inputs at the same time. The carry crosses `P0`, `G0` and `P1` before the sums and not the wires of `S0` and `S1` after
@@ -518,6 +521,22 @@ are checked up to 4 inputs, and the same sample of 256 slots above that, so a mi
 transitions show can pass there. The time of `Grid.run` depends on the area of
 the picture, so a circuit with many inputs and a long period takes much longer than in `bgolly`.
 
+## Streams
+
+- An engine of a `Stream` has a single operation, `go`: to a generation, put signals there, tell which outputs have one. The stream knows all the
+  generations in which something is sent or read, so an engine jumps from one to the next one.
+- The outputs of a slot come at different times, and those of the next slots in between. So what is read in a generation is kept together with the
+  answer it belongs to.
+- It goes only up to the generation before the next slot, as an element needs all the signals of a generation at once. The next line is not known
+  until it is read, and reading it may take for ever.
+- A signal is only a head on the port, without a tail. The port is the end of a wire there, so it has one way to go. `set` of `bgolly` cannot
+  make a tail, as it knows only the state 1.
+- With `wait` the slots are as many periods apart as the slowest output needs. The clocks inside go on, so a circuit with a memory may give other
+  answers than without it.
+- `alone` puts the pins of a single element on its ports, so nothing has to be routed and the delay is the one of the element. Only a shape with a
+  port behind its edge gets wires.
+- What an output gives at another time than the delay says is not seen here. This is the work of `check`.
+
 ## Golly
 
 - RLE is the only format parsed here. `bgolly` converts the rest, so `.mc` output needs Golly.
@@ -527,6 +546,10 @@ the picture, so a circuit with many inputs and a long period takes much longer t
 - It also needs `-s` with the directory of rules, or it reports `Unknown rule: WireWorld`. Homebrew
   links only the binary, so the rules are looked up next to the target of the link. `BGOLLY` and
   `GOLLY_RULES` override both paths.
+- `Session` is a `bgolly` that stays alive between the steps, through `--exec -`: it reads commands (`load`, `step`, `set`, `get`) from its
+  input. Its help calls this a testing script and tells nothing more, so another version may not have it, and a cell is read after `load` to
+  find out. It writes no end of an answer, so each batch of commands ends with a question about a cell far away. `step` knows no state of
+  its own to save, so files need `bgolly()`.
 - `run --open` writes RLE, which needs no `bgolly`. On macOS it starts the `Golly.app` next to the real
   `bgolly` with `open`, as an application does not take files from its command line when it runs
   already. Elsewhere it is `golly` of the `PATH`. `GOLLY` overrides both, and the tests put a script

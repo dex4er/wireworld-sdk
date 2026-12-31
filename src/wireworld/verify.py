@@ -175,18 +175,22 @@ def verify(variant: Variant, logic: Logic, period: int, engine: Engine = Grid.ru
     compare(variant, slots, period, 0, expect, engine)
 
 
+def first_slot(variant: Variant, period: int) -> int:
+    """The generation in which the inputs of a circuit may start, after the electrons that it has at the start."""
+    if HEAD not in variant.cells.values():
+        return 0
+    start = max(variant.delay.values(), default=0) + period
+    # The inputs keep the time of the clocks, which count from the generation 0.
+    return start + -start % period
+
+
 def verify_circuit(circuit: Circuit, period: int, engine: Engine = Grid.run) -> None:
     """Raise VerifyError unless the outputs fire exactly when the simulation of the model says."""
     variant = circuit.element.variants[0]
     slots = stimulus(variant)
     circuit.input.update(dict.fromkeys(circuit.input, False))
     simulation = circuit.simulate()
-    # Let the electrons that the circuit starts with go first.
-    start = 0
-    if HEAD in variant.cells.values():
-        start = max(variant.delay.values(), default=0) + period
-        # The inputs keep the time of the clocks, which count from the generation 0.
-        start += -start % period
+    start = first_slot(variant, period)
     for number, slot in enumerate(slots):
         simulation.send(*(name for name, on in slot.items() if on), at=start + number * period)
 
