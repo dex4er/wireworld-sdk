@@ -206,6 +206,10 @@ signal on `W` puts the bit of `D` in the place of the one that is on `Q`. Keep `
 clear it when `D` is silent. `tap=20` gives the bits once more, 20 generations later. Not every place is possible for it, and the
 error tells which ones are.
 
+Wires are made equal for you, so a `Delay` before a gate makes the other input wait as well. When a signal has to meet a later one of the
+other input, use `Shift`. [example/seven-segment](example/seven-segment) shows the numbers of a counter as digits with both of these elements:
+the shapes of the digits go around in loops of `Memory`, and a pulse that `Shift` makes later for a larger number finds the right place there.
+
 `Nand`, `Nor` and `Not` make a signal out of no signal, so they have a clock inside and work in the generations
 0, 4, 8 and so on. Send the signals of a circuit with them at multiples of 4, `simulation.send("A", at=8)`.
 The wires are made equal to their clocks for you. Without signals on the inputs they give one every 4

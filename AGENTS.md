@@ -87,6 +87,15 @@ places further in the loop than in `STEP`, as the first sum comes after two tick
 have to leave the tap before the generation 0. `adder.py` is a copy of the functions of `example/serial-adder`. Its
 `accumulator.gif` is made with `--leads 0 -g 16 --until 2696 --step 20 --scale 3`, so that the generation 216, when the bits are in
 order, is one of the pictures.
+`example/seven-segment` makes a number into time, so it depends on whole periods that the framework does not see. The pulse has to
+leave the clock at least a period after the tick, through `tap` of a `Memory` with the period of 6 (`WAIT`): the wires of the counter are made
+equal with the pulse as if it came with the tick, but the `Shift` of a stage makes it late, so the first stage would see the old number
+and the last one the new one. For the same reason `FIRST` is measured: the bars show another digit when it is wrong, and by how
+many steps tells the right value, the same for all the bars. A change of the places may need a new one, while `WAY` holds as long as the
+line of the pulse is straight. All the stages have the same delay, whatever their `weight` is, so they are all the same but for the
+`Shift`. The places were found by trying many at random; the drivers have to be a multiple of 6 apart, so that one of them in time means all. The
+bars have no output, so `check` has nothing to compare, and only `t/seven_segment.py` finds a mistake. Its `seven-segment.gif` is a
+whole round of 16 ticks, from the moment when the 1 is complete: `--leads 0 -g 12945 --until 25201 --step 32 --scale 2`.
 `example/register` has the clock crossing each data wire, and `RIGHT` is what makes it neat: the way of the clock to the next bit
 is as long as the data wire gets longer, so no wire needs loops and all the outputs have the same delay, which the test
 checks. For that `RIGHT` has to be a multiple of 6, and the way down between two crossings not longer than the way to the
