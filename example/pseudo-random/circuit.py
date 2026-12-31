@@ -93,7 +93,7 @@ def generator(name: str) -> Circuit:
         cell.Q >> lamp.A
 
         # What the bit is worth, below its lamp.
-        circuit.add_label(str(2 ** (BITS - 1 - number)), (x + 21, 4))
+        circuit.add_label(str(2 ** (BITS - 1 - number)), (x + 21, 4), of=lamp)
 
     output = circuit.add_output('Q', at=(BITS * STEP + 4, 8))
 

@@ -19,6 +19,7 @@ class Delay(Wire):
 
     # It is there to be seen, so it is not only a wire in a diagram.
     passes: dict[str, str] = {}
+    figure = 'delay'
 
     def __init__(self, generations: int) -> None:
         if generations < 1:

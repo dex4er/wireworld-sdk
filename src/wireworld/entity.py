@@ -93,6 +93,11 @@ class Entity:
         """The sign of its function in IEC 60617-12, with a backslash for a negated output, or nothing without one."""
         return getattr(self.instance, 'symbol', '')
 
+    @property
+    def figure(self) -> str:
+        """The name of its shape in the flowcharts of Mermaid, or nothing for the usual one."""
+        return getattr(self.instance, 'figure', '')
+
     @cached_property
     def needs(self) -> dict[str, frozenset[str]]:
         """The inputs without which each output is always silent, as both of an AND.

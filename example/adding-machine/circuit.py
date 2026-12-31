@@ -93,9 +93,9 @@ def machine(name: str, number: int) -> Circuit:
         bits[bit].Q >> display.ports[f'B{2**bit}']
 
     # What tells what is what.
-    circuit.add_label('SUM', (131, -46))
+    circuit.add_label('SUM', (131, -46), of=result)
     circuit.add_label(f'{number:+}', step)
-    circuit.add_label('WRITE', (170, -34))
+    circuit.add_label('WRITE', (170, -34), of=write)
     for bit, flip_flop in enumerate(bits):
         circuit.add_label(str(2**bit), flip_flop)
     return circuit

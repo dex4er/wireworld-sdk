@@ -9,6 +9,50 @@ part, as the Apollo Guidance Computer was of `NOR`. The price is time: each gate
 - `gates.py`: what they share. A gate is a function there, which takes signals and returns a signal, so
   others are made as in `not_(nand(a, b))`.
 
+This is `XOR` of four `NAND`. The dots go along the wires as the signals do:
+
+```mermaid
+---
+title: "NandXor"
+---
+flowchart LR
+    A(["A"])
+    B(["B"])
+    Lamp@{ shape: circle, label: " " }
+    Lamp_2@{ shape: circle, label: " " }
+    Nand("Nand [#amp;#92;]")
+    Nand_2("Nand [#amp;#92;]")
+    Nand_3("Nand [#amp;#92;]")
+    Nand_4("Nand [#amp;#92;]")
+    Y(["Y"])
+    Nand_4 e1@--> Y
+    A e2@--> Lamp
+    B e3@--> Lamp_2
+    Lamp e4@-->|"A"| Nand
+    Lamp_2 e5@-->|"B"| Nand
+    Lamp e6@-->|"A"| Nand_2
+    Nand e7@-->|"B"| Nand_2
+    Nand e8@-->|"A"| Nand_3
+    Lamp_2 e9@-->|"B"| Nand_3
+    Nand_2 e10@-->|"A"| Nand_4
+    Nand_3 e11@-->|"B"| Nand_4
+    e1@{ step: 5 }
+    e2@{ step: 1 }
+    e3@{ step: 1 }
+    e4@{ step: 2 }
+    e5@{ step: 2 }
+    e6@{ step: 2 }
+    e7@{ step: 3 }
+    e8@{ step: 3 }
+    e9@{ step: 2 }
+    e10@{ step: 4 }
+    e11@{ step: 4 }
+    classDef lamp fill:#ffe066,stroke:#b08800,color:#000
+    class Lamp,Lamp_2 lamp
+    classDef pin fill:#ddf4ff,stroke:#54aeff,color:#000
+    class A,B,Y pin
+```
+
 ```bash
 uv run wireworld run nand.py
 uv run wireworld run --open nand.py NandXor

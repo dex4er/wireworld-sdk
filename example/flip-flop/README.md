@@ -16,6 +16,27 @@ memory of a computer are built from.
 What it remembers is an electron in a loop. `S` puts it in, `R` takes it out, and as long as it goes around, one
 signal after another comes out on `Q`.
 
+This is what it is made of. The dots go along the wires as the signals do:
+
+```mermaid
+---
+title: "FlipFlopOf6"
+---
+flowchart LR
+    S(["S"])
+    R(["R"])
+    FlipFlopRS("FlipFlopRS")
+    Q(["Q"])
+    FlipFlopRS e1@--> Q
+    S e2@-->|"S"| FlipFlopRS
+    R e3@-->|"R"| FlipFlopRS
+    e1@{ step: 2 }
+    e2@{ step: 1 }
+    e3@{ step: 1 }
+    classDef pin fill:#ddf4ff,stroke:#54aeff,color:#000
+    class S,R,Q pin
+```
+
 ```bash
 uv run wireworld run circuit.py
 uv run wireworld run circuit.py -s '.#....#' -r '....#'

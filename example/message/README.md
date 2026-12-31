@@ -7,6 +7,51 @@ A word on a seven-segment display, one letter after another.
 At the top a clock moves a counter of 3 bits. Its number is the address for the memory below, a `Rom` of the library with 8 words of 4 bits, and
 each word is a letter. The [display](../seven-segment) gets these 4 bits and makes a letter of them.
 
+This is what it is made of. The dots go along the wires as the signals do:
+
+```mermaid
+---
+title: "Message"
+---
+flowchart LR
+    Memory("Memory (CLOCK)")
+    Rom("Rom")
+    SevenSegment("SevenSegment")
+    FlipFlopT("FlipFlopT (1)")
+    And("And [#amp;]")
+    FlipFlopT_2("FlipFlopT (2)")
+    And_2("And [#amp;]")
+    FlipFlopT_3("FlipFlopT (4)")
+    FlipFlopT e1@-->|"A0"| Rom
+    FlipFlopT_2 e2@-->|"A1"| Rom
+    FlipFlopT_3 e3@-->|"A2"| Rom
+    Rom e4@-->|"Q0 → B1"| SevenSegment
+    Rom e5@-->|"Q1 → B2"| SevenSegment
+    Rom e6@-->|"Q2 → B4"| SevenSegment
+    Rom e7@-->|"Q3 → B8"| SevenSegment
+    Memory e8@--> FlipFlopT
+    Memory e9@-->|"A"| And
+    FlipFlopT e10@-->|"B"| And
+    And e11@--> FlipFlopT_2
+    And e12@-->|"A"| And_2
+    FlipFlopT_2 e13@-->|"B"| And_2
+    And_2 e14@--> FlipFlopT_3
+    e1@{ step: 2 }
+    e2@{ step: 4 }
+    e3@{ step: 6 }
+    e4@{ step: 7 }
+    e5@{ step: 7 }
+    e6@{ step: 7 }
+    e7@{ step: 7 }
+    e8@{ step: 1 }
+    e9@{ step: 1 }
+    e10@{ step: 2 }
+    e11@{ step: 3 }
+    e12@{ step: 3 }
+    e13@{ step: 4 }
+    e14@{ step: 5 }
+```
+
 ```bash
 uv run wireworld run --open circuit.py
 uv run wireworld run --open circuit.py --text C0FFEE

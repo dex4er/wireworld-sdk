@@ -88,7 +88,7 @@ def counter(name: str) -> Circuit:
         lamp.Y >> circuit.add_output(f'Q{bit}', at=(x + 3, 63), facing='S')
 
         weight = str(2**bit)
-        circuit.add_label(weight, (x - 9 - 2 * len(weight), 38))
+        circuit.add_label(weight, (x - 9 - 2 * len(weight), 38), of=lamp)
 
     circuit.add_label('8-BIT\nCOUNTER', (30, 20))
     return circuit

@@ -19,6 +19,8 @@ class Clock:
 
     Y: Output
 
+    figure = 'hourglass'
+
     def __init__(self, period: int, first: int = 0) -> None:
         if period < WIRE_PERIOD:
             raise ValueError(f'a clock takes at least {WIRE_PERIOD} generations, not {period}')

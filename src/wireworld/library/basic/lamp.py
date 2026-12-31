@@ -44,6 +44,8 @@ class Lamp:
     A: Input
     Y: Output
 
+    figure = 'circle'
+
     shapes = [Shape(SMALL, delay=8, period='3+')]
 
     def __init__(self, rings: int = 1, hold: bool = True) -> None:

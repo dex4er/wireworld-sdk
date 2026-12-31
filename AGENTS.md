@@ -388,12 +388,23 @@ and `json`: `Pyjo.GetOpt`, `Pyjo.File` (`path`, `tempdir`), `Pyjo.JSON`,
   not count as an output. `Delay` is a `Wire` that is drawn, as it is there on purpose. `Lamp` has no `passes`, or it would not be drawn.
 - The pins of a nested circuit are not nodes, and the arrows go through its frame.
 - `symbol` in the class of an element is its sign in IEC 60617-12, where a negated output is a small triangle or a circle on the line. As a
-  text has no place for that, it is a backslash at the end. Labels are in round brackets, so the two do not mix.
-- A label with coordinates is left out, as nothing tells what it is about: the nearest element is often another one.
+  text has no place for that, it is a backslash at the end. The name stays next to it, as few people know these signs.
+- A label either repeats the name of its element (`ROM`), adds to it (`4` at a `FlipFlopT`), or does both (`HALF ADDER 1`), so neither one alone is
+  right for all. `named` compares their words, not letters, as `A` would be a part of `And` then.
+- `figure` in the class of an element is its shape in Mermaid. A circle is enough to tell that it is a lamp (`TELLING`), so only its label is
+  in it. The circle with a cross, `cross-circ`, would be the lamp of IEC 60617, but Mermaid draws some shapes without their text (`WORDLESS`),
+  whatever `label` says, and the lamps show what a bit is worth. The hourglass is one of these, so a clock with a label of its own has the usual
+  shape.
+- A label with coordinates is left out without `of`, as nothing tells what it is about: the nearest element is often another one. `of` does not
+  move the label, so the cells and the animations stay as they are. Titles have none.
 - The dots go by `step` of an arrow. An element sends its own when all of its signals have come (`waves`), and arrows that close a loop are
   not waited for. The steps are an order only, not generations, and a flip-flop waits for its input there as a gate does.
 - `step` needs Mermaid 12.3, and an older one ignores it. The names of arrows, as `e1@-->`, need Mermaid 11.5, or the whole diagram is an error.
   GitHub had 12.4.1 in December 2026: it is in the script of `https://viewscreen.githubusercontent.com/markdown/mermaid`.
+- The flowcharts in the READMEs are copies of what `export` gives, and `t/readme.py` fails when they differ. After a change of a circuit or of
+  `to_mermaid`, `UPDATE=1 uv run python t/readme.py` writes them anew. It fills the blocks that are there, in the order of `EXAMPLES`, so a new
+  example needs an empty block of the type `mermaid` and an entry there. Of two circuits that differ only in the period one is enough, as the
+  flowcharts are the same.
 - The tests compare the text only. To see whether Mermaid takes it, draw it with `mmdc -i build/Dice.mmd -o build/Dice.png`.
 
 ## Ports

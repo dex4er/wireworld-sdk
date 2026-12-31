@@ -131,10 +131,12 @@ A label is a letter or a text of 3x5 letters, made of conductors that touch noth
 circuit.add_label("A", a)                  # in a free place near a pin, a port or an element
 circuit.add_label("XOR", xor)
 circuit.add_label("HALF\nADDER", (0, -20))  # with its top left corner there
+circuit.add_label("SUM", (40, 10), of=lamp)  # the same, and it is about the lamp
 ```
 
 It has the characters of ASCII, in the font [3x5](https://ryhon.itch.io/3x5) by Ryhon. The one near a pin or an element comes after the wires, so it does not
-change them. The wires go around the one with a place of its own.
+change them. The wires go around the one with a place of its own. `of` changes nothing in the cells: it is for a
+[flowchart](#files), which has the label at that element or pin then.
 
 ### The state at the start
 
@@ -182,11 +184,13 @@ render_entity(circuit, "xor.gif", generations=12, until=60, step=2, scale=4)
 
 `.mmd` is a flowchart of [Mermaid](https://mermaid.js.org), which GitHub draws in a
 block of code of the type `mermaid`. It shows the elements and what is connected to what, as a schematic of an electronic circuit does.
-Wires and crossings are only arrows there, and a circuit in another one is a frame.
+Wires and crossings are only arrows there, and a circuit in another one is a frame. A `Lamp` is a circle with only its label
+inside, a `Clock` an hourglass, and a `Delay` has the shape of one. Lamps are yellow, and the inputs and outputs of the circuit light blue.
 
 The gates have their symbols of IEC 60617-12 in square brackets, with a backslash for a negated output: `And [&]`, `Or [≥1]`, `Xor [=1]`,
-`Not [1\]`, `Nand [&\]` and `Nor [≥1\]`. A label of an element or a pin is in round ones, as `FlipFlopT (4)`, and one with a place of its
-own is left out, as it belongs to nothing.
+`Not [1\]`, `Nand [&\]` and `Nor [≥1\]`. A label of an element or a pin is in round ones, as `FlipFlopT (4)`. One that says the name as
+well is there alone, as `HALF ADDER 1`, and one that says nothing more than the name is left out. A label with a place of its own counts only when
+`of` tells what it is about.
 
 A dot goes along the arrows, step by step, as a signal goes from the inputs and the clocks through the elements. For this Mermaid 12.3
 is needed, and an older one, from 11.5 on, shows only the arrows. This is [example/message](example/message):

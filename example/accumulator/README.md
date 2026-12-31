@@ -10,6 +10,32 @@ accumulator.
 The numbers go around in loops of wire, one bit after another, with an electron for a 1. The result is in the loop in the middle,
 the number that is added is at the left, and the adder is above them. The third loop, at the right, says when to write.
 
+This is what it is made of. The dots go along the wires as the signals do:
+
+```mermaid
+---
+title: "Accumulator"
+---
+flowchart LR
+    Memory("Memory (RESULT)")
+    Memory_2("Memory (+3)")
+    Memory_3("Memory (WRITE)")
+    SerialAdder("SerialAdder")
+    Q(["Q"])
+    Memory e1@-->|"Q →"| Q
+    SerialAdder e2@-->|"D"| Memory
+    Memory_3 e3@-->|"W"| Memory
+    Memory_2 e4@-->|"A"| SerialAdder
+    Memory e5@-->|"Tap → B"| SerialAdder
+    e1@{ step: 2 }
+    e2@{ step: 3 }
+    e3@{ step: 1 }
+    e4@{ step: 1 }
+    e5@{ step: 2 }
+    classDef pin fill:#ddf4ff,stroke:#54aeff,color:#000
+    class Q pin
+```
+
 ```bash
 uv run wireworld run circuit.py
 uv run wireworld run circuit.py --step 5

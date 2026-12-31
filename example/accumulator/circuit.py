@@ -78,10 +78,10 @@ def accumulator(name: str, number: int, bits: int = BITS) -> Circuit:
     # What shows it.
     result.Q >> circuit.add_output('Q', at=(23, 21), facing='S')
 
-    circuit.add_label('RESULT', (-3, 16))
+    circuit.add_label('RESULT', (-3, 16), of=result)
     added = f'{number:+}'
-    circuit.add_label(added, (-6 - 4 * len(added), -12))
-    circuit.add_label('WRITE', (32, 16))
+    circuit.add_label(added, (-6 - 4 * len(added), -12), of=step)
+    circuit.add_label('WRITE', (32, 16), of=write)
     return circuit
 
 

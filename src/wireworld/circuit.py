@@ -168,6 +168,8 @@ class Circuit:
         self._loose: list[Endpoint] = []
         self._loose_parts: list[Part] = []
         self._labels: list[tuple[str, Point | Part | Endpoint]] = []
+        # The ones that are about something, with what it is.
+        self.labels: list[tuple[str, Part | Endpoint]] = []
         self._drivers: dict[Endpoint, Connection] = {}
         # The first signals from the electrons on the wires, by sink and generation.
         self._started: set[tuple[Endpoint, int]] = set()
@@ -196,11 +198,6 @@ class Circuit:
         """
         assert self.element  # compiled, so the ways are known
         return max([self._loop, *(part.entity.loop for part in self.parts if isinstance(part.entity, Circuit))])
-
-    @property
-    def labels(self) -> list[tuple[str, Point | Part | Endpoint]]:
-        """The texts, each one with its place or with what it is near to."""
-        return list(self._labels)
 
     def changed(self) -> None:
         if self._placed:
@@ -266,16 +263,23 @@ class Circuit:
             self._loose.append(pin)
         return pin
 
-    def add_label(self, text: str, at: Point | Part | Endpoint) -> None:
-        """Write a text at its top left corner, or in a free place near an element, a port or a pin."""
+    def add_label(self, text: str, at: Point | Part | Endpoint, of: Part | Endpoint | None = None) -> None:
+        """Write a text at its top left corner, or in a free place near an element, a port or a pin.
+
+        With a place of its own, of is the element, the port or the pin that it is about, which a flowchart shows.
+        """
         if not write(text):
             raise ValueError('a label needs letters')
-        if isinstance(at, Part | Endpoint):
-            known = at in self.parts if isinstance(at, Part) else at.circuit is self
-            if not known:
-                raise CircuitError(f'{at.name} is of a different circuit')
+        for what in (at, of):
+            if isinstance(what, Part | Endpoint):
+                known = what in self.parts if isinstance(what, Part) else what.circuit is self
+                if not known:
+                    raise CircuitError(f'{what.name} is of a different circuit')
         self.changed()
         self._labels.append((text, at))
+        about = of or (at if isinstance(at, Part | Endpoint) else None)
+        if about:
+            self.labels.append((text, about))
 
     def connect(self, source: Endpoint, sink: Endpoint) -> Connection:
         if source.circuit is not self or sink.circuit is not self:

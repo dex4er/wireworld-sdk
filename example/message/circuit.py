@@ -85,7 +85,7 @@ def message(name: str, text: str) -> Circuit:
         memory.ports[f'Q{bit}'] >> display.ports[f'B{2**bit}']
 
     circuit.add_label('CLOCK', clock)
-    circuit.add_label('ROM', (100, 97))
+    circuit.add_label('ROM', (100, 97), of=memory)
     return circuit
 
 

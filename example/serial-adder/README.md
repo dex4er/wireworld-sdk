@@ -11,6 +11,78 @@ then.
 The numbers go around in the two loops at the left, for ever. The electrons stand in a column, one for each 1. In the upper
 loop the lowest bit is at the bottom, in the lower one at the top, both next to the wire to the adder.
 
+This is what it is made of. The dots go along the wires as the signals do:
+
+```mermaid
+---
+title: "SerialAdder"
+---
+flowchart LR
+    Clock@{ shape: hourglass, label: "Clock" }
+    Memory("Memory")
+    Memory_2("Memory")
+    subgraph Adder["Adder"]
+        subgraph First["First"]
+            Xor("Xor [=1]")
+            And("And [#amp;]")
+        end
+        subgraph Second["Second"]
+            Xor_2("Xor [=1]")
+            And_2("And [#amp;]")
+        end
+        Or("Or [≥1]")
+        FlipFlopD("FlipFlopD")
+        And_3("And [#amp;]")
+    end
+    Lamp@{ shape: circle, label: "A" }
+    Lamp_2@{ shape: circle, label: "B" }
+    Lamp_3@{ shape: circle, label: "CARRY" }
+    Lamp_4@{ shape: circle, label: "S" }
+    S(["S"])
+    Xor_2 e1@--> S
+    Memory e2@-->|"Q → A"| Xor
+    Memory_2 e3@-->|"Q → B"| Xor
+    Memory e4@-->|"Q → A"| And
+    Memory_2 e5@-->|"Q → B"| And
+    And_3 e6@-->|"A"| Xor_2
+    Xor e7@-->|"B"| Xor_2
+    And_3 e8@-->|"A"| And_2
+    Xor e9@-->|"B"| And_2
+    And_2 e10@-->|"A"| Or
+    And e11@-->|"B"| Or
+    Or e12@-->|"D"| FlipFlopD
+    Clock e13@-->|"C"| FlipFlopD
+    Clock e14@-->|"A"| And_3
+    FlipFlopD e15@-->|"B"| And_3
+    Memory e16@-->|"Tap →"| Lamp
+    Memory_2 e17@-->|"Tap →"| Lamp_2
+    And_3 e18@--> Lamp_3
+    Xor_2 e19@--> Lamp_4
+    e1@{ step: 7 }
+    e2@{ step: 1 }
+    e3@{ step: 1 }
+    e4@{ step: 1 }
+    e5@{ step: 1 }
+    e6@{ step: 6 }
+    e7@{ step: 2 }
+    e8@{ step: 6 }
+    e9@{ step: 2 }
+    e10@{ step: 3 }
+    e11@{ step: 2 }
+    e12@{ step: 4 }
+    e13@{ step: 1 }
+    e14@{ step: 1 }
+    e15@{ step: 5 }
+    e16@{ step: 1 }
+    e17@{ step: 1 }
+    e18@{ step: 6 }
+    e19@{ step: 7 }
+    classDef lamp fill:#ffe066,stroke:#b08800,color:#000
+    class Lamp,Lamp_2,Lamp_3,Lamp_4 lamp
+    classDef pin fill:#ddf4ff,stroke:#54aeff,color:#000
+    class S pin
+```
+
 ```bash
 uv run wireworld run circuit.py
 uv run wireworld run circuit.py -a 7 -b 15

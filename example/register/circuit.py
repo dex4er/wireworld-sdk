@@ -91,7 +91,7 @@ def register(name: str, numbers: str, ticks: str) -> Circuit:
         circuit.add_label(data.name, data)
         circuit.add_label(output.name, output)
         # What the bit is worth, beside its lamp.
-        circuit.add_label(str(2**bit), (BITS * RIGHT + 25, y + 22))
+        circuit.add_label(str(2**bit), (BITS * RIGHT + 25, y + 22), of=lamp)
 
     circuit.add_label('C', clock)
 

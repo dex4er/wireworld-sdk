@@ -4,8 +4,8 @@ from Pyjo.File import curfile, tempdir
 from Pyjo.Test import *
 
 from wireworld import Circuit, Entity, Wire, render_entity
-from wireworld.library import And, Cross, CrossAnd, Delay, FlipFlopD, Memory, Nand, Nor, Not, Or, Xor
-from wireworld.mermaid import to_mermaid, waves
+from wireworld.library import And, Clock, Cross, CrossAnd, Delay, FlipFlopD, Lamp, Memory, Nand, Nor, Not, Or, Xor
+from wireworld.mermaid import named, to_mermaid, waves
 from wireworld.project import load_circuits
 
 EXAMPLES = curfile().dirname().sibling('example')
@@ -49,6 +49,8 @@ flowchart LR
     e2@{ step: 1 }
     e3@{ step: 1 }
     e4@{ step: 2 }
+    classDef pin fill:#ddf4ff,stroke:#54aeff,color:#000
+    class A,B,Y pin
 """,
         'the whole diagram',
     )
@@ -67,6 +69,8 @@ with subtest('Element'):
             'e1@{ step: 1 }',
             'e2@{ step: 1 }',
             'e3@{ step: 2 }',
+            'classDef pin fill:#ddf4ff,stroke:#54aeff,color:#000',
+            'class in0,in1,out0 pin',
         ],
         'it is alone with its ports',
     )
@@ -82,6 +86,33 @@ with subtest('Symbols'):
     ):
         is_ok(body(Entity(gate))[0], f'element("{gate.__name__} [{symbol}]")', gate.__name__)
     is_ok(body(Entity(FlipFlopD))[0], 'element("FlipFlopD")', 'not each element has one')
+
+with subtest('Shapes'):
+    circuit = Circuit('Blinking')
+    clock, late, both, lamp = (circuit.add(what) for what in (Clock(12), Delay(20), And, Lamp))
+    clock.Y >> late.A
+    clock.Y >> both.A
+    late.Y >> both.B
+    both.Y >> lamp.A
+    for text, part in (('CLOCK', clock), ('LATER', late), ('OUT', lamp), ('LAMP', lamp)):
+        circuit.add_label(text, part)
+    is_deeply_ok(
+        [line for line in body(circuit) if 'shape:' in line],
+        [
+            'Clock@{ shape: hourglass, label: "Clock" }',
+            'Delay@{ shape: delay, label: "Delay (LATER)" }',
+            'Lamp@{ shape: circle, label: "OUT, LAMP" }',
+        ],
+        'some elements have their own',
+    )
+    is_deeply_ok(
+        [line for line in body(circuit) if line.startswith('class')],
+        ['classDef lamp fill:#ffe066,stroke:#b08800,color:#000', 'class Lamp lamp'],
+        'a lamp is yellow, and there are no pins',
+    )
+    circuit.add_label('TICK', clock)
+    ok('Clock("Clock (TICK)")' in body(circuit), 'a clock with a label has the usual one, as an hourglass has no text')
+    is_ok(body(Entity(Lamp))[0], 'element@{ shape: circle, label: " " }', 'an element alone')
 
 with subtest('Ports'):
     circuit = Circuit('Loop')
@@ -182,6 +213,22 @@ with subtest('Nested circuits'):
     )
     ok('subgraph First["First (SAME)"]' in lines, 'a label of a frame')
 
+with subtest('Names'):
+    names: list[tuple[str, list[str], tuple[str, list[str]]]] = [
+        ('HalfAdder', ['HALF ADDER'], ('HalfAdder', [])),
+        ('HalfAdder', ['HALF ADDER 1'], ('HALF ADDER 1', [])),
+        ('HalfAdder', ['1'], ('HalfAdder', ['1'])),
+        ('FlipFlopRS', ['RS'], ('FlipFlopRS', [])),
+        ('FlipFlopT', ['FLIPFLOP', '4'], ('FlipFlopT', ['4'])),
+        ('Rom', ['ROM'], ('Rom', [])),
+        ('And', ['A'], ('And', ['A'])),
+        ('And', ['NAND'], ('And', ['NAND'])),
+        ('And', ['&'], ('And', ['&'])),
+        ('And', [], ('And', [])),
+    ]
+    for name, labels, wanted in names:
+        is_deeply_ok(named(name, labels), wanted, f'{name} with {labels}')
+
 with subtest('Labels'):
     circuit = Circuit('Labels')
     a, y = circuit.add_input('end'), circuit.add_output('Y')
@@ -200,12 +247,13 @@ with subtest('Labels'):
         ('TITLE', (0, -20)),
     ):
         circuit.add_label(text, at)
+    circuit.add_label('MINE', (0, -40), of=y)
     is_deeply_ok(
-        [line for line in body(circuit) if '@' not in line],
+        [line for line in body(circuit) if '@' not in line and not line.startswith('class')],
         [
             'end_(["end"])',
             'Not("Not [1#92;] (8-BIT COUNTER) (A #quot;B#quot; #35;1 #lt;#92; #amp;)")',
-            'Y(["Y (OUT)"])',
+            'Y(["Y (OUT) (MINE)"])',
         ],
         'next to the names, without the ones that repeat a name or belong to no node',
     )
@@ -216,7 +264,7 @@ with subtest('Examples'), tempdir() as directory:
         circuit = next(c for c in load_circuits(EXAMPLES.child(*script.split('/'))) if c.name == name)
         written = to_mermaid(circuit)
         is_ok(render_entity(circuit, directory.child(f'{name}.mmd')).slurp('UTF-8'), written, f'{name} in a file')
-        ids = {line.split('(')[0].strip() for line in written.splitlines() if line.endswith('")')}
+        ids = {re.split('[(@]', line)[0].strip() for line in written.splitlines() if re.search(r'"\)$|shape:', line)}
         ends = {end for line in body(circuit) if '-->' in line for end in (line.split()[0], line.split()[-1])}
         is_deeply_ok(sorted(ends - ids - set(circuit.pins)), [], 'each arrow joins elements that are there')
 

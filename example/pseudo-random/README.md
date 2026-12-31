@@ -20,6 +20,63 @@ when they are the same.
 | 5    | ●   |     | ●   | ●   | 11     |
 | 6    | ●   | ●   |     | ●   | 13     |
 
+This is what it is made of. The dots go along the wires as the signals do:
+
+```mermaid
+---
+title: "Random"
+---
+flowchart LR
+    Clock@{ shape: hourglass, label: "Clock" }
+    Xor("Xor [=1]")
+    Not("Not [1#92;]")
+    FlipFlopD("FlipFlopD")
+    Lamp@{ shape: circle, label: "8" }
+    FlipFlopD_2("FlipFlopD")
+    Lamp_2@{ shape: circle, label: "4" }
+    FlipFlopD_3("FlipFlopD")
+    Lamp_3@{ shape: circle, label: "2" }
+    FlipFlopD_4("FlipFlopD")
+    Lamp_4@{ shape: circle, label: "1" }
+    Q(["Q"])
+    FlipFlopD_4 e1@--> Q
+    FlipFlopD_4 e2@-->|"A"| Xor
+    FlipFlopD_3 e3@-->|"B"| Xor
+    Xor e4@--> Not
+    Not e5@-->|"D"| FlipFlopD
+    Clock e6@-->|"C"| FlipFlopD
+    FlipFlopD e7@--> Lamp
+    FlipFlopD e8@-->|"D"| FlipFlopD_2
+    Clock e9@-->|"C"| FlipFlopD_2
+    FlipFlopD_2 e10@--> Lamp_2
+    FlipFlopD_2 e11@-->|"D"| FlipFlopD_3
+    Clock e12@-->|"C"| FlipFlopD_3
+    FlipFlopD_3 e13@--> Lamp_3
+    FlipFlopD_3 e14@-->|"D"| FlipFlopD_4
+    Clock e15@-->|"C"| FlipFlopD_4
+    FlipFlopD_4 e16@--> Lamp_4
+    e1@{ step: 5 }
+    e2@{ step: 5 }
+    e3@{ step: 4 }
+    e4@{ step: 6 }
+    e5@{ step: 7 }
+    e6@{ step: 1 }
+    e7@{ step: 2 }
+    e8@{ step: 2 }
+    e9@{ step: 1 }
+    e10@{ step: 3 }
+    e11@{ step: 3 }
+    e12@{ step: 1 }
+    e13@{ step: 4 }
+    e14@{ step: 4 }
+    e15@{ step: 1 }
+    e16@{ step: 5 }
+    classDef lamp fill:#ffe066,stroke:#b08800,color:#000
+    class Lamp,Lamp_2,Lamp_3,Lamp_4 lamp
+    classDef pin fill:#ddf4ff,stroke:#54aeff,color:#000
+    class Q pin
+```
+
 ```bash
 uv run wireworld run circuit.py
 uv run wireworld run --open circuit.py

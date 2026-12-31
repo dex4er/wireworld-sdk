@@ -340,6 +340,11 @@ with subtest('Labels'):
     throws_ok(lambda: circuit.add_label(' ', (0, 0)), ValueError, 'nothing to write')
     throws_ok(lambda: circuit.add_label('A', xor_wires().pins['A']), CircuitError, 'pin of another circuit')
     throws_ok(lambda: circuit.add_label('A', xor_wires().parts[0]), CircuitError, 'element of another circuit')
+    throws_ok(
+        lambda: circuit.add_label('A', (0, 0), of=xor_wires().parts[0]),
+        CircuitError,
+        'about an element of another circuit',
+    )
 
     circuit = Circuit('Tight')
     pin = circuit.add_input('A', at=(0, 0))

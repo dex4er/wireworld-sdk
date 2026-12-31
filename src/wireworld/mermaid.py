@@ -10,6 +10,16 @@ from Pyjo.JSON import to_json
 from .circuit import Circuit, Endpoint, Part
 from .entity import Entity
 
+# The shapes that Mermaid draws without their text.
+WORDLESS = {'hourglass'}
+# The ones that tell what the element is, so its name is not needed.
+TELLING = {'circle'}
+# The colours of lamps and of pins. The text has its own as well, or it would be white in a dark theme.
+COLOURS = {
+    'lamp': 'fill:#ffe066,stroke:#b08800,color:#000',
+    'pin': 'fill:#ddf4ff,stroke:#54aeff,color:#000',
+}
+
 
 def to_mermaid(entity: Entity | Circuit) -> str:
     """The diagram of a circuit, or of an element alone with its ports."""
@@ -34,6 +44,35 @@ def quoted(text: str) -> str:
 
 def titled(name: str, symbol: str) -> str:
     return f'{name} [{symbol}]' if symbol else name
+
+
+def words(text: str) -> list[str]:
+    """The words in small letters, also the ones of a name such as FlipFlopRS."""
+    return [word.lower() for word in re.findall(r'[A-Z]+(?![a-z])|[A-Z]?[a-z]+|\d+', text)]
+
+
+def says(text: str, what: str) -> bool:
+    """Whether a text has all of the other one in some of its words, as HALF ADDER 1 has HalfAdder."""
+    there, wanted = words(text), ''.join(words(what))
+    return any(''.join(there[i:j]) == wanted for i in range(len(there)) for j in range(i + 1, len(there) + 1))
+
+
+def named(name: str, labels: list[str]) -> tuple[str, list[str]]:
+    """What to call a node, and the labels that tell more than that."""
+    more = [label for label in labels if not says(name, label)]
+    full = next((label for label in more if says(label, name)), name)
+    return full, [label for label in more if label != full]
+
+
+def shaped(name: str, text: str, figure: str) -> str:
+    return f'{name}@{{ shape: {figure}, label: {text} }}' if figure else f'{name}({text})'
+
+
+def coloured(lamps: Iterable[str], pins: Iterable[str]) -> Iterator[str]:
+    for kind, nodes in (('lamp', list(lamps)), ('pin', list(pins))):
+        if nodes:
+            yield f'classDef {kind} {COLOURS[kind]}'
+            yield f'class {",".join(nodes)} {kind}'
 
 
 def moving(arrows: Iterable[tuple[str, str, str]]) -> Iterator[str]:
@@ -85,10 +124,12 @@ def waves(arrows: list[tuple[str, str]]) -> dict[str, int]:
 def alone(entity: Entity) -> Iterator[str]:
     inputs = {f'in{number}': port for number, port in enumerate(entity.input)}
     outputs = {f'out{number}': port for number, port in enumerate(entity.output)}
-    yield f'element({quoted(titled(entity.element.name, entity.symbol))})'
+    name = ' ' if entity.figure in TELLING else titled(entity.element.name, entity.symbol)
+    yield shaped('element', quoted(name), entity.figure)
     for node, port in (inputs | outputs).items():
         yield f'{node}([{quoted(port)}])'
     yield from moving([*((node, 'element', '') for node in inputs), *(('element', node, '') for node in outputs)])
+    yield from coloured(['element'] if entity.figure in TELLING else [], inputs | outputs)
 
 
 class Flowchart:
@@ -107,7 +148,7 @@ class Flowchart:
         # The place of each nested circuit in the one around it.
         self.frames: dict[Circuit, Part] = {}
         self.ids: dict[Part | Endpoint, str] = {}
-        # The labels of each element and pin. The ones with a place of their own belong to nothing here.
+        # The labels of each element and pin.
         self.labels: dict[Part | Endpoint, list[str]] = {}
         self._collect(circuit)
 
@@ -122,8 +163,7 @@ class Flowchart:
         for text, at in circuit.labels:
             if isinstance(at, Endpoint) and at in self.ports:
                 at = self.ports[at][0]
-            if isinstance(at, Part | Endpoint):
-                self.labels.setdefault(at, []).append(' '.join(text.split()))
+            self.labels.setdefault(at, []).append(' '.join(text.split()))
         if circuit is self.circuit:
             for name, pin in circuit.pins.items():
                 self._name(pin, name)
@@ -138,10 +178,17 @@ class Flowchart:
         self.ids[what] = next(name for name in (base, *numbered) if name not in taken)
 
     def _text(self, what: Part | Endpoint, name: str) -> str:
-        """The name of a node, its symbol, and its labels without the ones that only repeat the name."""
+        """The name of a node, its symbol, and its labels in brackets, or the labels alone when its shape is enough."""
+        labels = self.labels.get(what, [])
+        if isinstance(what, Part) and self._telling(what):
+            # Without any text Mermaid would show the identifier.
+            return quoted(', '.join(labels) or ' ')
         symbol = what.entity.symbol if isinstance(what, Part) and isinstance(what.entity, Entity) else ''
-        labels = [f'({text})' for text in self.labels.get(what, []) if text.casefold() != name.casefold()]
-        return quoted(' '.join([titled(name, symbol), *labels]))
+        full, more = named(name, labels)
+        return quoted(' '.join([titled(full, symbol), *(f'({label})' for label in more)]))
+
+    def _telling(self, part: Part) -> bool:
+        return isinstance(part.entity, Entity) and part.entity.figure in TELLING
 
     def drawn(self, part: Part) -> bool:
         """Whether it does more than to lead signals further."""
@@ -177,6 +224,8 @@ class Flowchart:
         yield from self._nodes(self.circuit)
         yield from self._pins(source=False)
         yield from moving(self._arrows())
+        lamps = [what for what in self.ids if isinstance(what, Part) and self._telling(what)]
+        yield from coloured((self.ids[lamp] for lamp in lamps), (self.ids[pin] for pin in self.circuit.pins.values()))
 
     def _pins(self, source: bool) -> Iterator[str]:
         for name, pin in self.circuit.pins.items():
@@ -190,7 +239,11 @@ class Flowchart:
                 yield from (f'    {line}' for line in self._nodes(part.entity))
                 yield 'end'
             elif self.drawn(part):
-                yield f'{self.ids[part]}({self._text(part, part.entity.element.name)})'
+                name, figure = part.entity.element.name, part.entity.figure
+                # A label is worth more than the shape, unless it only repeats the name.
+                if figure in WORDLESS and named(name, self.labels.get(part, [])) != (name, []):
+                    figure = ''
+                yield shaped(self.ids[part], self._text(part, name), figure)
 
     def _arrows(self) -> Iterator[tuple[str, str, str]]:
         sinks = [pin for pin in self.circuit.pins.values() if not pin.source]

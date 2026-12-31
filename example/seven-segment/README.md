@@ -10,6 +10,52 @@ that has a 1 above it: 1, 2, 4 or 8 steps. Then it goes back along seven loops o
 bits that go around, and the moment when the pulse comes decides which bit is taken. The flip-flop above the loop keeps it, and the bar is
 lit until the next digit. The small ring below the loop doubles the number of electrons, so that the bar is bright.
 
+This is what it is made of. The dots go along the wires as the signals do:
+
+```mermaid
+---
+title: "SevenSegment"
+---
+flowchart LR
+    Memory("Memory (CLOCK)")
+    SevenSegment("SevenSegment")
+    FlipFlopT("FlipFlopT (1)")
+    And("And [#amp;]")
+    FlipFlopT_2("FlipFlopT (2)")
+    And_2("And [#amp;]")
+    FlipFlopT_3("FlipFlopT (4)")
+    And_3("And [#amp;]")
+    FlipFlopT_4("FlipFlopT (8)")
+    FlipFlopT e1@-->|"B1"| SevenSegment
+    FlipFlopT_2 e2@-->|"B2"| SevenSegment
+    FlipFlopT_3 e3@-->|"B4"| SevenSegment
+    FlipFlopT_4 e4@-->|"B8"| SevenSegment
+    Memory e5@--> FlipFlopT
+    Memory e6@-->|"A"| And
+    FlipFlopT e7@-->|"B"| And
+    And e8@--> FlipFlopT_2
+    And e9@-->|"A"| And_2
+    FlipFlopT_2 e10@-->|"B"| And_2
+    And_2 e11@--> FlipFlopT_3
+    And_2 e12@-->|"A"| And_3
+    FlipFlopT_3 e13@-->|"B"| And_3
+    And_3 e14@--> FlipFlopT_4
+    e1@{ step: 2 }
+    e2@{ step: 4 }
+    e3@{ step: 6 }
+    e4@{ step: 8 }
+    e5@{ step: 1 }
+    e6@{ step: 1 }
+    e7@{ step: 2 }
+    e8@{ step: 3 }
+    e9@{ step: 3 }
+    e10@{ step: 4 }
+    e11@{ step: 5 }
+    e12@{ step: 5 }
+    e13@{ step: 6 }
+    e14@{ step: 7 }
+```
+
 ```bash
 uv run wireworld run --open circuit.py
 ```

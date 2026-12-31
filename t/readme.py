@@ -1,0 +1,58 @@
+"""The flowcharts in the READMEs, compared with what the scripts make now. With UPDATE=1 they are written anew."""
+
+import os
+import re
+
+from Pyjo.File import curfile
+from Pyjo.Test import *
+
+from wireworld.mermaid import to_mermaid
+from wireworld.project import load_circuits
+
+ROOT = curfile().dirname().dirname()
+BLOCK = re.compile(r'```mermaid\n(.*?)```\n', re.DOTALL)
+# The circuits in the README of each example, by their scripts, in the order in which they are there.
+EXAMPLES = {
+    'accumulator': {'circuit.py': ['Accumulator']},
+    'adding-machine': {'circuit.py': ['AddingMachine']},
+    'counter': {'circuit.py': ['Counter']},
+    'dice': {'circuit.py': ['Dice']},
+    'flip-flop': {'circuit.py': ['FlipFlopOf6']},
+    'full-adder': {'circuit.py': ['FullAdder'], 'four_bits.py': ['Adder']},
+    'half-adder': {'circuit.py': ['HalfAdder']},
+    'kitt': {'circuit.py': ['Kitt']},
+    'message': {'circuit.py': ['Message']},
+    'pseudo-random': {'circuit.py': ['Random']},
+    'register': {'circuit.py': ['Register']},
+    'serial-adder': {'circuit.py': ['SerialAdder']},
+    'seven-segment': {'circuit.py': ['SevenSegment']},
+    'universal': {'nand.py': ['NandXor']},
+    'xor': {'circuit.py': ['XorWires']},
+}
+
+
+def flowcharts(example: str) -> list[str]:
+    """The ones that the scripts of an example make."""
+    found: list[str] = []
+    for script, names in EXAMPLES[example].items():
+        circuits = {circuit.name: circuit for circuit in load_circuits(ROOT.child('example', example, script))}
+        found += [to_mermaid(circuits[name]) for name in names]
+    return found
+
+
+there = sorted(str(file.basename()) for file in ROOT.child('example').list(dir=True).each() if file.is_dir)
+is_deeply_ok(there, sorted(EXAMPLES), 'each example has a flowchart')
+
+for title, readme, example in (
+    ('README.md', ROOT.child('README.md'), 'message'),
+    *((f'example/{name}/README.md', ROOT.child('example', name, 'README.md'), name) for name in EXAMPLES),
+):
+    text = readme.slurp('UTF-8') or ''
+    wanted = flowcharts(example)
+    if os.environ.get('UPDATE') and len(BLOCK.findall(text)) == len(wanted):
+        fresh = iter(wanted)
+        text = BLOCK.sub(lambda _, fresh=fresh: f'```mermaid\n{next(fresh)}```\n', text)
+        readme.spew(text, 'UTF-8')
+    is_deeply_ok(BLOCK.findall(text), wanted, title)
+
+done_testing()
