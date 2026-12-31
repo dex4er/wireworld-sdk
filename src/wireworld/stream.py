@@ -103,10 +103,18 @@ def alone(kind: type[Model], period: int | None = None) -> Circuit:
 class Stream:
     """A circuit that takes the signals of a slot each period, and gives the outputs that belong to them.
 
-    With wait, the next slot comes only when the answer to the one before is there.
+    With wait, the next slot comes only when the answer to the one before is there, or the next so many
+    slots, when they belong together, as the bits of a number that come one after another.
     """
 
-    def __init__(self, circuit: Circuit, period: int | None = None, engine: str = 'model', wait: bool = False) -> None:
+    def __init__(
+        self,
+        circuit: Circuit,
+        period: int | None = None,
+        engine: str = 'model',
+        wait: bool = False,
+        together: int = 1,
+    ) -> None:
         self.circuit = circuit
         # What the circuit has on its inputs at the start would come before the first slot.
         circuit.input.update(dict.fromkeys(circuit.input, False))
@@ -123,12 +131,13 @@ class Stream:
         self.engine = engine
         self._latest = max(variant.delay.values())
         self._start = first_slot(variant, self.period)
-        self.step = self.period * (self._latest // self.period + 1) if wait else self.period
-
-    @property
-    def behind(self) -> int:
-        """How many slots more have to come before the answer to the first one."""
-        return self._latest // self.step
+        self._together = together
+        # Generations without a new slot, after the ones that belong together.
+        self._pause = self._latest // self.period * self.period if wait else 0
+        # How long the slots that belong together take, with the pause.
+        self.step = self.period * together + self._pause
+        # How many slots more have to come before the answer to the first one, or none when the pause is for that.
+        self.behind = 0 if wait else self._latest // self.period
 
     def answers(self, slots: Iterable[Inputs]) -> Generator[Outputs]:
         """The outputs for each slot, as soon as they are known. A slot is taken only when it is needed."""
@@ -148,13 +157,13 @@ class Stream:
 
         try:
             start = self._start
-            for slot in slots:
+            for number, slot in enumerate(slots, 1):
                 sent[start] = [name for name, on in slot.items() if on]
                 answer: Outputs = dict.fromkeys(self.variant.outputs, False)
                 for name, delay in self.variant.delay.items():
                     read.setdefault(start + delay, []).append((name, answer))
                 waiting.append((start + self._latest, answer))
-                start += self.step
+                start += self.period + (0 if number % self._together else self._pause)
                 # What comes in the next slot is not known yet, so only up to it.
                 yield from go_before(start)
             yield from go_before(None)

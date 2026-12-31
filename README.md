@@ -576,16 +576,34 @@ note: A B -> S, 11 lines later, a line is 4 generations
 The lines follow each other in the wires, so an answer comes out when some more lines have gone in, or at the end of the input. The
 note tells how many, and the order of the digits.
 
+With `--json` the lines are objects with numbers. `A0`, `A1` and so on are the bits of a number `A`, and what is left out has no signals:
+
+```console
+$ echo '{"A": 7, "B": 5}' | uv run wireworld stream example/full-adder/four_bits.py --name Adder --json
+note: CarryIn, A of 4 bits, B of 4 bits -> S of 4 bits, Carry, 197 lines later, a line is 5 generations
+{"S":12,"Carry":0}
+```
+
+Other circuits take a number bit after bit on a single wire. `--bits` tells how many of them there are, and a line takes as many periods then. There has
+to be room for the result as well, or the last carry gets into the next sum:
+
+```console
+$ echo '{"A": 1234, "B": 5678}' | uv run wireworld stream SerialAdder --json --bits 16
+note: A of 16 bits, B of 16 bits -> S of 16 bits, 1 line later, a line is 64 generations
+{"S":6912}
+```
+
 - `--engine` chooses what runs the circuit: `model`, which has no cells, or the cells of WireWorld in `python` or in `bgolly`.
   All of them give the same.
 - `--wait` takes the next line only when the answer to the one before is there, to type the lines by hand or to talk with
-  another program.
+  another program. The bits of a number still follow each other without a pause.
 - `--period` sets the generations between the lines, the shortest that works without it.
 - `--name` chooses one of several circuits of a script.
 - A circuit without inputs, such as a counter, takes empty lines: `yes '' | head -20 | uv run wireworld stream circuit.py`.
 
 A clock inside a circuit goes on between the lines. So with `--wait`, or with a longer `--period`, a circuit with a memory
-gets periods without signals after each line. A `FlipFlopD` keeps its bit then, but a `SerialAdder` forgets the carry.
+gets periods without signals after each line. A `FlipFlopD` keeps its bit then, but a `SerialAdder` forgets the carry. A `Rom`, and a `SevenSegmentDecoder`, which is made of one, looks at its
+inputs once in 16 periods only, so the same line has to come many times until the answer changes.
 
 To make an element of a pattern from Golly, print it first and find the ports. The one below
 comes with Golly, in `Patterns/WireWorld`:

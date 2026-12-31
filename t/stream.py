@@ -156,6 +156,44 @@ with subtest('wireworld stream'):
     with tempdir() as directory, mock.patch.dict('os.environ', BGOLLY=str(directory.child('missing'))):
         is_ok(run('01\n', 'Xor', '--engine', 'bgolly')[0], 1, 'no bgolly')
 
+with subtest('wireworld stream --json'):
+    adder = (str(EXAMPLE.child('full-adder', 'four_bits.py')), '--name', 'Adder', '--json')
+    code, output, errors = run('{"A": 7, "B": 5}\n{"CarryIn": true, "B": 15}\n{}\n', *adder)
+    is_ok(code, 0, 'exit code')
+    is_ok(output, '{"S":12,"Carry":0}\n{"S":0,"Carry":1}\n{"S":0,"Carry":0}\n', 'numbers on several wires')
+    like_ok(errors, r'^note: CarryIn, A of 4 bits, B of 4 bits -> S of 4 bits, Carry, ', 'what the numbers are')
+    for text, message in (
+        ('{"A": 16}', 'line 2: A is a number from 0 to 15, not 16'),
+        ('[1]', r'line 2: \[1\] is not an object'),
+        ('', 'line 2: Malformed JSON'),
+    ):
+        code, _, errors = run(f'{{}}\n{text}\n', *adder)
+        is_ok(code, 1, 'exit code of a mistake')
+        like_ok(errors, message, message)
+
+    numbers = [(1234, 5678), (32767, 1), (1, 2), (0, 0), (40000, 25535)]
+    text = ''.join(f'{{"A": {a}, "B": {b}}}\n' for a, b in numbers)
+    sums = ''.join(f'{{"S":{a + b}}}\n' for a, b in numbers)
+    for engine in ENGINES:
+        for wait in ([], ['--wait']):
+            _, output, errors = run(text, 'SerialAdder', '--json', '--bits', '16', '--engine', engine, *wait)
+            is_ok(output, sums, f'numbers bit after bit in {engine} {" ".join(wait)}')
+            like_ok(errors, 'a line is' if wait else '1 line later', 'the note')
+    flow = Stream(alone(SerialAdder), wait=True, together=16)
+    bits: list[int] = []
+
+    def ones() -> Iterator[Inputs]:
+        for i in range(48):
+            bits.append(i)
+            yield {'A': True, 'B': False}
+
+    seen_at = [len(bits) for _ in flow.answers(ones())]
+    is_deeply_ok(seen_at[15::16], [16, 32, 48], 'the answer to a number is complete before the next one')
+
+    code, output, _ = run('\n{}\n', str(EXAMPLE.child('counter', 'circuit.py')), '--json')
+    is_ok(output, '{"Q":3}\n{"Q":4}\n', 'a circuit without inputs')
+    like_ok(run('', 'Xor', '--bits', '3')[2], 'need --json', 'bits of what')
+
 with subtest('In a pipe'):
     script = 'import sys; from wireworld.cli import main; sys.exit(main())'
     command = [sys.executable, '-c', script, 'stream', 'Xor']

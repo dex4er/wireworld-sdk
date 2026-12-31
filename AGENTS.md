@@ -25,6 +25,7 @@ The project and its distribution are `wireworld-sdk`, while the package to impor
 - `project.py`: loads the scripts of a project, with elements and circuits.
 - `golly.py`: RLE and the calls of `bgolly`.
 - `stream.py`: `Stream`, signals that come to a circuit while it works, for `wireworld stream`.
+- `words.py`: `Words`, numbers for the slots of a `Stream` and back, side by side on several wires or bit after bit on one.
 - `verify.py`: the test bench: `verify` against `logic()`, `probe` to measure an unknown element.
 - `cli.py`: `wireworld run | check | export | stream | import`.
 
@@ -533,6 +534,10 @@ the picture, so a circuit with many inputs and a long period takes much longer t
   make a tail, as it knows only the state 1.
 - With `wait` the slots are as many periods apart as the slowest output needs. The clocks inside go on, so a circuit with a memory may give other
   answers than without it.
+- `together` keeps the slots of one number next to each other with `wait`, and the pause comes after all of them, or a `SerialAdder` would lose its carry
+  between two bits.
+- `Words` finds the numbers by the names of the pins alone: bits counted from 0 without a gap, or worth 1, 2, 4 and so on. With `bits` there are no groups,
+  so a pin such as `Start` gets its 1 with the first bit.
 - `alone` puts the pins of a single element on its ports, so nothing has to be routed and the delay is the one of the element. Only a shape with a
   port behind its edge gets wires.
 - What an output gives at another time than the delay says is not seen here. This is the work of `check`.
@@ -569,5 +574,7 @@ Not written yet, but the code should not get in the way of it:
 
 - Elements get more complex: comparators, and registers and counters as elements of the library. They keep a state in `self`.
 - A router that adds a `Cross` where wires do not fit without it.
+- A view of lamps, bars and pixels for `wireworld stream`. It is a debugger, so it goes to the standard error: the standard output has only the outputs that the circuit
+  defines. A lamp is lit when an electron is anywhere in it within a whole period, as a single generation shows only a part of them.
 - An element may bring its own check of whether a circuit makes sense, for example that the delay or
   the skew of its inputs is within the range that it tolerates or requires.

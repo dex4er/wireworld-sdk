@@ -16,6 +16,7 @@ wireworld - check elements and circuits, and exchange them with Golly
       wireworld export circuit.py --format mermaid
       wireworld stream Xor < bits.txt
       wireworld stream circuit.py --engine bgolly < bits.txt
+      wireworld stream SerialAdder --json --bits 16 < numbers.txt
       wireworld import gate.rle
       wireworld import gate.rle --in A=1,0 --in B=1,4 --out Y=5,2 -o gate.py
 
@@ -61,11 +62,15 @@ wireworld - check elements and circuits, and exchange them with Golly
     wireworld stream FILE
     Read signals from the standard input, a line for each period, and write what comes out
     of the circuit, a line for each line. A line has a digit for each input, 0 or 1, in
-    the order that is shown at the start, as 01 or 0 1.
+    the order that is shown at the start, as 01 or 0 1. With --json it is an object with
+    numbers, as {"A": 7, "B": 5}, and inputs without signals can be left out.
 
     Options:
+          --bits <number>   With --json, a number comes to an input as so many bits, one after
+                            another from the lowest one, and a line takes as many periods
           --engine <name>   What runs the circuit: model, the simulation without cells, or
                             the cells of WireWorld in python or bgolly, defaults to model
+          --json   Lines of JSON, where A0, A1 and so on are the bits of a number A
           --name <name>   The circuit or the element of this name, when there are more
           --period <number>   Generations between lines, defaults to the shortest one
           --wait   Take the next line only when the answer to the one before is there
@@ -99,9 +104,11 @@ import traceback
 from collections.abc import Callable, Iterable, Iterator
 from dataclasses import replace
 from functools import partial
+from typing import cast
 
 from Pyjo.File import path
 from Pyjo.GetOpt import GetOpt, format_usage
+from Pyjo.JSON import from_json, to_json
 from Pyjo.Util import extract_usage
 
 from .circuit import Circuit, CircuitError, choose
@@ -120,6 +127,7 @@ from .simulation import SimulationError
 from .stream import STREAM_ENGINES, Stream, alone
 from .verify import ENGINES, Inputs, Outputs, VerifyError, check_entity, probe
 from .wire import RouteError
+from .words import Words
 
 
 class UsageError(Exception):
@@ -358,13 +366,30 @@ def read_slots(lines: Iterable[str], names: list[str]) -> Iterator[Inputs]:
         yield {name: bit == '1' for name, bit in zip(names, bits, strict=True)}
 
 
+def read_words(lines: Iterable[str], words: Words) -> Iterator[Inputs]:
+    """The slots of each line, an object of JSON with numbers."""
+    for number, line in enumerate(lines, 1):
+        try:
+            # Without inputs there is nothing to say.
+            values: object = from_json(line) if line.strip() or words.inputs else {}
+            if not isinstance(values, dict):
+                raise ValueError(f'{line.strip()} is not an object, as {{"{next(iter(words.inputs), "A")}": 1}}')
+            yield from words.split(cast('dict[str, object]', values))
+        except ValueError as error:
+            raise ValueError(f'line {number}: {error}') from None
+
+
 def stream(argv: list[str]) -> int:
     getopt = GetOpt()
+    getopt.option('bits=i')
     getopt.option('engine=s', choices=list(STREAM_ENGINES), default='model')
+    getopt.option('json')
     getopt.option('name=s')
     getopt.option('period=i')
     getopt.option('wait')
     opts, (file,) = parse(getopt, argv, most=1)
+    if opts.bits is not None and not opts.json:
+        raise ValueError('--bits is for numbers, which need --json')
     subjects = {s.name if isinstance(s, Circuit) else Entity(s).element.name: s for s in load_subjects(file)}
     if opts.name is not None:
         if opts.name not in subjects:
@@ -377,16 +402,29 @@ def stream(argv: list[str]) -> int:
             raise ValueError(f'{file}: choose one with --name: {", ".join(subjects)}')
         subject = found[0]
     circuit = subject if isinstance(subject, Circuit) else alone(subject, opts.period)
-    flow = Stream(circuit, opts.period, opts.engine, opts.wait)
-    inputs, outputs = list(flow.variant.inputs), list(flow.variant.outputs)
-    late = f', {flow.behind} line{"s" if flow.behind > 1 else ""} later' if flow.behind else ''
-    print(
-        f'note: {" ".join(inputs) or "an empty line"} -> {" ".join(outputs)}{late}, a line is {flow.step} generations',
-        file=sys.stderr,
-    )
+    variant = circuit.element.variants[0]
+    inputs, outputs = list(variant.inputs), list(variant.outputs)
+    words = Words(inputs, outputs, opts.bits)
+    flow = Stream(circuit, opts.period, opts.engine, opts.wait, words.slots)
+    if opts.json:
+        given, result = words.describe(words.inputs) or 'an empty line', words.describe(words.outputs)
+        slots = read_words(sys.stdin, words)
+    else:
+        given, result = ' '.join(inputs) or 'an empty line', ' '.join(outputs)
+        slots = read_slots(sys.stdin, inputs)
+    behind = -(-flow.behind // words.slots)
+    late = f', {behind} line{"s" if behind > 1 else ""} later' if behind else ''
+    print(f'note: {given} -> {result}{late}, a line is {flow.step} generations', file=sys.stderr)
     try:
-        for answer in flow.answers(read_slots(sys.stdin, inputs)):
-            print(*(int(answer[name]) for name in outputs), flush=True)
+        answers: list[Outputs] = []
+        for answer in flow.answers(slots):
+            answers.append(answer)
+            if len(answers) < words.slots:
+                continue
+            print(
+                to_json(words.join(answers)) if opts.json else ' '.join(f'{answer[n]:d}' for n in outputs), flush=True
+            )
+            answers.clear()
     except BrokenPipeError:
         # The next program of the pipe, as head, has enough. Python would complain once more at its end.
         os.dup2(os.open(os.devnull, os.O_WRONLY), sys.stdout.fileno())
