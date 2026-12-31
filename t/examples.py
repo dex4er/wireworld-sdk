@@ -62,6 +62,28 @@ with subtest('serial-adder'):
     refused(script, '-a', '16')
     refused(script, '-b', '-1')
 
+with subtest('comparator'):
+    script = 'comparator/circuit.py'
+    output, names = run(script, '-a', '200', '-b', '255,7,200')
+    is_deeply_ok(names, ['Comparator'], 'other numbers')
+    is_ok(output, 'A = 200, B = 255: A < B\nA = 200, B =   7: A > B\nA = 200, B = 200: A = B\n', 'the answers')
+    refused(script, '-a', '256')
+    refused(script, '-b', '1,2,3,4,5')
+    refused(script, '-b', '1,,2')
+    refused(script, '-b', '-1')
+    script = 'comparator/one_bit.py'
+    is_deeply_ok(run(script, '-b', '1'), ('A = 0, B = 1: A < B\n', ['OneBit']), 'only the given bits')
+    refused(script, '-a', '2')
+    script = 'comparator/four_bits.py'
+    is_deeply_ok(
+        run(script, '-a', '9', '-b', '6'), ('A =  9, B =  6: A > B\n', ['Link', 'FourBits']), 'the given numbers'
+    )
+    refused(script, '-a', '16')
+    refused(script, '-b', '-1')
+    output, _ = run('comparator/compare.py')
+    text = EXAMPLES.child('comparator', 'README.md').slurp('UTF-8') or ''
+    ok(f'```text\n{output}```\n' in text, 'the comparison in the README is the one of the script')
+
 with subtest('sign'):
     script = 'sign/circuit.py'
     is_deeply_ok(run(script, '--first', 'OPEN', '--second', 'CLOSED')[1], ['Sign'], 'other words')

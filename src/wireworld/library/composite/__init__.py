@@ -4,6 +4,7 @@ from .gates import And
 from .pixels import CharacterDisplay, PixelDisplay
 from .rom import Rom
 from .serial_adder import SerialAdder
+from .serial_comparator import SerialComparator
 from .serializer import Serializer
 from .seven_segment import SevenSegment, SevenSegmentDecoder
 from .ticker import TickerDisplay
@@ -16,6 +17,7 @@ __all__ = [
     'PixelDisplay',
     'Rom',
     'SerialAdder',
+    'SerialComparator',
     'Serializer',
     'SevenSegment',
     'SevenSegmentDecoder',

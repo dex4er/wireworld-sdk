@@ -121,6 +121,18 @@ with subtest('check'):
     is_ok(code, 0, 'exit code of a circuit')
     like_ok(output, r'ok    XorWires \(python\)', 'result of a circuit')
 
+with subtest('projects with files of the same name'), tempdir() as directory:
+    for project in ('First', 'Second'):
+        directory.child(project).make_path()
+        directory.child(project, 'parts.py').spew(
+            f"from wireworld import Circuit\ncircuit = Circuit('{project}')\ncircuit.add_input('A') >> circuit.add_output('Y')\n",
+            'UTF-8',
+        )
+        directory.child(project, 'main.py').spew('from parts import circuit\n', 'UTF-8')
+    scripts = [directory.child(project, 'main.py') for project in ('First', 'Second', 'First')]
+    found = [circuit.name for script in scripts for circuit in load_circuits(script)]
+    is_deeply_ok(found, ['First', 'Second', 'First'], 'each script gets the one beside it')
+
 with subtest('export and import'), tempdir() as directory:
     code, _ = run('export', 'Xor', '-o', directory, '--orientations')
     is_ok(code, 0, 'exit code of export')

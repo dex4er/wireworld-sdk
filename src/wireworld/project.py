@@ -2,10 +2,11 @@
 
 from __future__ import annotations
 
+import contextlib
 import importlib.util
 import runpy
 import sys
-from collections.abc import Mapping
+from collections.abc import Generator, Mapping
 from types import ModuleType
 from typing import cast
 
@@ -17,6 +18,9 @@ from .entity import Model
 
 type Subject = Circuit | type[Model]
 
+# The directories of the scripts that have been loaded.
+_directories: set[str] = set()
+
 
 def find_element(name: str) -> type[Model]:
     """An element of the library by its name, as Xor."""
@@ -26,6 +30,22 @@ def find_element(name: str) -> type[Model]:
     return known[name]
 
 
+@contextlib.contextmanager
+def _neighbours(directory: str) -> Generator[None]:
+    """Let a script import the files beside it, as it does when Python runs it."""
+    # Another project may have a file of the same name, and Python would give the one that it has already.
+    for name, module in list(sys.modules.items()):
+        file = getattr(module, '__file__', None)
+        if file and name != '__main__' and '.' not in name and str(path(file).dirname()) in _directories - {directory}:
+            del sys.modules[name]
+    _directories.add(directory)
+    sys.path.insert(0, directory)
+    try:
+        yield
+    finally:
+        sys.path.remove(directory)
+
+
 def load_module(source: str | File) -> ModuleType:
     source = path(source).to_abs()
     # A name of its own, as circuit.py of a project may be the name of another module.
@@ -33,14 +53,10 @@ def load_module(source: str | File) -> ModuleType:
     spec = importlib.util.spec_from_file_location(name, source)
     assert spec and spec.loader
     module = importlib.util.module_from_spec(spec)
-    # The types of the ports of a class are looked up in its module.
-    sys.modules[name] = module
-    # The script imports its neighbours, as it does when Python runs it.
-    sys.path.insert(0, str(source.dirname()))
-    try:
+    with _neighbours(str(source.dirname())):
+        # The types of the ports of a class are looked up in its module.
+        sys.modules[name] = module
         spec.loader.exec_module(module)
-    finally:
-        sys.path.pop(0)
     return module
 
 
@@ -48,11 +64,10 @@ def run_script(source: str | File, args: list[str]) -> list[Circuit]:
     """Run a script as Python does, and return the circuits in its variables and in lists there."""
     script = str(path(source).to_abs())
     argv, sys.argv = sys.argv, [str(source), *args]
-    sys.path.insert(0, str(path(script).dirname()))
     try:
-        return _circuits(runpy.run_path(script, run_name='__main__'))
+        with _neighbours(str(path(script).dirname())):
+            return _circuits(runpy.run_path(script, run_name='__main__'))
     finally:
-        sys.path.pop(0)
         sys.argv = argv
 
 

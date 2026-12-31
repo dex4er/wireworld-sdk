@@ -90,6 +90,13 @@ together, which the test checks, and depend on the wires to them. With more `BIT
 need other places. Its `serial-adder.gif` has two rounds and goes around without a jump: `--leads 0 -g 1080 --until 2152 --step 8
 --scale 3`.
 It stays with the full adder on purpose, to show such a loop. `SerialAdder` of the library is the one to use in circuits.
+`example/comparator` has all the three loops in time without any number to measure, as `Memory` and `Clock` start together, and the framework makes the wires equal for the signals that
+start together. The wire of the clock to the flip-flops needs room for loops. The places were found by trying many at random. Its `comparator.gif` is a whole round of 4 guesses, from the
+answer to the first one: `--leads 0 -g 1200 --until 1956 --step 7 --scale 3`.
+Its `one_bit.py` is the comparator of the textbooks gate by gate, which cannot be drawn flat, whatever the order of the pins. Its `four_bits.py` is the same comparison as in `SerialComparator`, with a
+link for each bit in place of a flip-flop. A link can be drawn flat, but then `Greater` leaves between the inputs, so a row of links needs the one crossing. The places of the first link and of the `Nor` fit
+chains of 2, 3 and 4 bits, which `compare.py` makes, without lamps. They were found by trying many at random, for all the three together. The loops for the higher bits need the free rows between the
+pins and the links, and with 5 bits there is not enough room. `t/comparator.py` checks the cells of the chain in `bgolly` only, and `t/examples.py` compares the output of `compare.py` with the README.
 `example/accumulator` works only when the way from `Tap` through the adder back to `D` makes a whole round of the loop, together with
 `tap`: 60 + 36 = 96. The framework makes the wires equal within a period, so a layout with longer wires compiles as well, but its
 bits come to other places and the results are wrong, which the test finds. Then take another turn of the loop for `tap`, or another place for
@@ -367,6 +374,9 @@ and `json`: `Pyjo.GetOpt`, `Pyjo.File` (`path`, `tempdir`), `Pyjo.JSON`,
   the period of the flip-flop, while an adder whose carry goes back through gates, as in `example/serial-adder`, needs as long as
   `Circuit.loop`. Setting the carry with `And` and clearing it with `Nor` would do the same, but not without a `Cross`: three gates with
   three common points cannot be drawn flat. The places of both shapes were found by trying many at random.
+- `SerialComparator` gives in a period the answer about the bits before it, so the `Start` of the next number can take it into flip-flops. `FlipFlopD` does that by itself, and `FlipFlopRS` shows
+  its new state at once, which is why there is a `Shift(1)` behind it. With two `Nimply`, for "only `A`" and "only `B`", and a
+  common clock for two `FlipFlopD` it cannot be drawn flat: `A`, `B` and that clock, which `Start` comes to, would each have to reach both gates and the outside. The places of both shapes were found by trying many at random.
 - `Rom` makes an address into time, so it depends on whole periods that the framework does not see. The loop and the flip-flop of
   a column are a circuit of their own, or the wire from the loop would be made as long as the whole way of the pulse. The pulse
   is made inside, as one from the outside would have to come at a certain period of 16, and each circuit would have to measure it.
@@ -420,6 +430,8 @@ and `json`: `Pyjo.GetOpt`, `Pyjo.File` (`path`, `tempdir`), `Pyjo.JSON`,
   circuit is a multiple of all the clocks in it.
 - `check` compiles a circuit once for all periods and engines, as that takes most of its time and the simulation
   works on copies of the elements. An element alone is made anew for each period, so that no state is left.
+- Scripts import the files beside them, and many projects have a `circuit.py`. So `_neighbours` in `project.py` takes the modules of other directories out of `sys.modules` before a script
+  is loaded, or it would get the one of the project before. Modules of packages stay, as the library may be loaded in this way too.
 - `check` and `export` import a script. This is why circuits are in variables of the module, or in lists
   there, and why its actions belong under `if __name__ == "__main__"`.
 - `run` compiles what is in the variables at the end of the script. So a script that puts the result of `choose`
