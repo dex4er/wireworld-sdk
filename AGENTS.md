@@ -155,6 +155,11 @@ all the letters are other ones: the 64 in its place is where `Q` is in the turne
 see that, only `t/ticker.py` does. A letter is complete about 1000 generations after its signal, when the next one is on its way already. Its `ticker.gif` is a whole round of 16 letters,
 from `HELLO` on: `--leads 0 -g 4936 --until 17001 --step 127 --scale 1`, and then `magick build/Ticker.gif -coalesce -set delay 10 -layers optimize example/ticker/ticker.gif`.
 The main `README.md` shows only its pixels, `screen.gif`: `magick build/Ticker.gif -coalesce -crop 957x193+8+411 +repage -set delay 10 -layers optimize example/ticker/screen.gif`.
+`example/ram` has the memory in `ram.py`, for the tapes of `circuit.py` and for the keyboard of `store.py`. The multiplexers are in a line as the switches of `Decoder` are, so neither side has a crossing. There is
+one `Cross` where the address parts to go to both sides, and three where `D` goes over the wires of the decoder. All is upside down, with `D` from below, so that the cell 0 is at the top. The
+framework would not find room for a wire that is 100 generations longer, so `WAIT` is given, and the rest is made equal by loops. The places were found by trying many at random, for the smallest area and delay. They depend on
+the order of the connections. Orders begin at multiples of `BITS` periods, and nothing else has to be in step with the loops of the cells, as `W` and `Q` of a `Memory` belong to the same place in a slot. So the pause in
+`store.py` is such a multiple too, which `wait` of a `Stream` would not keep. Its `ram.gif` is a whole round of 8 orders: `--leads 0 -g 1152 --until 1336 --step 8 --scale 3`.
 `example/register` has the clock crossing each data wire, and `RIGHT` is what makes it neat: the way of the clock to the next bit
 is as long as the data wire gets longer, so no wire needs loops and all the outputs have the same delay, which the test
 checks. For that `RIGHT` has to be a multiple of 6, and the way down between two crossings not longer than the way to the
@@ -352,6 +357,9 @@ and `json`: `Pyjo.GetOpt`, `Pyjo.File` (`path`, `tempdir`), `Pyjo.JSON`,
   `S`, with all inputs at one side and the outputs at the other, cannot be drawn flat, and two of these can. All shapes have the ports in the same order.
 - `Demultiplexer` is two `Nimply`, and `Z` is "`A` and not `Y`", so `S` goes to one gate only and nothing crosses. Its small shape is the one of Jakester's page, with `A` and `S` cut so that
   both come together. As no signal of `S` is needed for `Z` to be silent, there is no clock.
+- `Decoder` with all inputs at one side and the outputs at the other cannot be drawn flat with 6 or 7 gates of two inputs: a program tried all the networks of `Nimply`, `Xor` and `Or`, in each order of the pins. With 8 it
+  can, and the best that was found is 8 `Nimply`, or four `Demultiplexer`: "3", "2" and `A0` take the signal of `E` off a line one after another. A tree of three needs a `Cross`. The places of both shapes were found by
+  trying many at random, from a start made by hand, as places at random alone never fit.
 - `Nimply` has no clock, but for the last shape. The large one is the upper half of the large `Xor`. In the small one a signal of `A` lights the bar as well, so
   a `B` 3 or 4 generations later would find it not ready, and this is why it needs 5.
 - `Xnor` is a shape of `Xor` with one of `Not` laid over its end, for 4 with one cell in common, and with the loop of `Not` in time with what comes out there. For 6 the middle of the bar of `Not` is the

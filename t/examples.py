@@ -155,6 +155,23 @@ with subtest('pseudo-random'):
         is_ok(run(script)[0], '12\n13\n5\n2\n', 'numbers of any size and up to 6')
     refused(script, '6')
 
+with subtest('ram'):
+    script = 'ram/circuit.py'
+    output, _ = run(script)
+    text = EXAMPLES.child('ram', 'README.md').slurp('UTF-8') or ''
+    ok(f'```text\n{output}```\n' in text, 'the numbers in the README')
+    like_ok(
+        run(script, '-p', '0=1,0,0=7,0')[0],
+        r'^cell 0 gets 1\ncell 0 has 1\ncell 0 gets 7\n(cell 0 has 7\n){5}$',
+        'other orders',
+    )
+    for orders in ('4', '0=16', '', '0;1', '0,1,2,3,0,1,2,3,0'):
+        refused(script, '-p', orders)
+    script = 'ram/store.py'
+    with mock.patch('sys.stdin', io.StringIO('2=13\n 2 \n4\nx\n2 = 7\n2\n')), contextlib.redirect_stderr(io.StringIO()):
+        is_ok(run(script)[0], '0\n13\n13\n7\n', 'numbers put aside and found again')
+    refused(script, '2=13')
+
 with subtest('sign'):
     script = 'sign/circuit.py'
     is_deeply_ok(run(script, '--first', 'OPEN', '--second', 'CLOSED')[1], ['Sign'], 'other words')

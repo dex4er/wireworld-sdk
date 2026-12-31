@@ -236,6 +236,7 @@ These examples have a script that talks to the circuit in this way, with the key
 | [one-wire/talk.py](example/one-wire/talk.py)                 | four texts        | the same, after a single wire |
 | [dice/throw.py](example/dice/throw.py)                       | Enter             | the face of the die           |
 | [pseudo-random/draw.py](example/pseudo-random/draw.py)       | Enter, or a limit | a random number               |
+| [ram/store.py](example/ram/store.py)                         | 2=13, or 2        | the number from the cell 2    |
 | [ticker/news.py](example/ticker/news.py)                     | any text          | what has left the row         |
 
 The simulation raises a `SimulationError` when signals come to an element closer than its `period`, or not in time
@@ -340,6 +341,7 @@ animations, in [docs/gates](docs/gates).
 | `Cross`                   | `A`, `B` → `Y`, `Z`                    | two wires change sides; a large shape made of three `Xor` is there for fast signals                                                       |
 | `Multiplexer`             | `A`, `B`, `S` → `Y`                    | a switch: `A` when `S` is 0, and `B` when it is 1                                                                                         |
 | `Demultiplexer`           | `A`, `S` → `Y`, `Z`                    | a switch the other way round: `A` goes to `Y` when `S` is 0, and to `Z` when it is 1                                                      |
+| `Decoder`                 | `E`, `A1`, `A0` → `Y0`…`Y3`            | the signal of `E` comes out on the wire with the number `A1` `A0`, to choose one of four things                                           |
 | `CrossAnd`                | `A`, `B` → `Y`, `Z`                    | `A` goes across the wire of `B` to `Z`, and `Y` is `A` and `B`, for one signal that opens many wires in a row                             |
 | `Lamp(n)`                 | `A` → `Y`                              | a wire with a ring beside it, or `n` of them, lit as long as signals come                                                                 |
 | `Alarm(n)`                | `A` → `Y`                              | the same, but it stays lit after the first signal                                                                                         |
@@ -385,6 +387,9 @@ the multiplexers of the textbooks to compare. When numbers come bit by bit, one 
 
 `Demultiplexer` sends one signal one of two ways, and three of them one of four. With multiplexers at the other end, many calls share a single wire, as in
 [example/one-wire](example/one-wire). Keep `A` at 1, and it is a decoder: the signal comes out where `S` tells.
+
+`Decoder` does the same for four ways, with a number of two bits. In [example/ram](example/ram) it chooses the cell of a memory that takes a number, and a few multiplexers choose the one that is read. For
+more ways, take one `Decoder` for the highest bits, and give each of its outputs to `E` of another one.
 
 `SerialComparator` shows the answer until the next `Start`, and a pause changes nothing. `Greater` and `Equal` are both 0 when `A` is less. While the
 bits are coming, the answer changes, so take it into flip-flops with the next `Start`, as [example/comparator](example/comparator) does. It also has a comparator of 4 bits at once, to compare them.

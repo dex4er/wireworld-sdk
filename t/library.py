@@ -12,6 +12,7 @@ from wireworld.library import (
     Clock,
     Cross,
     CrossAnd,
+    Decoder,
     Delay,
     Demultiplexer,
     Doubler,
@@ -45,6 +46,7 @@ with subtest('Definitions'):
         And,
         Cross,
         CrossAnd,
+        Decoder,
         Demultiplexer,
         Doubler,
         FlipFlopD,
@@ -112,6 +114,14 @@ with subtest('Demultiplexer'):
         entity.input.update(A=a, S=select)
         entity.logic()
         is_deeply_ok(dict(entity.output), {'Y': a and not select, 'Z': a and select}, f'S={select:d} A={a:d}')
+
+with subtest('Decoder'):
+    entity = Entity(Decoder)
+    for enable, number in product((False, True), range(4)):
+        entity.input.update(E=enable, A1=bool(number & 2), A0=bool(number & 1))
+        entity.logic()
+        wanted = {f'Y{place}': enable and place == number for place in range(4)}
+        is_deeply_ok(dict(entity.output), wanted, f'E={enable:d} number {number}')
 
 with subtest('Alarm'):
     shape = Entity(Alarm).element.variants[0]

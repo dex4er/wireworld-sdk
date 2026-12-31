@@ -1,5 +1,6 @@
 from .cross import Cross
 from .cross_and import CrossAnd
+from .decoder import Decoder
 from .demultiplexer import Demultiplexer
 from .gates import And
 from .multiplexer import Multiplexer
@@ -16,6 +17,7 @@ __all__ = [
     'CharacterDisplay',
     'Cross',
     'CrossAnd',
+    'Decoder',
     'Demultiplexer',
     'Multiplexer',
     'PixelDisplay',
