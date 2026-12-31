@@ -53,4 +53,22 @@ A letter takes 768 generations, and it stands still for about half of them. At t
 In Golly you can see the text as well: the large loop at the right has an electron for each letter. In the folded wire above each display there is always one signal on its way,
 the letter that its neighbour gets next.
 
-The comments in `circuit.py` explain how it is built, and the ones of `TickerDisplay` in the library tell how a single display works.
+## News from the keyboard
+
+`news.py` has the same displays, and the text is what you type. It comes in at the right end, and what leaves the row at the left end goes to the screen:
+
+```console
+$ printf 'HELLO\nWORLD!\n' | uv run python news.py --engine golly
+
+HELLO
+WORLD!
+```
+
+After `HELLO` nothing has left the row yet, so the first line is empty. The row holds six letters, and each new one pushes another one out. At the end of the input the rest runs out as well.
+
+The shapes of the letters are in the displays from the start, and a round has only 16 places. So the sign knows the space and 15 characters more: `ADEHILMNORSTUW!`, or others with `--letters`.
+
+`--engine golly` shows the text on its way in the window of Golly, about 8 seconds for a letter. `model`, the default, is a simulation without WireWorld, and `python` and `bgolly` are the cells without
+a window.
+
+The comments in the scripts explain how it is built, and the ones of `TickerDisplay` in the library tell how a single display works.

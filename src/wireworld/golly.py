@@ -163,6 +163,8 @@ class Session:
 
     # The answer about a cell far from any circuit tells that all the commands before it are done.
     _END: Point = (-999_999_999, -999_999_999)
+    # It answers while it reads. With more questions at once both sides would wait for each other, with full pipes.
+    _MOST = 1000
 
     def __init__(self, grid: Grid) -> None:
         with tempdir() as directory:
@@ -216,7 +218,11 @@ class Session:
         commands = [f'step {generations}'] if generations else []
         # The command knows only the state 1, which is the one of a head.
         commands += [f'set {x} {y}' for x, y in heads]
-        return self._ask(commands + [self._get(point) for point in ask])
+        questions = [self._get(point) for point in ask]
+        states = self._ask(commands + questions[: self._MOST])
+        for start in range(self._MOST, len(questions), self._MOST):
+            states += self._ask(questions[start : start + self._MOST])
+        return states
 
     def close(self) -> None:
         # At the end of its input it stops by itself.

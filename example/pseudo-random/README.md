@@ -96,3 +96,25 @@ The only number that never comes is 15. All ones would give one more 1, so the c
 In Golly a tick takes 264 generations, and the whole round 3960. Look at the wires over the top: they carry the two bits that
 decide about the next number, long before the tick comes. The last bit also leaves the circuit on `Q`, as a stream of random
 bits. The comments in `circuit.py` explain how it is built.
+
+## Numbers on demand
+
+`draw.py` asks the generator for a number each time you press Enter. A line with a number, up to 15, tells how large it can be, so 6 is a die:
+
+```console
+$ uv run python draw.py
+
+12
+
+13
+6
+5
+```
+
+Each number is made of four bits that leave the circuit on `Q`, one with each tick. An empty line gives them as they are, from 0 to 14. For the range from 1 to 6 those from 12 on are
+thrown away, or some faces would come more often than others.
+
+Start it again, and it gives the same numbers. A game can be played once more in this way, but nobody should make a password of them.
+
+`--engine model` is a simulation without WireWorld, and the default. With `python` or `bgolly` the cells do it, and `golly` shows them in its window. Look at the
+lamps there: they know each number three ticks before you do.

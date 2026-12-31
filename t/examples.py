@@ -128,6 +128,20 @@ with subtest('multiplexer'):
     text = EXAMPLES.child('multiplexer', 'README.md').slurp('UTF-8') or ''
     ok(f'```text\n{output}```\n' in text, 'the comparison in the README is the one of the script')
 
+with subtest('dice'):
+    script = 'dice/throw.py'
+    with mock.patch('sys.stdin', io.StringIO('0\n1\nx\n100\n 5\n\n')), contextlib.redirect_stderr(io.StringIO()):
+        output, _ = run(script)
+    like_ok(output, r'^2\n6\n2\n[1-6]\n$', 'the faces, the last one by the time')
+    refused(script, '6')
+    refused(script, '--engine', 'hand')
+
+with subtest('pseudo-random'):
+    script = 'pseudo-random/draw.py'
+    with mock.patch('sys.stdin', io.StringIO('\n\n6\n0\n16\nx\n6\n')), contextlib.redirect_stderr(io.StringIO()):
+        is_ok(run(script)[0], '12\n13\n5\n2\n', 'numbers of any size and up to 6')
+    refused(script, '6')
+
 with subtest('sign'):
     script = 'sign/circuit.py'
     is_deeply_ok(run(script, '--first', 'OPEN', '--second', 'CLOSED')[1], ['Sign'], 'other words')
@@ -151,6 +165,11 @@ with subtest('ticker'):
     refused(script, '--text', 'x' * 17)
     refused(script, '--text', 'ABCDEFGHIJKLMNOP')
     refused(script, '--text', 'Zażółć')
+    script = 'ticker/news.py'
+    with mock.patch('sys.stdin', io.StringIO('Hello\nz\nWORLD!\n')), contextlib.redirect_stderr(io.StringIO()):
+        is_ok(run(script)[0], '\nHELLO\nWORLD!\n', 'what leaves the row')
+    refused(script, '--letters', 'ABCDEFGHIJKLMNOP')
+    refused(script, '--letters', '')
 
 with subtest('half-adder'):
     script = 'half-adder/circuit.py'

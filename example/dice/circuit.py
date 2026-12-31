@@ -143,10 +143,8 @@ def logic(name: str) -> Circuit:
     return circuit
 
 
-def dice(name: str) -> Circuit:
-    """The die with its lamps. All that it does is in logic(), and here is only what shows it."""
-    circuit = Circuit(name)
-    rolling = circuit.add(logic('Logic'), at=(-126, -42))
+def lamps(circuit: Circuit, a: Endpoint, b: Endpoint, c: Endpoint, d: Endpoint) -> None:
+    """The seven dots above the die, each pair of them on a wire of its own."""
 
     def dot(column: int, row: int, orientation: str = 'r0') -> Endpoint:
         return circuit.add(Lamp(3), at=(-39 + 36 * column, -148 + 36 * row), orientation=orientation).A
@@ -154,15 +152,23 @@ def dice(name: str) -> Circuit:
     cross = circuit.add(Cross, at=(5, -128), orientation='m0', variant=0)
     top_right = dot(2, 0)
 
-    rolling.A >> dot(1, 1)
-    rolling.B >> dot(2, 2)
-    rolling.D >> dot(2, 1)
-    rolling.C >> top_right
-    rolling.D >> cross.A
-    rolling.B >> cross.B
+    a >> dot(1, 1)
+    b >> dot(2, 2)
+    d >> dot(2, 1)
+    c >> top_right
+    d >> cross.A
+    b >> cross.B
     cross.Y >> dot(0, 1, 'm0')
     cross.Z >> dot(0, 0, 'm0')
-    rolling.C >> dot(0, 2)
+    c >> dot(0, 2)
+
+
+def dice(name: str) -> Circuit:
+    """The die with its lamps. All that it does is in logic(), and here is only what shows it."""
+    circuit = Circuit(name)
+    rolling = circuit.add(logic('Logic'), at=(-126, -42))
+
+    lamps(circuit, rolling.A, rolling.B, rolling.C, rolling.D)
     rolling.C >> circuit.add_output('C', at=(77, -147))
     return circuit
 

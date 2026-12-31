@@ -135,7 +135,7 @@ class Stream:
             raise StreamError(f'{circuit.name} works with the period {variant.period}, not {self.period}')
         self.engine = engine
         self._latest = max(variant.delay.values())
-        self._start = first_slot(variant, self.period)
+        self.start = first_slot(variant, self.period)
         self._together = together
         # Generations without a new slot, after the ones that belong together.
         self._pause = self._latest // self.period * self.period if wait else 0
@@ -161,7 +161,7 @@ class Stream:
                     yield waiting.popleft()[1]
 
         try:
-            start = self._start
+            start = self.start
             for number, slot in enumerate(slots, 1):
                 sent[start] = [name for name, on in slot.items() if on]
                 answer: Outputs = dict.fromkeys(self.variant.outputs, False)

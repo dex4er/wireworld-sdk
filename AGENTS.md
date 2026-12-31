@@ -165,6 +165,17 @@ defaults are constants of the module, and the circuit in the variable is made wi
 it. Under `__main__` it is made again with the options, for `--open`. An option is limited to what the layout has room for, as more
 bits need other places. `t/examples.py` runs the scripts with options. `example/xor/circuit.py` writes `XorWires.mc` into the current directory.
 
+`throw.py`, `draw.py` and `news.py` are the examples `dice`, `pseudo-random` and `ticker` with the keyboard and the screen. What comes to the standard output is read from
+outputs only, never from lamps or pixels. So `table` in `throw.py` has two `Cross` for the wires out of the lamps.
+They share `lamps` and `row` with the `circuit.py` beside them.
+
+- The world stands still when the next line is asked for, so in the window of Golly the picture of that moment stays. All the lamps and pixels have to be right then, which is what `REST` and
+  `SEEN` are for, and the tests look at the cells in this moment. `SEEN` is the middle of the part of a tick, from 240 to 480, in which no display changes.
+- A generator that gives the slots goes on only when the next one is asked for, and all the answers until then have been given. So `show` is called there, and not where the answers come.
+- `Stream.start` is the generation of the first slot. It is a multiple of the period only, so `news.py` waits for the next round of 96, or all the letters would be other ones.
+- `ROLL` is `Circuit.loop` of the die. The places of both crossings were found by trying many at random.
+- `Draw` has no input, and `limit` throws away what cannot be shared fairly. 4 bits at a time go through all the 15 numbers, as 4 and 15 have no common divisor.
+
 The examples teach as well, so their comments and READMEs describe the circuit as an electronic one, what it is for and
 how it behaves, and then what in WireWorld and in its construction makes it work. How the script uses the framework is not
 explained there: that is in the main `README.md`.
@@ -562,7 +573,7 @@ the picture, so a circuit with many inputs and a long period takes much longer t
 - `Session` is a `bgolly` that stays alive between the steps, through `--exec -`: it reads commands (`load`, `step`, `set`, `get`) from its
   input. Its help calls this a testing script and tells nothing more, so another version may not have it, and a cell is read after `load` to
   find out. It writes no end of an answer, so each batch of commands ends with a question about a cell far away. `step` knows no state of
-  its own to save, so files need `bgolly()`.
+  its own to save, so files need `bgolly()`. `bgolly` answers while it reads, so `run` asks about at most 1000 cells at once, or both sides wait for each other with full pipes.
 - `Window` has the same operations in the window of Golly, for `--engine golly`. A copy of `window.lua` is opened there with `open_golly`, which works for scripts as well, also when Golly
   runs already. Lua in Golly has no input to read, so both sides append to a file each and read the one of the other. The script polls, and hands events over to Golly, or
   one could not zoom while it runs.

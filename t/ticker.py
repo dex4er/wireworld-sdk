@@ -1,4 +1,6 @@
 import re
+from typing import Any
+from unittest import mock
 
 from Pyjo.File import curfile
 from Pyjo.Test import *
@@ -11,6 +13,7 @@ from wireworld.library import TickerDisplay
 from wireworld.library.composite.pixels import ORDER
 from wireworld.library.composite.ticker import ticker_display
 from wireworld.project import load_circuits, load_module
+from wireworld.stream import STREAM_ENGINES
 from wireworld.verify import ENGINES, check_entity
 
 EXAMPLE = curfile().dirname().sibling('example', 'ticker', 'circuit.py')
@@ -62,6 +65,22 @@ def sent(shape: Variant, periods: list[int], period: int) -> Grid:
         grid[x + number * period, y] = HEAD
         grid[x + number * period + 1, y] = TAIL
     return grid
+
+
+def watched(seen: list[Any]) -> mock._patch_dict:  # pyright: ignore[reportPrivateUsage]
+    """The engine of Golly, whose cells can be looked at while it stands still."""
+    engine = STREAM_ENGINES['bgolly']
+
+    def start(circuit: Circuit) -> Any:
+        seen.append(engine(circuit))
+        return seen[-1]
+
+    return mock.patch.dict(STREAM_ENGINES, bgolly=start)
+
+
+def now(runner: Any, points: list[tuple[int, int]]) -> Grid:
+    """What is in these cells while the engine stands still."""
+    return Grid(zip(points, runner.session.run(0, [], points), strict=True))
 
 
 with subtest('A character is a moment'):
@@ -130,5 +149,38 @@ with subtest('example/ticker/circuit.py'):
         if tick == len(displays) + module.LETTERS - 1:
             is_ok(grid, full, 'after 16 letters it begins anew')
     is_deeply_ok(wrong, [], 'the text runs to the left')
+
+news = load_module(EXAMPLE.sibling('news.py'))
+
+with subtest('example/ticker/news.py'):
+    if not find_bgolly():
+        skip('no bgolly', 2)
+    lines = ['HELLO', 'WORLD!', 'A']
+    places = pixels(6)
+    circuit = news.news('News', module.alphabet(news.KNOWN))
+    left, top = corner(circuit)
+    displays = sorted(part.at for part in circuit.parts if part.name.startswith('TickerDisplay'))
+    corners = [(left + x, top + y) for x, y in displays]
+    points = [(x + dx, y + dy) for dx, dy in corners for cells in places.values() for x, y in cells]
+    seen: list[Any] = []
+    gone: list[str] = []
+    standing: list[list[set[Place]]] = []
+
+    def look(text: str) -> None:
+        gone.append(text)
+        # At the end the engine is closed already.
+        if len(gone) > len(lines):
+            return
+        grid = now(seen[0], points)
+        standing.append([lit(grid, places, dx, dy) for dx, dy in corners])
+
+    with watched(seen):
+        news.run([f'{line}\n' for line in lines], news.KNOWN, 'bgolly', look)
+    is_deeply_ok(gone, ['', 'HELLO ', 'WO', 'RLD! A '], 'what has left the row after each line, and at the end')
+    # The space behind a line is on its way, and nobody sees it yet.
+    ends = [' '.join(lines[: number + 1]).rjust(len(displays))[-len(displays) :] for number in range(len(lines))]
+    is_deeply_ok(
+        standing, [[set(write(letter)) for letter in end] for end in ends], 'whole letters at the end of a line'
+    )
 
 done_testing()

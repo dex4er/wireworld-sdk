@@ -52,6 +52,8 @@ with subtest('A bgolly that goes on'):
         grid.update(dict.fromkeys(heads, HEAD))
         same = session.run(generations, heads, points) == [grid[point] for point in points]
         ok(same, f'{generations} generations more and {len(heads)} new heads')
+    many = points * (30_000 // len(points))
+    ok(session.run(0, [], many) == [grid[point] for point in many], 'more questions than a pipe has room for')
     session.close()
     throws_ok(lambda: session.run(1, [], []), ValueError, 'it takes nothing after it is closed')
 

@@ -228,6 +228,16 @@ for output in stream.answers({"A": a, "B": b} for a, b in [(True, False), (True,
     print(output)                 # {"Y": True} and {"Y": False}
 ```
 
+These examples have a script that talks to the circuit in this way, with the keyboard and the screen. Take `--engine golly` to watch it:
+
+| Script                                                       | You type          | It answers                    |
+| ------------------------------------------------------------ | ----------------- | ----------------------------- |
+| [full-adder/calculator.py](example/full-adder/calculator.py) | two digits        | their sum                     |
+| [one-wire/talk.py](example/one-wire/talk.py)                 | four texts        | the same, after a single wire |
+| [dice/throw.py](example/dice/throw.py)                       | Enter             | the face of the die           |
+| [pseudo-random/draw.py](example/pseudo-random/draw.py)       | Enter, or a limit | a random number               |
+| [ticker/news.py](example/ticker/news.py)                     | any text          | what has left the row         |
+
 The simulation raises a `SimulationError` when signals come to an element closer than its `period`, or not in time
 with the clock that it has inside.
 

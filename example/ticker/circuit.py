@@ -29,10 +29,11 @@ How it is built in WireWorld:
 """
 
 import sys
+from itertools import pairwise
 
 from Pyjo.GetOpt import GetOpt
 
-from wireworld import Circuit
+from wireworld import Circuit, Endpoint
 from wireworld.font import write
 from wireworld.library import Memory, TickerDisplay
 
@@ -55,8 +56,17 @@ def alphabet(text: str) -> str:
     return ''.join(sorted({*text, ' '}))
 
 
+def row(circuit: Circuit, letters: str) -> tuple[Endpoint, Endpoint]:
+    """The displays from the right to the left. The text comes in at the first end that is returned, and leaves at the other one."""
+    displays = [circuit.add(TickerDisplay(letters, TICK), at=(place * APART, 0)) for place in reversed(range(DISPLAYS))]
+
+    for display, following in pairwise(displays):
+        display.Y >> following.A
+    return displays[0].A, displays[-1].Y
+
+
 def ticker(name: str, text: str) -> Circuit:
-    """The displays from the right to the left, and the text at the right of them. A shorter one ends with spaces."""
+    """The displays, and the text at the right of them. A shorter one ends with spaces."""
     circuit = Circuit(name)
     letters = alphabet(text)
     periods = TICK // STEP
@@ -64,13 +74,9 @@ def ticker(name: str, text: str) -> Circuit:
     memory = circuit.add(
         Memory(signals, LETTERS * periods, STEP), at=(DISPLAYS * APART + ROUND - 64, 35), orientation='r180'
     )
-    signal = memory.Q
+    right, _ = row(circuit, letters)
 
-    for place in reversed(range(DISPLAYS)):
-        display = circuit.add(TickerDisplay(letters, TICK), at=(place * APART, 0))
-
-        signal >> display.A
-        signal = display.Y
+    memory.Q >> right
 
     circuit.add_label('TEXT', memory)
     return circuit

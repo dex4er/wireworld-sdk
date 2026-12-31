@@ -5,7 +5,7 @@ from Pyjo.Test import *
 
 from wireworld import HEAD
 from wireworld.golly import find_bgolly
-from wireworld.project import load_circuits
+from wireworld.project import load_circuits, load_module
 from wireworld.verify import ENGINES, check_entity
 
 EXAMPLE = curfile().dirname().sibling('example', 'pseudo-random', 'circuit.py')
@@ -63,5 +63,21 @@ with subtest('example/pseudo-random/circuit.py'):
     # The 0 at the start is over with the first tick, which comes at once.
     expected = [NUMBERS[tick % len(NUMBERS)] for tick in range(1, ticks)]
     is_deeply_ok(steady[: len(expected)], expected, 'each number is on the lamps most of the time')
+
+draw = load_module(EXAMPLE.sibling('draw.py'))
+
+with subtest('example/pseudo-random/draw.py'):
+    for name in ('model', *engines):
+        drawn = list(draw.draw([''] * 30, name))
+        is_deeply_ok(sorted(drawn[:15]), list(range(15)), f'each number once in {name}')
+        is_deeply_ok(drawn[15:], drawn[:15], 'and then the same again')
+    unfair = [
+        limit
+        for limit in range(1, 16)
+        for fair in [15 // limit * limit]
+        for found in [list(draw.draw([str(limit)] * fair, 'model'))]
+        if {found.count(number) for number in range(1, limit + 1)} != {fair // limit} or len(found) != fair
+    ]
+    is_deeply_ok(unfair, [], 'each number up to a limit comes as often as the others')
 
 done_testing()

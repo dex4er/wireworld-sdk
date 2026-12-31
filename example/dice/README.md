@@ -146,4 +146,24 @@ uv run wireworld run --open circuit.py
 It is not honest, though, as anyone can calculate what comes next. In Golly, let it run fast and stop it without looking: this
 throw is yours. A tick takes 360 generations. When you stop in the middle of a roll, go on until all the lamps have changed.
 
-The comments in `circuit.py` explain how it is built.
+## Throw it yourself
+
+`throw.py` has the same die and lamps, but no clock and no generator. The button is Enter:
+
+```console
+$ uv run python throw.py
+
+4
+
+1
+```
+
+An electronic die with a button rolls very fast as long as the button is down, and nobody can hold it for exactly the same time twice. So the hand is what is random, not the
+circuit. Here it is the time from one Enter to the next one. A line with a number, up to 99, rolls the die exactly so many times, and this is no luck at all: `6` gives always the same face again.
+
+The number on the screen comes from the four signals for the lamps, which leave the circuit on wires of their own: `A` is worth one dot, and `B`, `C` and `D` two dots each.
+
+`--engine model` is a simulation without WireWorld, and the default. With `python` or `bgolly` the cells do it, and `golly` shows them in its window, where the
+die rolls before your eyes for 15 to 20 seconds.
+
+The comments in the scripts explain how it is built.
