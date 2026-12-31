@@ -143,10 +143,10 @@ def demonstration(name: str, first: int, second: int) -> Circuit:
     clock.Y >> adder.C
 
     # What shows it: a lamp for each row of the addition.
-    lamp_a = circuit.add(Lamp(3, hold=False), at=(-58, -14), orientation='r270')
-    lamp_b = circuit.add(Lamp(3, hold=False), at=(-40, 78), orientation='m270')
-    lamp_carry = circuit.add(Lamp(3, hold=False), at=(-29, -14), orientation='r270')
-    lamp_s = circuit.add(Lamp(3, hold=False), at=(88, 11))
+    lamp_a = circuit.add(Lamp(3), at=(-58, -14), orientation='r270')
+    lamp_b = circuit.add(Lamp(3), at=(-40, 78), orientation='m270')
+    lamp_carry = circuit.add(Lamp(3), at=(-29, -14), orientation='r270')
+    lamp_s = circuit.add(Lamp(3), at=(88, 11))
 
     a.Tap >> lamp_a.A
     b.Tap >> lamp_b.A

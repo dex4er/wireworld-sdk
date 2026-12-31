@@ -5,6 +5,7 @@ ones are made of others, in all of their shapes or in some of them.
 """
 
 from .basic import (
+    Alarm,
     Bar,
     Clock,
     Delay,
@@ -27,6 +28,7 @@ from .basic import (
 from .composite import And, Cross, CrossAnd, Rom, SerialAdder, Serializer, SevenSegment, SevenSegmentDecoder
 
 __all__ = [
+    'Alarm',
     'And',
     'Bar',
     'Clock',

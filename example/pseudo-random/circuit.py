@@ -89,7 +89,7 @@ def generator(name: str) -> Circuit:
         clock.Y >> cell.C
         bits.append(cell.Q)
 
-        lamp = circuit.add(Lamp(3, hold=False), at=(x + 11, -24), orientation='r270')
+        lamp = circuit.add(Lamp(3), at=(x + 11, -24), orientation='r270')
         cell.Q >> lamp.A
 
         # What the bit is worth, below its lamp.

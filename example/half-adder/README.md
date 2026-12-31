@@ -30,22 +30,22 @@ flowchart LR
     B(["B"])
     Xor("Xor [=1]")
     And("And [#amp;]")
-    Lamp@{ shape: circle, label: " " }
-    Lamp_2@{ shape: circle, label: " " }
-    Lamp_3@{ shape: circle, label: " " }
-    Lamp_4@{ shape: circle, label: " " }
+    Alarm@{ shape: circle, label: " " }
+    Alarm_2@{ shape: circle, label: " " }
+    Alarm_3@{ shape: circle, label: " " }
+    Alarm_4@{ shape: circle, label: " " }
     Sum(["Sum"])
     Carry(["Carry"])
-    Lamp_3 e1@--> Sum
-    Lamp_4 e2@--> Carry
-    Lamp e3@-->|"A"| Xor
-    Lamp_2 e4@-->|"B"| Xor
-    Lamp e5@-->|"A"| And
-    Lamp_2 e6@-->|"B"| And
-    A e7@--> Lamp
-    B e8@--> Lamp_2
-    Xor e9@--> Lamp_3
-    And e10@--> Lamp_4
+    Alarm_3 e1@--> Sum
+    Alarm_4 e2@--> Carry
+    Alarm e3@-->|"A"| Xor
+    Alarm_2 e4@-->|"B"| Xor
+    Alarm e5@-->|"A"| And
+    Alarm_2 e6@-->|"B"| And
+    A e7@--> Alarm
+    B e8@--> Alarm_2
+    Xor e9@--> Alarm_3
+    And e10@--> Alarm_4
     e1@{ step: 4 }
     e2@{ step: 4 }
     e3@{ step: 2 }
@@ -57,7 +57,7 @@ flowchart LR
     e9@{ step: 3 }
     e10@{ step: 3 }
     classDef lamp fill:#ffe066,stroke:#b08800,color:#000
-    class Lamp,Lamp_2,Lamp_3,Lamp_4 lamp
+    class Alarm,Alarm_2,Alarm_3,Alarm_4 lamp
     classDef pin fill:#ddf4ff,stroke:#54aeff,color:#000
     class A,B,Sum,Carry pin
 ```
@@ -70,7 +70,7 @@ uv run wireworld check circuit.py
 uv run wireworld export circuit.py --format png
 ```
 
-The rings on the wires of inputs and outputs are lamps: an electron stays in each one that a signal has passed, so
+The rings on the wires of inputs and outputs are alarms, lamps that stay lit: an electron stays in each one that a signal has passed, so
 Golly shows both numbers and the result when all the other electrons are gone.
 
 `run` prints the results, taken from the simulation. With names of circuits after the script, only these are made. `-a` and `-b`

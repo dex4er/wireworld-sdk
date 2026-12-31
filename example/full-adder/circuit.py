@@ -27,7 +27,7 @@ from itertools import product
 from Pyjo.GetOpt import GetOpt
 
 from wireworld import Circuit, Composite, Endpoint, Input, Output, choose
-from wireworld.library import And, Cross, Lamp, Or, Xor
+from wireworld.library import Alarm, And, Cross, Or, Xor
 
 
 def half_adder(period: int | None = None) -> Circuit:
@@ -62,9 +62,9 @@ class HalfAdder:
         self.Carry = self.A and self.B
 
 
-def lamp(signal: Endpoint, rings: int = 1) -> Endpoint:
+def alarm(signal: Endpoint, rings: int = 1) -> Endpoint:
     """The same signal behind rings, which stay lit when it was 1."""
-    ring = signal.circuit.add(Lamp(rings))
+    ring = signal.circuit.add(Alarm(rings))
     signal >> ring.A
     return ring.Y
 
@@ -73,7 +73,7 @@ def full_adder(name: str, period: int | None = None, lamps: bool = False) -> Cir
     """A + B + CarryIn, as Sum and Carry, with lamps when it is not a part of something larger."""
 
     def show(signal: Endpoint) -> Endpoint:
-        return lamp(signal) if lamps else signal
+        return alarm(signal) if lamps else signal
 
     circuit = Circuit(name, period=period)
     carry_in, a, b = (circuit.add_input(pin) for pin in ('CarryIn', 'A', 'B'))

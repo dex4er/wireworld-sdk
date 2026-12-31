@@ -185,7 +185,7 @@ render_entity(circuit, "xor.gif", generations=12, until=60, step=2, scale=4)
 
 `.mmd` is a flowchart of [Mermaid](https://mermaid.js.org), which GitHub draws in a
 block of code of the type `mermaid`. It shows the elements and what is connected to what, as a schematic of an electronic circuit does.
-Wires and crossings are only arrows there, and a circuit in another one is a frame. A `Lamp` is a circle with only its label
+Wires and crossings are only arrows there, and a circuit in another one is a frame. A lamp of both kinds is a circle with only its label
 inside, a `Clock` an hourglass, and a `Delay` has the shape of one. Lamps are yellow, and the inputs and outputs of the circuit light blue.
 
 The gates have their symbols of IEC 60617-12 in square brackets, with a backslash for a negated output: `And [&]`, `Or [≥1]`, `Xor [=1]`,
@@ -265,7 +265,8 @@ animations, in [docs/gates](docs/gates).
 | `Doubler`                 | `A` → `Y`                        | two signals 3 generations apart for each one, for a brighter bar                                                        |
 | `Cross`                   | `A`, `B` → `Y`, `Z`              | two wires change sides, a large shape made of three `Xor` is there for fast signals                                     |
 | `CrossAnd`                | `A`, `B` → `Y`, `Z`              | `A` goes across the wire of `B` to `Z`, and `Y` is `A` and `B`, for one signal that opens many wires in a row           |
-| `Lamp(n)`                 | `A` → `Y`                        | a wire with a ring beside it, or `n` of them, which stay lit after the first signal, or go out with `hold=False`        |
+| `Lamp(n)`                 | `A` → `Y`                        | a wire with a ring beside it, or `n` of them, lit as long as signals come                                               |
+| `Alarm(n)`                | `A` → `Y`                        | the same, but it stays lit after the first signal                                                                       |
 | `Delay(n)`                | `A` → `Y`                        | a signal comes out after `n` generations, `circuit.add(Delay(20), at=(5, 0))`                                           |
 | `Shift(bits, period)`     | `A` → `Y`                        | a shift register: each bit comes out so many periods later, and meets those of a later step                             |
 | `Serializer(bits)`        | `D0`…, `C` → `Q`                 | takes all the bits at once with a signal on `C`, and sends them one in each period, from the lowest one                 |
@@ -316,13 +317,13 @@ bit in that period. So several of them with the same clock can pass bits from on
 A `FlipFlopT` is off at the start, and each signal on `T` turns it on or off. `Q` still has the old state in the period of that
 signal, so an `And` of `T` and `Q` is the carry to the next digit of a counter.
 
-A `Lamp` is for the eyes: put it on the wires of inputs and outputs, and Golly shows at the end what came in and
+Two kinds of lamps are for the eyes. An `Alarm` stays lit: put it on the wires of inputs and outputs, and Golly shows at the end what came in and
 what the result is. An electron goes around in the ring of a 1, and the ring of a 0 stays dark. It is never put out,
-so it shows a single result, not a row of them. In a large circuit, `circuit.add(Lamp(3))` with more
+so it shows a single result, not a row of them. In a large circuit, `circuit.add(Alarm(3))` with more
 rings is easier to see. Most circuits in [example](example) have them. Gates
-such as `Nand` have signals of their own, also before the first result, so a lamp after them is always lit.
+such as `Nand` have signals of their own, also before the first result, so such a lamp after them is always lit.
 
-`Lamp(3, hold=False)` goes out by itself, so it shows what is on the wire now. After one signal it is lit for 10 generations
+A `Lamp` goes out by itself, so it shows what is on the wire now. After one signal it is lit for 10 generations
 with 1 ring, 29 with 2 and 58 with 3, and signals that follow in each period keep it lit. Use it for what changes, such as the
 state of a flip-flop.
 

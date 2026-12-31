@@ -8,7 +8,7 @@ from collections.abc import Callable
 from itertools import product
 
 from wireworld import Circuit, Endpoint
-from wireworld.library import Lamp, Nand, Nor
+from wireworld.library import Alarm, Nand, Nor
 
 
 def nand(a: Endpoint, b: Endpoint) -> Endpoint:
@@ -29,9 +29,9 @@ def nor(a: Endpoint, b: Endpoint) -> Endpoint:
     return gate.Y
 
 
-def lamp(signal: Endpoint) -> Endpoint:
+def alarm(signal: Endpoint) -> Endpoint:
     """The same signal behind a ring, which stays lit when it was 1."""
-    ring = signal.circuit.add(Lamp)
+    ring = signal.circuit.add(Alarm)
     signal >> ring.A
     return ring.Y
 
@@ -41,9 +41,9 @@ def build(name: str, function: Callable[..., Endpoint], inputs: str = 'AB') -> C
     circuit = Circuit(name)
     pins = [circuit.add_input(pin) for pin in inputs]
     output = circuit.add_output('Y')
-    # There is a lamp on each input, but none on the output. NAND and NOR give 1 for no signals at all, and they do so
-    # again and again, also before the answer comes, so a lamp there would always be lit.
-    function(*map(lamp, pins)) >> output
+    # There is an alarm on each input, but none on the output. NAND and NOR give 1 for no signals at all, and they do so
+    # again and again, also before the answer comes, so one there would always be lit.
+    function(*map(alarm, pins)) >> output
 
     for pin in (*pins, output):
         circuit.add_label(pin.name, pin)

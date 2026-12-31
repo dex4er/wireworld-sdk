@@ -7,6 +7,7 @@ from Pyjo.Test import *
 from wireworld import CONDUCTOR, HEAD, TAIL, Circuit, CircuitError, Entity, Grid, Period
 from wireworld.golly import find_bgolly
 from wireworld.library import (
+    Alarm,
     And,
     Clock,
     Cross,
@@ -36,6 +37,7 @@ engines = {name: engine for name, engine in ENGINES.items() if name != 'bgolly' 
 
 with subtest('Definitions'):
     for kind in (
+        Alarm,
         And,
         Cross,
         CrossAnd,
@@ -45,6 +47,7 @@ with subtest('Definitions'):
         FlipFlopT,
         Imply,
         Lamp,
+        Alarm,
         Nand,
         Nimply,
         Nor,
@@ -88,8 +91,8 @@ with subtest('Tables of truth'):
         entity.logic()
         is_ok(entity.output['Y'], not a, f'Not of {a}')
 
-with subtest('Lamp'):
-    shape = Entity(Lamp).element.variants[0]
+with subtest('Alarm'):
+    shape = Entity(Alarm).element.variants[0]
     row = shape.ports['A'].at[1]
 
     def lit(*signals: int) -> bool:
@@ -108,21 +111,21 @@ with subtest('Lamp'):
 
     for rings in (2, 3, 6):
         for engine in engines:
-            check_entity(lambda: Entity(Lamp(rings)), engine=ENGINES[engine])
+            check_entity(lambda: Entity(Alarm(rings)), engine=ENGINES[engine])
             pass_ok(f'{rings} rings in {engine}')
-        shape = Entity(Lamp(rings)).element.variants[0]
+        shape = Entity(Alarm(rings)).element.variants[0]
         ok(not {HEAD, TAIL} & {*shape.cells.values()}, 'dark at first')
         grid = Grid(shape.cells)
         grid[1, 1], grid[0, 1] = HEAD, TAIL
         inside = [state for (_, y), state in grid.run(2000).items() if y > 10]
         ok(sum(state != CONDUCTOR for state in inside) > len(inside) / 3, 'the large ones fill up after one signal')
-    throws_ok(lambda: Lamp(0), re.compile('at least 1 ring'), 'no rings')
+    throws_ok(lambda: Alarm(0), re.compile('at least 1 ring'), 'no rings')
 
-with subtest('Lamp that goes out'):
+with subtest('Lamp'):
     for rings, generations in ((1, 10), (2, 29), (3, 58), (5, 146)):
-        shape = Entity(Lamp(rings, hold=False)).element.variants[0]
+        shape = Entity(Lamp(rings)).element.variants[0]
         for engine in engines:
-            check_entity(lambda: Entity(Lamp(rings, hold=False)), engine=ENGINES[engine])
+            check_entity(lambda: Entity(Lamp(rings)), engine=ENGINES[engine])
             pass_ok(f'{rings} rings in {engine}')
 
         def glow(signals: int, period: int, time: int) -> list[bool]:
@@ -143,7 +146,7 @@ with subtest('Lamp that goes out'):
             on = glow(10, period, 300)
             ok(all(on[first : first + 9 * period + generations]), f'{rings} rings: lit by signals {period} apart')
             ok(not any(on[first + 9 * period + generations :]), 'and dark after them')
-    throws_ok(lambda: Lamp(0, hold=False), re.compile('at least 1 ring'), 'no rings')
+    throws_ok(lambda: Lamp(0), re.compile('at least 1 ring'), 'no rings')
 
 with subtest('Or in circuits'):
 

@@ -4,11 +4,12 @@ from .delay import Delay
 from .doubler import Doubler
 from .flip_flops import FlipFlopD, FlipFlopRS, FlipFlopT
 from .gates import Imply, Nand, Nimply, Nor, Not, Or, Xnor, Xor
-from .lamp import Lamp
+from .lamp import Alarm, Lamp
 from .memory import Memory
 from .shift import Shift
 
 __all__ = [
+    'Alarm',
     'Bar',
     'Clock',
     'Delay',

@@ -21,45 +21,6 @@ SMALL = """
 """
 
 
-class Lamp:
-    """A wire with a ring beside it, which shows whether a signal has gone through.
-
-    A signal is gone in a moment, and it is hard to see what a circuit has answered. So the first signal puts an
-    electron into the ring, and it goes around there for ever. It is the simplest memory: an Or with its output
-    brought back to one of its inputs. Nothing puts it out, not even the next signals: for that there is a flip-flop.
-
-    The ring is only for the eyes, so logic() knows nothing of it.
-
-    Lamp(3) has 3 rings, to be seen from far away: the small one, and larger ones below it. Each one is lit by the
-    ring before it, again and again, so the large ones fill up with electrons.
-
-    Lamp(hold=False) goes out by itself. It shows what is on the wire now, as the lamps of a counter do, and not what
-    has been there once. The signal parts at the top of the ring and goes down both of its sides. At the bottom the
-    two electrons meet, and as none can go where the other has just been, both are gone. So it is lit for 10
-    generations, half of the way around, and one that gets a signal every 6 generations never gets dark. With more
-    rings, the two that meet light the next ring, inside of the one before, and the last ones meet in the middle of
-    all. It takes longer then: 29 generations with 2 rings, and 58 with 3.
-    """
-
-    A: Input
-    Y: Output
-
-    figure = 'circle'
-
-    shapes = [Shape(SMALL, delay=8, period='3+')]
-
-    def __init__(self, rings: int = 1, hold: bool = True) -> None:
-        if rings < 1:
-            raise ValueError(f'a lamp has at least 1 ring, not {rings}')
-        if not hold:
-            self.shapes = [fading(rings)]
-        elif rings > 1:
-            self.shapes = [large(rings)]
-
-    def logic(self) -> None:
-        self.Y = self.A
-
-
 def large(rings: int) -> Shape:
     """The small ring, and all the others around a common centre below it.
 
@@ -153,3 +114,72 @@ def diagram(cells: set[Point], right: int) -> str:
     return '\n'.join(
         ''.join(marks.get((x, y), '.') for x in range(right + 1)) for y in range(max(y for _, y in reserved) + 1)
     )
+
+
+def counted(rings: int) -> int:
+    if rings < 1:
+        raise ValueError(f'a lamp has at least 1 ring, not {rings}')
+    return rings
+
+
+class Lamp:
+    """A wire with a ring beside it, which is lit as long as signals come.
+
+    A signal is gone in a moment, and it is hard to see what a circuit does. A lamp shows what is on the wire now, as the
+    ones of a counter or of a machine that is on. When no more signals come, it goes out by itself, as a bulb without
+    current. One that stays lit is an Alarm.
+
+    The signal parts at the top of the ring and goes down both of its sides. At the bottom the two electrons meet, and as none
+    can go where the other has just been, both are gone. So it is lit for 10 generations, half of the way around, and one that
+    gets a signal every 6 generations never gets dark.
+
+    Lamp(3) has 3 rings, to be seen from far away, each one inside of the one before. The two electrons that meet light the next
+    ring, and the last ones meet in the middle of all. It takes longer then: 29 generations with 2 rings, and 58 with 3.
+
+    The ring is only for the eyes, so logic() knows nothing of it.
+    """
+
+    A: Input
+    Y: Output
+
+    figure = 'circle'
+
+    shapes = [fading(1)]
+
+    def __init__(self, rings: int = 1) -> None:
+        self.shapes = [fading(counted(rings))]
+
+    def logic(self) -> None:
+        self.Y = self.A
+
+
+class Alarm:
+    """A wire with a ring beside it, which is lit by the first signal and stays lit.
+
+    It tells that something has happened, even if only once and for a moment, as the light of a real alarm that stays on until
+    somebody comes. In the same way it keeps the inputs and the result of a calculation, to be read when all the signals are
+    long gone. One that goes out by itself is a Lamp.
+
+    The first signal puts an electron into the ring, and it goes around there for ever. It is the simplest memory: an Or with
+    its output brought back to one of its inputs. Nothing puts it out, not even the next signals: for that there is a
+    flip-flop. So it shows a single result, and not a row of them.
+
+    Alarm(3) has 3 rings, to be seen from far away: the small one, and larger ones below it. Each one is lit by the
+    ring before it, again and again, so the large ones fill up with electrons.
+
+    The ring is only for the eyes, so logic() knows nothing of it.
+    """
+
+    A: Input
+    Y: Output
+
+    figure = 'circle'
+
+    shapes = [Shape(SMALL, delay=8, period='3+')]
+
+    def __init__(self, rings: int = 1) -> None:
+        if counted(rings) > 1:
+            self.shapes = [large(rings)]
+
+    def logic(self) -> None:
+        self.Y = self.A

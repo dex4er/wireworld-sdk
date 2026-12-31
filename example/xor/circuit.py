@@ -33,12 +33,12 @@ import sys
 from Pyjo.GetOpt import GetOpt
 
 from wireworld import Circuit, Endpoint, render_entity
-from wireworld.library import Lamp, Xor
+from wireworld.library import Alarm, Xor
 
 
-def lamp(signal: Endpoint) -> Endpoint:
+def alarm(signal: Endpoint) -> Endpoint:
     """The same signal behind a ring, which stays lit when it was 1."""
-    ring = signal.circuit.add(Lamp)
+    ring = signal.circuit.add(Alarm)
     signal >> ring.A
     return ring.Y
 
@@ -50,9 +50,9 @@ b = circuit.add_input('B')
 xor = circuit.add(Xor)
 y = circuit.add_output('Y')
 
-lamp(a) >> xor.A
-lamp(b) >> xor.B
-lamp(xor.Y) >> y
+alarm(a) >> xor.A
+alarm(b) >> xor.B
+alarm(xor.Y) >> y
 
 circuit.add_label('A', a)
 circuit.add_label('B', b)

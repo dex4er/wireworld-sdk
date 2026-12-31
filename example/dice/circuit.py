@@ -149,7 +149,7 @@ def dice(name: str) -> Circuit:
     rolling = circuit.add(logic('Logic'), at=(-126, -42))
 
     def dot(column: int, row: int, orientation: str = 'r0') -> Endpoint:
-        return circuit.add(Lamp(3, hold=False), at=(-39 + 36 * column, -148 + 36 * row), orientation=orientation).A
+        return circuit.add(Lamp(3), at=(-39 + 36 * column, -148 + 36 * row), orientation=orientation).A
 
     cross = circuit.add(Cross, at=(5, -128), orientation='m0', variant=0)
     top_right = dot(2, 0)

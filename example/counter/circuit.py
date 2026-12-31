@@ -82,7 +82,7 @@ def counter(name: str) -> Circuit:
             digit.Q >> gate.B
             carry = gate.Y
 
-        lamp = circuit.add(Lamp(3, hold=False), at=(x - 19, 12), orientation='r90')
+        lamp = circuit.add(Lamp(3), at=(x - 19, 12), orientation='r90')
 
         digit.Q >> lamp.A
         lamp.Y >> circuit.add_output(f'Q{bit}', at=(x + 3, 63), facing='S')

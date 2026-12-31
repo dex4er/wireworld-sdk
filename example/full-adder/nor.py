@@ -22,7 +22,7 @@ How it is built in WireWorld:
   6 or 4 generations. The adder of half adders for 5 and more has no clock.
 """
 
-from circuit import answer, lamp
+from circuit import alarm, answer
 
 from wireworld import Circuit, Endpoint
 from wireworld.library import Cross, Nor
@@ -57,7 +57,7 @@ def nor_full_adder(name: str, period: int, lamps: bool = False) -> Circuit:
     """A + B + CarryIn, as Sum and Carry, with lamps on the inputs when it is there to be seen."""
 
     def show(signal: Endpoint) -> Endpoint:
-        return lamp(signal) if lamps else signal
+        return alarm(signal) if lamps else signal
 
     circuit = Circuit(name, period=period)
     carry_in, a, b = (circuit.add_input(pin) for pin in ('CarryIn', 'A', 'B'))

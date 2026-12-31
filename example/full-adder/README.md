@@ -32,26 +32,26 @@ flowchart LR
     HalfAdder("HALF ADDER 1")
     HalfAdder_2("HALF ADDER 2")
     Or("Or [≥1]")
-    Lamp@{ shape: circle, label: " " }
-    Lamp_2@{ shape: circle, label: " " }
-    Lamp_3@{ shape: circle, label: " " }
-    Lamp_4@{ shape: circle, label: " " }
-    Lamp_5@{ shape: circle, label: " " }
+    Alarm@{ shape: circle, label: " " }
+    Alarm_2@{ shape: circle, label: " " }
+    Alarm_3@{ shape: circle, label: " " }
+    Alarm_4@{ shape: circle, label: " " }
+    Alarm_5@{ shape: circle, label: " " }
     Sum(["Sum"])
     Carry(["Carry"])
-    Lamp_4 e1@--> Sum
-    Lamp_5 e2@--> Carry
-    Lamp e3@-->|"A"| HalfAdder
-    Lamp_2 e4@-->|"B"| HalfAdder
-    Lamp_3 e5@-->|"A"| HalfAdder_2
+    Alarm_4 e1@--> Sum
+    Alarm_5 e2@--> Carry
+    Alarm e3@-->|"A"| HalfAdder
+    Alarm_2 e4@-->|"B"| HalfAdder
+    Alarm_3 e5@-->|"A"| HalfAdder_2
     HalfAdder e6@-->|"Sum → B"| HalfAdder_2
     HalfAdder_2 e7@-->|"Carry → A"| Or
     HalfAdder e8@-->|"Carry → B"| Or
-    A e9@--> Lamp
-    B e10@--> Lamp_2
-    CarryIn e11@--> Lamp_3
-    HalfAdder_2 e12@-->|"Sum →"| Lamp_4
-    Or e13@--> Lamp_5
+    A e9@--> Alarm
+    B e10@--> Alarm_2
+    CarryIn e11@--> Alarm_3
+    HalfAdder_2 e12@-->|"Sum →"| Alarm_4
+    Or e13@--> Alarm_5
     e1@{ step: 5 }
     e2@{ step: 6 }
     e3@{ step: 2 }
@@ -66,7 +66,7 @@ flowchart LR
     e12@{ step: 4 }
     e13@{ step: 5 }
     classDef lamp fill:#ffe066,stroke:#b08800,color:#000
-    class Lamp,Lamp_2,Lamp_3,Lamp_4,Lamp_5 lamp
+    class Alarm,Alarm_2,Alarm_3,Alarm_4,Alarm_5 lamp
     classDef pin fill:#ddf4ff,stroke:#54aeff,color:#000
     class CarryIn,A,B,Sum,Carry pin
 ```
@@ -87,60 +87,60 @@ flowchart LR
     B2(["B2"])
     A3(["A3"])
     B3(["B3"])
-    Lamp@{ shape: circle, label: " " }
+    Alarm@{ shape: circle, label: " " }
     FullAdder("FullAdder")
-    Lamp_2@{ shape: circle, label: " " }
-    Lamp_3@{ shape: circle, label: " " }
-    Lamp_4@{ shape: circle, label: " " }
+    Alarm_2@{ shape: circle, label: " " }
+    Alarm_3@{ shape: circle, label: " " }
+    Alarm_4@{ shape: circle, label: " " }
     FullAdder_2("FullAdder")
-    Lamp_5@{ shape: circle, label: " " }
-    Lamp_6@{ shape: circle, label: " " }
-    Lamp_7@{ shape: circle, label: " " }
+    Alarm_5@{ shape: circle, label: " " }
+    Alarm_6@{ shape: circle, label: " " }
+    Alarm_7@{ shape: circle, label: " " }
     FullAdder_3("FullAdder")
-    Lamp_8@{ shape: circle, label: " " }
-    Lamp_9@{ shape: circle, label: " " }
-    Lamp_10@{ shape: circle, label: " " }
+    Alarm_8@{ shape: circle, label: " " }
+    Alarm_9@{ shape: circle, label: " " }
+    Alarm_10@{ shape: circle, label: " " }
     FullAdder_4("FullAdder")
-    Lamp_11@{ shape: circle, label: " " }
-    Lamp_12@{ shape: circle, label: " " }
-    Lamp_13@{ shape: circle, label: " " }
-    Lamp_14@{ shape: circle, label: " " }
+    Alarm_11@{ shape: circle, label: " " }
+    Alarm_12@{ shape: circle, label: " " }
+    Alarm_13@{ shape: circle, label: " " }
+    Alarm_14@{ shape: circle, label: " " }
     S0(["S0"])
     S1(["S1"])
     S2(["S2"])
     S3(["S3"])
     Carry(["Carry"])
-    Lamp_4 e1@--> S0
-    Lamp_7 e2@--> S1
-    Lamp_10 e3@--> S2
-    Lamp_13 e4@--> S3
-    Lamp_14 e5@--> Carry
-    CarryIn e6@--> Lamp
-    Lamp_2 e7@-->|"A"| FullAdder
-    Lamp_3 e8@-->|"B"| FullAdder
-    Lamp e9@-->|"CarryIn"| FullAdder
-    A0 e10@--> Lamp_2
-    B0 e11@--> Lamp_3
-    FullAdder e12@-->|"Sum →"| Lamp_4
-    Lamp_5 e13@-->|"A"| FullAdder_2
-    Lamp_6 e14@-->|"B"| FullAdder_2
+    Alarm_4 e1@--> S0
+    Alarm_7 e2@--> S1
+    Alarm_10 e3@--> S2
+    Alarm_13 e4@--> S3
+    Alarm_14 e5@--> Carry
+    CarryIn e6@--> Alarm
+    Alarm_2 e7@-->|"A"| FullAdder
+    Alarm_3 e8@-->|"B"| FullAdder
+    Alarm e9@-->|"CarryIn"| FullAdder
+    A0 e10@--> Alarm_2
+    B0 e11@--> Alarm_3
+    FullAdder e12@-->|"Sum →"| Alarm_4
+    Alarm_5 e13@-->|"A"| FullAdder_2
+    Alarm_6 e14@-->|"B"| FullAdder_2
     FullAdder e15@-->|"Carry → CarryIn"| FullAdder_2
-    A1 e16@--> Lamp_5
-    B1 e17@--> Lamp_6
-    FullAdder_2 e18@-->|"Sum →"| Lamp_7
-    Lamp_8 e19@-->|"A"| FullAdder_3
-    Lamp_9 e20@-->|"B"| FullAdder_3
+    A1 e16@--> Alarm_5
+    B1 e17@--> Alarm_6
+    FullAdder_2 e18@-->|"Sum →"| Alarm_7
+    Alarm_8 e19@-->|"A"| FullAdder_3
+    Alarm_9 e20@-->|"B"| FullAdder_3
     FullAdder_2 e21@-->|"Carry → CarryIn"| FullAdder_3
-    A2 e22@--> Lamp_8
-    B2 e23@--> Lamp_9
-    FullAdder_3 e24@-->|"Sum →"| Lamp_10
-    Lamp_11 e25@-->|"A"| FullAdder_4
-    Lamp_12 e26@-->|"B"| FullAdder_4
+    A2 e22@--> Alarm_8
+    B2 e23@--> Alarm_9
+    FullAdder_3 e24@-->|"Sum →"| Alarm_10
+    Alarm_11 e25@-->|"A"| FullAdder_4
+    Alarm_12 e26@-->|"B"| FullAdder_4
     FullAdder_3 e27@-->|"Carry → CarryIn"| FullAdder_4
-    A3 e28@--> Lamp_11
-    B3 e29@--> Lamp_12
-    FullAdder_4 e30@-->|"Sum →"| Lamp_13
-    FullAdder_4 e31@-->|"Carry →"| Lamp_14
+    A3 e28@--> Alarm_11
+    B3 e29@--> Alarm_12
+    FullAdder_4 e30@-->|"Sum →"| Alarm_13
+    FullAdder_4 e31@-->|"Carry →"| Alarm_14
     e1@{ step: 4 }
     e2@{ step: 5 }
     e3@{ step: 6 }
@@ -173,7 +173,7 @@ flowchart LR
     e30@{ step: 6 }
     e31@{ step: 6 }
     classDef lamp fill:#ffe066,stroke:#b08800,color:#000
-    class Lamp,Lamp_2,Lamp_3,Lamp_4,Lamp_5,Lamp_6,Lamp_7,Lamp_8,Lamp_9,Lamp_10,Lamp_11,Lamp_12,Lamp_13,Lamp_14 lamp
+    class Alarm,Alarm_2,Alarm_3,Alarm_4,Alarm_5,Alarm_6,Alarm_7,Alarm_8,Alarm_9,Alarm_10,Alarm_11,Alarm_12,Alarm_13,Alarm_14 lamp
     classDef pin fill:#ddf4ff,stroke:#54aeff,color:#000
     class CarryIn,A0,B0,S0,A1,B1,S1,A2,B2,S2,A3,B3,S3,Carry pin
 ```
@@ -187,7 +187,7 @@ uv run wireworld check circuit.py
 uv run wireworld export circuit.py --format png
 ```
 
-The rings on the wires of inputs and outputs are lamps: an electron stays in each one that a signal has passed, so
+The rings on the wires of inputs and outputs are alarms, lamps that stay lit: an electron stays in each one that a signal has passed, so
 Golly shows both numbers and the result when all the other electrons are gone.
 
 `run` prints the results, taken from the simulation. With names of circuits after the script, only these are made.
@@ -226,33 +226,33 @@ flowchart LR
         Nor_7("Nor [≥1#92;]")
         Nor_8("Nor [≥1#92;]")
     end
-    Lamp@{ shape: circle, label: " " }
-    Lamp_2@{ shape: circle, label: " " }
-    Lamp_3@{ shape: circle, label: " " }
+    Alarm@{ shape: circle, label: " " }
+    Alarm_2@{ shape: circle, label: " " }
+    Alarm_3@{ shape: circle, label: " " }
     Nor_9("Nor [≥1#92;]")
     Sum(["Sum"])
     Carry(["Carry"])
     Nor_8 e1@--> Sum
     Nor_9 e2@--> Carry
-    Lamp e3@-->|"A"| Nor
-    Lamp_2 e4@-->|"B"| Nor
-    Lamp e5@-->|"A"| Nor_2
+    Alarm e3@-->|"A"| Nor
+    Alarm_2 e4@-->|"B"| Nor
+    Alarm e5@-->|"A"| Nor_2
     Nor e6@-->|"B"| Nor_2
     Nor e7@-->|"A"| Nor_3
-    Lamp_2 e8@-->|"B"| Nor_3
+    Alarm_2 e8@-->|"B"| Nor_3
     Nor_2 e9@-->|"A"| Nor_4
     Nor_3 e10@-->|"B"| Nor_4
-    Lamp_3 e11@-->|"A"| Nor_5
+    Alarm_3 e11@-->|"A"| Nor_5
     Nor_4 e12@-->|"B"| Nor_5
-    Lamp_3 e13@-->|"A"| Nor_6
+    Alarm_3 e13@-->|"A"| Nor_6
     Nor_5 e14@-->|"B"| Nor_6
     Nor_5 e15@-->|"A"| Nor_7
     Nor_4 e16@-->|"B"| Nor_7
     Nor_6 e17@-->|"A"| Nor_8
     Nor_7 e18@-->|"B"| Nor_8
-    A e19@--> Lamp
-    B e20@--> Lamp_2
-    CarryIn e21@--> Lamp_3
+    A e19@--> Alarm
+    B e20@--> Alarm_2
+    CarryIn e21@--> Alarm_3
     Nor_5 e22@-->|"A"| Nor_9
     Nor e23@-->|"B"| Nor_9
     e1@{ step: 8 }
@@ -279,7 +279,7 @@ flowchart LR
     e22@{ step: 6 }
     e23@{ step: 3 }
     classDef lamp fill:#ffe066,stroke:#b08800,color:#000
-    class Lamp,Lamp_2,Lamp_3 lamp
+    class Alarm,Alarm_2,Alarm_3 lamp
     classDef pin fill:#ddf4ff,stroke:#54aeff,color:#000
     class CarryIn,A,B,Sum,Carry pin
 ```
@@ -356,68 +356,68 @@ flowchart LR
     B2(["B2"])
     A3(["A3"])
     B3(["B3"])
-    Lamp@{ shape: circle, label: " " }
+    Alarm@{ shape: circle, label: " " }
     LookAhead("LookAhead")
     PairSums("PairSums")
-    Lamp_2@{ shape: circle, label: " " }
-    Lamp_3@{ shape: circle, label: " " }
-    Lamp_4@{ shape: circle, label: " " }
-    Lamp_5@{ shape: circle, label: " " }
-    Lamp_6@{ shape: circle, label: " " }
-    Lamp_7@{ shape: circle, label: " " }
+    Alarm_2@{ shape: circle, label: " " }
+    Alarm_3@{ shape: circle, label: " " }
+    Alarm_4@{ shape: circle, label: " " }
+    Alarm_5@{ shape: circle, label: " " }
+    Alarm_6@{ shape: circle, label: " " }
+    Alarm_7@{ shape: circle, label: " " }
     LookAhead_2("LookAhead")
     PairSums_2("PairSums")
-    Lamp_8@{ shape: circle, label: " " }
-    Lamp_9@{ shape: circle, label: " " }
-    Lamp_10@{ shape: circle, label: " " }
-    Lamp_11@{ shape: circle, label: " " }
-    Lamp_12@{ shape: circle, label: " " }
-    Lamp_13@{ shape: circle, label: " " }
-    Lamp_14@{ shape: circle, label: " " }
+    Alarm_8@{ shape: circle, label: " " }
+    Alarm_9@{ shape: circle, label: " " }
+    Alarm_10@{ shape: circle, label: " " }
+    Alarm_11@{ shape: circle, label: " " }
+    Alarm_12@{ shape: circle, label: " " }
+    Alarm_13@{ shape: circle, label: " " }
+    Alarm_14@{ shape: circle, label: " " }
     S0(["S0"])
     S1(["S1"])
     S2(["S2"])
     S3(["S3"])
     Carry(["Carry"])
-    Lamp_6 e1@--> S0
-    Lamp_7 e2@--> S1
-    Lamp_12 e3@--> S2
-    Lamp_13 e4@--> S3
-    Lamp_14 e5@--> Carry
-    CarryIn e6@--> Lamp
-    Lamp_2 e7@-->|"A0"| LookAhead
-    Lamp_3 e8@-->|"B0"| LookAhead
-    Lamp_4 e9@-->|"A1"| LookAhead
-    Lamp_5 e10@-->|"B1"| LookAhead
-    Lamp e11@-->|"CarryIn"| PairSums
+    Alarm_6 e1@--> S0
+    Alarm_7 e2@--> S1
+    Alarm_12 e3@--> S2
+    Alarm_13 e4@--> S3
+    Alarm_14 e5@--> Carry
+    CarryIn e6@--> Alarm
+    Alarm_2 e7@-->|"A0"| LookAhead
+    Alarm_3 e8@-->|"B0"| LookAhead
+    Alarm_4 e9@-->|"A1"| LookAhead
+    Alarm_5 e10@-->|"B1"| LookAhead
+    Alarm e11@-->|"CarryIn"| PairSums
     LookAhead e12@-->|"P0 → P0"| PairSums
     LookAhead e13@-->|"G0 → G0"| PairSums
     LookAhead e14@-->|"P1 → P1"| PairSums
     LookAhead e15@-->|"P → P"| PairSums
     LookAhead e16@-->|"G → G"| PairSums
-    A0 e17@--> Lamp_2
-    B0 e18@--> Lamp_3
-    A1 e19@--> Lamp_4
-    B1 e20@--> Lamp_5
-    PairSums e21@-->|"S0 →"| Lamp_6
-    PairSums e22@-->|"S1 →"| Lamp_7
-    Lamp_8 e23@-->|"A0"| LookAhead_2
-    Lamp_9 e24@-->|"B0"| LookAhead_2
-    Lamp_10 e25@-->|"A1"| LookAhead_2
-    Lamp_11 e26@-->|"B1"| LookAhead_2
+    A0 e17@--> Alarm_2
+    B0 e18@--> Alarm_3
+    A1 e19@--> Alarm_4
+    B1 e20@--> Alarm_5
+    PairSums e21@-->|"S0 →"| Alarm_6
+    PairSums e22@-->|"S1 →"| Alarm_7
+    Alarm_8 e23@-->|"A0"| LookAhead_2
+    Alarm_9 e24@-->|"B0"| LookAhead_2
+    Alarm_10 e25@-->|"A1"| LookAhead_2
+    Alarm_11 e26@-->|"B1"| LookAhead_2
     PairSums e27@-->|"Carry → CarryIn"| PairSums_2
     LookAhead_2 e28@-->|"P0 → P0"| PairSums_2
     LookAhead_2 e29@-->|"G0 → G0"| PairSums_2
     LookAhead_2 e30@-->|"P1 → P1"| PairSums_2
     LookAhead_2 e31@-->|"P → P"| PairSums_2
     LookAhead_2 e32@-->|"G → G"| PairSums_2
-    A2 e33@--> Lamp_8
-    B2 e34@--> Lamp_9
-    A3 e35@--> Lamp_10
-    B3 e36@--> Lamp_11
-    PairSums_2 e37@-->|"S0 →"| Lamp_12
-    PairSums_2 e38@-->|"S1 →"| Lamp_13
-    PairSums_2 e39@-->|"Carry →"| Lamp_14
+    A2 e33@--> Alarm_8
+    B2 e34@--> Alarm_9
+    A3 e35@--> Alarm_10
+    B3 e36@--> Alarm_11
+    PairSums_2 e37@-->|"S0 →"| Alarm_12
+    PairSums_2 e38@-->|"S1 →"| Alarm_13
+    PairSums_2 e39@-->|"Carry →"| Alarm_14
     e1@{ step: 5 }
     e2@{ step: 5 }
     e3@{ step: 6 }
@@ -458,7 +458,7 @@ flowchart LR
     e38@{ step: 5 }
     e39@{ step: 5 }
     classDef lamp fill:#ffe066,stroke:#b08800,color:#000
-    class Lamp,Lamp_2,Lamp_3,Lamp_4,Lamp_5,Lamp_6,Lamp_7,Lamp_8,Lamp_9,Lamp_10,Lamp_11,Lamp_12,Lamp_13,Lamp_14 lamp
+    class Alarm,Alarm_2,Alarm_3,Alarm_4,Alarm_5,Alarm_6,Alarm_7,Alarm_8,Alarm_9,Alarm_10,Alarm_11,Alarm_12,Alarm_13,Alarm_14 lamp
     classDef pin fill:#ddf4ff,stroke:#54aeff,color:#000
     class CarryIn,A0,B0,A1,B1,S0,S1,A2,B2,A3,B3,S2,S3,Carry pin
 ```

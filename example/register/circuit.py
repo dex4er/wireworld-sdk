@@ -82,7 +82,7 @@ def register(name: str, numbers: str, ticks: str) -> Circuit:
         cross.Y >> cell.C
         tick = cross.Y
 
-        lamp = circuit.add(Lamp(3, hold=False), at=(BITS * RIGHT, y + 11))
+        lamp = circuit.add(Lamp(3), at=(BITS * RIGHT, y + 11))
         output = circuit.add_output(f'Q{bit}', at=(BITS * RIGHT + 30, y + 12))
 
         cell.Q >> lamp.A

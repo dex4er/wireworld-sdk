@@ -16,7 +16,7 @@ The project and its distribution are `wireworld-sdk`, while the package to impor
 - `circuit.py`: `Circuit`, which joins placed elements with wires and compiles them to an element.
 - `font.py`: the 3x5 letters of labels, drawn as text in the file.
 - `library/`: the elements that come with the framework, exported by its `__init__.py`. The ones in `basic`
-  have cells of their own: gates with diagrams in `gates.py`, `Lamp` in `lamp.py`, and those that make their cells
+  have cells of their own: gates with diagrams in `gates.py`, both lamps in `lamp.py`, and those that make their cells
   from parameters in modules of their own. The ones in `composite` are made of others, in all of their shapes or in some, so
   `composite` imports `basic` and never the other way.
 - `simulation.py`: `Simulation`, the model of a circuit in motion, without cells.
@@ -283,9 +283,9 @@ and `json`: `Pyjo.GetOpt`, `Pyjo.File` (`path`, `tempdir`), `Pyjo.JSON`,
   while (`settled`): the electrons of its idle state are in its cells, as in the diagram of `Nand`. With a loop of many periods
   inside, as of a `Memory`, `turn` tells how many. The cells are taken after whole turns, so that `logic()` starts where the loops do. It is
   not found by looking, as an element whose clock is not the one that it says would then pass as one with a longer turn.
-- `Lamp` has a state only in its cells: its `logic()` is the one of a wire, so `check` does not look into the ring, and
+- `Alarm` has a state only in its cells: its `logic()` is the one of a wire, so `check` does not look into the ring, and
   tests do. The ring is an `Or` whose output is one of its inputs, which is why electrons go around in one
-  direction and never get back to the wire. The larger ones of `Lamp(n)` get a signal each time an electron of the
+  direction and never get back to the wire. The larger ones of `Alarm(n)` get a signal each time an electron of the
   ring before them passes, and fill up with electrons, so they are brighter. A shape for others, as `FullAdder` in `four_bits.py`, is made without
   lamps.
 - `Cross` has a small shape for a period of 5 and more. For the 4 of `Nand` it is made of three `Xor` of the
@@ -325,7 +325,8 @@ and `json`: `Pyjo.GetOpt`, `Pyjo.File` (`path`, `tempdir`), `Pyjo.JSON`,
   variables, and the signals of a row of slots are given. Such a search needs a row where each state is kept for some slots as well, and
   for 4 also that the idle state repeats itself, or it finds patterns that work only for that row. So check what it gives with a
   long row of random signals.
-- `Lamp(hold=False)` is the same on both sides of its axis, so the two electrons of a signal come together at the opposite side
+- `Lamp` and `Alarm` are two elements and not one with an option, as they show different things: what is there now, and what has been
+  there once. `Lamp` is the same on both sides of its axis, so the two electrons of a signal come together at the opposite side
   of each ring. Any cell that breaks this leaves an electron that goes around for ever.
 - A simulation starts with the state that an element had when it was added (`Part.fresh`), as in the cells, and not with what
   `Circuit.logic()` left in it.
@@ -398,7 +399,7 @@ and `json`: `Pyjo.GetOpt`, `Pyjo.File` (`path`, `tempdir`), `Pyjo.JSON`,
   draws a circuit whose wires do not fit yet as well. Only nested circuits have to fit, as `add` compiles them.
 - `passes` in the class of an element tells which outputs only have the signal of an input. The arrow then goes from where the
   signal comes from, and an element all of whose outputs are such ones is not drawn, as `Wire` and `Cross`. `CrossAnd` stays, but its `Z` does
-  not count as an output. `Delay` is a `Wire` that is drawn, as it is there on purpose. `Lamp` has no `passes`, or it would not be drawn.
+  not count as an output. `Delay` is a `Wire` that is drawn, as it is there on purpose. The lamps have no `passes`, or they would not be drawn.
 - The pins of a nested circuit are not nodes, and the arrows go through its frame.
 - `symbol` in the class of an element is its sign in IEC 60617-12, where a negated output is a small triangle or a circle on the line. As a
   text has no place for that, it is a backslash at the end. The name stays next to it, as few people know these signs.

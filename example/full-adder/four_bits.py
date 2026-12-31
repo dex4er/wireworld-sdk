@@ -26,7 +26,7 @@ How it is built in WireWorld:
 import sys
 from functools import partial
 
-from circuit import full_adder, lamp
+from circuit import alarm, full_adder
 from Pyjo.GetOpt import GetOpt
 
 from wireworld import Circuit, Composite, Endpoint, Input, Output, choose
@@ -57,7 +57,7 @@ def adder(name: str, period: int | None = None, lamps: bool = True) -> Circuit:
     """A + B + CarryIn, with the bits A0, A1 and so on, as S0, S1 and so on, and Carry."""
 
     def show(signal: Endpoint) -> Endpoint:
-        return lamp(signal, RINGS) if lamps else signal
+        return alarm(signal, RINGS) if lamps else signal
 
     circuit = Circuit(name, period=period)
     carry_in = circuit.add_input('CarryIn')

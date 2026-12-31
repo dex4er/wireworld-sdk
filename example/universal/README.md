@@ -18,22 +18,22 @@ title: "NandXor"
 flowchart LR
     A(["A"])
     B(["B"])
-    Lamp@{ shape: circle, label: " " }
-    Lamp_2@{ shape: circle, label: " " }
+    Alarm@{ shape: circle, label: " " }
+    Alarm_2@{ shape: circle, label: " " }
     Nand("Nand [#amp;#92;]")
     Nand_2("Nand [#amp;#92;]")
     Nand_3("Nand [#amp;#92;]")
     Nand_4("Nand [#amp;#92;]")
     Y(["Y"])
     Nand_4 e1@--> Y
-    A e2@--> Lamp
-    B e3@--> Lamp_2
-    Lamp e4@-->|"A"| Nand
-    Lamp_2 e5@-->|"B"| Nand
-    Lamp e6@-->|"A"| Nand_2
+    A e2@--> Alarm
+    B e3@--> Alarm_2
+    Alarm e4@-->|"A"| Nand
+    Alarm_2 e5@-->|"B"| Nand
+    Alarm e6@-->|"A"| Nand_2
     Nand e7@-->|"B"| Nand_2
     Nand e8@-->|"A"| Nand_3
-    Lamp_2 e9@-->|"B"| Nand_3
+    Alarm_2 e9@-->|"B"| Nand_3
     Nand_2 e10@-->|"A"| Nand_4
     Nand_3 e11@-->|"B"| Nand_4
     e1@{ step: 5 }
@@ -48,7 +48,7 @@ flowchart LR
     e10@{ step: 4 }
     e11@{ step: 4 }
     classDef lamp fill:#ffe066,stroke:#b08800,color:#000
-    class Lamp,Lamp_2 lamp
+    class Alarm,Alarm_2 lamp
     classDef pin fill:#ddf4ff,stroke:#54aeff,color:#000
     class A,B,Y pin
 ```
@@ -67,7 +67,7 @@ uv run wireworld export nand.py --format png
 NandXor  gates: 4   00 -> 0,  01 -> 1,  10 -> 1,  11 -> 0
 ```
 
-The rings on the wires of inputs are lamps, which stay lit after a signal. There is none on the output: the gates
+The rings on the wires of inputs are alarms, lamps that stay lit after a signal. There is none on the output: the gates
 send signals without any inputs too, so it would always be lit.
 
 The gates work in the generations 0, 4, 8 and so on, and the first right value comes to `Y` after the delay

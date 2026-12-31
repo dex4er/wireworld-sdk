@@ -33,12 +33,12 @@ from itertools import product
 from Pyjo.GetOpt import GetOpt
 
 from wireworld import Circuit, Endpoint, choose
-from wireworld.library import And, Cross, Lamp, Xor
+from wireworld.library import Alarm, And, Cross, Xor
 
 
-def lamp(signal: Endpoint) -> Endpoint:
+def alarm(signal: Endpoint) -> Endpoint:
     """The same signal behind a ring, which stays lit when it was 1."""
-    ring = signal.circuit.add(Lamp)
+    ring = signal.circuit.add(Alarm)
     signal >> ring.A
     return ring.Y
 
@@ -50,15 +50,15 @@ def half_adder(name: str, period: int | None = None) -> Circuit:
     cross, xor, both = circuit.add(Cross), circuit.add(Xor), circuit.add(And)
     total, carry = circuit.add_output('Sum'), circuit.add_output('Carry')
 
-    shown_a, shown_b = lamp(a), lamp(b)
+    shown_a, shown_b = alarm(a), alarm(b)
     shown_a >> xor.A
     shown_a >> cross.A
     shown_b >> cross.B
     shown_b >> both.B
     cross.Z >> xor.B
     cross.Y >> both.A
-    lamp(xor.Y) >> total
-    lamp(both.Y) >> carry
+    alarm(xor.Y) >> total
+    alarm(both.Y) >> carry
 
     for text, place in (
         ('A', a),

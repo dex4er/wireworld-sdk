@@ -82,7 +82,7 @@ def scanner(name: str) -> Circuit:
     signals = [counter['End1'], *(gate.Y for gate in gates.values()), counter['End8']]
     places = [*((column(number) + 4, 'r270') for number in range(1, LAMPS)), (WIDTH - 29, 'm90')]
     for signal, (x, orientation) in zip(signals, places, strict=True):
-        lamp = circuit.add(Lamp(3, hold=False), at=(x, 5), orientation=orientation)
+        lamp = circuit.add(Lamp(3), at=(x, 5), orientation=orientation)
         signal >> lamp.A
 
     circuit.add_label('KITT 2000', (WIDTH // 2 - 17, HEIGHT + 3))

@@ -39,7 +39,7 @@ How it is built in WireWorld:
 from collections.abc import Callable
 from functools import partial
 
-from circuit import HalfAdder, lamp
+from circuit import HalfAdder, alarm
 from four_bits import BITS, RINGS, answer, put
 
 from wireworld import Circuit, Composite, Endpoint, Input, Output
@@ -188,7 +188,7 @@ def adder(name: str, ahead: bool, period: int | None = None, lamps: bool = False
     """A + B + CarryIn, with the pins of the adder in four_bits.py, with lookahead or without it."""
 
     def show(signal: Endpoint) -> Endpoint:
-        return lamp(signal, RINGS) if lamps else signal
+        return alarm(signal, RINGS) if lamps else signal
 
     circuit = Circuit(name, period=period)
     carry_in = circuit.add_input('CarryIn')
