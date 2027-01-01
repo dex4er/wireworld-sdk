@@ -32,6 +32,8 @@ class Clock:
 
     def __init__(self, period: int, first: int = 0, pace: int | None = None) -> None:
         self.memory: Memory | None = None
+        # How many generations a tick takes, which its shape does not tell when there is a pace.
+        self.ticks = period
         if period < WIRE_PERIOD:
             raise ValueError(f'a clock takes at least {WIRE_PERIOD} generations, not {period}')
         if not 0 <= first < period:

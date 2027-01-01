@@ -76,3 +76,9 @@ def write(text: str) -> Grid:
             if cell == '#'
         }
     )
+
+
+def picture(character: str) -> tuple[tuple[bool, ...], ...]:
+    """The rows of a character, with a pixel for each cell of it."""
+    cells = write(character)
+    return tuple(tuple((x, y) in cells for x in range(WIDTH)) for y in range(HEIGHT))

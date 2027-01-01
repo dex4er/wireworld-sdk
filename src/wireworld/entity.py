@@ -14,6 +14,10 @@ from .element import Element, define
 MOST_INPUTS = 6
 
 
+# What an element for the eyes shows: whether it is lit, a character, or the rows of a picture.
+type Shows = bool | str | tuple[tuple[bool, ...], ...]
+
+
 class Model(Protocol):
     """What the class of an element has to have. Its ports are attributes, of the types Input and Output."""
 
@@ -84,6 +88,11 @@ class Entity:
         return getattr(self.instance, 'moving', False)
 
     @property
+    def shows(self) -> Shows | None:
+        """What one can see on it, when it is there to be looked at. It is a result of logic(), as the outputs are."""
+        return getattr(self.instance, 'shows', None)
+
+    @property
     def passes(self) -> dict[str, str]:
         """The outputs that only have the signal of an input, as the other end of its wire, each with this input."""
         return getattr(self.instance, 'passes', {})
@@ -114,7 +123,8 @@ class Entity:
         if len(names) > MOST_INPUTS:
             return nothing
         needs = dict.fromkeys(self.output, frozenset(names))
-        ports = {*self.input, *self.output}
+        # What it shows is no memory: nothing comes out of it.
+        ports = {*self.input, *self.output, 'shows'}
 
         def state(entity: Entity) -> dict[str, Any]:
             return {name: value for name, value in vars(entity.instance).items() if name not in ports}

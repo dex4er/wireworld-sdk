@@ -6,11 +6,13 @@ number of signals and not on the size of the circuit or on the generations betwe
 
 from __future__ import annotations
 
+from collections import Counter
 from heapq import heappop, heappush
 from itertools import count, takewhile
+from math import gcd
 from typing import TYPE_CHECKING
 
-from .entity import Entity
+from .entity import Entity, Shows
 from .grid import HEAD
 from .wire import WIRE_PERIOD
 
@@ -37,6 +39,8 @@ class Simulation:
         self._owners: dict[Endpoint | Part, tuple[Part, str | None]] = {}
         self._periods: dict[Part, int] = {}
         self._entities: dict[Part, Entity] = {}
+        # What can be seen, by its name, and how far apart the signals are that keep it lit.
+        self._visible: dict[str, tuple[Part, int]] = {}
         self._last: dict[Part | Endpoint, int] = {}
         self._order = count()
         self._queue: list[tuple[int, int, Endpoint | Part]] = []
@@ -49,21 +53,26 @@ class Simulation:
             self._deliver(sink, time)
         self.send(*(name for name, on in circuit.input.items() if on))
 
-    def _connect(self, circuit: Circuit) -> None:
+    def _connect(self, circuit: Circuit, place: str = '') -> None:
         self._started += circuit.started
         for link in circuit.connections:
             self._links.setdefault(link.source, []).append(link)
+        labels = Counter(text for text, _ in circuit.labels)
+        names = {what: ' '.join(text.split()) for text, what in circuit.labels if labels[text] == 1}
         for part in circuit.parts:
             if not isinstance(part.entity, Entity):
                 for name, pin in part.entity.pins.items():
                     outer = part.ports[name]
                     self._through |= {outer: pin} if pin.source else {pin: outer}
-                self._connect(part.entity)
+                self._connect(part.entity, f'{place}{part.name}.')
                 continue
             if not part.variant.period:
                 raise SimulationError(f'{part.name} has no period in its definition')
             period = self._periods[part] = part.variant.period.least
             self._entities[part] = (part.fresh or part.entity).copy()
+            if part.entity.shows is not None:
+                apart = gcd(*(circuit.apart(part.ports[name]) for name in part.variant.inputs)) or period
+                self._visible[place + names.get(part, part.name)] = part, apart
             self._owners |= {part.ports[name]: (part, name) for name in part.variant.inputs}
             if not part.variant.inputs:
                 self._owners[part] = (part, None)
@@ -160,6 +169,25 @@ class Simulation:
             name: [t for t, names in self._changes if name in names and t <= self.time]
             for name in self._outputs.values()
         }
+
+    @property
+    def shows(self) -> dict[str, Shows]:
+        """What one can see on the lamps and the displays, by their labels, or by their names without one.
+
+        It is what the signals say that are there now. The light itself is later, as it needs time to fill a bar or a pixel.
+        """
+        self._process_until(self.time)
+        seen: dict[str, Shows] = {}
+        for name, (part, apart) in self._visible.items():
+            entity = self._entities[part]
+            if not part.variant.clocked and self.time - self._last.get(part, -apart) >= apart:
+                # Nobody asks an element without a clock when no signal comes.
+                entity = entity.copy()
+                entity.input.update(dict.fromkeys(entity.input, False))
+                entity.logic()
+            assert entity.shows is not None
+            seen[name] = entity.shows
+        return seen
 
     def run(self, generations: int) -> dict[str, bool]:
         """Go forward by a number of generations and return the outputs of the last one."""

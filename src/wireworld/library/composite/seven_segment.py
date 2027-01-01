@@ -138,6 +138,8 @@ class SevenSegment:
     B4: Input
     B8: Input
 
+    shows = '0'
+
     shapes = [
         # A signal every 4 generations is bright enough for the bars, as a quarter of their cells are heads.
         Composite(display_for_4, turn=PLACES),
@@ -147,4 +149,4 @@ class SevenSegment:
     ]
 
     def logic(self) -> None:
-        """Nothing comes out of it."""
+        self.shows = f'{self.B1 + 2 * self.B2 + 4 * self.B4 + 8 * self.B8:X}'

@@ -185,6 +185,15 @@ class Circuit:
         return list(self._drivers.values())
 
     @property
+    def texts(self) -> list[str]:
+        """The texts of all the labels."""
+        return [text for text, _ in self._labels]
+
+    def apart(self, sink: Endpoint) -> int:
+        """How many generations apart the signals are that come there, once the circuit is compiled."""
+        return self._apart[self._drivers[sink].source]
+
+    @property
     def started(self) -> set[tuple[Endpoint, int]]:
         """Where the electrons on the wires get to, and when, once the circuit is compiled."""
         return self._started

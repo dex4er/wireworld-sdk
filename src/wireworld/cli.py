@@ -10,6 +10,7 @@ wireworld - check elements and circuits, and exchange them with Golly
       wireworld run --open --name FullAdder circuit.py
       wireworld check Xor
       wireworld check circuit.py
+      wireworld check --info circuit.py
       wireworld export circuit.py --format mc
       wireworld export circuit.py --format png --generations 12
       wireworld export circuit.py --format gif --until 200 --step 2
@@ -38,6 +39,9 @@ wireworld - check elements and circuits, and exchange them with Golly
 
     Options:
           --engine <name>   Only this engine, python or bgolly, can be repeated
+          --info   Tell first how large each one is, for what distance of signals it is
+                   made, how often its clocks tick, how long it takes until the answer is
+                   there, and of how many elements and wires it is
 
     wireworld export FILE...
     Write elements and circuits as patterns, pictures or diagrams.
@@ -125,6 +129,7 @@ from .element import (
 from .entity import Entity
 from .golly import find_bgolly, open_golly, read_pattern
 from .grid import CONDUCTOR, EMPTY, NEIGHBOURS, CollisionError, Grid, Point
+from .info import describe
 from .project import load_subjects, run_script
 from .render import FORMATS, render_entity, write_shape
 from .simulation import SimulationError
@@ -178,7 +183,7 @@ def run(argv: list[str]) -> int:
 
 
 def check(argv: list[str]) -> int:
-    opts, files = parse(GetOpt().option('engine=s@', choices=list(ENGINES)), argv)
+    opts, files = parse(GetOpt().option('engine=s@', choices=list(ENGINES)).option('info'), argv)
     engines = opts.engine or [e for e in ENGINES if e != 'bgolly' or find_bgolly()]
     if 'bgolly' not in engines:
         print('note: checked without bgolly', file=sys.stderr)
@@ -194,6 +199,13 @@ def check(argv: list[str]) -> int:
             for number in range(len(element.variants)):
                 subjects.append((f'{element.name} variant {number}', partial(Entity, subject), number))
         for name, make, number in subjects:
+            if opts.info:
+                try:
+                    print(f'info  {name}\n{describe(make(), number)}', flush=True)
+                except (CircuitError, CollisionError, RouteError) as error:
+                    failures += 1
+                    print(f'FAIL  {name}: {error}')
+                    continue
             for engine in engines:
                 try:
                     check_entity(make, number, ENGINES[engine])

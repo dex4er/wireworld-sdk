@@ -66,6 +66,8 @@ class Memory:
         self.number = number
         self.bits = bits
         self.write = write
+        # How many generations a bit needs to come back to the same place.
+        self.round = bits * period
         # Q shows the bit from before the write, so it can come back to D through gates.
         self.registered = write
         variant = draw(loop, number, bits, period, tap)

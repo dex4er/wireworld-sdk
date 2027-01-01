@@ -5,6 +5,7 @@ from itertools import count
 
 from wireworld.circuit import Circuit, Composite, Part
 from wireworld.element import Element, Input, Output
+from wireworld.font import picture
 from wireworld.library.basic import Delay
 
 from .pixels import FUNNEL, Table, check_characters, columns_of, screen
@@ -107,9 +108,15 @@ class TickerDisplay:
         self.characters = characters
         self.tick = tick
         self.element = ticker_element(characters, tick)
+        self.shows = picture(' ')
+        # The period of a round. A tick has whole rounds, so it does not matter that the display works before the generation 0 too.
+        self.place = 0
 
     def logic(self) -> None:
         self.Y = self.A
+        if self.A:
+            self.shows = picture(self.characters[self.place] if self.place < len(self.characters) else ' ')
+        self.place = (self.place + 1) % PLACES
 
 
 @cache

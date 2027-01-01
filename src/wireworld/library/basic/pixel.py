@@ -20,6 +20,8 @@ class Pixel:
 
     A: Input
 
+    shows = False
+
     def __init__(self, rows: int = 6) -> None:
         if rows < 1:
             raise ValueError(f'a pixel has at least 1 row in each half, not {rows}')
@@ -56,4 +58,4 @@ class Pixel:
         )
 
     def logic(self) -> None:
-        """Nothing comes out of it."""
+        self.shows = self.A

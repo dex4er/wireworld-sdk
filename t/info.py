@@ -1,0 +1,145 @@
+import contextlib
+import io
+import re
+
+from Pyjo.File import curfile, tempdir
+from Pyjo.Test import *
+
+from wireworld import Circuit, Entity
+from wireworld.cli import main
+from wireworld.info import answers, describe, technology
+from wireworld.library import Clock, Delay, FlipFlopT, Lamp, Memory, Nand, Xor
+from wireworld.project import load_circuits
+
+EXAMPLES = curfile().dirname().sibling('example')
+
+
+def rows(entity: Entity | Circuit, variant: int = 0) -> dict[str, str]:
+    """The lines with a name, by this name."""
+    found = re.findall(r'^ {6}(\w+) +(.*)$', describe(entity, variant), re.MULTILINE)
+    return dict(found)
+
+
+def example(name: str, script: str = 'circuit.py') -> Circuit:
+    return load_circuits(EXAMPLES.child(name, script))[0]
+
+
+with subtest('An element'):
+    is_deeply_ok(
+        rows(Entity(Nand)),
+        {
+            'size': '6x13, 27 cells, 35% full',
+            'electrons': '3 at the start',
+            'inputs': 'A, B',
+            'outputs': 'Y after 5',
+            'technology': '4 generations from one signal to the next one, with a clock or a memory inside',
+        },
+        'its first shape',
+    )
+    like_ok(rows(Entity(Nand), 1)['technology'], r'^6 generations', 'the second one')
+    like_ok(rows(Entity(Xor))['technology'], r'^5 or more generations', 'without a clock')
+    like_ok(rows(Entity(Delay(20)))['size'], r', 21 cells,', 'only a wire')
+
+with subtest('A circuit'):
+    counter = Circuit('Counter')
+    clock = counter.add(Clock(264, pace=6))
+    flip_flop = counter.add(FlipFlopT)
+    clock.Y >> flip_flop.T
+    flip_flop.Q >> counter.add_output('Q')
+    counter.add_label('CLOCK', clock)
+    found = rows(counter)
+    is_ok(found['technology'], '6 generations from one signal to the next one', 'the pace of the clock')
+    is_ok(found['clock'], 'a tick each 264 generations, the time of 44 signals', 'and its ticks')
+    like_ok(found['elements'], r'^2, ', 'elements')
+    like_ok(found['wires'], r'^2, ', 'wires')
+    like_ok(found['labels'], r'^1, ', 'labels')
+    # The flip-flop shows its new state a period later.
+    late = counter.element.variants[0].delay['Q'] + 6
+    is_ok(found['answer'], f'Q {late} generations after a tick at the latest, in the first 8 ticks', 'the new state')
+    ok('feedback' not in found and 'circuits' not in found and 'memory' not in found, 'nothing of what is not there')
+
+    outer = Circuit('Outer')
+    first, second = outer.add(Memory(5, 8, 6)), outer.add(Memory(1, 8, 6))
+    inner = Circuit('Inner', period=6)
+    gate = inner.add(Nand)
+    for name in ('A', 'B'):
+        inner.add_input(name) >> gate.ports[name]
+    gate.Y >> inner.add_output('Y')
+    part = outer.add(inner)
+    first.Q >> part.A
+    second.Q >> part.B
+    part.Y >> outer.add_output('Y')
+    found = rows(outer)
+    is_ok(found['memory'], 'a round of 48 generations, in 2 loops', 'loops of memory')
+    is_ok(found['circuits'], '1 nested: Inner', 'a nested circuit')
+    like_ok(found['elements'], r'^3, ', 'with its elements')
+    like_ok(found['wires'], r'^6, ', 'and its wires')
+
+with subtest('Examples'):
+    for name, script, pace in (
+        ('digital-clock', 'circuit.py', 6),
+        ('seven-segment', 'circuit.py', 6),
+        ('seven-segment', 'period4.py', 4),
+        ('counter', 'circuit.py', 6),
+    ):
+        circuit = example(name, script)
+        assert circuit.element
+        is_ok(technology(circuit)[0], pace, f'{name}/{script} has signals {pace} apart')
+        found = rows(circuit)
+        cells = [
+            int(number)
+            for name in ('elements', 'wires', 'labels')
+            for number in re.findall(r'(\d+) cell', found.get(name, ''))
+        ]
+        ports = sum(cells) - len(circuit.element.variants[0].cells)
+        is_ok(ports, 0, 'each cell belongs to something')
+
+with subtest('The time until the answer'):
+    wires = Circuit('Wires')
+    lamp = wires.add(Lamp)
+    wires.add_input('A') >> lamp.A
+    lamp.Y >> wires.add_output('Y')
+    is_ok(
+        rows(wires)['answer'],
+        f'{wires.element.variants[0].delay["Y"]} generations from the inputs to the last output',
+        'with inputs and outputs',
+    )
+    ok('answer' not in rows(example('ticker')), 'nothing without a clock')
+    ok('answer' not in rows(example('serial-adder')), 'nor when it never comes to rest')
+    clock = example('digital-clock')
+    found = answers(clock)
+    is_deeply_ok(sorted(found), ['Pixel', 'SevenSegment'], 'what can be seen on a clock')
+    # The fourth minute is 21:40, with a carry. The next tick but one is the next minute.
+    simulation = clock.simulate()
+    tick = 326 * 6 + 5 * 2016
+    shown: list[str] = []
+    for time in (tick, tick + found['SevenSegment'] - 6, tick + found['SevenSegment'] + 6):
+        simulation.run(time - simulation.time)
+        shown.append(''.join(digit for digit in simulation.shows.values() if isinstance(digit, str)))
+    is_deeply_ok([shown[0], shown[2]], ['2139', '2140'], 'it is the time of the change')
+    ok(shown[1] != '2140', 'and not before')
+
+with subtest('The command'), tempdir() as directory:
+
+    def check(*args: str) -> tuple[int, str]:
+        output = io.StringIO()
+        with contextlib.redirect_stdout(output), contextlib.redirect_stderr(output):
+            code = main(['check', *args])
+        return code, output.getvalue()
+
+    code, output = check('--info', '--engine', 'python', 'Xor')
+    is_ok(code, 0, 'exit code')
+    like_ok(
+        output,
+        r'(?s)info  Xor variant 0\n      size .*ok    Xor variant 0 \(python\)\ninfo  Xor variant 1\n',
+        'first the numbers',
+    )
+    ok('info' not in check('--engine', 'python', 'Xor')[1], 'only when asked')
+    text = (
+        "from wireworld import Circuit\nfrom wireworld.library import Xor\ncircuit = Circuit('Bad')\ncircuit.add(Xor)\n"
+    )
+    code, output = check('--info', str(directory.child('bad.py').spew(text, 'UTF-8')))
+    is_ok(code, 1, 'exit code of a circuit that does not compile')
+    is_ok(len(re.findall('not connected', output)), 1, 'whose mistake is told once')
+
+done_testing()

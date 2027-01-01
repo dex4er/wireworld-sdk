@@ -21,6 +21,7 @@ The project and its distribution are `wireworld-sdk`, while the package to impor
   `composite` imports `basic` and never the other way.
 - `simulation.py`: `Simulation`, the model of a circuit in motion, without cells.
 - `render.py`: files of elements and circuits, `image.py`: PNG and GIF, without a library for them.
+- `info.py`: the numbers of `wireworld check --info`: sizes, the distance of signals, ticks, elements and wires.
 - `mermaid.py`: circuits as flowcharts of Mermaid, from their connections alone.
 - `project.py`: loads the scripts of a project, with elements and circuits.
 - `golly.py`: RLE, the calls of `bgolly`, and Golly that goes on with a pattern, without a window or, with `window.lua`, in one.
@@ -516,6 +517,12 @@ and `json`: `Pyjo.GetOpt`, `Pyjo.File` (`path`, `tempdir`), `Pyjo.JSON`,
 - A circuit with a clock and inputs works only when the signals keep the time of the clock. `check` takes
   multiples of the period then, and starts the inputs in one of them. The period of the
   circuit is a multiple of all the clocks in it.
+- `shows` is what one can see on an element, set by its `logic()`. It is no memory, so `Entity.needs` leaves it out, or a lamp would count as an element with a state and change the periods. `Simulation.shows` asks a copy of an element without a clock
+  when the last signal is older than the distance of its signals, as nobody calls its `logic()` then. It tells what the signals mean now, and not when a display looks at them or how far the light is.
+- The time of `answer` in `check --info` cannot be added up from delays, as a registered element gives its old state in a slot and a carry waits in `Shift` for whole periods. So `Stopped` runs the model and stops its clocks after a tick: the last change after that
+  is caused by it, also when it takes longer than to the next tick. What goes on changing without a clock, as a `Memory`, is left out.
+- `check --info` takes the technology of a circuit, 4 or 6, from the distance of the signals that come to elements with outputs. What only shines gets them 3 apart from a `Doubler`, and this would hide it. The shape of a `Clock` with `pace` has only the
+  pace as its period, so `ticks` of the object tells the real one, and `round` the one of a `Memory`. A `Composite` counts as one element, as its shape does not know what it was made of.
 - `check` compiles a circuit once for all periods and engines, as that takes most of its time and the simulation
   works on copies of the elements. An element alone is made anew for each period, so that no state is left.
 - Scripts import the files beside them, and many projects have a `circuit.py`. So `_neighbours` in `project.py` takes the modules of other directories out of `sys.modules` before a script
@@ -660,7 +667,7 @@ Not written yet, but the code should not get in the way of it:
 
 - Elements get more complex: comparators, and registers and counters as elements of the library. They keep a state in `self`.
 - A router that adds a `Cross` where wires do not fit without it.
-- A view of lamps, bars and pixels for `wireworld stream`. It is a debugger, so it goes to the standard error: the standard output has only the outputs that the circuit
-  defines. A lamp is lit when an electron is anywhere in it within a whole period, as a single generation shows only a part of them.
+- A view of lamps, bars and pixels for `wireworld stream`, from `Simulation.shows`. It is a debugger, so it goes to the standard error: the standard output has only the outputs that the circuit defines. The engines with cells need another way,
+  as `shows` is only in the model.
 - An element may bring its own check of whether a circuit makes sense, for example that the delay or
   the skew of its inputs is within the range that it tolerates or requires.

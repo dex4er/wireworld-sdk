@@ -17,6 +17,8 @@ class Bar:
 
     A: Input
 
+    shows = False
+
     def __init__(self, length: int, wires: int) -> None:
         if wires < 2 or wires & (wires - 1):
             raise ValueError(f'each wire of a bar parts into two, so there are 2, 4, 8 or more, not {wires}')
@@ -56,4 +58,4 @@ class Bar:
         )
 
     def logic(self) -> None:
-        """Nothing comes out of it."""
+        self.shows = self.A

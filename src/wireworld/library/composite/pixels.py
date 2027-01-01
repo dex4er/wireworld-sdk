@@ -3,7 +3,7 @@ from functools import cache, partial
 
 from wireworld.circuit import Circuit, Composite, Endpoint
 from wireworld.element import Element, Input
-from wireworld.font import WIDTH, write
+from wireworld.font import HEIGHT, WIDTH, picture, write
 from wireworld.library.basic import Doubler, Pixel
 
 from .rom import PLACES, lookup
@@ -95,6 +95,8 @@ class PixelDisplay:
     D13: Input
     D14: Input
 
+    shows = picture(' ')
+
     shapes = [
         # Signals 6 generations apart leave most of a wire dark. So there is a Doubler for each input, and a third of the cells of a lit
         # pixel are heads. This is all that a wire can hold.
@@ -104,7 +106,7 @@ class PixelDisplay:
     ]
 
     def logic(self) -> None:
-        """Nothing comes out of it."""
+        self.shows = tuple(tuple(getattr(self, pin(x, y)) for x in range(WIDTH)) for y in range(HEIGHT))
 
 
 def check_characters(characters: str) -> None:
@@ -180,9 +182,11 @@ class CharacterDisplay:
         check_characters(characters)
         self.characters = characters
         self.element = characters_element(characters)
+        self.shows = picture(characters[0])
 
     def logic(self) -> None:
-        """Nothing comes out of it."""
+        number = sum(2**bit for bit in range(lines(self.characters)) if getattr(self, f'B{2**bit}'))
+        self.shows = picture(self.characters[number] if number < len(self.characters) else ' ')
 
 
 @cache

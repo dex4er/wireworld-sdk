@@ -226,6 +226,25 @@ simulation.run_until()            # 50, stops at a signal on any output
 simulation.run_until(1000)        # None, nothing in the next 1000 generations
 ```
 
+`simulation.shows` tells what one can see on the lamps and the displays at that moment, which helps to find mistakes. They are there by their labels, or by their names without one:
+
+```python
+simulation = digital_clock("DigitalClock", 21, 37).simulate()
+simulation.run(1500)
+simulation.shows                  # {"SevenSegment": "2", "SevenSegment-2": "1", ..., "Pixel": True, "Pixel-2": True}
+```
+
+| Element                                             | What it shows                                                 |
+| --------------------------------------------------- | ------------------------------------------------------------- |
+| `Lamp`, `Bar`, `Pixel`                              | `True` as long as signals come                                |
+| `Alarm`                                             | `True` from the first signal on                               |
+| `SevenSegment`                                      | the digit, from `"0"` to `"F"`                                |
+| `PixelDisplay`, `CharacterDisplay`, `TickerDisplay` | 5 rows with 3 pixels in each, as `((True, False, True), ...)` |
+
+An element of your own can have such an attribute too: `logic()` sets `self.shows`.
+
+This is what the signals say. In the cells one sees it some hundreds of generations later, when the light has filled the display.
+
 `Stream` runs a circuit with signals that come while it works, a dictionary of its inputs each period, and gives the outputs that belong to each of them.
 With `engine="python"`, `engine="bgolly"` or `engine="golly"` it is WireWorld in place of the model:
 
@@ -562,6 +581,9 @@ uv run wireworld run --open --name FullAdder circuit.py
 uv run wireworld check Xor
 uv run wireworld check circuit.py
 
+# The same, and tell first what they are made of
+uv run wireworld check --info circuit.py
+
 # Write files into build: rle, mc, png, gif, text, which is the diagram alone, or mermaid, a flowchart
 uv run wireworld export Xor --orientations
 uv run wireworld export circuit.py --format mc
@@ -573,6 +595,24 @@ uv run wireworld export circuit.py --format mermaid
 # Send signals through a circuit, a line of the standard input each period
 uv run wireworld stream Xor < bits.txt
 ```
+
+With `--info` there are a few numbers about each element and circuit. These are some of the ones of [example/digital-clock](example/digital-clock):
+
+```text
+info  DigitalClock
+      size        805x521, 31006 cells, 7% full
+      technology  6 generations from one signal to the next one
+      clock       a tick each 2016 generations, the time of 336 signals
+      answer      SevenSegment 1002, Pixel 1103 generations after a tick at the latest, in the first 8 ticks
+      feedback    570 generations in the longest loop, ticks cannot be closer
+      circuits    3 nested: Units, Tens, Hours
+      elements    55, with 23577 cells
+      wires       113, with 7112 cells
+```
+
+The technology is the distance of signals for which the gates are made, mostly 4 or 6. An element that is made of others, as a `SevenSegment`, counts as one.
+The answer is there when nothing changes any more: on the last output after signals on the inputs, or, in a circuit that runs by itself, on the displays, the lamps and the outputs after a tick of its clock. A rare change, as the one at midnight, may take longer
+than the first ticks tell. The light in the displays comes on top of it.
 
 What comes after the script are arguments of its own. With `choose`, a script makes only the circuits that they name,
 and all of them without any:

@@ -136,13 +136,14 @@ class Lamp:
     Lamp(3) has 3 rings, to be seen from far away, each one inside of the one before. The two electrons that meet light the next
     ring, and the last ones meet in the middle of all. It takes longer then: 29 generations with 2 rings, and 58 with 3.
 
-    The ring is only for the eyes, so logic() knows nothing of it.
+    The ring is only for the eyes, so nothing of it comes out on Y. To find out in a program whether the lamp is lit, there is `shows`.
     """
 
     A: Input
     Y: Output
 
     figure = 'circle'
+    shows = False
 
     shapes = [fading(1)]
 
@@ -151,6 +152,7 @@ class Lamp:
 
     def logic(self) -> None:
         self.Y = self.A
+        self.shows = self.A
 
 
 class Alarm:
@@ -167,13 +169,14 @@ class Alarm:
     Alarm(3) has 3 rings, to be seen from far away: the small one, and larger ones below it. Each one is lit by the
     ring before it, again and again, so the large ones fill up with electrons.
 
-    The ring is only for the eyes, so logic() knows nothing of it.
+    The ring is only for the eyes, so nothing of it comes out on Y. To find out in a program whether it is lit, there is `shows`.
     """
 
     A: Input
     Y: Output
 
     figure = 'dbl-circ'
+    shows = False
 
     shapes = [Shape(SMALL, delay=8, period='3+')]
 
@@ -183,3 +186,4 @@ class Alarm:
 
     def logic(self) -> None:
         self.Y = self.A
+        self.shows = self.shows or self.A
