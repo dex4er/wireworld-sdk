@@ -211,7 +211,35 @@ add word [si+2], 8      ; the checksum
 adc word [si+2], 0      ; and the carry that comes back
 ```
 
-But they need a whole processor around them, and a memory with all of the message.
+WebAssembly, the assembler of the browsers, needs 14 instructions and 28 bytes for the same:
+
+```wasm
+local.get $si
+i32.const 0
+i32.store8              ;; the type
+local.get $si
+local.get $si
+i32.load16_u offset=2
+i32.const 8
+i32.add                 ;; the checksum
+local.tee $sum
+local.get $sum
+i32.const 16
+i32.shr_u               ;; the carry
+i32.add
+i32.store16 offset=2
+```
+
+Half of it is there because of the carry and of the stack. An old processor has a flag that keeps the carry for the next instruction, as the flip-flop in `SerialAdder` keeps it for the next bit. WebAssembly has none, as not every processor
+has one. So it adds with 32 bits, where the carry is simply the bit 16, and moves it down to the lowest place.
+
+`echo.wat` is this code as a whole program, for [Wasmtime](https://wasmtime.dev):
+
+```bash
+printf '\x08\0\xe5\xca\x12\x34\0\1' | wasmtime echo.wat | xxd
+```
+
+But both need a whole processor around them, and a memory with all of the message.
 
 ## The same as a chip
 
