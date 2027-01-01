@@ -141,6 +141,8 @@ comments explain what such a circuit is for and how it is built.
 
 [example/counter](example/counter) counts to 255 by itself and shows the number on 8 lamps.
 
+[example/decade-counter](example/decade-counter) counts from 0 to 9, as people do, and shows the digit on a display.
+
 [example/register](example/register) keeps a number of 4 bits, which it takes from the wires when the clock says so.
 
 ### Loops
@@ -332,6 +334,7 @@ animations, in [docs/gates](docs/gates).
 | `FlipFlopRS`              | `S`, `R` → `Q`                         | a memory of one bit: `S` sets it, `R` clears it, with a signal each 4 or 6 generations while it is set                                    |
 | `FlipFlopD`               | `D`, `C` → `Q`                         | a memory of one bit that takes the one of `D` when a signal comes on `C`, and shows it from the next period on                            |
 | `FlipFlopT`               | `T` → `Q`                              | a memory of one bit that changes with each signal on `T`, and shows the new state from the next period on                                 |
+| `FlipFlopJK`              | `J`, `K` → `Q`                         | a memory of one bit: `J` turns it on, `K` turns it off, and both together change it; `Q` shows the new state from the next period on      |
 | `SerialAdder`             | `A`, `B` → `S`                         | adds two numbers bit by bit, from the lowest one, with a pair of bits each 4 or 6 generations                                             |
 | `SerialSubtractor`        | `A`, `B` → `D`                         | subtracts `B` from `A` in the same way; a 1 on `A` alone after the last bits tells that the answer is not below zero                      |
 | `SerialComparator`        | `A`, `B`, `Start` → `Greater`, `Equal` | compares two numbers bit by bit, from the lowest one, which comes with a signal on `Start`; the answer is there after the highest one     |
@@ -423,6 +426,9 @@ bit in that period. So several of them with the same clock can pass bits from on
 
 A `FlipFlopT` is off at the start, and each signal on `T` turns it on or off. `Q` still has the old state in the period of that
 signal, so an `And` of `T` and `Q` is the carry to the next digit of a counter.
+
+A `FlipFlopJK` is off at the start. A signal on `J` turns it on, one on `K` turns it off, and both together change it as `T` does. `Q` still has the old state in that
+period. [example/decade-counter](example/decade-counter) has one to go from 9 to 0.
 
 Two kinds of lamps are for the eyes. An `Alarm` stays lit: put it on the wires of inputs and outputs, and Golly shows at the end what came in and
 what the result is. An electron goes around in the ring of a 1, and the ring of a 0 stays dark. It is never put out,

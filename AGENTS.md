@@ -131,6 +131,11 @@ changes twice in a tick, which `t/seven_segment.py` finds. Other places of the e
 `check` has nothing to compare. Its `seven-segment.gif` is a whole round of 16 ticks, from the moment when the 1 is complete:
 `--leads 0 -g 13224 --until 25469 --step 31 --scale 2`. Signals are 6 apart in the wires and 3 apart in the bars, so only a step of one
 more than a multiple of 6 shows both going forward.
+`example/decade-counter` has no crossing, which depends on the order of the ports: the bit of 8 comes back to a `CrossAnd` and a `Nimply`, and not to a `Demultiplexer`, which does the same but has `Y` and `Z` the other
+way round for the wires that go over the counter. The places were found by trying many at random, for a small difference between the delays of the bits, as the wires of the lower ones have to be as long as the one of
+the highest. `LATE` is as in `example/seven-segment`: 0 to 6 and 14 to 15 are clean, and with the others a bar changes twice, which `t/decade_counter.py` finds. The cells repeat themselves after 20 digits and not 10, as the `FlipFlopT` in
+the JK flip-flop turns over once in a round. Its `decade-counter.gif` has 10 of them, so a few electrons in that flip-flop jump at the end: `--leads 0 -g 8680 --until 16305 --step 61 --scale 2`, and then
+`magick build/DecadeCounter.gif -coalesce -set delay 10 -layers optimize example/decade-counter/decade-counter.gif`.
 `example/message` is `Rom` between a counter and `SevenSegment`. `Rom` and the counter are mirrored, as the display has its lowest bit at
 the left. Two rounds of 96 generations have to fit: `LATE` moves the change of the counter in the round of `Rom`, and is clean from 0
 to 11, while what `Rom` gives to the display changes always at the same point of its round, which depends only on the
@@ -398,6 +403,10 @@ and `json`: `Pyjo.GetOpt`, `Pyjo.File` (`path`, `tempdir`), `Pyjo.JSON`,
   variables, and the signals of a row of slots are given. Such a search needs a row where each state is kept for some slots as well, and
   for 4 also that the idle state repeats itself, or it finds patterns that work only for that row. So check what it gives with a
   long row of random signals.
+- `FlipFlopJK` is a `FlipFlopT` and a `FlipFlopD` side by side, and its state is the difference of both. With the textbook way, where `Q` comes back to gates at the inputs, the
+  loop is longer than a period. Here no wire goes back, so it works in the period of the flip-flops and has no `loop` of its own. The same state may be kept in two ways, so the cells of a circuit
+  with it may need two rounds to repeat themselves. A single pattern of cells for it was not found by the SAT solver within 20 minutes on 11x11 cells. The places of both shapes
+  were found by trying many at random.
 - `Lamp` and `Alarm` are two elements and not one with an option, as they show different things: what is there now, and what has been
   there once. `Lamp` is the same on both sides of its axis, so the two electrons of a signal come together at the opposite side
   of each ring. Any cell that breaks this leaves an electron that goes around for ever.

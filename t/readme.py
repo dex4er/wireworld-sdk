@@ -23,6 +23,7 @@ EXAMPLES = {
         'four_bits.py': ['FourBits', 'Link'],
     },
     'counter': {'circuit.py': ['Counter']},
+    'decade-counter': {'circuit.py': ['DecadeCounter']},
     'dice': {'circuit.py': ['Dice']},
     'flip-flop': {'circuit.py': ['FlipFlopOf6']},
     'full-adder': {

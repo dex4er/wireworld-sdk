@@ -2,6 +2,7 @@ from .cross import Cross
 from .cross_and import CrossAnd
 from .decoder import Decoder
 from .demultiplexer import Demultiplexer
+from .flip_flop_jk import FlipFlopJK
 from .gates import And
 from .multiplexer import Multiplexer
 from .pixels import CharacterDisplay, PixelDisplay
@@ -20,6 +21,7 @@ __all__ = [
     'CrossAnd',
     'Decoder',
     'Demultiplexer',
+    'FlipFlopJK',
     'Multiplexer',
     'PixelDisplay',
     'Rom',
