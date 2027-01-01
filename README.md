@@ -7,6 +7,9 @@ A circuit is made of elements of a library, whose shapes are ASCII art, and of w
 routed for you. Both are checked against their logic in a simulator, and patterns are exchanged with
 Golly in both directions.
 
+A circuit is not only something to look at. It can take data from outside and give its answers back while it runs, in the window of Golly or without any window. So a pattern
+of WireWorld can be [a function, a part of a pipe in the shell, or a server on a network](#a-circuit-as-a-program).
+
 [![A counter of 8 bits goes from 127 to 128: the carry runs from lamp to lamp](example/counter/counter.gif)](example/counter)
 
 This is [a counter of 8 bits](example/counter) made with it, in the moment when it goes from 127 to 128 and then to 129. White
@@ -63,6 +66,57 @@ A cell that an electron has just left cannot light up again at once, so nothing 
 With these two gates any logic can be built, up to a whole computer. [All the basic gates](docs/gates) are described in the same way. What makes it hard is time: signals work together only
 when they come in the same generation, and each wire takes as many generations as it has cells. This project is about that. You say what is connected to what,
 and it finds the places and the ways, and makes the wires equally long.
+
+## A circuit as a program
+
+A pattern in Golly usually runs on its own, and one watches it. Here signals can come in while it runs, and the program outside waits for the answer. There are two ways to do this in Golly:
+
+- `--engine golly` opens the window of Golly, and you see your data go through the gates.
+- `--engine bgolly` is Golly without a window, headless, for scripts and servers.
+
+Without this option a model in Python gives the same answers without any cells.
+
+### In a pipe
+
+The circuit reads the standard input and writes to the standard output, as any other program of the shell. Here two patterns are behind each other, first an AND and then a NOT:
+
+```console
+$ cd example/bitwise
+$ echo '12 10' | uv run python bitwise.py --engine bgolly and | uv run python bitwise.py --engine bgolly not
+247
+```
+
+`wireworld stream` does this with any element or circuit, without a script for it. `SerialAdder` takes one pair of bits at a time, so it adds numbers of any length:
+
+```console
+$ echo '{"A": 1234, "B": 5678}' | uv run wireworld stream SerialAdder --json --bits 16 --engine bgolly
+note: A of 16 bits, B of 16 bits -> S of 16 bits, 1 line later, a line is 64 generations
+{"S":6912}
+```
+
+### As a function
+
+In Python bytes go in and bytes come out, and electrons do the work in between:
+
+```python
+from wireworld import Circuit, SerialPort
+from wireworld.library import Not
+
+circuit = Circuit("Inverter", period=4)
+inverter = circuit.add(Not)
+circuit.add_input("A") >> inverter.A
+inverter.Y >> circuit.add_output("Y")
+
+with SerialPort(circuit, engine="bgolly") as port:
+    port.send(b"\x0f\xaa")        # b"\xf0\x55"
+```
+
+### On a network
+
+[example/ping](example/ping) answers a real `ping`, and [example/udp-echo](example/udp-echo) is a server that sends packets of UDP back. What comes to them is real, the same
+as what computers send through the Internet, and the circuit makes the reply, bit by bit. `socat` stands between the network and the circuit. With `--engine golly` you can watch somebody's ping run through the wires.
+
+More about all this is in [Simulation](#simulation) and [Commands](#commands), with a list of the examples that talk to you.
 
 ## Installation
 
@@ -127,7 +181,7 @@ uv run wireworld run circuit.py
   functions that take signals and return a signal.
 - A single gate is enough for numbers, when their bits come one after another: [example/bitwise](example/bitwise) is a
   filter for the shell that does `and`, `xor` and the others.
-- A circuit can answer a real network: [example/ping](example/ping) replies to ping with 12 elements, and `socat` brings the packets to it.
+- A circuit can answer [a real network](#on-a-network): [example/ping](example/ping) replies to ping with 12 elements, and `socat` brings the packets to it.
   [example/udp-echo](example/udp-echo) gives back packets of UDP, with their addresses swapped.
 - Each input needs a wire, or the circuit is an error. One that should always be 0 goes to the ground: `circuit.ground(display.B8)`.
 - `circuit.logic()` runs the logic alone, without time, from `circuit.input` to `circuit.output`.
