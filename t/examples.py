@@ -122,6 +122,25 @@ with subtest('one-wire'):
     with mock.patch.dict('os.environ', BGOLLY=sys.executable), mock.patch('sys.stdin', io.StringIO('7 5\n')):
         refused('one-wire/talk.py', '--engine', 'bgolly')
 
+with subtest('bitwise'):
+    script = 'bitwise/circuit.py'
+    output, _ = run(script)
+    text = EXAMPLES.child('bitwise', 'README.md').slurp('UTF-8') or ''
+    ok(f'```text\n{output}```\n' in text, 'the answers in the README')
+    like_ok(run(script, '-a', '202', '-b', '15')[0], r'\nAnd +00001010 +10\n', 'other numbers')
+    refused(script, '-a', '256')
+    script = 'bitwise/bitwise.py'
+    for operation, lines, answers in (
+        ('and', '12 10\n\n1\n256 1\nx y\n0xca 15\n', '8\n0x0a\n'),
+        ('not', '8\n1 2\n', '247\n'),
+        ('NAND', '12 10', '247\n'),
+    ):
+        with mock.patch('sys.stdin', io.StringIO(lines)), contextlib.redirect_stderr(io.StringIO()):
+            is_ok(run(script, operation)[0], answers, f'{operation} as a filter')
+    refused(script)
+    refused(script, 'plus')
+    refused(script, 'and', 'or')
+
 with subtest('multiplexer'):
     script = 'multiplexer/circuit.py'
     is_deeply_ok(run(script, '-c', '3,1'), ('D3  ####....\nD1  #.#.....\n', ['Multiplexer']), 'other lighthouses')

@@ -125,6 +125,8 @@ uv run wireworld run circuit.py
   input takes one wire only.
 - `NAND` and `NOR` are enough for all the other gates: [example/universal](example/universal) makes them, with
   functions that take signals and return a signal.
+- A single gate is enough for numbers, when their bits come one after another: [example/bitwise](example/bitwise) is a
+  filter for the shell that does `and`, `xor` and the others.
 - `circuit.logic()` runs the logic alone, without time, from `circuit.input` to `circuit.output`.
 
 Wires do not cross by themselves. Put a `Cross` where two of them have to: the signal of `A` goes on from `Y`, and
@@ -232,6 +234,7 @@ These examples have a script that talks to the circuit in this way, with the key
 
 | Script                                                       | You type          | It answers                    |
 | ------------------------------------------------------------ | ----------------- | ----------------------------- |
+| [bitwise/bitwise.py](example/bitwise/bitwise.py)             | two numbers       | `and`, `xor` or so of them    |
 | [full-adder/calculator.py](example/full-adder/calculator.py) | two digits        | their sum                     |
 | [one-wire/talk.py](example/one-wire/talk.py)                 | four texts        | the same, after a single wire |
 | [dice/throw.py](example/dice/throw.py)                       | Enter             | the face of the die           |

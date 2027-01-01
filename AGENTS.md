@@ -160,6 +160,9 @@ one `Cross` where the address parts to go to both sides, and three where `D` goe
 framework would not find room for a wire that is 100 generations longer, so `WAIT` is given, and the rest is made equal by loops. The places were found by trying many at random, for the smallest area and delay. They depend on
 the order of the connections. Orders begin at multiples of `BITS` periods, and nothing else has to be in step with the loops of the cells, as `W` and `Q` of a `Memory` belong to the same place in a slot. So the pause in
 `store.py` is such a multiple too, which `wait` of a `Stream` would not keep. Its `ram.gif` is a whole round of 8 orders: `--leads 0 -g 1152 --until 1336 --step 8 --scale 3`.
+`example/bitwise` has a row for each gate in `circuit.py`, without pins, as 17 inputs would be too many for `check`. `bitwise.py` has the same gate alone between long wires, with `wait` and `together` of a `Stream`, so an
+answer comes before the next line is read, as a filter in a pipe needs. `place` chooses the shape before the circuit is compiled: the port of the output is known only then, and the wire behind it has to be straight. Its
+`bitwise.gif` is a whole round of 8 bits: `--leads 0 -g 480 --until 526 --step 2 --scale 4`.
 `example/register` has the clock crossing each data wire, and `RIGHT` is what makes it neat: the way of the clock to the next bit
 is as long as the data wire gets longer, so no wire needs loops and all the outputs have the same delay, which the test
 checks. For that `RIGHT` has to be a multiple of 6, and the way down between two crossings not longer than the way to the

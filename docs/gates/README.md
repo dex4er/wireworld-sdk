@@ -21,6 +21,8 @@ The gates go in pairs, and the second one of a pair is always the first one with
 combinations, so there are 16 possible answers to them. Six of these need no gate for two bits, as they are always 0, always 1, or only `A`, `B` or one of
 them negated. Two more are `Imply` and `Nimply` with their inputs changed.
 
+To try them with numbers, take the filter of [example/bitwise](../../example/bitwise): `echo '12 10' | uv run python bitwise.py and`.
+
 ## In WireWorld
 
 A signal is an electron on a wire. 1 is an electron that comes at its time, and 0 is none. Three things follow from it, and they shape all the gates:
