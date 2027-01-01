@@ -175,7 +175,7 @@ numbers that look random. [example/dice](example/dice) uses it to roll a die.
 [example/serial-adder](example/serial-adder) adds two numbers bit by bit, with one full adder and a flip-flop that keeps the
 carry. The numbers go around in loops of wire.
 [example/accumulator](example/accumulator) puts the sum back into its loop, and counts by 3.
-[example/adding-machine](example/adding-machine) adds 1 each time, more slowly, and shows each sum as a digit.
+[example/adding-machine](example/adding-machine) does the same more slowly, and shows each sum as a digit.
 [example/addition](example/addition) adds pairs of digits, and shows both of them and the sum side by side.
 
 A loop can also be the whole circuit: in [example/kitt](example/kitt) a few electrons in a loop make a light that runs

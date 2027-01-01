@@ -126,7 +126,7 @@ whole round. The loop of `write` is `ROUNDS` times as long. `FIRST` moves the nu
 display to another time of its round of 96: with 3 to 8 it is clean, and with the others a bar changes twice, which `t/adding_machine.py`
 finds. It can be at most 11, or the number does not fit. The rest of the places were found by trying many at random. The output `Q` is
 there for `run` and `check`, which would have nothing to look at without it. Its `adding-machine.gif` is a whole round of 16 results, from the
-moment when the 1 is complete: `--leads 0 -g 1800 --until 14045 --step 31 --scale 2`.
+moment when the 3 is complete: `--leads 0 -g 1800 --until 14045 --step 31 --scale 2`.
 `example/addition` has a phase that the framework does not see, as in `example/seven-segment`, and here for three displays: `LATE` is clean from 0 to 6, with the last digits of `t/addition.py`, where many bits change at
 once. Below it the displays of `A` and `B` show wrong digits for a moment, and above it the one of the sum, as it is 2 periods later in its round of 96. With the sums of the example alone some of these mistakes do not
 show. It has to be 4, as the numbers are at the start of their places in the loops. So another layout is brought back into the middle by the way to the first register: 6 cells more between `a`, `clock` and the displays are one

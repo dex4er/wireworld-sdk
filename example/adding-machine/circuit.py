@@ -1,8 +1,8 @@
 """An adding machine. It adds a number to the result again and again, and shows each result as a digit.
 
 This is what stood on the desk of every shopkeeper and accountant before the computer: a machine that keeps a sum, adds the
-next number to it, and always shows how much it is by now. Here the number is the same each time. With 1 it counts, with 3 it goes
-through 3, 6, 9, C, F, and then 2, as it has only one digit, and what does not fit is lost.
+next number to it, and always shows how much it is by now. Here the number is the same each time. With 3 it goes through
+3, 6, 9, C, F, and then 2, as it has only one digit, and what does not fit is lost. With 1 it counts.
 
     +-------------------------+
     |                         |
@@ -50,7 +50,7 @@ from wireworld import Circuit
 from wireworld.library import FlipFlopD, Memory, SerialAdder, SevenSegment
 
 # What is added each time.
-STEP = 1
+STEP = 3
 BITS = 4
 # The time from one bit to the next one, in generations.
 BIT = 6
@@ -87,7 +87,8 @@ def machine(name: str, number: int) -> Circuit:
         write.Q >> flip_flop.C
         signal = flip_flop.Q
     # The bits leave the register at its end, when the next ones come.
-    signal >> circuit.add_output('Q', at=(-2, -14), facing='W')
+    end = circuit.add_output('Q', at=(-2, -14), facing='W')
+    signal >> end
 
     for bit in reversed(range(BITS)):
         bits[bit].Q >> display.ports[f'B{2**bit}']
@@ -98,6 +99,7 @@ def machine(name: str, number: int) -> Circuit:
     circuit.add_label('WRITE', (170, -34), of=write)
     for bit, flip_flop in enumerate(bits):
         circuit.add_label(str(2**bit), flip_flop)
+    circuit.add_label('Q', end)
     return circuit
 
 

@@ -61,9 +61,9 @@ with subtest('accumulator'):
 
 with subtest('adding-machine'):
     script = 'adding-machine/circuit.py'
-    like_ok(run(script)[0], r'^0 1 2 3 4 5 6 7 8 9 A B C D E F 0$', 'the default')
-    output, names = run(script, '--step', '3')
-    like_ok(output, r'^0 3 6 9 C F 2 5 ', 'another number')
+    like_ok(run(script)[0], r'^0 3 6 9 C F 2 5 8 B E 1 4 7 A D 0$', 'the default')
+    output, names = run(script, '--step', '1')
+    like_ok(output, r'^0 1 2 3 4 5 6 7 8 9 A ', 'another number')
     is_deeply_ok(names, ['AddingMachine'], 'a single circuit is left')
     refused(script, '--step', 'x')
     refused(script, '3')

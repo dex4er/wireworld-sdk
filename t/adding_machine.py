@@ -64,7 +64,7 @@ with subtest('example/adding-machine/circuit.py'):
     is_deeply_ok([circuit.name for circuit in load_circuits(EXAMPLE)], ['AddingMachine'], 'circuits')
     ok(Entity(SevenSegment).element.variants[1].clocked, 'the display works in periods')
 
-for step in (1, 3, -1, 7, 0):
+for step in (3, 1, -1, 7, 0):
     with subtest(f'{step:+}'):
         circuit = module.machine('Machine', step)
         shape = circuit.element.variants[0]
@@ -77,7 +77,7 @@ for step in (1, 3, -1, 7, 0):
         fired = bench(shape, [{}], 6, 6 * TICK, fastest).fired
         is_deeply_ok(fired['Q'], simulation.history['Q'], 'the signals in the cells')
 
-        seen = watch(circuit, 18 if step in (1, 7) else 6, 48)
+        seen = watch(circuit, 18 if step in (3, 7) else 6, 48)
         is_deeply_ok([signs.get(during[-1]) for during in seen], expected[: len(seen)], 'the digits on the display')
         twice = [
             bar
