@@ -38,6 +38,7 @@ EXAMPLES = {
     'interrupt': {'circuit.py': ['Interrupt']},
     'kitt': {'circuit.py': ['Kitt']},
     'message': {'circuit.py': ['Message']},
+    'mov': {'circuit.py': ['Mov']},
     'multiplexer': {'circuit.py': ['Multiplexer'], 'textbook.py': ['Textbook'], 'four_inputs.py': ['Gates']},
     'one-wire': {'circuit.py': ['OneWire']},
     'ping': {'circuit.py': ['Ping']},

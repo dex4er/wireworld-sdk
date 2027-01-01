@@ -93,3 +93,5 @@ other digits, and `--clock` tells when it takes them.
 
 The flip-flops stand on stairs, as the clock gets to each next one later. The comments in `circuit.py` explain why, and what
 the round things before them are for.
+
+The library has such a row as one element, `Register`, and [example/mov](../mov) brings a number from one to another.

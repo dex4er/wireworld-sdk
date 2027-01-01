@@ -241,6 +241,21 @@ with subtest('pseudo-random'):
         is_ok(run(script)[0], '12\n13\n5\n2\n', 'numbers of any size and up to 6')
     refused(script, '6')
 
+with subtest('mov'):
+    script = 'mov/circuit.py'
+    output, names = run(script)
+    text = EXAMPLES.child('mov', 'README.md').slurp('UTF-8') or ''
+    ok(f'```text\n{output}```\n' in text, 'the numbers in the README')
+    is_deeply_ok(names, ['Mov'], 'a single circuit is left')
+    like_ok(
+        run(script, '-p', 'mov a,7; MOV B , A;')[0],
+        r'^MOV A,7   B = 0\n(MOV B,A   B = 7\n){7}$',
+        'other orders',
+    )
+    for orders in ('', 'MOV A,16', 'MOV A,B', 'MOV C,1', 'MOV A,1;;MOV B,A', ';'.join(['MOV B,A'] * 9)):
+        refused(script, '-p', orders)
+    refused(script, 'MOV A,5')
+
 with subtest('ram'):
     script = 'ram/circuit.py'
     output, _ = run(script)

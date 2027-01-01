@@ -8,6 +8,7 @@ from .gates import And
 from .multiplexer import Multiplexer
 from .pixels import CharacterDisplay, PixelDisplay
 from .priority_encoder import PriorityEncoder
+from .register import Register
 from .rom import Rom
 from .serial_adder import SerialAdder
 from .serial_comparator import SerialComparator
@@ -28,6 +29,7 @@ __all__ = [
     'Multiplexer',
     'PixelDisplay',
     'PriorityEncoder',
+    'Register',
     'Rom',
     'SerialAdder',
     'SerialComparator',

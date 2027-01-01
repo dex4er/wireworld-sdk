@@ -226,6 +226,10 @@ alone, and then both as nested circuits with the shift registers below. They dep
 - After a change build the image of its `Dockerfile` and send something, as in its README. `t/udp_echo.py` has no `TUN`, as that needs Linux and root.
 
 Its `udp-echo.gif` is a whole round of the packet: `--leads 0 -g 3456 --until 5176 --step 8 --scale 3`.
+`example/mov` has all its tapes in time without any number to measure, as the `BitSequence`s start together. Only `LATE` is about time, and not for the registers, which are right with 0 to 15: the way to the lamps of B is about 130
+generations longer than the one to the lamps of A, so without it A would show the next number before B shows the one it took. `t/mov.py` looks at the lamps for that. The tapes, both columns of lamps and the labels have fixed
+distances, and the rest of the places were found by trying many at random, for the smallest area and delay. They depend on the order of the connections. Longer tapes, for a larger `TICK`, have room only in a row above the registers, and the circuit is about twice as slow then. Its
+`mov.gif` is a whole round of 8 orders, from the moment when A gets the 5: `--leads 0 -g 1008 --until 1768 --step 8 --scale 3`.
 `example/register` has the clock crossing each data wire, and `RIGHT` is what makes it neat: the way of the clock to the next bit
 is as long as the data wire gets longer, so no wire needs loops and all the outputs have the same delay, which the test
 checks. For that `RIGHT` has to be a multiple of 6, and the way down between two crossings not longer than the way to the
@@ -494,6 +498,9 @@ and `json`: `Pyjo.GetOpt`, `Pyjo.File` (`path`, `tempdir`), `Pyjo.JSON`,
   `Start` of `SerialComparator` does. A wire for the data, one for `C` and the outside are three points that each flip-flop has to reach, so all the bits but one need a `Cross`. The small ones are cheaper than the other way, two `Xor` for a
   bit with the data inverted before. The way of the data from bit to bit must not be shorter than the one of `C` and a period together, or the difference adds up and
   8 bits fail where 4 work. The places of both shapes were found by trying many at random, each time with 16 bits as well. Its outputs are not made equal, as what follows does it.
+- `Register` is a row of `FlipFlopD` with `W` across the wire of each bit but the last one, as `W`, the data and the outputs are on three sides of each flip-flop, and such a row cannot be drawn flat. The stairs make the way of `W` from bit to bit as
+  long as the wire of the data gets longer, so nothing needs loops, and all the outputs have the same delay for each number of bits, which the test checks. So a `Plan` has one step for all the bits, and it was found by trying many at random with 4
+  bits. The circuit grows in both directions, so the area grows with the square of the bits. The highest bit is at the top and `W` above it. It is `registered`, so a loop through it is possible.
 - `SerialAdder` has no feedback loop between its elements: the carry is in `FlipFlopD`, which takes `A` when `A` and `B` are equal. So it works in
   the period of the flip-flop, while an adder whose carry goes back through gates, as in `example/serial-adder`, needs as long as
   `Circuit.loop`. Setting the carry with `And` and clearing it with `Nor` would do the same, but not without a `Cross`: three gates with

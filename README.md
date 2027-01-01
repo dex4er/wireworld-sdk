@@ -207,6 +207,8 @@ both start at the time of the computer.
 
 [example/register](example/register) keeps a number of 4 bits, which it takes from the wires when the clock says so.
 
+[example/mov](example/mov) has two registers and a program: a number goes into the first one, and from there to the second one, as `MOV` does it in a processor.
+
 ### Loops
 
 The output of a circuit can come back to its input when there is a memory on the way that shows its old state in the period of
@@ -439,6 +441,7 @@ animations, in [docs/gates](docs/gates).
 | `FlipFlopD`                       | `D`, `C` → `Q`                         | a memory of one bit that takes the one of `D` when a signal comes on `C`, and shows it from the next period on                            |
 | `FlipFlopT`                       | `T` → `Q`                              | a memory of one bit that changes with each signal on `T`, and shows the new state from the next period on                                 |
 | `FlipFlopJK`                      | `J`, `K` → `Q`                         | a memory of one bit: `J` turns it on, `K` turns it off, and both together change it; `Q` shows the new state from the next period on      |
+| `Register(bits)`                  | `D0`…, `W` → `Q0`…                     | keeps a number of 2 to 16 bits, and takes another one with a signal on `W`; the outputs show it from the next period on                   |
 | `SerialAdder`                     | `A`, `B` → `S`                         | adds two numbers bit by bit, from the lowest one, with a pair of bits each 4 or 6 generations                                             |
 | `SerialSubtractor`                | `A`, `B` → `D`                         | subtracts `B` from `A` in the same way; a 1 on `A` alone after the last bits tells that the answer is not below zero                      |
 | `SerialComparator`                | `A`, `B`, `Start` → `Greater`, `Equal` | compares two numbers bit by bit, from the lowest one, which comes with a signal on `Start`; the answer is there after the highest one     |
@@ -540,6 +543,9 @@ with `period=6`.
 
 A `FlipFlopD` takes a new bit only with a signal on `C`, the clock, and keeps it until the next one. `Q` still has the old
 bit in that period. So several of them with the same clock can pass bits from one to the next, as a shift register.
+
+`Register(4)` is a row of four such flip-flops, with `W` for all of them. `D0` to `D3` have to come together with the signal on `W`, and may be anything the rest of the time.
+In the period of that signal the outputs still have the old number, so a register can take the number of another one that gets a new one at the same time. [example/mov](example/mov) has two of them.
 
 A `FlipFlopT` is off at the start, and each signal on `T` turns it on or off. `Q` still has the old state in the period of that
 signal, so an `And` of `T` and `Q` is the carry to the next digit of a counter.
