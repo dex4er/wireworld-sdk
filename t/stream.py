@@ -216,6 +216,13 @@ with subtest('wireworld stream --show'):
         ok(code != 0, 'exit code')
         like_ok(errors, re.escape(message), message)
 
+with subtest('Ctrl+C'):
+    for name in ('load_subjects', 'write_shows'):
+        with mock.patch(f'wireworld.cli.{name}', side_effect=KeyboardInterrupt):
+            code, _, errors = run('', str(EXAMPLE.child('counter', 'circuit.py')), '--show')
+        is_ok(code, 130, f'exit code, in {name}')
+        ok('Traceback' not in errors, 'without a traceback')
+
 with subtest('wireworld stream --json'):
     adder = (str(EXAMPLE.child('full-adder', 'four_bits.py')), '--name', 'Adder', '--json')
     code, output, errors = run('{"A": 7, "B": 5}\n{"CarryIn": true, "B": 15}\n{}\n', *adder)

@@ -519,8 +519,6 @@ def stream(argv: list[str]) -> int:
     except BrokenPipeError:
         # The next program of the pipe, as head, has enough. Python would complain once more at its end.
         os.dup2(os.open(os.devnull, os.O_WRONLY), sys.stdout.fileno())
-    except KeyboardInterrupt:
-        return 130
     return 0
 
 
@@ -543,3 +541,5 @@ def main(argv: list[str] | None = None) -> int:
     except (ValueError, OSError, RuntimeError, AssertionError) as error:
         print(f'wireworld: {error}', file=sys.stderr)
         return 1
+    except KeyboardInterrupt:
+        return 130
