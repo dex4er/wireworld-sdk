@@ -203,9 +203,15 @@ when the type is cleared at the end (`reply`), or before the shift register with
 - `echo()` gives the reply `WORD` slots later, as `Shift` is not seen in a delay, so `pong.py` sends `WORD` empty slots at the end and leaves out the first answers. `wireworld stream` would show the bits moved by 16.
 - After the second round the adder gets the rest of the message, and a carry may stay in it. It is gone with the first pair of zeros, and the type of the next request has some, so requests may follow without a pause.
 - The reply has `ffff` as its checksum where adding up everything would give `0000`. Both are 0 in this sum, and whoever checks it takes both.
-- `pong.py` has no test with `socat`, as that needs Linux and root. After a change build the image of its `Dockerfile` and ping it, also from inside with `docker exec wireworld-ping ping -c 2 127.0.0.1`, where its own replies come back to it.
-  `socat` cuts the header of IP off, closes the input after a packet, and makes a packet of each piece that it reads, up to `-b` bytes. Without `-t` it waits only half a second for the reply. macOS was not tried: its
-  kernel should answer by itself and not show requests to programs, as others of the BSD family.
+- `pong.py` has no test with `socat`, as that needs Linux and root. After a change build the image of its `Dockerfile` and ping it, also from inside with `docker exec wireworld-ping ping -c 2 127.0.0.1`.
+- It gets the messages in datagrams of UDP, as these keep their borders. `socat` ends a message of TCP by closing its half of the connection, and `Pyjo.IOLoop.Stream` closes both then, so there would be no way back for the reply.
+- The filter of ICMP in the option `setsockopt-socket` is needed with UDP. When nobody listens on the port, the system says so with a message of ICMP, `socat` gets it and sends it to the same port, and so on for ever, by thousands.
+  The bytes of the filter are for a little-endian computer. It also keeps the own replies out when a computer pings itself, which `Pong.reply` does once more.
+- `-t` is how long `socat` waits for a reply, which takes long in the window of Golly. The default is half a second.
+- macOS does not send datagrams of more than 9216 bytes (`net.inet.udp.maxdgram`), so larger pings get no answer there. The event `error` tells it, and the next ones are answered.
+- The circuit works within the event `message`, so the event loop stands still for that time and the next messages wait in the socket. With `recv_p` or `iterate` in place of the event, Ctrl+C may come in the middle of a promise,
+  which writes warnings of asyncio or loses it.
+- `Pong` begins with some silence, which starts the engine, so the window of Golly is there before the first ping.
 
 Its `ping.gif` is a whole round of the request: `--leads 0 -g 864 --until 1294 --step 2`.
 `example/register` has the clock crossing each data wire, and `RIGHT` is what makes it neat: the way of the clock to the next bit

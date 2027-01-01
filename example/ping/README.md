@@ -5,9 +5,9 @@ A circuit that answers a real ping.
 ```console
 $ docker run --rm alpine ping -c 3 172.17.0.2
 PING 172.17.0.2 (172.17.0.2): 56 data bytes
-64 bytes from 172.17.0.2: seq=0 ttl=64 time=297.313 ms
-64 bytes from 172.17.0.2: seq=1 ttl=64 time=164.180 ms
-64 bytes from 172.17.0.2: seq=2 ttl=64 time=167.576 ms
+64 bytes from 172.17.0.2: seq=0 ttl=64 time=15.686 ms
+64 bytes from 172.17.0.2: seq=1 ttl=64 time=9.710 ms
+64 bytes from 172.17.0.2: seq=2 ttl=64 time=13.771 ms
 ```
 
 ![A request goes around in a loop, and the reply leaves at the right](ping.gif)
@@ -48,18 +48,24 @@ The circuit does not know how long a message is. More data only takes more time.
 
 ## On a real network
 
-`pong.py` takes a message from the standard input and writes the reply, and [socat](http://www.dest-unreach.org/socat/) brings them from the network. It has to be Linux, and its own answer has to be turned off, or there would
-be two of them. The easiest way is a container. From the root of the repository:
+Watch it in the window of Golly, while somebody pings it:
 
 ```bash
-docker build -t wireworld-ping -f example/ping/Dockerfile .
+uv run python pong.py --listen 7777 --engine golly --speed 7
+```
+
+`pong.py` waits for messages and sends each of them through the circuit. It does not read them from the network itself, as only root may do that, and only on Linux. [socat](http://www.dest-unreach.org/socat/) does this in a
+container, and hands them over to port 7777. In another terminal:
+
+```bash
+docker build -t wireworld-ping .
 docker run -it --rm --name wireworld-ping --sysctl net.ipv4.icmp_echo_ignore_all=1 wireworld-ping
 ```
 
-Then ping it from another container:
+The option `--sysctl` turns off the answer of the system, or there would be two of them. Then ping it from a third one:
 
 ```bash
-docker run --rm alpine ping 172.17.0.2
+docker run --rm alpine ping -c 1 172.17.0.2
 ```
 
 This is the address that Docker gives to its first container. When there are others, ask for it:
@@ -68,27 +74,28 @@ This is the address that Docker gives to its first container. When there are oth
 docker inspect -f '{{range .NetworkSettings.Networks}}{{.IPAddress}}{{end}}' wireworld-ping
 ```
 
-On Linux `ping 172.17.0.2` works without the second container too.
-
-This is the simulation without cells. Here the signals go through the cells of WireWorld:
+With `--speed 10` the reply comes in less than a second, so ping can run as usual, with a request each second. At lower speeds it takes longer, about 4 seconds with 7. There is a single circuit, so requests that come too
+fast wait in a row, and each reply is later than the one before. Give ping an interval that is long enough:
 
 ```bash
-docker run -it --rm --name wireworld-ping --sysctl net.ipv4.icmp_echo_ignore_all=1 wireworld-ping \
-    'EXEC:.venv/bin/python pong.py --engine python'
+docker run --rm alpine ping -i 5 172.17.0.2
 ```
 
-On a computer with Linux it works without a container too, as root. The first line makes the whole computer silent for ping, until it is 0 again. In the directory of the example:
+With `-s 0` a ping has no data and goes through much faster, which is good for a slow look at it.
+
+Without `--engine golly` there is no window, and the answer comes after some milliseconds. `bgolly` and `python` are the cells of WireWorld too, and the default, `model`, is a simulation without them.
+
+On Linux no container is needed. The first line makes the whole computer silent for ping, until it is 0 again:
 
 ```bash
-uv sync
 sudo sysctl net.ipv4.icmp_echo_ignore_all=1
-sudo socat -t 5 -b 65536 IP4-RECVFROM:1,fork 'EXEC:.venv/bin/python pong.py'
+sudo socat -t 60 -b 65536 IP4-RECVFROM:1,fork,setsockopt-socket=255:1:xfffeffff UDP4:127.0.0.1:7777
 ```
 
-Without a network, a file is enough, also to watch it in the window of Golly:
+Without a network, a file is enough:
 
 ```bash
-printf '\x08\0\xe5\xca\x12\x34\0\1' | uv run python pong.py --engine golly --speed 3 | xxd
+printf '\x08\0\xe5\xca\x12\x34\0\1' | uv run python pong.py | xxd
 ```
 
 ## The circuit

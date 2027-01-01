@@ -172,6 +172,8 @@ with subtest('ping'):
     refused(script, '--sequence', '65536')
     refused(script, '--identifier', 'x')
     refused('ping/pong.py', 'Hello')
+    refused('ping/pong.py', '--listen', 'here')
+    refused('ping/pong.py', '--listen', '7777', '--speed', '8')
 
 with subtest('bitwise'):
     script = 'bitwise/circuit.py'
