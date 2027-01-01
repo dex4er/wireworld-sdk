@@ -89,13 +89,8 @@ def accumulator(name: str, number: int, bits: int = BITS) -> Circuit:
 
 def results(circuit: Circuit, count: int) -> list[int]:
     """The number that is in the accumulator in each round."""
-    delay = circuit.element.variants[0].delay['Q']
     simulation = circuit.simulate()
-    simulation.run(count * ROUND + delay)
-    lit = set(simulation.history['Q'])
-    return [
-        sum(1 << bit for bit in range(PLACES) if number * ROUND + bit * BIT + delay in lit) for number in range(count)
-    ]
+    return [simulation.word('Q', PLACES, BIT, number * ROUND) for number in range(count)]
 
 
 circuit = accumulator('Accumulator', STEP)

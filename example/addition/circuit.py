@@ -133,14 +133,8 @@ def read(text: str) -> list[tuple[int, int]] | None:
 
 def results(circuit: Circuit) -> list[int]:
     """The sums that leave the adder, in one round of the loops."""
-    delay = circuit.element.variants[0].delay['S']
     simulation = circuit.simulate()
-    simulation.run(COUNT * PLACES * STEP + delay)
-    fired = set(simulation.history['S'])
-    return [
-        sum(1 << bit for bit in range(PLACES) if (place * PLACES + bit) * STEP + delay in fired)
-        for place in range(COUNT)
-    ]
+    return [simulation.word('S', PLACES, STEP, place * PLACES * STEP) for place in range(COUNT)]
 
 
 circuit = addition('Addition', read(SUMS) or [])

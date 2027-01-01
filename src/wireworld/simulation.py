@@ -30,6 +30,8 @@ class Simulation:
     def __init__(self, circuit: Circuit) -> None:
         assert circuit.element  # compiled, so the delays of the wires are known
         self.time = 0
+        # How long after its slot each output gets its signal.
+        self._delays = circuit.element.variants[0].delay
         self._inputs = {name: pin for name, pin in circuit.pins.items() if pin.source}
         self._outputs = {pin: name for name, pin in circuit.pins.items() if not pin.source}
         self._links: dict[Endpoint, list[Connection]] = {}
@@ -185,6 +187,21 @@ class Simulation:
             name: [t for t, names in self._changes if name in names and t <= self.time]
             for name in self._outputs.values()
         }
+
+    def word(self, name: str, bits: int, period: int, start: int = 0) -> int:
+        """The number that comes out on an output one bit after another, from the lowest one.
+
+        Its first bit belongs to the signals that the circuit got in the generation start, and the delay of the output is added to it. When
+        the last bit is not there yet, the simulation goes forward to it.
+        """
+        if name not in self._delays:
+            raise SimulationError(f'no such output: {name}')
+        first = start + self._delays[name]
+        last = first + (bits - 1) * period
+        if last > self.time:
+            self.run(last - self.time)
+        times = {time for time, names in self._changes if name in names}
+        return sum((first + bit * period in times) << bit for bit in range(bits))
 
     @property
     def shows(self) -> dict[str, Shows]:

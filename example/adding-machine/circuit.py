@@ -105,14 +105,8 @@ def machine(name: str, number: int) -> Circuit:
 
 def results(circuit: Circuit, count: int) -> list[int]:
     """The numbers on the display, one for each tick. The register gives each of them away when it takes the next one."""
-    delay = circuit.element.variants[0].delay['Q']
     simulation = circuit.simulate()
-    simulation.run((count + 1) * TICK + delay)
-    lit = set(simulation.history['Q'])
-    return [
-        sum(1 << bit for bit in range(BITS) if tick * TICK + (FIRST + bit) * BIT + delay in lit)
-        for tick in range(1, count + 1)
-    ]
+    return [simulation.word('Q', BITS, BIT, tick * TICK + FIRST * BIT) for tick in range(1, count + 1)]
 
 
 circuit = machine('AddingMachine', STEP)

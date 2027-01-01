@@ -228,6 +228,13 @@ simulation.run_until()            # 50, stops at a signal on any output
 simulation.run_until(1000)        # None, nothing in the next 1000 generations
 ```
 
+A number that comes out one bit after another is a word. `start` is the generation in which its first bit went in, and the delay of the output is added for you:
+
+```python
+simulation = circuit.simulate()
+simulation.word("S", bits=8, period=6, start=96)   # goes forward until all of it is there
+```
+
 `simulation.shows` tells what one can see on the lamps and the displays at that moment, which helps to find mistakes. They are there from the left to the right, by their labels, or by their names without one:
 
 ```python
@@ -257,6 +264,18 @@ stream = Stream(circuit, engine="bgolly", wait=True)
 for output in stream.answers({"A": a, "B": b} for a, b in [(True, False), (True, True)]):
     print(output)                 # {"Y": True} and {"Y": False}
 ```
+
+`SerialPort` is for whole messages. It sends bytes bit after bit, from the lowest one, and gives back what comes out for them:
+
+```python
+from wireworld import SerialPort
+
+with SerialPort(circuit, late=16, engine="golly", speed=7) as port:
+    reply = port.send(b"Hello")   # as many bytes
+```
+
+The circuit has an input for the data and one output, and may have an input `Start` that gets a signal with the first bit of each message. With other names, tell them: `data="D"`, `start="Begin"`,
+`out="Q"`. `late` is how many periods the answer waits in a `Shift`. Between two messages the circuit stands still. [example/ping](example/ping) and [example/udp-echo](example/udp-echo) answer a network in this way.
 
 These examples have a script that talks to the circuit in this way, with the keyboard and the screen. Take `--engine golly` to watch it:
 

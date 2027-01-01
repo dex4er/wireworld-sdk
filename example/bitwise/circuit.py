@@ -90,13 +90,8 @@ def gates(name: str, a: int, b: int) -> Circuit:
 
 def answers(circuit: Circuit) -> dict[str, int]:
     """The number that comes out of each gate."""
-    delay = circuit.element.variants[0].delay
     simulation = circuit.simulate()
-    simulation.run(2 * ROUND + max(delay.values()))
-    return {
-        name: sum((ROUND + delay[name] + bit * STEP in times) << bit for bit in range(BITS))
-        for name, times in ((name, set(simulation.history[name])) for name in delay)
-    }
+    return {name: simulation.word(name, BITS, STEP, ROUND) for name in circuit.output}
 
 
 circuit = gates('Bitwise', A, B)

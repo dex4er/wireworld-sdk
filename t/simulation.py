@@ -13,7 +13,7 @@ from wireworld import (
     Shape,
     SimulationError,
 )
-from wireworld.library import Xor
+from wireworld.library import BitSequence, Delay, Xor
 from wireworld.render import render_entity
 from wireworld.verify import check_entity
 
@@ -116,6 +116,19 @@ with subtest('Nested circuit'):
     is_ok(nested().simulate().run_until(), 14 - 3 + 4 + 12 + 10, 'electron of the inner one')
     check_entity(nested)
     pass_ok('WireWorld does the same')
+
+with subtest('Word'):
+    for period in (4, 6):
+        circuit = Circuit('Later')
+        data, late = circuit.add(BitSequence([11, 4], 10, period, width=5)), circuit.add(Delay(20))
+        data.Q >> late.A
+        late.Y >> circuit.add_output('Y')
+        simulation = circuit.simulate()
+        words = [simulation.word('Y', 5, period, number * 5 * period) for number in (0, 1, 2)]
+        is_deeply_ok(words, [11, 4, 11], f'one after another, every {period} generations')
+        is_ok(simulation.time, 14 * period + circuit.element.variants[0].delay['Y'], 'up to the last bit')
+        is_ok(simulation.word('Y', 5, period), 11, 'an earlier one once more')
+        throws_ok(lambda simulation=simulation: simulation.word('Q', 5, 6), re.compile('no such output: Q'), 'a name')
 
 with subtest('Clock'):
 

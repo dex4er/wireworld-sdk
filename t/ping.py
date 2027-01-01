@@ -3,11 +3,11 @@ import signal
 import socket
 import subprocess
 import sys
-from contextlib import closing
 
 from Pyjo.File import curfile
 from Pyjo.Test import *
 
+from wireworld import SerialPort
 from wireworld.golly import find_bgolly
 from wireworld.project import load_circuits, load_module
 from wireworld.verify import ENGINES, check_entity
@@ -29,9 +29,13 @@ def sequence_for(checksum: int, identifier: int) -> int:
     return ((checksum ^ 0xFFFF) - 0x0800 - identifier) % 0xFFFF
 
 
+def opened(engine: str) -> SerialPort:
+    return SerialPort(live.echo(), late=live.WORD, engine=engine)
+
+
 def answer(message: bytes, engine: str = 'model') -> bytes:
-    with closing(live.Pong(engine)) as pong:
-        return pong.reply(message)
+    with opened(engine) as port:
+        return live.reply(port, message)
 
 
 with subtest('example/ping/circuit.py'):
@@ -69,8 +73,8 @@ with subtest('example/ping/pong.py'):
     several = [(chance.randrange(1 << 16), number, chance.randbytes(number % 5)) for number in range(12)]
     messages = [message for rest in several for message in (icmp(8, *rest), icmp(0, *rest))]
     for engine in ('model', *(name for name in engines if name == 'bgolly')):
-        with closing(live.Pong(engine)) as pong:
-            found = [pong.reply(message) for message in messages]
+        with opened(engine) as port:
+            found = [live.reply(port, message) for message in messages]
         is_deeply_ok(
             found, [reply for rest in several for reply in (icmp(0, *rest), b'')], f'a row of them in {engine}'
         )

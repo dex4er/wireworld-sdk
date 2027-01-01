@@ -21,11 +21,7 @@ place, and a fragment, which may have no ports at all. A packet that comes from 
 
 import re
 import sys
-from collections import deque
-from collections.abc import Iterator
-from contextlib import closing
 from functools import partial
-from itertools import islice
 
 import Pyjo.IOLoop
 from circuit import ECHO, HEADERS, UDP, fields
@@ -33,7 +29,7 @@ from Pyjo.GetOpt import GetOpt
 from Pyjo.IOLoop.Datagram import Datagram
 from swap import LATE, echo
 
-from wireworld import Stream
+from wireworld import SerialPort
 from wireworld.golly import GollyError
 from wireworld.stream import StreamError
 
@@ -55,53 +51,23 @@ def asks(packet: bytes) -> bool:
     return whole and packet[16] < GROUPS and destination == ECHO and source != ECHO
 
 
-class Server:
-    """The circuit at work, which stands still between two packets."""
-
-    def __init__(self, engine: str = 'model', speed: int | None = None) -> None:
-        stream = Stream(echo(), engine=engine, speed=speed)
-        self._behind = stream.behind
-        self._packet = b''
-        self._answers = stream.answers(self._signals())
-        # Now it has started, and a window is open.
-        next(self._answers)
-
-    def _signals(self) -> Iterator[dict[str, bool]]:
-        # As much silence as the first answer needs to come out.
-        yield from ({} for _ in range(1 + self._behind))
-        while True:
-            number = int.from_bytes(self._packet, 'little')
-            for bit in range(8 * len(self._packet)):
-                yield {'A': bool(number >> bit & 1), 'Start': not bit}
-            # And as much as the last bit needs. Only then the next packet is taken.
-            yield from ({} for _ in range(LATE + self._behind))
-
-    def reply(self, packet: bytes) -> bytes:
-        """The reply to a packet for the port of echo, and nothing to any other one."""
-        if not asks(packet):
-            return b''
-        self._packet = packet
-        # The silence before the packet comes out first, and the reply begins later than the packet.
-        deque(islice(self._answers, self._behind + LATE), maxlen=0)
-        bits = islice(self._answers, 8 * len(packet))
-        return sum(output['Y'] << place for place, output in enumerate(bits)).to_bytes(len(packet), 'little')
-
-    def close(self) -> None:
-        self._answers.close()
+def reply(port: SerialPort, packet: bytes) -> bytes:
+    """The reply to a packet for the port of echo, and nothing to any other one."""
+    return port.send(packet) if asks(packet) else b''
 
 
-def note(reply: bytes, *_: object) -> None:
-    print(f'{len(reply) - HEADERS} bytes back to {fields(reply)[1]}', file=sys.stderr, flush=True)
+def note(answer: bytes, *_: object) -> None:
+    print(f'{len(answer) - HEADERS} bytes back to {fields(answer)[1]}', file=sys.stderr, flush=True)
 
 
-def serve(server: Server, address: str, port: int) -> None:
+def serve(port: SerialPort, address: str, number: int) -> None:
     """Answers what comes to the port, one packet after another. The next ones wait in the socket."""
     failures: list[GollyError] = []
 
     def answer(tunnel: Datagram, packet: bytes, peer: tuple[str, int]) -> None:
         try:
-            if reply := server.reply(packet):
-                tunnel.send(reply, peer, partial(note, reply))
+            if found := reply(port, packet):
+                tunnel.send(found, peer, partial(note, found))
         except GollyError as error:
             failures.append(error)
             Pyjo.IOLoop.singleton.stop()
@@ -112,7 +78,7 @@ def serve(server: Server, address: str, port: int) -> None:
     with Datagram() as tunnel:
         tunnel.on('message', answer)
         tunnel.on('error', failed)
-        tunnel.bind(address=address, port=port)
+        tunnel.bind(address=address, port=number)
         print(f'waiting on {address}:{tunnel.port}', file=sys.stderr, flush=True)
         Pyjo.IOLoop.start()
     if failures:
@@ -133,13 +99,13 @@ if __name__ == '__main__':
             f'Usage: server.py [--engine <{"|".join(ENGINES)}>] [--speed <1 to 10>] [--listen [<address>:]<port>] [< a packet of IP]'
         )
     try:
-        with closing(Server(opts.engine, opts.speed)) as server:
+        with SerialPort(echo(), late=LATE, engine=opts.engine, speed=opts.speed) as port:
             if place:
-                serve(server, place[1] or '127.0.0.1', int(place[2]))
-            elif reply := server.reply(sys.stdin.buffer.read()):
-                sys.stdout.buffer.write(reply)
+                serve(port, place[1] or '127.0.0.1', int(place[2]))
+            elif found := reply(port, sys.stdin.buffer.read()):
+                sys.stdout.buffer.write(found)
                 sys.stdout.buffer.flush()
-                note(reply)
+                note(found)
     except KeyboardInterrupt:
         pass
     except (GollyError, OSError, OverflowError, StreamError) as error:

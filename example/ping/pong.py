@@ -23,18 +23,14 @@ The circuit answers everything as if it was a request. What is none gets no answ
 
 import re
 import sys
-from collections import deque
-from collections.abc import Iterator
-from contextlib import closing
 from functools import partial
-from itertools import islice
 
 import Pyjo.IOLoop
 from echo import WORD, echo
 from Pyjo.GetOpt import GetOpt
 from Pyjo.IOLoop.Datagram import Datagram
 
-from wireworld import Stream
+from wireworld import SerialPort
 from wireworld.golly import GollyError
 from wireworld.stream import StreamError
 
@@ -43,53 +39,23 @@ REQUEST = bytes([8, 0])
 HEADER = 8
 
 
-class Pong:
-    """The circuit at work, which stands still between two messages."""
-
-    def __init__(self, engine: str = 'model', speed: int | None = None) -> None:
-        stream = Stream(echo(), engine=engine, speed=speed)
-        self._behind = stream.behind
-        self._message = b''
-        self._answers = stream.answers(self._signals())
-        # Now it has started, and a window is open.
-        next(self._answers)
-
-    def _signals(self) -> Iterator[dict[str, bool]]:
-        # As much silence as the first answer needs to come out.
-        yield from ({} for _ in range(1 + self._behind))
-        while True:
-            number = int.from_bytes(self._message, 'little')
-            for bit in range(8 * len(self._message)):
-                yield {'A': bool(number >> bit & 1), 'Start': not bit}
-            # And as much as the last bit needs. Only then the next message is taken.
-            yield from ({} for _ in range(WORD + self._behind))
-
-    def reply(self, message: bytes) -> bytes:
-        """The reply to a request, and nothing to any other message."""
-        if len(message) < HEADER or not message.startswith(REQUEST):
-            return b''
-        self._message = message
-        # The silence before the message comes out first, and the reply begins a word later than the request.
-        deque(islice(self._answers, self._behind + WORD), maxlen=0)
-        bits = islice(self._answers, 8 * len(message))
-        return sum(output['Y'] << place for place, output in enumerate(bits)).to_bytes(len(message), 'little')
-
-    def close(self) -> None:
-        self._answers.close()
+def reply(port: SerialPort, message: bytes) -> bytes:
+    """The reply to a request, and nothing to any other message."""
+    return port.send(message) if len(message) >= HEADER and message.startswith(REQUEST) else b''
 
 
-def note(reply: bytes, *_: object) -> None:
-    print(f'{len(reply)} bytes, number {int.from_bytes(reply[6:8])}', file=sys.stderr, flush=True)
+def note(answer: bytes, *_: object) -> None:
+    print(f'{len(answer)} bytes, number {int.from_bytes(answer[6:8])}', file=sys.stderr, flush=True)
 
 
-def serve(pong: Pong, address: str, port: int) -> None:
+def serve(port: SerialPort, address: str, number: int) -> None:
     """Answers what comes to the port, one message after another. The next ones wait in the socket."""
     failures: list[GollyError] = []
 
     def answer(server: Datagram, message: bytes, peer: tuple[str, int]) -> None:
         try:
-            if reply := pong.reply(message):
-                server.send(reply, peer, partial(note, reply))
+            if found := reply(port, message):
+                server.send(found, peer, partial(note, found))
         except GollyError as error:
             failures.append(error)
             Pyjo.IOLoop.singleton.stop()
@@ -101,7 +67,7 @@ def serve(pong: Pong, address: str, port: int) -> None:
     with Datagram() as server:
         server.on('message', answer)
         server.on('error', failed)
-        server.bind(address=address, port=port)
+        server.bind(address=address, port=number)
         print(f'waiting on {address}:{server.port}', file=sys.stderr, flush=True)
         Pyjo.IOLoop.start()
     if failures:
@@ -122,13 +88,13 @@ if __name__ == '__main__':
             f'Usage: pong.py [--engine <{"|".join(ENGINES)}>] [--speed <1 to 10>] [--listen [<address>:]<port>] [< a message of ICMP]'
         )
     try:
-        with closing(Pong(opts.engine, opts.speed)) as pong:
+        with SerialPort(echo(), late=WORD, engine=opts.engine, speed=opts.speed) as port:
             if place:
-                serve(pong, place[1] or '127.0.0.1', int(place[2]))
-            elif reply := pong.reply(sys.stdin.buffer.read()):
-                sys.stdout.buffer.write(reply)
+                serve(port, place[1] or '127.0.0.1', int(place[2]))
+            elif found := reply(port, sys.stdin.buffer.read()):
+                sys.stdout.buffer.write(found)
                 sys.stdout.buffer.flush()
-                note(reply)
+                note(found)
     except KeyboardInterrupt:
         pass
     except (GollyError, OSError, OverflowError, StreamError) as error:

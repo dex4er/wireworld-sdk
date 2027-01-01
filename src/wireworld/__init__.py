@@ -3,6 +3,7 @@ from .element import Element, ElementError, Input, Output, Period, Port, Shape, 
 from .entity import Entity
 from .grid import CONDUCTOR, EMPTY, HEAD, TAIL, CollisionError, Grid, Layout
 from .render import render_entity
+from .serial_port import SerialPort
 from .simulation import Simulation, SimulationError
 from .stream import Stream, StreamError
 from .wire import RouteError, Wire
@@ -28,6 +29,7 @@ __all__ = [
     'Period',
     'Port',
     'RouteError',
+    'SerialPort',
     'Shape',
     'Simulation',
     'SimulationError',

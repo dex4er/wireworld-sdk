@@ -91,11 +91,8 @@ def computer(name: str, orders: list[Order]) -> Circuit:
 
 def answers(circuit: Circuit) -> list[int]:
     """The numbers that come out for the orders of the second round."""
-    start = ROUND + circuit.element.variants[0].delay['Q']
     simulation = circuit.simulate()
-    simulation.run(start + ROUND)
-    ones = {(time - start) // STEP for time in simulation.history['Q']}
-    return [sum((order * BITS + place in ones) << place for place in range(BITS)) for order in range(ORDERS)]
+    return [simulation.word('Q', BITS, STEP, ROUND + order * BITS * STEP) for order in range(ORDERS)]
 
 
 circuit = computer('Ram', program(PROGRAM))

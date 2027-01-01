@@ -72,13 +72,8 @@ def ping(name: str, message: bytes) -> Circuit:
 
 def reply(circuit: Circuit) -> bytes:
     """The message that comes out in the second round."""
-    delay = circuit.element.variants[0].delay['Reply']
-    simulation = circuit.simulate()
-    simulation.run(2 * ROUND + WORD * STEP + delay)
-    start = ROUND + WORD * STEP + delay
     bits = WORDS * WORD
-    number = sum((start + bit * STEP in simulation.history['Reply']) << bit for bit in range(bits))
-    return number.to_bytes(bits // 8, 'little')
+    return circuit.simulate().word('Reply', bits, STEP, ROUND + WORD * STEP).to_bytes(bits // 8, 'little')
 
 
 circuit = ping('Ping', icmp(REQUEST, IDENTIFIER, SEQUENCE))

@@ -75,13 +75,8 @@ def arithmetic(name: str, a: int, b: int) -> Circuit:
 
 def answers(circuit: Circuit) -> dict[str, int]:
     """The numbers that come out, with the first place."""
-    delay = circuit.element.variants[0].delay
     simulation = circuit.simulate()
-    simulation.run(2 * ROUND + max(delay.values()))
-    return {
-        name: sum((ROUND + delay[name] + place * STEP in simulation.history[name]) << place for place in range(PLACES))
-        for name in delay
-    }
+    return {name: simulation.word(name, PLACES, STEP, ROUND) for name in circuit.output}
 
 
 circuit = arithmetic('Arithmetic', A, B)

@@ -81,11 +81,7 @@ def udp_echo(name: str, content: bytes) -> Circuit:
 
 def reply(circuit: Circuit, size: int) -> bytes:
     """The packet that comes out in the second round."""
-    start = ROUND + LATE * STEP + circuit.element.variants[0].delay['Reply']
-    simulation = circuit.simulate()
-    simulation.run(start + ROUND)
-    signals = simulation.history['Reply']
-    return sum((start + bit * STEP in signals) << bit for bit in range(8 * size)).to_bytes(size, 'little')
+    return circuit.simulate().word('Reply', 8 * size, STEP, ROUND + LATE * STEP).to_bytes(size, 'little')
 
 
 def fields(content: bytes) -> list[str]:

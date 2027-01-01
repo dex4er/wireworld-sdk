@@ -26,6 +26,7 @@ The project and its distribution are `wireworld-sdk`, while the package to impor
 - `project.py`: loads the scripts of a project, with elements and circuits.
 - `golly.py`: RLE, the calls of `bgolly`, and Golly that goes on with a pattern, without a window or, with `window.lua`, in one.
 - `stream.py`: `Stream`, signals that come to a circuit while it works, for `wireworld stream`.
+- `serial_port.py`: `SerialPort`, bytes that go through a circuit and come back, on top of a `Stream`.
 - `view.py`: what lamps and displays show, as text for `wireworld stream --show`.
 - `words.py`: `Words`, numbers for the slots of a `Stream` and back, side by side on several wires or bit after bit on one.
 - `verify.py`: the test bench: `verify` against `logic()`, `probe` to measure an unknown element.
@@ -206,15 +207,14 @@ when the type is cleared at the end (`reply`), or before the shift register with
 - `pong.py` has no test with `socat`, as that needs Linux and root. After a change build the image of its `Dockerfile` and ping it, also from inside with `docker exec wireworld-ping ping -c 2 127.0.0.1`.
 - It gets the messages in datagrams of UDP, as these keep their borders. `socat` ends a message of TCP by closing its half of the connection, and `Pyjo.IOLoop.Stream` closes both then, so there would be no way back for the reply.
 - The filter of ICMP in the option `setsockopt-socket` is needed with UDP. When nobody listens on the port, the system says so with a message of ICMP, `socat` gets it and sends it to the same port, and so on for ever, by thousands.
-  The bytes of the filter are for a little-endian computer. It also keeps the own replies out when a computer pings itself, which `Pong.reply` does once more.
+  The bytes of the filter are for a little-endian computer. It also keeps the own replies out when a computer pings itself, which `reply` does once more.
 - `-t` is how long `socat` waits for a reply, which takes long in the window of Golly. The default is half a second.
 - macOS does not send datagrams of more than 9216 bytes (`net.inet.udp.maxdgram`), so larger pings get no answer there. The event `error` tells it, and the next ones are answered.
 - The circuit works within the event `message`, so the event loop stands still for that time and the next messages wait in the socket. With `recv_p` or `iterate` in place of the event, Ctrl+C may come in the middle of a promise,
   which writes warnings of asyncio or loses it.
-- `Pong` begins with some silence, which starts the engine, so the window of Golly is there before the first ping.
 
 Its `ping.gif` is a whole round of the request: `--leads 0 -g 864 --until 1294 --step 2`.
-`example/udp-echo` has the circuit in `swap.py`, and `circuit.py` and `server.py` as `example/ping` has them, with the same reasons for UDP, for the events and for the silence at the start. Each stage swaps two words with XOR, which takes 7
+`example/udp-echo` has the circuit in `swap.py`, and `circuit.py` and `server.py` as `example/ping` has them, with the same reasons for UDP and for the events. Each stage swaps two words with XOR, which takes 7
 elements, and needs no crossing. Multiplexers need the same two shift registers, but two windows. The places were found by trying many at random, for the smallest area and delay: first each stage
 alone, and then both as nested circuits with the shift registers below. They depend on the order of the connections.
 
@@ -468,6 +468,7 @@ and `json`: `Pyjo.GetOpt`, `Pyjo.File` (`path`, `tempdir`), `Pyjo.JSON`,
   there once. `Lamp` is the same on both sides of its axis, so the two electrons of a signal come together at the opposite side
   of each ring. Any cell that breaks this leaves an electron that goes around for ever.
 - A flip-flop with `on=True` has shapes of its own, made by `turned_on`: a signal comes on its inputs, and the cells are taken `SETTLED` periods later. So there is no second diagram, and the same function does for the `Composite` of `FlipFlopJK`.
+- `Simulation.word` adds the delay of the output itself and goes forward to the last bit. So `start` is a slot of the inputs, and what waits in a `Shift` has to be added to it.
 - A simulation starts with the state that an element had when it was added (`Part.fresh`), as in the cells, and not with what
   `Circuit.logic()` left in it.
 - `Memory` is a loop with an electron for each 1, folded so that each pair of rows holds the same number of bits. Its logic counts the
@@ -476,7 +477,7 @@ and `json`: `Pyjo.GetOpt`, `Pyjo.File` (`path`, `tempdir`), `Pyjo.JSON`,
   longer delay as one that has not left yet. An exit right behind a turn leaves from the turn, or it lights up one generation late.
 - `BitSequence` is a `Memory` without a write, as a class of its own, because it has another role: it does not remember anything, it is the data that a circuit has inside. Its cells are the same, so one can take the place
   of the other without any change of the wires. Use `BitSequence` for data, `Clock` with `pace` for a single signal in each round, and `Memory` for what is written. It is not called a port, as nothing comes in from outside: for that
-  are the inputs of a circuit and `Stream`.
+  are the inputs of a circuit with `Stream` and `SerialPort`.
 - `Memory(write=True)` is `FlipFlopD` with its loop cut open at the gates, so its two sets of gates (`GATES`) are the ones of the two shapes
   there, for 4 and for everything longer. In the one for 4 the turn is a cell longer than in the flip-flop, or the rows
   that come and go would touch, and the way of `W` to the lower bar is a cell shorter for that. Electrons near the gates light cells beside the
@@ -658,6 +659,9 @@ the picture, so a circuit with many inputs and a long period takes much longer t
   between two bits.
 - `Words` finds the numbers by the names of the pins alone: bits counted from 0 without a gap, or worth 1, 2, 4 and so on. With `bits` there are no groups,
   so a pin such as `Start` gets its 1 with the first bit.
+- `SerialPort` begins with some silence, which starts the engine, so the window of Golly is there before the first message. After each message comes as much silence as its last bit needs, and the next one is asked for only after it,
+  so the answer is complete before `send` returns, and no answer is late by a message. `late` has to be given, as a `Shift` has no delay (see there), and a wrong number gives moved bits and no error. It is not called `Port`, as that is
+  the one of an element. `send` on a port that is closed, or whose engine has failed, is an error, as the generator behind it would give nothing and the answer would be zeros.
 - `alone` puts the pins of a single element on its ports, so nothing has to be routed and the delay is the one of the element. Only a shape with a
   port behind its edge gets wires.
 - A watcher of `Stream`, for `--show`, gets `Simulation.shows` when it changes. The model looks once in a period, so a change is told up to a period late. The lights are a debugger, so they go to the standard error: the standard output has only the

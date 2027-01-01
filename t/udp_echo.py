@@ -3,11 +3,11 @@ import signal
 import socket
 import subprocess
 import sys
-from contextlib import closing
 
 from Pyjo.File import curfile
 from Pyjo.Test import *
 
+from wireworld import SerialPort
 from wireworld.golly import find_bgolly
 from wireworld.project import load_circuits, load_module
 from wireworld.verify import ENGINES, check_entity
@@ -62,13 +62,15 @@ with subtest('example/udp-echo/server.py'):
         ]
         # All the bits that change their places, and none of them.
         pairs += [(('0.0.0.0', 0), ('223.255.255.255', 7), b''), (('10.0.0.7', 1031), ('10.0.0.7', 7), b'\xff\xff')]
-        with closing(live.Server(engine)) as server:
+        with SerialPort(live.echo(), late=live.LATE, engine=engine) as port:
             for source, destination, data in pairs:
                 request = packet(source, destination, data)
                 is_ok(
-                    server.reply(request), packet(destination, source, data), f'{len(data)} bytes of data in {engine}'
+                    live.reply(port, request),
+                    packet(destination, source, data),
+                    f'{len(data)} bytes of data in {engine}',
                 )
-                is_ok(server.reply(changed(request, 9, b'\1')), b'', 'and nothing for another protocol')
+                is_ok(live.reply(port, changed(request, 9, b'\1')), b'', 'and nothing for another protocol')
 
 with subtest('What gets no answer'):
     hello = packet(CLIENT, SERVER, b'Hello')
