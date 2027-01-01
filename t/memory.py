@@ -11,7 +11,7 @@ from wireworld.verify import ENGINES, Inputs, bench, check_entity
 from wireworld.wire import touches_itself
 
 # For what takes long.
-fastest = ENGINES['bgolly' if find_bgolly() else 'python']
+fastest = ENGINES['bgolly' if find_bgolly() else 'wireworld']
 engines = {name: engine for name, engine in ENGINES.items() if name != 'bgolly' or find_bgolly()}
 
 # Bits and periods, small loops and large ones, with one bit in a pair of rows and with many.

@@ -74,7 +74,7 @@ A pattern in Golly usually runs on its own, and one watches it. Here signals can
 - `--engine golly` opens the window of Golly, and you see your data go through the gates.
 - `--engine bgolly` is Golly without a window, headless, for scripts and servers.
 
-Without this option a model in Python gives the same answers without any cells.
+Without Golly, `--engine wireworld` runs the same cells in the simulator of this project, only slower. The default, `--engine model`, gives the same answers without any cells.
 
 ### In a pipe
 
@@ -116,7 +116,9 @@ with SerialPort(circuit, engine="bgolly") as port:
 [example/ping](example/ping) answers a real `ping`, and [example/udp-echo](example/udp-echo) is a server that sends packets of UDP back. What comes to them is real, the same
 as what computers send through the Internet, and the circuit makes the reply, bit by bit. `socat` stands between the network and the circuit. With `--engine golly` you can watch somebody's ping run through the wires.
 
-More about all this is in [Simulation](#simulation) and [Commands](#commands), with a list of the examples that talk to you.
+### More about it
+
+[Simulation](#simulation) tells how to do this in Python, with a list of the examples that talk to you, and [Commands](#commands) has all the options of `wireworld stream`.
 
 ## Installation
 
@@ -309,7 +311,7 @@ An element of your own can have such an attribute too: `logic()` sets `self.show
 This is what the signals say. In the cells one sees it some hundreds of generations later, when the light has filled the display.
 
 `Stream` runs a circuit with signals that come while it works, a dictionary of its inputs each period, and gives the outputs that belong to each of them.
-With `engine="python"`, `engine="bgolly"` or `engine="golly"` it is WireWorld in place of the model:
+With `engine="wireworld"`, `engine="bgolly"` or `engine="golly"` it is WireWorld in place of the model:
 
 ```python
 from wireworld import Stream
@@ -778,7 +780,7 @@ note: A of 16 bits, B of 16 bits -> S of 16 bits, 1 line later, a line is 64 gen
 {"S":6912}
 ```
 
-- `--engine` chooses what runs the circuit: `model`, which has no cells, or the cells of WireWorld in `python` or in `bgolly`.
+- `--engine` chooses what runs the circuit: `model`, which has no cells, or the cells of WireWorld, in the simulator of this project, `wireworld`, or in `bgolly`.
   All of them give the same. `golly` does it in the window of Golly, where you can watch your signals go through the circuit, about 100 generations per
   second. You can zoom and scroll meanwhile.
 - `--wait` takes the next line only when the answer to the one before is there, to type the lines by hand or to talk with

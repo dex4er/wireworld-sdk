@@ -33,7 +33,7 @@ from wireworld import SerialPort
 from wireworld.golly import GollyError
 from wireworld.stream import StreamError
 
-ENGINES = ['model', 'python', 'bgolly', 'golly']
+ENGINES = ['model', 'wireworld', 'bgolly', 'golly']
 # Version 4, and a header of 5 words, which has no options.
 PLAIN = 0x45
 # The bits of the header that only a fragment has: that more follow, and its place.

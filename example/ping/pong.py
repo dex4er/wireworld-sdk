@@ -34,7 +34,7 @@ from wireworld import SerialPort
 from wireworld.golly import GollyError
 from wireworld.stream import StreamError
 
-ENGINES = ['model', 'python', 'bgolly', 'golly']
+ENGINES = ['model', 'wireworld', 'bgolly', 'golly']
 REQUEST = bytes([8, 0])
 HEADER = 8
 

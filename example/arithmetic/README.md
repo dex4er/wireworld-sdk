@@ -55,7 +55,7 @@ $ printf '200 100\n0xff 0x01\n0b1000 1\n' | uv run python arithmetic.py add
 
 For `and`, `xor` and the others there is such a filter in [bitwise](../bitwise).
 
-`--engine golly` shows it in the window of Golly, where you can see both numbers on their way until they meet. `--engine model`, the default, is a simulation without WireWorld, and `python` and `bgolly` are the
+`--engine golly` shows it in the window of Golly, where you can see both numbers on their way until they meet. `--engine model`, the default, is a simulation without WireWorld, and `wireworld` and `bgolly` are the
 cells without a window.
 
 ```bash

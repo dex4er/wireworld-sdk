@@ -205,7 +205,7 @@ with subtest('wireworld stream --show'):
     ok(int(errors.splitlines()[-1].split()[0]) <= 1500, 'and ends in time')
 
     for message, *args in (
-        ('only the engine model', gate, '--show', '--engine', 'python'),
+        ('only the engine model', gate, '--show', '--engine', 'wireworld'),
         ('--until is for --show', gate, '--show', '--until', '9'),
         ('--until is for --show', counter, '--until', '9'),
         ('at least 1 generation', gate, '--rate', '0'),

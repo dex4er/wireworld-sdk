@@ -103,7 +103,7 @@ with subtest('run --open'), tempdir() as directory, contextlib.chdir(directory):
         code, output = run('run', chooser, 'Three')
         is_ok(code, 1, 'exit code with a wrong name for the script')
         like_ok(output, r'FAIL .*no circuit Three, there is One, Two', 'its error')
-        code, output = run('check', '--engine', 'python', chooser)
+        code, output = run('check', '--engine', 'wireworld', chooser)
         like_ok(output, r'(?s)ok    One .*ok    Two ', 'check takes all of them')
     with mock.patch.dict(os.environ, GOLLY=str(directory.child('missing'))):
         is_ok(run('run', '--open', source)[0], 1, 'exit code without Golly')
@@ -112,14 +112,14 @@ with subtest('run --open'), tempdir() as directory, contextlib.chdir(directory):
 with subtest('check'):
     code, output = run('check', 'Xor')
     is_ok(code, 0, 'exit code')
-    like_ok(output, r'ok    Xor variant 0 \(python\)', 'result')
-    code, output = run('check', GATES, '--engine', 'python')
+    like_ok(output, r'ok    Xor variant 0 \(wireworld\)', 'result')
+    code, output = run('check', GATES, '--engine', 'wireworld')
     is_ok(code, 0, 'exit code of a file with elements')
     for name in ('Nand', 'Nor', 'Or', 'Xor'):
-        like_ok(output, rf'ok    {name} variant 0 \(python\)', f'{name} of a file')
+        like_ok(output, rf'ok    {name} variant 0 \(wireworld\)', f'{name} of a file')
     code, output = run('check', CIRCUIT)
     is_ok(code, 0, 'exit code of a circuit')
-    like_ok(output, r'ok    XorWires \(python\)', 'result of a circuit')
+    like_ok(output, r'ok    XorWires \(wireworld\)', 'result of a circuit')
 
 with subtest('projects with files of the same name'), tempdir() as directory:
     for project in ('First', 'Second'):

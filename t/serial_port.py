@@ -7,7 +7,7 @@ from wireworld import Circuit, SerialPort
 from wireworld.golly import find_bgolly
 from wireworld.library import FlipFlopT, Shift, Xor
 
-engines = ['model', 'python', *(['bgolly'] if find_bgolly() else [])]
+engines = ['model', 'wireworld', *(['bgolly'] if find_bgolly() else [])]
 
 
 def late(bits: int, period: int = 6) -> Circuit:

@@ -57,10 +57,10 @@ with subtest('example/ping/circuit.py'):
 with subtest('example/ping/pong.py'):
     chance = random.Random(1)
     sizes = [0, 1, 2, 56, 57, 1400]
-    for engine in ('model', 'python', 'bgolly'):
+    for engine in ('model', 'wireworld', 'bgolly'):
         if engine == 'bgolly' and engine not in engines:
             continue
-        for size in sizes[:4] if engine == 'python' else sizes:
+        for size in sizes[:4] if engine == 'wireworld' else sizes:
             rest = (chance.randrange(1 << 16), chance.randrange(1 << 16), chance.randbytes(size))
             is_ok(answer(icmp(8, *rest), engine), icmp(0, *rest), f'{size} bytes of data in {engine}')
         for checksum in AROUND:

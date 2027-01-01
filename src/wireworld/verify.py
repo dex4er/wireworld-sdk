@@ -32,7 +32,7 @@ SPARE_PERIODS = 4
 # Slots without signals in which an element has to keep its state.
 PAUSE = 4
 
-ENGINES: dict[str, Engine] = {'python': Grid.run, 'bgolly': bgolly_engine}
+ENGINES: dict[str, Engine] = {'wireworld': Grid.run, 'bgolly': bgolly_engine}
 
 
 class VerifyError(AssertionError):

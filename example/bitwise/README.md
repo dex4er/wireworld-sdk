@@ -56,7 +56,7 @@ What these operations are good for:
 - `xor` turns bits over, and the same once more turns them back. With a secret second number this is a simple cipher.
 - `xnor` is 1 where both numbers agree.
 
-`--engine golly` shows the gate in the window of Golly, where you can see both numbers on their way until they meet. `--engine model`, the default, is a simulation without WireWorld, and `python` and
+`--engine golly` shows the gate in the window of Golly, where you can see both numbers on their way until they meet. `--engine model`, the default, is a simulation without WireWorld, and `wireworld` and
 `bgolly` are the cells without a window.
 
 ```bash

@@ -83,7 +83,7 @@ docker run --rm alpine ping -i 5 172.17.0.2
 
 With `-s 0` a ping has no data and goes through much faster, which is good for a slow look at it.
 
-Without `--engine golly` there is no window, and the answer comes after some milliseconds. `bgolly` and `python` are the cells of WireWorld too, and the default, `model`, is a simulation without them.
+Without `--engine golly` there is no window, and the answer comes after some milliseconds. `bgolly` and `wireworld` are the cells of WireWorld too, and the default, `model`, is a simulation without them.
 
 On Linux no container is needed. The first line makes the whole computer silent for ping, until it is 0 again:
 

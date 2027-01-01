@@ -24,7 +24,7 @@ type Pixels = dict[Place, set[tuple[int, int]]]
 
 engines = {name: engine for name, engine in ENGINES.items() if name != 'bgolly' or find_bgolly()}
 # For what takes long.
-fastest = engines.get('bgolly', ENGINES['python'])
+fastest = engines.get('bgolly', ENGINES['wireworld'])
 
 
 def corner(circuit: Circuit) -> tuple[int, int]:

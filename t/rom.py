@@ -10,7 +10,7 @@ from wireworld.verify import ENGINES, bench, check_entity
 
 engines = {name: engine for name, engine in ENGINES.items() if name != 'bgolly' or find_bgolly()}
 # For what takes long.
-fastest = engines.get('bgolly', ENGINES['python'])
+fastest = engines.get('bgolly', ENGINES['wireworld'])
 PERIODS = (4, 6)
 ROUND = 16
 

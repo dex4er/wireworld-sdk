@@ -63,7 +63,7 @@ class _Model(_Runner):
         return {name for name, on in output.items() if on}
 
 
-class _Python(_Runner):
+class _Cells(_Runner):
     def __init__(self, circuit: Circuit) -> None:
         self.variant = circuit.element.variants[0]
         self.grid = Grid(self.variant.cells)
@@ -104,7 +104,7 @@ def _window(circuit: Circuit, speed: int = Window.SPEED) -> _Runner:
 
 STREAM_ENGINES: dict[str, Callable[..., _Runner]] = {
     'model': _Model,
-    'python': _Python,
+    'wireworld': _Cells,
     'bgolly': _bgolly,
     'golly': _window,
 }

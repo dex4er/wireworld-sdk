@@ -28,7 +28,7 @@ with subtest('example/arithmetic/arithmetic.py'):
     # The ones below zero are followed by others, which they must not change.
     pairs = [(0, 255), (0, 0), (255, 0), (0, 1), (255, 255)]
     pairs += [(chance.randrange(256), chance.randrange(256)) for _ in range(35)]
-    for operation, (engine, count) in product(('add', 'sub'), (('model', 40), ('python', 5), ('bgolly', 40))):
+    for operation, (engine, count) in product(('add', 'sub'), (('model', 40), ('wireworld', 5), ('bgolly', 40))):
         if engine == 'bgolly' and engine not in engines:
             continue
         lines = [f'{a} {b}\n' for a, b in pairs[:count]]

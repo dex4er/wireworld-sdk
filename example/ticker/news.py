@@ -35,7 +35,7 @@ from wireworld.font import write
 from wireworld.golly import GollyError
 from wireworld.stream import StreamError
 
-ENGINES = ['model', 'python', 'bgolly', 'golly']
+ENGINES = ['model', 'wireworld', 'bgolly', 'golly']
 # Enough for HELLO WORLD! and for quite a lot of other words.
 KNOWN = 'ADEHILMNORSTUW!'
 # The rounds of a letter before the world may stand still, with the one of its signal. The letter before it is complete then, and this one cannot be

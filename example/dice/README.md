@@ -165,7 +165,7 @@ circuit. Here it is the time from one Enter to the next one. A line with a numbe
 
 The number on the screen comes from the four signals for the lamps, which leave the circuit on wires of their own: `A` is worth one dot, and `B`, `C` and `D` two dots each.
 
-`--engine model` is a simulation without WireWorld, and the default. With `python` or `bgolly` the cells do it, and `golly` shows them in its window, where the
+`--engine model` is a simulation without WireWorld, and the default. With `wireworld` or `bgolly` the cells do it, and `golly` shows them in its window, where the
 die rolls before your eyes for 15 to 20 seconds.
 
 The comments in the scripts explain how it is built.

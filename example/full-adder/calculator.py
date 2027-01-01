@@ -30,7 +30,7 @@ from wireworld import Stream
 from wireworld.golly import GollyError
 from wireworld.stream import StreamError
 
-ENGINES = ['model', 'python', 'bgolly', 'golly']
+ENGINES = ['model', 'wireworld', 'bgolly', 'golly']
 
 
 def calculate(lines: Iterable[str], engine: str, speed: int | None = None) -> Iterator[str]:

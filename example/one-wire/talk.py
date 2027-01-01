@@ -27,7 +27,7 @@ from wireworld import Circuit, Stream
 from wireworld.golly import GollyError
 from wireworld.stream import StreamError
 
-ENGINES = ['model', 'python', 'bgolly', 'golly']
+ENGINES = ['model', 'wireworld', 'bgolly', 'golly']
 BITS = 8
 # Signals on the way between both switches.
 WAY = 20

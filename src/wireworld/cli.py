@@ -39,7 +39,7 @@ wireworld - check elements and circuits, and exchange them with Golly
     Run elements against their logic(), and circuits against their simulation.
 
     Options:
-          --engine <name>   Only this engine, python or bgolly, can be repeated
+          --engine <name>   Only this engine, wireworld or bgolly, can be repeated
 
     wireworld info FILE...
     Tell how large elements and circuits are, for what distance of signals they are made, how
@@ -81,7 +81,7 @@ wireworld - check elements and circuits, and exchange them with Golly
           --bits <number>   With --json, a number comes to an input as so many bits, one after
                             another from the lowest one, and a line takes as many periods
           --engine <name>   What runs the circuit: model, the simulation without cells, or
-                            the cells of WireWorld in python or bgolly, or in the window of
+                            the cells in wireworld or bgolly, or in the window of
                             golly, to watch them, defaults to model. There + and -
                             change the speed, and space makes a pause
           --json   Lines of JSON, where A0, A1 and so on are the bits of a number A

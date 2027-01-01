@@ -60,7 +60,7 @@ with subtest('example/ram/store.py'):
         else:
             lines.append(f'{cell}\n')
     is_deeply_ok(list(live.store(lines, 'model')), wanted, 'orders at random')
-    for name, count in (('python', 10), ('bgolly', 100)):
+    for name, count in (('wireworld', 10), ('bgolly', 100)):
         if name in engines:
             is_deeply_ok(list(live.store(lines[:count], name)), wanted[:count], f'{count} of them in {name}')
     # The next line is read only when the answer to the one before is there.

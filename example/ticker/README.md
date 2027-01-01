@@ -70,7 +70,7 @@ After `HELLO` nothing has left the row yet, so the first line is empty. The row 
 
 The shapes of the letters are in the displays from the start, and a round has only 16 places. So the sign knows the space and 15 characters more: `ADEHILMNORSTUW!`, or others with `--letters`.
 
-`--engine golly` shows the text on its way in the window of Golly, about 8 seconds for a letter. Press `+` there to make it faster, `-` to make it slower, and space to stop it for a while, or start with another speed, as `--speed 8`. `model`, the default, is a simulation without WireWorld, and `python` and `bgolly` are the cells without
+`--engine golly` shows the text on its way in the window of Golly, about 8 seconds for a letter. Press `+` there to make it faster, `-` to make it slower, and space to stop it for a while, or start with another speed, as `--speed 8`. `model`, the default, is a simulation without WireWorld, and `wireworld` and `bgolly` are the cells without
 a window.
 
 The comments in the scripts explain how it is built, and the ones of `TickerDisplay` in the library tell how a single display works.

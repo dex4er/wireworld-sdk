@@ -61,7 +61,7 @@ with subtest('Other numbers'):
         circuit = module.accumulator('Other', step, bits)
         expected = [number * step % 2**bits for number in range(20)]
         is_deeply_ok(module.results(circuit, 20), expected, f'by {step} with {bits} bits')
-        check_entity(lambda circuit=circuit: circuit, engine=engines.get('bgolly', ENGINES['python']))
+        check_entity(lambda circuit=circuit: circuit, engine=engines.get('bgolly', ENGINES['wireworld']))
         pass_ok('and the cells')
 
 done_testing()

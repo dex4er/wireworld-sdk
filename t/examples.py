@@ -136,7 +136,7 @@ with subtest('one-wire'):
     is_deeply_ok([line[0] for line in run(script, '-l', 'unit')[0].splitlines()], [*'UNIT'], 'other letters')
     refused(script, '-l', 'ABCD')
     refused(script, '-l', 'TEA')
-    for engine in ('model', 'python', 'bgolly'):
+    for engine in ('model', 'wireworld', 'bgolly'):
         if engine == 'bgolly' and not find_bgolly():
             continue
         lines = 'Hello | Hi! | How are you? | SOS\n\n|||Tak\n1|2|3|4|5\nŁódź\n'
@@ -303,7 +303,7 @@ with subtest('full-adder'):
     output, _ = run(script, '-a', '6', '-b', '7', 'Adder')
     is_ok(output.splitlines()[1:], ['   6 +  7 = 13'], 'only the given numbers')
     refused(script, '-a', '16')
-    for engine in ('model', 'python', 'bgolly'):
+    for engine in ('model', 'wireworld', 'bgolly'):
         if engine == 'bgolly' and not find_bgolly():
             continue
         with (

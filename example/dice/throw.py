@@ -39,7 +39,7 @@ from wireworld.golly import GollyError
 from wireworld.library import Cross
 from wireworld.stream import StreamError
 
-ENGINES = ['model', 'python', 'bgolly', 'golly']
+ENGINES = ['model', 'wireworld', 'bgolly', 'golly']
 FACES = 6
 # From one roll to the next one, in generations.
 ROLL = 132

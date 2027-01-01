@@ -31,7 +31,7 @@ from wireworld import Stream
 from wireworld.golly import GollyError
 from wireworld.stream import StreamError
 
-ENGINES = ['model', 'python', 'bgolly', 'golly']
+ENGINES = ['model', 'wireworld', 'bgolly', 'golly']
 # Different numbers, as all ones never come.
 STATES = 2**BITS - 1
 

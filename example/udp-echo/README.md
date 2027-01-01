@@ -64,7 +64,7 @@ Each line is a packet. Ctrl+D ends it with an empty one. The circuit does not kn
 
 With `--speed 10` a short text comes back after one or two seconds, and with 7 after about three. There is a single circuit, so packets that come too fast wait in a row.
 
-Without `--engine golly` there is no window, and the answer comes after some milliseconds. `bgolly` and `python` are the cells of WireWorld too, and the default, `model`, is a simulation without them.
+Without `--engine golly` there is no window, and the answer comes after some milliseconds. `bgolly` and `wireworld` are the cells of WireWorld too, and the default, `model`, is a simulation without them.
 
 The data may have up to 1472 bytes. More than that goes in several packets, fragments, and these get no answer.
 

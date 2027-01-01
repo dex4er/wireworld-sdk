@@ -163,7 +163,7 @@ $ uv run python store.py --engine golly
 The cells are 0 to 3, and the numbers 0 to 15. All of them are 0 at the start.
 
 `--engine golly` shows it in the window of Golly. There you can see an order go through the decoder to a single cell, and the number in its loop change. `model`, the default, is a simulation without
-WireWorld, and `python` and `bgolly` are the cells without a window.
+WireWorld, and `wireworld` and `bgolly` are the cells without a window.
 
 ## No tree, but a train
 

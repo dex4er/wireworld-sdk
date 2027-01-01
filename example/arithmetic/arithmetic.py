@@ -25,7 +25,7 @@ from wireworld import Circuit, Stream
 from wireworld.golly import GollyError
 from wireworld.stream import StreamError
 
-ENGINES = ['model', 'python', 'bgolly', 'golly']
+ENGINES = ['model', 'wireworld', 'bgolly', 'golly']
 # How a number is written, by its first two characters.
 NOTATIONS = {'0b': '#b', '0x': '#x'}
 

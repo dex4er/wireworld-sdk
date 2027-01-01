@@ -433,7 +433,7 @@ with subtest('FlipFlopRS'):
         end = (len(slots) - 1) * period + shape.delay['Q']
         simulation.run(end)
         is_deeply_ok(simulation.history['Q'], expected, f'the model of many signals, {period} apart')
-        fired = bench(shape, [{'S': s, 'R': r} for s, r in slots], period, end, ENGINES['python']).fired
+        fired = bench(shape, [{'S': s, 'R': r} for s, r in slots], period, end, ENGINES['wireworld']).fired
         is_deeply_ok(fired['Q'], expected, 'and the cells')
 
     circuit = kept(6)
@@ -482,7 +482,7 @@ with subtest('FlipFlopD'):
             if c:
                 taken = [d, *taken[:-1]]
         end = (len(slots) - 1) * period + shape.delay['Q']
-        fired = bench(shape, [{'D': d, 'C': c} for d, c in slots], period, end, ENGINES['python']).fired
+        fired = bench(shape, [{'D': d, 'C': c} for d, c in slots], period, end, ENGINES['wireworld']).fired
         is_deeply_ok(fired['Q'], expected, f'many bits go through the cells, {period} apart')
 
 with subtest('FlipFlopT'):
@@ -525,7 +525,7 @@ with subtest('FlipFlopT'):
             if entity.output['Q']:
                 expected.append(slot * period + shape.delay['Q'])
         end = (len(signals) - 1) * period + shape.delay['Q']
-        fired = bench(shape, [{'T': on} for on in signals], period, end, ENGINES['python']).fired
+        fired = bench(shape, [{'T': on} for on in signals], period, end, ENGINES['wireworld']).fired
         is_deeply_ok(fired['Q'], expected, f'many signals, {period} apart')
 
 with subtest('Xor for signals that follow fast, in circuits'):

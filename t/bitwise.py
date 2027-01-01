@@ -49,7 +49,7 @@ with subtest('example/bitwise/circuit.py'):
 with subtest('example/bitwise/bitwise.py'):
     chance = random.Random(1)
     pairs = [(chance.randrange(256), chance.randrange(256)) for _ in range(30)]
-    for operation, (engine, count) in product(WANTED, (('model', 30), ('python', 3), ('bgolly', 30))):
+    for operation, (engine, count) in product(WANTED, (('model', 30), ('wireworld', 3), ('bgolly', 30))):
         if engine == 'bgolly' and engine not in engines:
             continue
         lines = [f'{a}\n' if operation == 'not' else f'{a} {b}\n' for a, b in pairs[:count]]

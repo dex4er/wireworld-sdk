@@ -93,7 +93,7 @@ def crowd(circuit: Circuit, engine: str, turns: list[list[bool]]) -> list[list[b
 with subtest('Four calls at once'):
     rng = random.Random(1)
     turns = [[rng.random() < 0.5 for _ in range(4)] for _ in range(100)]
-    for engine in ('model', 'python', 'bgolly'):
+    for engine in ('model', 'wireworld', 'bgolly'):
         if engine == 'bgolly' and not find_bgolly():
             continue
         is_deeply_ok(crowd(talk.line('Line'), engine, turns), turns, f'random signals in {engine}')

@@ -19,7 +19,7 @@ type Cells = set[tuple[int, int]]
 
 engines = {name: engine for name, engine in ENGINES.items() if name != 'bgolly' or find_bgolly()}
 # For what takes long.
-fastest = engines.get('bgolly', ENGINES['python'])
+fastest = engines.get('bgolly', ENGINES['wireworld'])
 module = load_module(EXAMPLE)
 signs = {''.join(sorted(bar for bar in LIT if f'{number:X}' in LIT[bar])): number for number in range(16)}
 

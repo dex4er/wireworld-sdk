@@ -223,7 +223,7 @@ has to know the time, or takes an empty wire for a 0.
 There are three ways to run it:
 
 - `--engine model` is a simulation without WireWorld, and the default. It knows only what each gate does and how long the signals take.
-- `--engine python` and `--engine bgolly` are WireWorld: all the 8822 cells of the adder change in each generation, in Python or in Golly. The
+- `--engine wireworld` and `--engine bgolly` are WireWorld: all the 8822 cells of the adder change in each generation, in Python or in Golly. The
   electrons on the wires are what adds the digits.
 - `--engine golly` is the same in the window of Golly, to watch the electrons of your digits go through the adder. The keys `+` and `-` change the speed there,
   and space makes a pause.

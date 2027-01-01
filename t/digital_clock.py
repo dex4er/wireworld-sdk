@@ -26,7 +26,7 @@ BEFORE = 4880
 AT_ONCE = 720
 
 bgolly = find_bgolly()
-engine = ENGINES['bgolly' if bgolly else 'python']
+engine = ENGINES['bgolly' if bgolly else 'wireworld']
 module = load_module(EXAMPLE)
 seconds = load_module(EXAMPLE.sibling('seconds.py'))
 counters = load_module(EXAMPLE.sibling('counters.py'))

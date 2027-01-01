@@ -53,12 +53,12 @@ with subtest('example/udp-echo/circuit.py'):
 with subtest('example/udp-echo/server.py'):
     chance = random.Random(1)
     sizes = [0, 1, 2, 31, 200, 1472]
-    for engine in ('model', 'python', 'bgolly'):
+    for engine in ('model', 'wireworld', 'bgolly'):
         if engine == 'bgolly' and engine not in engines:
             continue
         pairs = [
             (address(chance), address(chance, 7), chance.randbytes(size))
-            for size in sizes[: 3 if engine == 'python' else 6]
+            for size in sizes[: 3 if engine == 'wireworld' else 6]
         ]
         # All the bits that change their places, and none of them.
         pairs += [(('0.0.0.0', 0), ('223.255.255.255', 7), b''), (('10.0.0.7', 1031), ('10.0.0.7', 7), b'\xff\xff')]

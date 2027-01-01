@@ -24,13 +24,13 @@ engines = {name: engine for name, engine in ENGINES.items() if name != 'bgolly' 
 
 def watched(seen: list[Any]) -> mock._patch_dict:  # pyright: ignore[reportPrivateUsage]
     """The engine in Python, whose cells can be looked at while it stands still."""
-    engine = STREAM_ENGINES['python']
+    engine = STREAM_ENGINES['wireworld']
 
     def start(circuit: Circuit) -> Any:
         seen.append(engine(circuit))
         return seen[-1]
 
-    return mock.patch.dict(STREAM_ENGINES, python=start)
+    return mock.patch.dict(STREAM_ENGINES, wireworld=start)
 
 
 def dots_of(circuit: Circuit, output: str) -> list[set[tuple[int, int]]]:
@@ -95,7 +95,7 @@ with subtest('example/dice/throw.py'):
         lit.append(pips(seen[0].grid, rings))
 
     with watched(seen):
-        throw.throw(['0', '1', '1', '1', '1', '1', '1', '9', '99'], 'python', look)
+        throw.throw(['0', '1', '1', '1', '1', '1', '1', '9', '99'], 'wireworld', look)
     is_deeply_ok(shown, [2, 6, 4, 5, 3, 1, 2, 5, 2], 'the faces')
     is_deeply_ok(lit, [PIPS[face] for face in shown], 'and the lamps show them when the die lies')
 

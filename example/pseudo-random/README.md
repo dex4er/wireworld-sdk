@@ -116,5 +116,5 @@ thrown away, or some faces would come more often than others.
 
 Start it again, and it gives the same numbers. A game can be played once more in this way, but nobody should make a password of them.
 
-`--engine model` is a simulation without WireWorld, and the default. With `python` or `bgolly` the cells do it, and `golly` shows them in its window. Look at the
+`--engine model` is a simulation without WireWorld, and the default. With `wireworld` or `bgolly` the cells do it, and `golly` shows them in its window. Look at the
 lamps there: they know each number three ticks before you do.
