@@ -80,10 +80,12 @@ def computer(name: str, orders: list[Order]) -> Circuit:
     write.Q >> writing.A
     writing.Y >> memory.W
     memory.Q >> shown.A
-    shown.Y >> circuit.add_output('Q', at=(250, 60))
+    end = circuit.add_output('Q', at=(250, 60))
+    shown.Y >> end
 
     for text, part in (('A1', a1), ('A0', a0), ('W', write), ('D', data), ('WRITE', writing), ('READ', shown)):
         circuit.add_label(text, part)
+    circuit.add_label('Q', end)
     return circuit
 
 

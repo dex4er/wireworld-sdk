@@ -169,7 +169,10 @@ def dice(name: str) -> Circuit:
     rolling = circuit.add(logic('Logic'), at=(-126, -42))
 
     lamps(circuit, rolling.A, rolling.B, rolling.C, rolling.D)
-    rolling.C >> circuit.add_output('C', at=(77, -147))
+    end = circuit.add_output('C', at=(77, -147))
+    rolling.C >> end
+
+    circuit.add_label('C', end)
     return circuit
 
 

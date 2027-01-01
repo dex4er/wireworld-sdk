@@ -152,12 +152,14 @@ def demonstration(name: str, first: int, second: int) -> Circuit:
     b.Tap >> lamp_b.A
     adder.Carry >> lamp_carry.A
     adder.S >> lamp_s.A
-    adder.S >> circuit.add_output('S', at=(112, 40))
+    end = circuit.add_output('S', at=(112, 40))
+    adder.S >> end
 
     circuit.add_label('A', (-46, -21), of=lamp_a)
     circuit.add_label('CARRY', (-26, -21), of=lamp_carry)
     circuit.add_label('B', (-28, 101), of=lamp_b)
     circuit.add_label('S', (97, 4), of=lamp_s)
+    circuit.add_label('S', end)
     circuit.add_label('CLOCK', (2, -22), of=clock)
     circuit.add_label(f'{first}+{second}={first + second}', (40, 80))
     return circuit

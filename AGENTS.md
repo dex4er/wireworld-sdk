@@ -553,6 +553,7 @@ and `json`: `Pyjo.GetOpt`, `Pyjo.File` (`path`, `tempdir`), `Pyjo.JSON`,
   in it. The circle with a cross, `cross-circ`, would be the lamp of IEC 60617, but Mermaid draws some shapes without their text (`WORDLESS`),
   whatever `label` says, and the lamps show what a bit is worth. The hourglass is one of these, so a clock with a label of its own has the usual
   shape.
+- A label with coordinates is there before the wires, and one near something after them. So coordinates close to a wire send it another way: compare the cells with and without such a label.
 - A label with coordinates is left out without `of`, as nothing tells what it is about: the nearest element is often another one. `of` does not
   move the label, so the cells and the animations stay as they are. Titles have none.
 - The dots go by `step` of an arrow. An element sends its own when all of its signals have come (`waves`), and arrows that close a loop are

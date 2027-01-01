@@ -102,13 +102,15 @@ def lighthouses(name: str, channels: list[int]) -> Circuit:
     lamp = circuit.add(Lamp(2), at=(126, 59))
 
     last.Y >> lamp.A
-    lamp.Y >> circuit.add_output('Y', at=(146, 60))
+    end = circuit.add_output('Y', at=(146, 60))
+    lamp.Y >> end
 
     for number, memory in enumerate(data):
         circuit.add_label(f'D{number}', memory)
     for bit, memory in enumerate(select):
         circuit.add_label(f'S{bit}', memory)
     circuit.add_label(','.join(map(str, channels)), lamp)
+    circuit.add_label('Y', end)
     return circuit
 
 

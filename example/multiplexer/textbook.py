@@ -67,7 +67,7 @@ def textbook(
     second.Y >> either.B
     either.Y >> circuit.add_output('Y', at=pin['Y'])
 
-    for name in 'ASB' if labels else '':
+    for name in 'ASBY' if labels else '':
         circuit.add_label(name, circuit.pins[name])
     circuit.input.update(A=a, B=b, S=s)
     return circuit

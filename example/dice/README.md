@@ -146,6 +146,8 @@ uv run wireworld run --open circuit.py
 It is not honest, though, as anyone can calculate what comes next. In Golly, let it run fast and stop it without looking: this
 throw is yours. A tick takes 360 generations. When you stop in the middle of a roll, go on until all the lamps have changed.
 
+The wire that ends at `C` is the signal for the dots at the top right and at the bottom left, the other diagonal in the table.
+
 ## Throw it yourself
 
 `throw.py` has the same die and lamps, but no clock and no generator. The button is Enter:

@@ -89,9 +89,11 @@ def one_wire(name: str, letters: str) -> Circuit:
         operator.Q >> lamp.A
         lamp.Y >> near.ports[f'D{number}']
         far.ports[f'Y{number}'] >> light.A
-        light.Y >> circuit.add_output(f'Y{number}', at=(light.Y.at[0] + 6, light.Y.at[1]))
+        end = circuit.add_output(f'Y{number}', at=(light.Y.at[0] + 6, light.Y.at[1]))
+        light.Y >> end
         circuit.add_label(letter, lamp)
         circuit.add_label(letter, light)
+        circuit.add_label(f'Y{number}', end)
     return circuit
 
 

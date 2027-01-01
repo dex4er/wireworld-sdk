@@ -105,9 +105,12 @@ def gates(name: str, number: int = 0, data: int = DATA, labels: bool = True) -> 
     last_zero.Y >> lower.B
     upper.Y >> either.A
     lower.Y >> either.B
-    either.Y >> circuit.add_output('Y', at=(71, 34))
+    end = circuit.add_output('Y', at=(71, 34))
+    either.Y >> end
 
     put(circuit, number, data, labels)
+    if labels:
+        circuit.add_label('Y', (66, 27), of=end)
     return circuit
 
 
@@ -133,9 +136,12 @@ def tree(name: str, number: int = 0, data: int = DATA, labels: bool = True) -> C
     low.Y >> last.A
     high.Y >> last.B
     s1 >> last.S
-    last.Y >> circuit.add_output('Y', at=(34, 18))
+    end = circuit.add_output('Y', at=(34, 18))
+    last.Y >> end
 
     put(circuit, number, data, labels)
+    if labels:
+        circuit.add_label('Y', end)
     return circuit
 
 
