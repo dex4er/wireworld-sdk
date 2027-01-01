@@ -121,6 +121,7 @@ class Deserializer:
         # The last bits that came, and the number that is shown, both from the lowest bit.
         self.passed = [False] * bits
         self.kept = [False] * bits
+        self.capacity = 2 * bits
 
     def logic(self) -> None:
         for bit, on in enumerate(self.kept):

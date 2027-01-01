@@ -72,6 +72,8 @@ class SevenSegmentDecoder:
     F: Output
     G: Output
 
+    constant = len(LIT) * DIGITS
+
     shapes = [
         # The large one, for signals that follow fast.
         Composite(partial(lookup, 4, ADDRESS, COLUMNS), turn=PLACES),
@@ -139,6 +141,7 @@ class SevenSegment:
     B8: Input
 
     shows = '0'
+    constant = SevenSegmentDecoder.constant
 
     shapes = [
         # A signal every 4 generations is bright enough for the bars, as a quarter of their cells are heads.

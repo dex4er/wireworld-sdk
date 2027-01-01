@@ -576,6 +576,9 @@ and `json`: `Pyjo.GetOpt`, `Pyjo.File` (`path`, `tempdir`), `Pyjo.JSON`,
   is caused by it, also when it takes longer than to the next tick. What goes on changing without a clock, as a `Memory`, is left out.
 - `measure` gives the numbers of `wireworld info` as an `Info` or a `CircuitInfo`, and the text, JSON and YAML are made of it. The names of its fields are the keys there, so scripts depend on them. A circuit has all the keys each time,
   empty or null when there is no such thing. Mistakes go to the standard error with `--json` and `--yaml`.
+- `capacity` and `constant` of an element are set by hand, as nothing else tells them: cells hold as many bits as fit between the signals, a clock has electrons that are no data, and a `Composite` does not know its parts.
+  They are the bits that `logic()` keeps from one period to the next one, and not what the cells use for it: a `FlipFlopJK` has 1, with two flip-flops inside. So the flip-flops behind the columns of a `Rom` or of a display do
+  not count, only its table. A `Delay` has none, as its signal still belongs to the same slot, and a `Shift` has. `t/info.py` has a list of all the elements of the library, and fails when one is missing there or has a state without bits.
 - `wireworld info` takes the technology of a circuit, 4 or 6, from the distance of the signals that come to elements with outputs. What only shines gets them 3 apart from a `Doubler`, and this would hide it. The shape of a `Clock` with `pace` has only the
   pace as its period, so `ticks` of the object tells the real one, and `round` the one of a `Memory`. A `Composite` counts as one element, as its shape does not know what it was made of.
 - `check` compiles a circuit once for all periods and engines, as that takes most of its time and the simulation

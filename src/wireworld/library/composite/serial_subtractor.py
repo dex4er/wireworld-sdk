@@ -70,6 +70,9 @@ class SerialSubtractor:
     B: Input
     D: Output
 
+    # The borrow.
+    capacity = 1
+
     shapes = [
         # The Xor at the left finds out whether both bits differ, and tells it to the flip-flop in the middle and to the second Xor at the
         # right. B goes along the bottom to the flip-flop as well, whose loops keep it ready for signals that follow so fast.

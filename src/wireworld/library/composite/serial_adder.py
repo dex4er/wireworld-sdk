@@ -74,6 +74,9 @@ class SerialAdder:
     B: Input
     S: Output
 
+    # The carry.
+    capacity = 1
+
     shapes = [
         # The two large things, at the left and at the right, are the Xor for signals that follow so fast. The flip-flop
         # between them takes the carry from B, which is just as good, as it takes it when B is the same as A.

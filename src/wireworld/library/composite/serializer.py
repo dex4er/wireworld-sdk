@@ -112,6 +112,8 @@ class Serializer:
         self.element = serializer(bits)
         # What comes out in this period and in the next ones.
         self.row = [False] * bits
+        # The lowest one leaves at once.
+        self.capacity = bits - 1
 
     def logic(self) -> None:
         if self.C:

@@ -46,6 +46,8 @@ class FlipFlopRS:
     R: Input
     Q: Output
 
+    capacity = 1
+
     shapes = [
         # A loop of 4 cells. In such a short round the bar of R would not be ready again: the electron that passes
         # lights it too, and too late for the next signal. So a second loop, at the right of the wire of R, lights it
@@ -132,6 +134,8 @@ class FlipFlopD:
 
     # Q does not depend on the signals of the same period, so it can come back to the inputs through gates.
     registered = True
+
+    capacity = 1
 
     shapes = [
         # Two gates with a loop of 4 cells beside each: the upper left one is for D, and the other for R of the
@@ -220,6 +224,8 @@ class FlipFlopT:
 
     # Q does not depend on the signals of the same period, so it can come back to the inputs through gates.
     registered = True
+
+    capacity = 1
 
     shapes = [
         # The loop of 4 cells with the state is at the right, next to Q. The cell that decides is the one at its top,

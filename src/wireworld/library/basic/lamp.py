@@ -177,6 +177,7 @@ class Alarm:
 
     figure = 'dbl-circ'
     shows = False
+    capacity = 1
 
     shapes = [Shape(SMALL, delay=8, period='3+')]
 

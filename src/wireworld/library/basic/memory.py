@@ -66,6 +66,8 @@ class Memory:
         self.number = number
         self.bits = bits
         self.write = write
+        self.capacity = bits if write else 0
+        self.constant = 0 if write else bits
         # How many generations a bit needs to come back to the same place.
         self.round = bits * period
         # Q shows the bit from before the write, so it can come back to D through gates.

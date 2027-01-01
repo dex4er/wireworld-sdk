@@ -151,6 +151,8 @@ class Counter:
         self.element = counters(bits)
         self.number = 0
         self.over = False
+        # The number, and the carry that waits for the next period.
+        self.capacity = bits + 1
 
     def logic(self) -> None:
         for bit in range(self.bits):

@@ -108,6 +108,7 @@ class Register:
         self.element = registers(bits)
         # From the lowest bit.
         self.kept = [False] * bits
+        self.capacity = bits
 
     def logic(self) -> None:
         for bit, on in enumerate(self.kept):

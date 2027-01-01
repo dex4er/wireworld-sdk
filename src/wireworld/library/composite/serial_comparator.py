@@ -94,6 +94,8 @@ class SerialComparator:
     Greater: Output
     Equal: Output
 
+    capacity = 2
+
     shapes = [
         # The Xor is at the left, and what it finds goes up to the D flip-flop and down to the RS one. The gate
         # at the right gets the answers of both.

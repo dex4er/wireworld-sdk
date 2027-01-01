@@ -42,9 +42,9 @@ wireworld - check elements and circuits, and exchange them with Golly
           --engine <name>   Only this engine, wireworld or bgolly, can be repeated
 
     wireworld info FILE...
-    Tell how large elements and circuits are, for what distance of signals they are made, how
-    often their clocks tick, how long it takes until the answer is there, and of how many
-    elements and wires they are. Nothing is checked, and no cells run.
+    Tell how large elements and circuits are, how many bits they remember, for what distance of
+    signals they are made, how often their clocks tick, how long it takes until the answer is
+    there, and of how many elements and wires they are. Nothing is checked, and no cells run.
 
     Options:
           --json   The numbers as JSON, a line for each circuit and for each shape of an

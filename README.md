@@ -653,6 +653,7 @@ Characters of the diagram:
 - `delay`: generations from the inputs to the output, one number or one for each output, `{"Y": 4}`.
 - `registered = True` in the class, next to `shapes`, says that the outputs do not depend on the signals of the same period, so
   that a loop can go through the element. `wireworld check` compares it with `logic()`.
+- `capacity = 1` in the class is how many bits the element remembers, and `constant` how many it has inside that never change, for `wireworld info`.
 - `symbol = "&"` in the class is what a flowchart shows in square brackets next to the name.
 - `figure = "lean-r"` in the class is its shape in a flowchart, one of the names that Mermaid has for them.
 - `role = "And"` in the class is the name in a flowchart, when the one of the class tells more than the logic, as `CrossAnd`.
@@ -702,6 +703,7 @@ uv run wireworld stream Xor < bits.txt
 ```text
 DigitalClock
   size        805x521, 31006 cells, 7% full
+  capacity    465 bits, 448 of them constant
   technology  6 generations from one signal to the next one
   clock       a tick each 2016 generations, the time of 336 signals
   answer      SevenSegment 1002, Pixel 1103 generations after a tick at the latest, in the first 8 ticks
@@ -711,6 +713,8 @@ DigitalClock
   wires       113, with 7112 cells
 ```
 
+The capacity is what the circuit remembers, whether the bits are 0 or 1 just now: a flip-flop has one, and a loop of a `Memory` as many as fit into it. The constant ones are
+data that never change, as the shapes of the digits here or a `BitSequence`. Clocks do not count, nor signals that are only on their way.
 The technology is the distance of signals for which the gates are made, mostly 4 or 6. An element that is made of others, as a `SevenSegment`, counts as one.
 The answer is there when nothing changes any more: on the last output after signals on the inputs, or, in a circuit that runs by itself, on the displays, the lamps and the outputs after a tick of its clock. A rare change, as the one at midnight, may take longer
 than the first ticks tell. The light in the displays comes on top of it.

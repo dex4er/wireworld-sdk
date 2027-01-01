@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from collections import Counter
-from collections.abc import Iterator
+from collections.abc import Iterable, Iterator
 from dataclasses import dataclass
 
 from .circuit import Circuit, Endpoint, Part
@@ -165,6 +165,14 @@ class Amount:
 
 
 @dataclass(frozen=True)
+class Capacity:
+    """The bits that are kept, whether they are 0 or 1, and how many of them never change."""
+
+    bits: int
+    constant: int
+
+
+@dataclass(frozen=True)
 class Info:
     """The numbers of a shape of an element. The names of the fields are the ones of --json and --yaml."""
 
@@ -181,6 +189,7 @@ class Info:
     period: Signals | None
     # Whether there is a clock or a memory inside.
     clocked: bool
+    capacity: Capacity
 
 
 @dataclass(frozen=True)
@@ -200,7 +209,16 @@ class CircuitInfo(Info):
     labels: Amount
 
 
-def measure_shape(name: str, variant: int | None, shape: Variant) -> Info:
+def measure_capacity(entities: Iterable[Entity]) -> Capacity:
+    """All their bits together. Signals that are only on their way through wires and gates do not count."""
+    changing = constant = 0
+    for entity in entities:
+        changing += entity.capacity
+        constant += entity.constant
+    return Capacity(changing + constant, constant)
+
+
+def measure_shape(name: str, variant: int | None, shape: Variant, capacity: Capacity) -> Info:
     return Info(
         name=name,
         variant=variant,
@@ -210,6 +228,7 @@ def measure_shape(name: str, variant: int | None, shape: Variant) -> Info:
         outputs=dict(shape.delay),
         period=Signals(shape.period.least, shape.period.most) if shape.period else None,
         clocked=shape.clocked,
+        capacity=capacity,
     )
 
 
@@ -234,8 +253,9 @@ def measure_circuit(circuit: Circuit) -> CircuitInfo:
     sizes: Counter[str] = Counter()
     for part in parts:
         sizes[part.entity.element.name] += len(part.variant.cells)
+    capacity = measure_capacity(part.entity for part in parts if isinstance(part.entity, Entity))
     return CircuitInfo(
-        **vars(measure_shape(circuit.name, None, shape)),
+        **vars(measure_shape(circuit.name, None, shape, capacity)),
         technology=paces,
         clocks=clocks,
         answer=dict(sorted(answers(circuit).items(), key=lambda item: item[1])) if clocks and not shape.inputs else {},
@@ -252,7 +272,7 @@ def measure(entity: Entity | Circuit, variant: int = 0) -> Info:
     """The numbers of a circuit, a CircuitInfo, or of a shape of an element."""
     if isinstance(entity, Circuit):
         return measure_circuit(entity)
-    return measure_shape(entity.element.name, variant, entity.element.variants[variant])
+    return measure_shape(entity.element.name, variant, entity.element.variants[variant], measure_capacity([entity]))
 
 
 def write_period(info: Info) -> str:
@@ -262,6 +282,12 @@ def write_period(info: Info) -> str:
     span = f'{least} or more' if most is None else f'{least}' if most == least else f'{least} to {most}'
     clock = ', with a clock or a memory inside' if info.clocked else ''
     return f'{span} generations from one signal to the next one{clock}'
+
+
+def write_capacity(capacity: Capacity) -> str:
+    bits, constant = capacity.bits, capacity.constant
+    which = '' if not constant else ', constant' if constant == bits else f', {constant} of them constant'
+    return f'{number(bits, "bit")}{which}'
 
 
 def write_circuit(info: CircuitInfo) -> Iterator[tuple[str, str]]:
@@ -303,6 +329,8 @@ def write_info(info: Info) -> str:
         ('inputs', ', '.join(info.inputs) or 'none'),
         ('outputs', ', '.join(f'{name} after {delay}' for name, delay in info.outputs.items()) or 'none'),
     ]
+    if info.capacity.bits:
+        rows.append(('capacity', write_capacity(info.capacity)))
     made_for = write_period(info)
     if isinstance(info, CircuitInfo):
         if info.clocked and info.technology:

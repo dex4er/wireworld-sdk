@@ -8,7 +8,7 @@ from wireworld.element import Element, Input, Output
 from wireworld.font import picture
 from wireworld.library.basic import Delay
 
-from .pixels import FUNNEL, Table, check_characters, columns_of, screen
+from .pixels import FUNNEL, ORDER, Table, check_characters, columns_of, lines, screen
 from .rom import PLACES, lookup
 from .tower import TOWERS, pairs
 
@@ -107,6 +107,9 @@ class TickerDisplay:
             raise ValueError(f'a tick is a multiple of {ROUNDS} from {SHORTEST} to {LONGEST}, not {tick}')
         self.characters = characters
         self.tick = tick
+        self.constant = len(ORDER) * len(characters)
+        # The number of the character that stays, although it comes as a moment.
+        self.capacity = lines(characters)
         self.element = ticker_element(characters, tick)
         self.shows = picture(' ')
         # The period of a round. A tick has whole rounds, so it does not matter that the display works before the generation 0 too.

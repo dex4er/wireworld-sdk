@@ -236,6 +236,7 @@ class Rom:
     def __init__(self, words: Iterable[int], bits: int) -> None:
         self.words = tuple(words)
         self.bits = bits
+        self.constant = len(self.words) * bits
         if not 2 <= len(self.words) <= PLACES:
             raise ValueError(f'there can be 2 to {PLACES} words, not {len(self.words)}')
         if bits < 1:

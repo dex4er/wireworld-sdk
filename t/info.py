@@ -1,7 +1,9 @@
 import contextlib
 import io
+import random
 import re
 from dataclasses import asdict, fields
+from typing import Any
 from unittest import mock
 
 from Pyjo.File import curfile, tempdir
@@ -9,7 +11,7 @@ from Pyjo.JSON import from_json
 from Pyjo.Test import *
 from Pyjo.YAML import load_all
 
-from wireworld import Circuit, Entity
+from wireworld import Circuit, Entity, library
 from wireworld.cli import main
 from wireworld.info import CircuitInfo, answers, measure, technology, write_info
 from wireworld.library import Clock, Delay, FlipFlopT, Lamp, Memory, Nand, Xor
@@ -78,6 +80,70 @@ with subtest('A circuit'):
     is_ok(found['circuits'], '1 nested: Inner', 'a nested circuit')
     like_ok(found['elements'], r'^3, ', 'with its elements')
     like_ok(found['wires'], r'^6, ', 'and its wires')
+
+with subtest('Capacity'):
+    # The bits that change and the constant ones. Each element of the library has to be here.
+    kept: dict[str, tuple[Any, int, int]] = {
+        'Alarm': (library.Alarm(), 1, 0),
+        'BitSequence': (library.BitSequence(5, 8, 6), 0, 8),
+        'CharacterDisplay': (library.CharacterDisplay('ABC'), 0, 45),
+        'Counter': (library.Counter(4), 5, 0),
+        'Deserializer': (library.Deserializer(4), 8, 0),
+        'FlipFlopD': (library.FlipFlopD(), 1, 0),
+        'FlipFlopJK': (library.FlipFlopJK(), 1, 0),
+        'FlipFlopRS': (library.FlipFlopRS(), 1, 0),
+        'FlipFlopT': (library.FlipFlopT(), 1, 0),
+        'Memory': (library.Memory(5, 8, 6, write=True), 8, 0),
+        'Register': (library.Register(4), 4, 0),
+        'Rom': (library.Rom([3, 5, 2], 4), 0, 12),
+        'SerialAdder': (library.SerialAdder(), 1, 0),
+        'SerialComparator': (library.SerialComparator(), 2, 0),
+        'SerialSubtractor': (library.SerialSubtractor(), 1, 0),
+        'Serializer': (library.Serializer(4), 3, 0),
+        'SevenSegment': (library.SevenSegment(), 0, 112),
+        'SevenSegmentDecoder': (library.SevenSegmentDecoder(), 0, 112),
+        'Shift': (library.Shift(3, 6), 3, 0),
+        'TickerDisplay': (library.TickerDisplay('ABC'), 2, 45),
+    }
+    nothing: dict[str, Any] = {
+        'Bar': library.Bar(40, 8),
+        'Clock': library.Clock(96, pace=6),
+        'Delay': library.Delay(20),
+        'Pixel': library.Pixel(8),
+    }
+    for name in {*library.__all__} - kept.keys() - nothing.keys():
+        nothing[name] = getattr(library, name)()
+    for name, (instance, changing, constant) in kept.items():
+        found = measure(Entity(instance)).capacity
+        is_deeply_ok([found.bits, found.constant], [changing + constant, constant], name)
+
+    def changes(instance: Any) -> bool:
+        """Whether the object has another state after some signals."""
+        entity = Entity(instance)
+        ports = {*entity.input, *entity.output, 'shows'}
+        seen: set[str] = set()
+        for _ in range(50):
+            entity.input.update({name: random.random() < 0.5 for name in entity.input})
+            entity.logic()
+            seen.add(
+                str(
+                    {
+                        name: value
+                        for name, value in vars(entity.instance).items()
+                        if name not in ports and name != 'memory'
+                    }
+                )
+            )
+        return len(seen) > 1
+
+    is_deeply_ok(
+        [name for name, one in nothing.items() if measure(Entity(one)).capacity.bits], [], 'none in the others'
+    )
+    is_deeply_ok([name for name, one in nothing.items() if changes(one)], ['Doubler'], 'which have no state to keep')
+    is_ok(rows(Entity(library.FlipFlopD))['capacity'], '1 bit', 'what is written for a flip-flop')
+    is_ok(rows(Entity(library.SevenSegment))['capacity'], '112 bits, constant', 'for a table')
+    is_ok(rows(example('ping'))['capacity'], '138 bits, 72 of them constant', 'and for a circuit, with the nested ones')
+    ok('capacity' not in rows(Entity(Xor)), 'and nothing for a gate')
 
 with subtest('Examples'):
     for name, script, pace in (

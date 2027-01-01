@@ -88,6 +88,16 @@ class Entity:
         return getattr(self.instance, 'moving', False)
 
     @property
+    def capacity(self) -> int:
+        """How many bits it remembers, which its signals can change."""
+        return getattr(self.instance, 'capacity', 0)
+
+    @property
+    def constant(self) -> int:
+        """How many bits it has inside that never change."""
+        return getattr(self.instance, 'constant', 0)
+
+    @property
     def shows(self) -> Shows | None:
         """What one can see on it, when it is there to be looked at. It is a result of logic(), as the outputs are."""
         return getattr(self.instance, 'shows', None)

@@ -181,6 +181,7 @@ class CharacterDisplay:
     def __init__(self, characters: str) -> None:
         check_characters(characters)
         self.characters = characters
+        self.constant = len(ORDER) * len(characters)
         self.element = characters_element(characters)
         self.shows = picture(characters[0])
 

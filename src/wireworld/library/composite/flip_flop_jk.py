@@ -79,6 +79,8 @@ class FlipFlopJK:
     K: Input
     Q: Output
 
+    capacity = 1
+
     # Q does not depend on the signals of the same period, so it can come back to the inputs through gates.
     registered = True
 

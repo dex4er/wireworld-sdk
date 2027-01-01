@@ -33,6 +33,7 @@ class Shift:
         wire = Delay(bits * period).element.variants[0]
         self.element = Element('Shift', [replace(wire, delay={'Y': 0}, period=Period(period, period), clocked=True)])
         self.kept = [False] * bits
+        self.capacity = bits
 
     def logic(self) -> None:
         self.Y = self.kept.pop(0)
