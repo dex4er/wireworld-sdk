@@ -1,4 +1,4 @@
-"""What an element or a circuit is made of, in numbers, for `wireworld check --info`."""
+"""What an element or a circuit is made of, in numbers, for `wireworld info`."""
 
 from __future__ import annotations
 
@@ -209,4 +209,4 @@ def describe(entity: Entity | Circuit, variant: int = 0) -> str:
     else:
         shape = entity.element.variants[variant]
         rows = [*describe_shape(shape), ('technology', describe_period(shape))]
-    return '\n'.join(f'      {name:<12}{value}' for name, value in rows)
+    return '\n'.join(f'  {name:<12}{value}' for name, value in rows)

@@ -1,6 +1,7 @@
 import contextlib
 import io
 import re
+from unittest import mock
 
 from Pyjo.File import curfile, tempdir
 from Pyjo.Test import *
@@ -16,7 +17,7 @@ EXAMPLES = curfile().dirname().sibling('example')
 
 def rows(entity: Entity | Circuit, variant: int = 0) -> dict[str, str]:
     """The lines with a name, by this name."""
-    found = re.findall(r'^ {6}(\w+) +(.*)$', describe(entity, variant), re.MULTILINE)
+    found = re.findall(r'^ {2}(\w+) +(.*)$', describe(entity, variant), re.MULTILINE)
     return dict(found)
 
 
@@ -121,24 +122,26 @@ with subtest('The time until the answer'):
 
 with subtest('The command'), tempdir() as directory:
 
-    def check(*args: str) -> tuple[int, str]:
+    def info(*args: str) -> tuple[int, str]:
         output = io.StringIO()
         with contextlib.redirect_stdout(output), contextlib.redirect_stderr(output):
-            code = main(['check', *args])
+            code = main(['info', *args])
         return code, output.getvalue()
 
-    code, output = check('--info', '--engine', 'python', 'Xor')
+    code, output = info('Xor')
     is_ok(code, 0, 'exit code')
     like_ok(
         output,
-        r'(?s)info  Xor variant 0\n      size .*ok    Xor variant 0 \(python\)\ninfo  Xor variant 1\n',
-        'first the numbers',
+        r'(?s)^Xor variant 0\n  size .*\nXor variant 1\n  size ',
+        'the numbers of each shape',
     )
-    ok('info' not in check('--engine', 'python', 'Xor')[1], 'only when asked')
+    with mock.patch('wireworld.cli.check_entity') as checked:
+        info('Xor')
+    ok(not checked.called, 'nothing is checked')
     text = (
         "from wireworld import Circuit\nfrom wireworld.library import Xor\ncircuit = Circuit('Bad')\ncircuit.add(Xor)\n"
     )
-    code, output = check('--info', str(directory.child('bad.py').spew(text, 'UTF-8')))
+    code, output = info(str(directory.child('bad.py').spew(text, 'UTF-8')))
     is_ok(code, 1, 'exit code of a circuit that does not compile')
     is_ok(len(re.findall('not connected', output)), 1, 'whose mistake is told once')
 

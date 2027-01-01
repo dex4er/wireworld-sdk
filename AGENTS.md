@@ -21,7 +21,7 @@ The project and its distribution are `wireworld-sdk`, while the package to impor
   `composite` imports `basic` and never the other way.
 - `simulation.py`: `Simulation`, the model of a circuit in motion, without cells.
 - `render.py`: files of elements and circuits, `image.py`: PNG and GIF, without a library for them.
-- `info.py`: the numbers of `wireworld check --info`: sizes, the distance of signals, ticks, elements and wires.
+- `info.py`: the numbers of `wireworld info`: sizes, the distance of signals, ticks, elements and wires.
 - `mermaid.py`: circuits as flowcharts of Mermaid, from their connections alone.
 - `project.py`: loads the scripts of a project, with elements and circuits.
 - `golly.py`: RLE, the calls of `bgolly`, and Golly that goes on with a pattern, without a window or, with `window.lua`, in one.
@@ -29,7 +29,7 @@ The project and its distribution are `wireworld-sdk`, while the package to impor
 - `view.py`: what lamps and displays show, as text for `wireworld stream --show`.
 - `words.py`: `Words`, numbers for the slots of a `Stream` and back, side by side on several wires or bit after bit on one.
 - `verify.py`: the test bench: `verify` against `logic()`, `probe` to measure an unknown element.
-- `cli.py`: `wireworld run | check | export | stream | import`.
+- `cli.py`: `wireworld run | check | info | export | stream | import`.
 
 Commands: `uv run pyjo-prove -r -j 4 t`, `uv run wireworld check Xor`.
 Subtests that need `bgolly` are skipped without it, so look for skips before you call a change verified.
@@ -520,9 +520,9 @@ and `json`: `Pyjo.GetOpt`, `Pyjo.File` (`path`, `tempdir`), `Pyjo.JSON`,
   circuit is a multiple of all the clocks in it.
 - `shows` is what one can see on an element, set by its `logic()`. It is no memory, so `Entity.needs` leaves it out, or a lamp would count as an element with a state and change the periods. `Simulation.shows` asks a copy of an element without a clock
   when the last signal is older than the distance of its signals, as nobody calls its `logic()` then. It tells what the signals mean now, and not when a display looks at them or how far the light is.
-- The time of `answer` in `check --info` cannot be added up from delays, as a registered element gives its old state in a slot and a carry waits in `Shift` for whole periods. So `Stopped` runs the model and stops its clocks after a tick: the last change after that
+- The time of `answer` in `wireworld info` cannot be added up from delays, as a registered element gives its old state in a slot and a carry waits in `Shift` for whole periods. So `Stopped` runs the model and stops its clocks after a tick: the last change after that
   is caused by it, also when it takes longer than to the next tick. What goes on changing without a clock, as a `Memory`, is left out.
-- `check --info` takes the technology of a circuit, 4 or 6, from the distance of the signals that come to elements with outputs. What only shines gets them 3 apart from a `Doubler`, and this would hide it. The shape of a `Clock` with `pace` has only the
+- `wireworld info` takes the technology of a circuit, 4 or 6, from the distance of the signals that come to elements with outputs. What only shines gets them 3 apart from a `Doubler`, and this would hide it. The shape of a `Clock` with `pace` has only the
   pace as its period, so `ticks` of the object tells the real one, and `round` the one of a `Memory`. A `Composite` counts as one element, as its shape does not know what it was made of.
 - `check` compiles a circuit once for all periods and engines, as that takes most of its time and the simulation
   works on copies of the elements. An element alone is made anew for each period, so that no state is left.

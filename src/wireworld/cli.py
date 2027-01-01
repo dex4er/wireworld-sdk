@@ -10,7 +10,7 @@ wireworld - check elements and circuits, and exchange them with Golly
       wireworld run --open --name FullAdder circuit.py
       wireworld check Xor
       wireworld check circuit.py
-      wireworld check --info circuit.py
+      wireworld info circuit.py
       wireworld export circuit.py --format mc
       wireworld export circuit.py --format png --generations 12
       wireworld export circuit.py --format gif --until 200 --step 2
@@ -40,9 +40,11 @@ wireworld - check elements and circuits, and exchange them with Golly
 
     Options:
           --engine <name>   Only this engine, python or bgolly, can be repeated
-          --info   Tell first how large each one is, for what distance of signals it is
-                   made, how often its clocks tick, how long it takes until the answer is
-                   there, and of how many elements and wires it is
+
+    wireworld info FILE...
+    Tell how large elements and circuits are, for what distance of signals they are made, how
+    often their clocks tick, how long it takes until the answer is there, and of how many
+    elements and wires they are. Nothing is checked, and no cells run.
 
     wireworld export FILE...
     Write elements and circuits as patterns, pictures or diagrams.
@@ -191,30 +193,44 @@ def run(argv: list[str]) -> int:
     return 0
 
 
+# An element or a circuit to look at: its name, a function that gives it, and the variant.
+type Case = tuple[str, Callable[[], Entity | Circuit], int]
+
+
+def load_cases(file: str) -> list[Case]:
+    """The circuits of a file, and each shape of its elements."""
+    cases: list[Case] = []
+    for subject in load_subjects(file):
+        if isinstance(subject, Circuit):
+            cases.append((subject.name, lambda circuit=subject: circuit, 0))
+            continue
+        element = Entity(subject).element
+        for number in range(len(element.variants)):
+            cases.append((f'{element.name} variant {number}', partial(Entity, subject), number))
+    return cases
+
+
+def info(argv: list[str]) -> int:
+    _, files = parse(GetOpt(), argv)
+    failures = 0
+    for file in files:
+        for name, make, number in load_cases(file):
+            try:
+                print(f'{name}\n{describe(make(), number)}', flush=True)
+            except (CircuitError, CollisionError, RouteError, SimulationError) as error:
+                failures += 1
+                print(f'FAIL  {name}: {error}')
+    return 1 if failures else 0
+
+
 def check(argv: list[str]) -> int:
-    opts, files = parse(GetOpt().option('engine=s@', choices=list(ENGINES)).option('info'), argv)
+    opts, files = parse(GetOpt().option('engine=s@', choices=list(ENGINES)), argv)
     engines = opts.engine or [e for e in ENGINES if e != 'bgolly' or find_bgolly()]
     if 'bgolly' not in engines:
         print('note: checked without bgolly', file=sys.stderr)
     failures = 0
     for file in files:
-        # What to check: its name, a function that gives it, and the variant.
-        subjects: list[tuple[str, Callable[[], Entity | Circuit], int]] = []
-        for subject in load_subjects(file):
-            if isinstance(subject, Circuit):
-                subjects.append((subject.name, lambda circuit=subject: circuit, 0))
-                continue
-            element = Entity(subject).element
-            for number in range(len(element.variants)):
-                subjects.append((f'{element.name} variant {number}', partial(Entity, subject), number))
-        for name, make, number in subjects:
-            if opts.info:
-                try:
-                    print(f'info  {name}\n{describe(make(), number)}', flush=True)
-                except (CircuitError, CollisionError, RouteError) as error:
-                    failures += 1
-                    print(f'FAIL  {name}: {error}')
-                    continue
+        for name, make, number in load_cases(file):
             for engine in engines:
                 try:
                     check_entity(make, number, ENGINES[engine])
@@ -490,7 +506,7 @@ def stream(argv: list[str]) -> int:
     return 0
 
 
-COMMANDS = {'run': run, 'check': check, 'export': export, 'stream': stream, 'import': import_}
+COMMANDS = {'run': run, 'check': check, 'info': info, 'export': export, 'stream': stream, 'import': import_}
 
 
 def main(argv: list[str] | None = None) -> int:

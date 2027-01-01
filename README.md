@@ -581,8 +581,8 @@ uv run wireworld run --open --name FullAdder circuit.py
 uv run wireworld check Xor
 uv run wireworld check circuit.py
 
-# The same, and tell first what they are made of
-uv run wireworld check --info circuit.py
+# Tell how large and how fast they are, and what they are made of, without a check
+uv run wireworld info circuit.py
 
 # Write files into build: rle, mc, png, gif, text, which is the diagram alone, or mermaid, a flowchart
 uv run wireworld export Xor --orientations
@@ -596,18 +596,18 @@ uv run wireworld export circuit.py --format mermaid
 uv run wireworld stream Xor < bits.txt
 ```
 
-With `--info` there are a few numbers about each element and circuit. These are some of the ones of [example/digital-clock](example/digital-clock):
+`wireworld info` tells a few numbers about each element and circuit. These are some of the ones of [example/digital-clock](example/digital-clock):
 
 ```text
-info  DigitalClock
-      size        805x521, 31006 cells, 7% full
-      technology  6 generations from one signal to the next one
-      clock       a tick each 2016 generations, the time of 336 signals
-      answer      SevenSegment 1002, Pixel 1103 generations after a tick at the latest, in the first 8 ticks
-      feedback    570 generations in the longest loop, ticks cannot be closer
-      circuits    3 nested: Units, Tens, Hours
-      elements    55, with 23577 cells
-      wires       113, with 7112 cells
+DigitalClock
+  size        805x521, 31006 cells, 7% full
+  technology  6 generations from one signal to the next one
+  clock       a tick each 2016 generations, the time of 336 signals
+  answer      SevenSegment 1002, Pixel 1103 generations after a tick at the latest, in the first 8 ticks
+  feedback    570 generations in the longest loop, ticks cannot be closer
+  circuits    3 nested: Units, Tens, Hours
+  elements    55, with 23577 cells
+  wires       113, with 7112 cells
 ```
 
 The technology is the distance of signals for which the gates are made, mostly 4 or 6. An element that is made of others, as a `SevenSegment`, counts as one.
