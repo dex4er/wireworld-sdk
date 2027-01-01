@@ -60,8 +60,11 @@ class Simulation:
         self._started += circuit.started
         for link in circuit.connections:
             self._links.setdefault(link.source, []).append(link)
-        labels = Counter(text for text, _ in circuit.labels)
-        names = {what: ' '.join(text.split()) for text, what in circuit.labels if labels[text] == 1}
+        # Only what can be seen needs a name here, so the label of an output may be the one of the lamp on its wire.
+        lights = {part for part in circuit.parts if isinstance(part.entity, Entity) and part.entity.shows is not None}
+        labels = {what: ' '.join(text.split()) for text, what in circuit.labels if what in lights}
+        times = Counter(labels.values())
+        names = {part: text for part, text in labels.items() if times[text] == 1}
         for part in circuit.parts:
             if not isinstance(part.entity, Entity):
                 for name, pin in part.entity.pins.items():

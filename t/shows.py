@@ -87,10 +87,11 @@ with subtest('Simulation'):
     lamps[1].Y >> lamps[2].A
     lamps[2].Y >> circuit.add_output('Q')
     circuit.add_label('ON', lamps[0])
+    circuit.add_label('ON', circuit.pins['Q'])
     for lamp in lamps[1:]:
         circuit.add_label('SAME', lamp)
     simulation = circuit.simulate()
-    is_deeply_ok(simulation.shows, {'ON': False, 'Lamp-2': False, 'Lamp-3': False}, 'labels that are there once')
+    is_deeply_ok(simulation.shows, {'ON': False, 'Lamp-2': False, 'Lamp-3': False}, 'labels that only one lamp has')
     seen: list[object] = []
     for _ in range(4):
         simulation.run(110 if not seen else 120)
