@@ -15,6 +15,7 @@ BLOCK = re.compile(r'```mermaid\n(.*?)```\n', re.DOTALL)
 EXAMPLES = {
     'accumulator': {'circuit.py': ['Accumulator']},
     'adding-machine': {'circuit.py': ['AddingMachine']},
+    'addition': {'circuit.py': ['Addition']},
     'arithmetic': {'circuit.py': ['Arithmetic']},
     'bitwise': {'circuit.py': ['Bitwise']},
     'comparator': {

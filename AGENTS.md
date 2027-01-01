@@ -125,6 +125,13 @@ display to another time of its round of 96: with 3 to 8 it is clean, and with th
 finds. It can be at most 11, or the number does not fit. The rest of the places were found by trying many at random. The output `Q` is
 there for `run` and `check`, which would have nothing to look at without it. Its `adding-machine.gif` is a whole round of 16 results, from the
 moment when the 1 is complete: `--leads 0 -g 1800 --until 14045 --step 31 --scale 2`.
+`example/addition` has a phase that the framework does not see, as in `example/seven-segment`, and here for three displays: `LATE` is clean from 0 to 6, with the last digits of `t/addition.py`, where many bits change at
+once. Below it the displays of `A` and `B` show wrong digits for a moment, and above it the one of the sum, as it is 2 periods later in its round of 96. With the sums of the example alone some of these mistakes do not
+show. It has to be 4, as the numbers are at the start of their places in the loops. So another layout is brought back into the middle by the way to the first register: 6 cells more between `a`, `clock` and the displays are one
+period more for all three. `APART` is a multiple of 96 for the same reason. The digits change one after another, which takes about 600 generations from the first to the last one, so `TICK` has to be much longer, or
+there is hardly a moment in which all three belong together. It has to be a multiple of 96, and a multiple of a round of the loops with one number more. The output `S` is there for `run` and `check`. The elements of its `signs.py` have no
+ports at all, so the framework cannot tell from a delay how long their light needs, and `turn` of their `Composite` gives it time. Its `addition.gif` is a whole
+round of 11 sums: `--leads 0 -g 19452 --until 37359 --step 127 --scale 1`, and then `magick build/Addition.gif -coalesce -set delay 10 -layers optimize example/addition/addition.gif`.
 `example/seven-segment` is a counter above `SevenSegment`. The display takes the number each 96 generations at a time of its own, which the
 framework does not see, and `LATE` of the clock keeps the changes away from it: with 4 to 8 they are clean, and with 0 or 12 a bar
 changes twice in a tick, which `t/seven_segment.py` finds. Other places of the elements may need another number. The bars have no output, so
@@ -428,6 +435,10 @@ and `json`: `Pyjo.GetOpt`, `Pyjo.File` (`path`, `tempdir`), `Pyjo.JSON`,
   bits wait for the order in folded wires at the top, about 4 rows more for each bit. How high they have to be is not regular, as a wire
   may miss a single step, so `register` tries one height after another. The start (`HIGHER`) is only there to save time: with 16 bits an
   attempt takes about a second. The last gate has a `Z` that leads nowhere. Its `logic()` mixes two numbers that overlap, as the cells do.
+- `Deserializer` has a `Shift` of one period between the bits too, and another one before the first bit, as `C` comes a period after the last bit. So the same signal ends a number and begins the next one, as
+  `Start` of `SerialComparator` does. A wire for the data, one for `C` and the outside are three points that each flip-flop has to reach, so all the bits but one need a `Cross`. The small ones are cheaper than the other way, two `Xor` for a
+  bit with the data inverted before. The way of the data from bit to bit must not be shorter than the one of `C` and a period together, or the difference adds up and
+  8 bits fail where 4 work. The places of both shapes were found by trying many at random, each time with 16 bits as well. Its outputs are not made equal, as what follows does it.
 - `SerialAdder` has no feedback loop between its elements: the carry is in `FlipFlopD`, which takes `A` when `A` and `B` are equal. So it works in
   the period of the flip-flop, while an adder whose carry goes back through gates, as in `example/serial-adder`, needs as long as
   `Circuit.loop`. Setting the carry with `And` and clearing it with `Nor` would do the same, but not without a `Cross`: three gates with

@@ -68,6 +68,15 @@ with subtest('adding-machine'):
     refused(script, '--step', 'x')
     refused(script, '3')
 
+with subtest('addition'):
+    script = 'addition/circuit.py'
+    output, names = run(script, '--sums', 'a+5 1+1')
+    like_ok(output, r'^A \+ 5 = F\n1 \+ 1 = 2\n0 \+ 0 = 0\n', 'other sums')
+    is_deeply_ok(names, ['Addition'], 'a single circuit is left')
+    refused(script, '--sums', '8+8')
+    refused(script, '--sums', '1+2+3')
+    refused(script, '1+2')
+
 with subtest('message'):
     script = 'message/circuit.py'
     is_deeply_ok(run(script, '--text', 'c0ffee')[1], ['Message'], 'a single circuit is left')

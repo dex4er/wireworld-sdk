@@ -172,6 +172,7 @@ numbers that look random. [example/dice](example/dice) uses it to roll a die.
 carry. The numbers go around in loops of wire.
 [example/accumulator](example/accumulator) puts the sum back into its loop, and counts by 3.
 [example/adding-machine](example/adding-machine) adds 1 each time, more slowly, and shows each sum as a digit.
+[example/addition](example/addition) adds pairs of digits, and shows both of them and the sum side by side.
 
 A loop can also be the whole circuit: in [example/kitt](example/kitt) a few electrons in a loop make a light that runs
 there and back.
@@ -356,6 +357,7 @@ animations, in [docs/gates](docs/gates).
 | `Delay(n)`                | `A` → `Y`                              | a signal comes out after `n` generations, `circuit.add(Delay(20), at=(5, 0))`                                                             |
 | `Shift(bits, period)`     | `A` → `Y`                              | a shift register: each bit comes out so many periods later, and meets those of a later step                                               |
 | `Serializer(bits)`        | `D0`…, `C` → `Q`                       | takes all the bits at once with a signal on `C`, and sends them one in each period, from the lowest one                                   |
+| `Deserializer(bits)`      | `D`, `C` → `Q0`…                       | the other way round: collects the bits of `D`, and gives the last ones all at once after a signal on `C`, until the next one              |
 | `Clock(n)`                | → `Y`                                  | a signal every `n` generations, at least 3, `Clock(8, first=2)` starts in the generation 2                                                |
 | `Memory(n, bits, period)` | `D`, `W` → `Q`, `Tap`                  | the bits of the number `n` over and over again, from the lowest one; `write=True` adds `D` and `W`, `tap=20` adds `Tap`                   |
 | `Rom(words, bits)`        | `A0`… → `Q0`…                          | a memory that is only read: the word whose number is on the address inputs, looked up every 16 periods                                    |
@@ -379,6 +381,9 @@ after another.
 
 `Serializer(4)` is the way from `Rom` to `SerialAdder`: it takes `D0` to `D3` when a signal comes on `C`, and sends `D0` at once and the
 others in the next periods. Leave at least as many periods between two signals on `C` as there are bits, or both numbers are mixed.
+
+`Deserializer(4)` is the way back, from `SerialAdder` to `SevenSegment`: a signal on `C` takes the 4 bits that came on `D` just before it, and `Q0` to `Q3` keep them until the
+next one. Give the signal in the period after the highest bit, which may be the one of the first bit of the next number. [example/addition](example/addition) has three of them.
 
 `SevenSegment` shows the number on its inputs, as [example/seven-segment](example/seven-segment) does with a counter. Its bits have to
 be there in each period, as from flip-flops, and stand still for at least 500 generations, or there is no time to read the digit. For a
