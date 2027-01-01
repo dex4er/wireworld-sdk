@@ -26,6 +26,7 @@ EXAMPLES = {
     'counter': {'circuit.py': ['Counter']},
     'decade-counter': {'circuit.py': ['DecadeCounter']},
     'dice': {'circuit.py': ['Dice']},
+    'digital-clock': {'circuit.py': ['DigitalClock']},
     'flip-flop': {'circuit.py': ['FlipFlopOf6']},
     'full-adder': {
         'circuit.py': ['FullAdder'],

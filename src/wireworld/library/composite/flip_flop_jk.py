@@ -1,6 +1,7 @@
 from wireworld.circuit import Circuit, Composite
 from wireworld.element import Input, Output
 from wireworld.library.basic import FlipFlopD, FlipFlopT, Xor
+from wireworld.library.basic.flip_flops import turned_on
 
 
 def for_4() -> Circuit:
@@ -89,8 +90,10 @@ class FlipFlopJK:
         Composite(for_6),
     ]
 
-    def __init__(self) -> None:
-        self.on = False
+    def __init__(self, on: bool = False) -> None:
+        self.on = on
+        if on:
+            self.element = turned_on(FlipFlopJK, 'J')
 
     def logic(self) -> None:
         self.Q = self.on

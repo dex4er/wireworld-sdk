@@ -295,6 +295,25 @@ class Circuit:
         self._drivers[sink] = Connection(source, sink)
         return self._drivers[sink]
 
+    def ground(self, sink: Endpoint) -> None:
+        """Leave an input of an element without a wire on purpose. There is never a signal, so it is always 0."""
+        part = next((part for part in self.parts if sink in part.ports.values()), None)
+        if part is None or sink.source:
+            raise CircuitError(f'{sink.name} is not an input of an element in {self.name}')
+        if sink in self._drivers:
+            raise CircuitError(f'{sink.name} is connected already')
+        self.changed()
+        name = next(name for name, port in part.ports.items() if port is sink)
+
+        def without(shape: Variant) -> Variant:
+            return replace(shape, inputs={other: port for other, port in shape.inputs.items() if other != name})
+
+        # It is no port of this part any more, only the end of a wire inside of it, and logic() finds no signal there.
+        chosen = part.shapes.index(part.variant)
+        part.shapes = [without(shape) for shape in part.shapes]
+        part.variant = part.shapes[chosen]
+        del part.ports[name]
+
     def _returns(self) -> set[Endpoint]:
         """The inputs of elements where a loop is cut: a registered output comes back there."""
         if self._late is None:
@@ -335,7 +354,7 @@ class Circuit:
         sinks += [pin for pin in self.pins.values() if not pin.source]
         loose = [sink.name for sink in sinks if sink not in self._drivers]
         if loose:
-            raise CircuitError(f'not connected: {", ".join(loose)}')
+            raise CircuitError(f'not connected: {", ".join(loose)}; an input that is not needed goes to ground()')
         cut = self._returns() if cut is None else cut
         known = {pin for pin in self.pins.values() if pin.source}
         waiting = list(self.parts)

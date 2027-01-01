@@ -1,4 +1,29 @@
-from wireworld.element import Input, Output, Shape
+from dataclasses import replace
+from functools import cache
+
+from wireworld.element import Element, Input, Output, Shape, Variant, define
+from wireworld.grid import HEAD, Grid
+
+# How many periods a flip-flop has to get into its new state.
+SETTLED = 20
+
+
+@cache
+def turned_on(kind: type, *ports: str) -> Element:
+    """The shapes of a flip-flop after signals on these inputs, when everything has come to rest in them.
+
+    What it remembers is only an electron more in its cells, or in a few loops, so there is no second diagram to draw.
+    """
+    variants = define(kind, getattr(kind, 'shapes', [])).variants
+    started: list[Variant] = []
+    for shape in variants:
+        assert shape.period
+        cells = Grid(shape.cells)
+        for name in ports:
+            cells[shape.inputs[name].at] = HEAD
+        # The signal is through long before, and a whole number of periods keeps the loops in step.
+        started.append(replace(shape, cells=cells.run(SETTLED * shape.period.least)))
+    return Element(kind.__name__, started)
 
 
 class FlipFlopRS:
@@ -65,8 +90,14 @@ class FlipFlopRS:
         ),
     ]
 
+    def __init__(self, on: bool = False) -> None:
+        self.on = on
+        if on:
+            self.element = turned_on(FlipFlopRS, 'S')
+
     def logic(self) -> None:
-        self.Q = (self.Q or self.S) and not self.R
+        self.on = (self.on or self.S) and not self.R
+        self.Q = self.on
 
 
 class FlipFlopD:
@@ -152,8 +183,10 @@ class FlipFlopD:
         ),
     ]
 
-    def __init__(self) -> None:
-        self.kept = False
+    def __init__(self, on: bool = False) -> None:
+        self.kept = on
+        if on:
+            self.element = turned_on(FlipFlopD, 'D', 'C')
 
     def logic(self) -> None:
         self.Q = self.kept
@@ -227,8 +260,10 @@ class FlipFlopT:
         ),
     ]
 
-    def __init__(self) -> None:
-        self.on = False
+    def __init__(self, on: bool = False) -> None:
+        self.on = on
+        if on:
+            self.element = turned_on(FlipFlopT, 'T')
 
     def logic(self) -> None:
         self.Q = self.on

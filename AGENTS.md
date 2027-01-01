@@ -143,6 +143,13 @@ way round for the wires that go over the counter. The places were found by tryin
 the highest. `LATE` is as in `example/seven-segment`: 0 to 6 and 14 to 15 are clean, and with the others a bar changes twice, which `t/decade_counter.py` finds. The cells repeat themselves after 20 digits and not 10, as the `FlipFlopT` in
 the JK flip-flop turns over once in a round. Its `decade-counter.gif` has 10 of them, so a few electrons in that flip-flop jump at the end: `--leads 0 -g 8680 --until 16305 --step 61 --scale 2`, and then
 `magick build/DecadeCounter.gif -coalesce -set delay 10 -layers optimize example/decade-counter/decade-counter.gif`.
+`example/digital-clock` has its counters as nested circuits in `counters.py`, each with the outputs at the distances of the inputs of a display, so that they stand right above it. A carry that leaves a counter has to cross the
+bit that comes back to its gates. A `Cross` is a single element for the framework, so a carry that depends on the other wire there is a loop without a memory: the `Shift` of one period before it breaks the loop. The places in the counters were found by
+trying many at random. The phase is the one of `example/seven-segment`, and here for four displays that change at different times: each one is clean in 9 of the 16 periods of a round, and not in the same ones. Both `Delay` on the carries bring
+these windows together, and then `LATE` is clean from 322 to 330, which `t/digital_clock.py` finds with its four minutes. A wire that gets longer moves them, so look at the starts of the displays in `_equalize` modulo 96 and change `LATE` or a
+`Delay` by the difference. A minute has to be a multiple of 96, half of it does not. It takes about 2400 generations until midnight is complete, so a minute of 2016 is too short. The cells repeat themselves after two days, as a JK flip-flop
+may keep the same state in two ways. `bgolly` runs a whole day in about a second. The circuit has no output, so `check` has nothing to compare. Its `digital-clock.gif` has the first four minutes, with a jump at the end: `--leads 0 -g 1200 --until
+17207 --step 121 --scale 1`, and then `magick build/DigitalClock.gif -coalesce -set delay 10 -layers optimize example/digital-clock/digital-clock.gif`.
 `example/message` is `Rom` between a counter and `SevenSegment`. `Rom` and the counter are mirrored, as the display has its lowest bit at
 the left. Two rounds of 96 generations have to fit: `LATE` moves the change of the counter in the round of `Rom`, and is clean from 0
 to 11, while what `Rom` gives to the display changes always at the same point of its round, which depends only on the
@@ -417,6 +424,7 @@ and `json`: `Pyjo.GetOpt`, `Pyjo.File` (`path`, `tempdir`), `Pyjo.JSON`,
 - `Lamp` and `Alarm` are two elements and not one with an option, as they show different things: what is there now, and what has been
   there once. `Lamp` is the same on both sides of its axis, so the two electrons of a signal come together at the opposite side
   of each ring. Any cell that breaks this leaves an electron that goes around for ever.
+- A flip-flop with `on=True` has shapes of its own, made by `turned_on`: a signal comes on its inputs, and the cells are taken `SETTLED` periods later. So there is no second diagram, and the same function does for the `Composite` of `FlipFlopJK`.
 - A simulation starts with the state that an element had when it was added (`Part.fresh`), as in the cells, and not with what
   `Circuit.logic()` left in it.
 - `Memory` is a loop with an electron for each 1, folded so that each pair of rows holds the same number of bits. Its logic counts the
@@ -492,6 +500,8 @@ and `json`: `Pyjo.GetOpt`, `Pyjo.File` (`path`, `tempdir`), `Pyjo.JSON`,
   `verify` compares an element with its `logic()`.
 - Electrons of wires are a part of the shape of a circuit, so they are in its diagram. Signals of
   inputs are not: they are added when a pattern or a picture is drawn.
+- `Circuit.ground` takes the port out of the shapes of that part, so nothing else has to know about inputs without a wire: no delay is made equal for them, and `logic()` finds the `False` that is there from the start. An element that
+  gives only zeros would not do, as its wire would get loops to come in time.
 - A circuit placed in another one is frozen, since its shape was taken when it was added. Setting
   `electrons` drops the compiled shape; anything new that changes a circuit has to call `changed()`.
 - `run` executes a script as `__main__` and compiles its circuits, without the cells of WireWorld.

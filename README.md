@@ -127,6 +127,7 @@ uv run wireworld run circuit.py
   functions that take signals and return a signal.
 - A single gate is enough for numbers, when their bits come one after another: [example/bitwise](example/bitwise) is a
   filter for the shell that does `and`, `xor` and the others.
+- Each input needs a wire, or the circuit is an error. One that should always be 0 goes to the ground: `circuit.ground(display.B8)`.
 - `circuit.logic()` runs the logic alone, without time, from `circuit.input` to `circuit.output`.
 
 Wires do not cross by themselves. Put a `Cross` where two of them have to: the signal of `A` goes on from `Y`, and
@@ -142,6 +143,8 @@ comments explain what such a circuit is for and how it is built.
 [example/counter](example/counter) counts to 255 by itself and shows the number on 8 lamps.
 
 [example/decade-counter](example/decade-counter) counts from 0 to 9, as people do, and shows the digit on a display.
+
+[example/digital-clock](example/digital-clock) shows hours and minutes, with a colon that blinks. It has three such counters in a row.
 
 [example/register](example/register) keeps a number of 4 bits, which it takes from the wires when the clock says so.
 
@@ -434,6 +437,8 @@ signal, so an `And` of `T` and `Q` is the carry to the next digit of a counter.
 
 A `FlipFlopJK` is off at the start. A signal on `J` turns it on, one on `K` turns it off, and both together change it as `T` does. `Q` still has the old state in that
 period. [example/decade-counter](example/decade-counter) has one to go from 9 to 0.
+
+Each of these flip-flops can be on at the start: `circuit.add(FlipFlopT(on=True))`. So a counter begins with any number, as the time in [example/digital-clock](example/digital-clock).
 
 Two kinds of lamps are for the eyes. An `Alarm` stays lit: put it on the wires of inputs and outputs, and Golly shows at the end what came in and
 what the result is. An electron goes around in the ring of a 1, and the ring of a 0 stays dark. It is never put out,

@@ -77,6 +77,12 @@ with subtest('addition'):
     refused(script, '--sums', '1+2+3')
     refused(script, '1+2')
 
+with subtest('digital-clock'):
+    script = 'digital-clock/circuit.py'
+    is_deeply_ok(run(script, '--time', '7:05')[1], ['DigitalClock'], 'another time')
+    refused(script, '--time', '24:00')
+    refused(script, '7:05')
+
 with subtest('message'):
     script = 'message/circuit.py'
     is_deeply_ok(run(script, '--text', 'c0ffee')[1], ['Message'], 'a single circuit is left')

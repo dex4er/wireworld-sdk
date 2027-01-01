@@ -20,7 +20,7 @@ from wireworld.golly import bgolly_engine, find_bgolly, read_pattern
 from wireworld.grid import Grid, Point
 from wireworld.library import Delay, Xor
 from wireworld.placement import beside
-from wireworld.verify import Engine, VerifyError, check_entity, probe
+from wireworld.verify import ENGINES, Engine, VerifyError, check_entity, probe
 
 
 def xor_wires() -> Circuit:
@@ -354,6 +354,25 @@ with subtest('Labels'):
     circuit.add_label('A', pin)
     throws_ok(lambda: circuit.element, CircuitError, 'pins on all the sides')
 
+with subtest('An input without a wire'):
+    for period in (None, 4, 6):
+        circuit = Circuit('Same', period=period)
+        xor = circuit.add(Xor)
+        circuit.ground(xor.B)
+        circuit.add_input('A') >> xor.A
+        xor.Y >> circuit.add_output('Y')
+        for name, engine in ENGINES.items():
+            if name != 'bgolly' or find_bgolly():
+                check_entity(lambda circuit=circuit: circuit, engine=engine)
+                pass_ok(f'period {period}: a 0 in {name}')
+        throws_ok(lambda: xor.B, AttributeError, 'it is no port any more')
+        seen: list[bool] = []
+        for value in (False, True):
+            circuit.input['A'] = value
+            circuit.logic()
+            seen.append(circuit.output['Y'])
+        is_deeply_ok(seen, [False, True], 'the other input alone')
+
 with subtest('Mistakes'):
     circuit = Circuit('Wrong')
     pin = circuit.add_input('A', at=(0, 0))
@@ -368,6 +387,14 @@ with subtest('Mistakes'):
     throws_ok(lambda: Circuit('Other').add(Xor, at=(0, 0)).Y >> xor.B, CircuitError, 'other circuit')
     xor.Y >> xor.B
     throws_ok(lambda: circuit.element, re.compile('loop without a memory.*Xor'), 'loop')
+
+    throws_ok(
+        lambda: circuit.ground(xor.A), re.compile('Xor.A is connected already'), 'a wire to an input on the ground'
+    )
+    throws_ok(
+        lambda: circuit.ground(xor.Y), re.compile('Xor.Y is not an input of an element'), 'an output on the ground'
+    )
+    throws_ok(lambda: circuit.ground(pin), CircuitError, 'a pin on the ground')
 
     circuit = xor_wires()
     circuit.add_input('C', at=(5, 7))
