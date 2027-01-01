@@ -234,6 +234,7 @@ These examples have a script that talks to the circuit in this way, with the key
 
 | Script                                                       | You type          | It answers                    |
 | ------------------------------------------------------------ | ----------------- | ----------------------------- |
+| [arithmetic/arithmetic.py](example/arithmetic/arithmetic.py) | two numbers       | their sum or difference       |
 | [bitwise/bitwise.py](example/bitwise/bitwise.py)             | two numbers       | `and`, `xor` or so of them    |
 | [full-adder/calculator.py](example/full-adder/calculator.py) | two digits        | their sum                     |
 | [one-wire/talk.py](example/one-wire/talk.py)                 | four texts        | the same, after a single wire |
@@ -332,6 +333,7 @@ animations, in [docs/gates](docs/gates).
 | `FlipFlopD`               | `D`, `C` → `Q`                         | a memory of one bit that takes the one of `D` when a signal comes on `C`, and shows it from the next period on                            |
 | `FlipFlopT`               | `T` → `Q`                              | a memory of one bit that changes with each signal on `T`, and shows the new state from the next period on                                 |
 | `SerialAdder`             | `A`, `B` → `S`                         | adds two numbers bit by bit, from the lowest one, with a pair of bits each 4 or 6 generations                                             |
+| `SerialSubtractor`        | `A`, `B` → `D`                         | subtracts `B` from `A` in the same way; a 1 on `A` alone after the last bits tells that the answer is not below zero                      |
 | `SerialComparator`        | `A`, `B`, `Start` → `Greater`, `Equal` | compares two numbers bit by bit, from the lowest one, which comes with a signal on `Start`; the answer is there after the highest one     |
 | `SevenSegmentDecoder`     | `B1`, `B2`, `B4`, `B8` → `A`…`G`       | which bars of a display are lit for a number from 0 to F, looked up every 16 periods                                                      |
 | `SevenSegment`            | `B1`, `B2`, `B4`, `B8` →               | the same with the bars, a display of one digit                                                                                            |
@@ -399,6 +401,9 @@ bits are coming, the answer changes, so take it into flip-flops with the next `S
 
 `SerialAdder` takes a pair of bits in each period, so it has to be 4 or 6, as in `Memory(11, bits=5, period=6)`. Give the numbers one more
 bit than they need, a 0: it takes the last carry. A pause counts as a pair of zeros and loses the carry.
+
+`SerialSubtractor` needs one more bit too, but a 1 for `A` and a 0 for `B`. It pays what is still borrowed, and `D` gives the 1 back unless the answer is below zero. A pause changes nothing.
+[example/arithmetic](example/arithmetic) adds and subtracts with both of them, as a filter for the shell.
 
 `Nand`, `Nor` and `Not` make a signal out of no signal, so they have a clock inside and work in the generations
 0, 4, 8 and so on. Send the signals of a circuit with them at multiples of 4, `simulation.send("A", at=8)`.

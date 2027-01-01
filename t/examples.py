@@ -38,11 +38,16 @@ with subtest('The speed of the window'):
         'full-adder/calculator.py',
         'one-wire/talk.py',
         'pseudo-random/draw.py',
+        'ram/store.py',
         'ticker/news.py',
     ):
         for options in (('--speed', '8'), ('--engine', 'golly', '--speed', '11')):
             with mock.patch('sys.stdin', io.StringIO('1+1\n')):
                 refused(script, *options)
+    for script, operation in (('arithmetic/arithmetic.py', 'sub'), ('bitwise/bitwise.py', 'xor')):
+        for options in (('--speed', '8'), ('--engine', 'golly', '--speed', '11')):
+            with mock.patch('sys.stdin', io.StringIO('1 1\n')):
+                refused(script, *options, operation)
 
 with subtest('accumulator'):
     script = 'accumulator/circuit.py'
@@ -121,6 +126,21 @@ with subtest('one-wire'):
     refused('one-wire/talk.py', 'Hello')
     with mock.patch.dict('os.environ', BGOLLY=sys.executable), mock.patch('sys.stdin', io.StringIO('7 5\n')):
         refused('one-wire/talk.py', '--engine', 'bgolly')
+
+with subtest('arithmetic'):
+    script = 'arithmetic/circuit.py'
+    output, _ = run(script)
+    text = EXAMPLES.child('arithmetic', 'README.md').slurp('UTF-8') or ''
+    ok(f'```text\n{output}```\n' in text, 'the answers in the README')
+    like_ok(run(script, '-a', '100', '-b', '200')[0], r'\nA - B +0 10011100 +-100\n', 'other numbers')
+    refused(script, '-b', '-1')
+    script = 'arithmetic/arithmetic.py'
+    for operation, answers in (('add', '19\n0x10\n'), ('SUB', '-7\n0xe\n')):
+        lines = '6 13\n\n1\n256 1\nx y\n1 2 3\n0xf 1\n'
+        with mock.patch('sys.stdin', io.StringIO(lines)), contextlib.redirect_stderr(io.StringIO()):
+            is_ok(run(script, operation)[0], answers, f'{operation} as a filter')
+    refused(script)
+    refused(script, 'and')
 
 with subtest('bitwise'):
     script = 'bitwise/circuit.py'
