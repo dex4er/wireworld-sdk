@@ -29,6 +29,7 @@ from wireworld.library import (
     Not,
     Or,
     PixelDisplay,
+    PriorityEncoder,
     SerialAdder,
     SerialComparator,
     SerialSubtractor,
@@ -65,6 +66,7 @@ with subtest('Definitions'):
         Not,
         Or,
         PixelDisplay,
+        PriorityEncoder,
         SerialAdder,
         SerialComparator,
         SerialSubtractor,
@@ -126,6 +128,17 @@ with subtest('Decoder'):
         entity.logic()
         wanted = {f'Y{place}': enable and place == number for place in range(4)}
         is_deeply_ok(dict(entity.output), wanted, f'E={enable:d} number {number}')
+
+with subtest('PriorityEncoder'):
+    entity = Entity(PriorityEncoder)
+    for calls in product((False, True), repeat=4):
+        entity.input.update({f'D{place}': on for place, on in enumerate(calls)})
+        entity.logic()
+        highest = max((place for place, on in enumerate(calls) if on), default=0)
+        wanted = {'A0': bool(highest & 1), 'A1': bool(highest & 2), 'V': any(calls)}
+        is_deeply_ok(dict(entity.output), wanted, f'D0 to D3 are {"".join(f"{on:d}" for on in calls)}')
+    for shape, period in zip(entity.element.variants, (5, 4), strict=True):
+        ok(period in (shape.period or ()) and not shape.clocked, f'a shape for {period}, without a clock')
 
 with subtest('Alarm'):
     shape = Entity(Alarm).element.variants[0]

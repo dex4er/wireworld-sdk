@@ -35,6 +35,7 @@ EXAMPLES = {
         'lookahead.py': ['Lookahead'],
     },
     'half-adder': {'circuit.py': ['HalfAdder']},
+    'interrupt': {'circuit.py': ['Interrupt']},
     'kitt': {'circuit.py': ['Kitt']},
     'message': {'circuit.py': ['Message']},
     'multiplexer': {'circuit.py': ['Multiplexer'], 'textbook.py': ['Textbook'], 'four_inputs.py': ['Gates']},

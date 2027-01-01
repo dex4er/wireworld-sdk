@@ -159,6 +159,9 @@ Its `seconds.py` has a `WAIT` for each digit, so that all six change after the s
 framework do not tell it: look in the cells when the last signal of `B1` comes to each display at 19:59:59, and which bars change at once. `LATE` is clean from 143 to 151 there, and has to be below `HALF / STEP`. `GLOW` makes both colons light up
 when the digits change. Its `seconds.gif` has 10 seconds, and plays at the real speed: `--leads 0 -g 110480 --until 129680 --step 193 --scale 1`, and then `magick build/SecondsClock.gif -coalesce -set delay 10 -layers optimize
 example/digital-clock/seconds.gif`. It has no flowchart, as it is the same but for one more pair.
+`example/interrupt` has the counter of `example/seven-segment` mirrored, with a `PriorityEncoder` before the display. The bits go to the devices in reverse, so the highest priority changes each tick, and every digit is there more than once in a round. The places
+were found by trying many at random, for a small area and labels beside their lamps. `LATE` is as in `example/seven-segment`: only with 13 a bar changes twice, which `t/interrupt.py` finds. Its `interrupt.gif` is a whole round of 16 ticks, from the
+first 3: `--leads 0 -g 13224 --until 25469 --step 31 --scale 2`, and then `magick build/Interrupt.gif -coalesce -set delay 10 -layers optimize example/interrupt/interrupt.gif`.
 `example/message` is `Rom` between a counter and `SevenSegment`. `Rom` and the counter are mirrored, as the display has its lowest bit at
 the left. Two rounds of 96 generations have to fit: `LATE` moves the change of the counter in the round of `Rom`, and is clean from 0
 to 11, while what `Rom` gives to the display changes always at the same point of its round, which depends only on the
@@ -394,6 +397,8 @@ and `json`: `Pyjo.GetOpt`, `Pyjo.File` (`path`, `tempdir`), `Pyjo.JSON`,
 - `Decoder` with all inputs at one side and the outputs at the other cannot be drawn flat with 6 or 7 gates of two inputs: a program tried all the networks of `Nimply`, `Xor` and `Or`, in each order of the pins. With 8 it
   can, and the best that was found is 8 `Nimply`, or four `Demultiplexer`: "3", "2" and `A0` take the signal of `E` off a line one after another. A tree of three needs a `Cross`. The places of both shapes were found by
   trying many at random, from a start made by hand, as places at random alone never fit.
+- `PriorityEncoder` with all inputs at one side and the outputs at the other cannot be drawn flat with 4 to 6 gates of two inputs, as the same program found, and 5 are enough for its logic. With 7 it can, also with the pins in the
+  order of their numbers: the `Xor` carries what the lower half has to know about `D3`. The places of both shapes were found by trying many at random, for the smallest area and delay.
 - `Nimply` has no clock, but for the last shape. The large one is the upper half of the large `Xor`. In the small one a signal of `A` lights the bar as well, so
   a `B` 3 or 4 generations later would find it not ready, and this is why it needs 5.
 - `Xnor` is a shape of `Xor` with one of `Not` laid over its end, for 4 with one cell in common, and with the loop of `Not` in time with what comes out there. For 6 the middle of the bar of `Not` is the

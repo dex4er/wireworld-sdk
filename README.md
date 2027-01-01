@@ -374,6 +374,7 @@ animations, in [docs/gates](docs/gates).
 | `Multiplexer`             | `A`, `B`, `S` → `Y`                    | a switch: `A` when `S` is 0, and `B` when it is 1                                                                                         |
 | `Demultiplexer`           | `A`, `S` → `Y`, `Z`                    | a switch the other way round: `A` goes to `Y` when `S` is 0, and to `Z` when it is 1                                                      |
 | `Decoder`                 | `E`, `A1`, `A0` → `Y0`…`Y3`            | the signal of `E` comes out on the wire with the number `A1` `A0`, to choose one of four things                                           |
+| `PriorityEncoder`         | `D0`…`D3` → `A1`, `A0`, `V`            | the number of the highest input with a signal, and `V` when there is any, the other way round of `Decoder`                                |
 | `CrossAnd`                | `A`, `B` → `Y`, `Z`                    | `A` goes across the wire of `B` to `Z`, and `Y` is `A` and `B`, for one signal that opens many wires in a row                             |
 | `Lamp(n)`                 | `A` → `Y`                              | a wire with a ring beside it, or `n` of them, lit as long as signals come                                                                 |
 | `Alarm(n)`                | `A` → `Y`                              | the same, but it stays lit after the first signal                                                                                         |
@@ -426,6 +427,9 @@ the multiplexers of the textbooks to compare. When numbers come bit by bit, one 
 
 `Decoder` does the same for four ways, with a number of two bits. In [example/ram](example/ram) it chooses the cell of a memory that takes a number, and a few multiplexers choose the one that is read. For
 more ways, take one `Decoder` for the highest bits, and give each of its outputs to `E` of another one.
+
+`PriorityEncoder` goes from the wires back to a number. Many of them may have a signal, and the highest one wins. Look at `V` first, as the number is 0 for a signal on `D0` and for none at all.
+[example/interrupt](example/interrupt) has four devices that call a processor in this way.
 
 `SerialComparator` shows the answer until the next `Start`, and a pause changes nothing. `Greater` and `Equal` are both 0 when `A` is less. While the
 bits are coming, the answer changes, so take it into flip-flops with the next `Start`, as [example/comparator](example/comparator) does. It also has a comparator of 4 bits at once, to compare them.

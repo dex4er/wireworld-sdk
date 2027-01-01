@@ -7,6 +7,7 @@ from .flip_flop_jk import FlipFlopJK
 from .gates import And
 from .multiplexer import Multiplexer
 from .pixels import CharacterDisplay, PixelDisplay
+from .priority_encoder import PriorityEncoder
 from .rom import Rom
 from .serial_adder import SerialAdder
 from .serial_comparator import SerialComparator
@@ -26,6 +27,7 @@ __all__ = [
     'FlipFlopJK',
     'Multiplexer',
     'PixelDisplay',
+    'PriorityEncoder',
     'Rom',
     'SerialAdder',
     'SerialComparator',
