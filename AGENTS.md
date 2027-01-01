@@ -214,6 +214,18 @@ when the type is cleared at the end (`reply`), or before the shift register with
 - `Pong` begins with some silence, which starts the engine, so the window of Golly is there before the first ping.
 
 Its `ping.gif` is a whole round of the request: `--leads 0 -g 864 --until 1294 --step 2`.
+`example/udp-echo` has the circuit in `swap.py`, and `circuit.py` and `server.py` as `example/ping` has them, with the same reasons for UDP, for the events and for the silence at the start. Each stage swaps two words with XOR, which takes 7
+elements, and needs no crossing. Multiplexers need the same two shift registers, but two windows. The places were found by trying many at random, for the smallest area and delay: first each stage
+alone, and then both as nested circuits with the shift registers below. They depend on the order of the connections.
+
+- `check` sends fewer slots than it takes until the first window opens, so it does not see any swap. Only the packets in `t/udp_echo.py` do, in all the engines.
+- The reply leaves `LATE` slots after the packet, as `Shift` is not seen in a delay.
+- The packets come from a `TUN` and not from a raw socket. `IP4-RECVFROM:17` of `socat` crashes (1.8.0.3 and 1.8.1.3), and the system would also answer itself, that the port is closed. In the network of the `TUN` only the circuit answers.
+- `UDP4-DATAGRAM` and not `UDP4`, as the second one is a connection, and `socat` ends when nobody listens on the port.
+- `asks` lets only through what has the ports at the place where the circuit swaps them. Port 7 as the source is refused, or two such servers would send a packet to each other for ever.
+- After a change build the image of its `Dockerfile` and send something, as in its README. `t/udp_echo.py` has no `TUN`, as that needs Linux and root.
+
+Its `udp-echo.gif` is a whole round of the packet: `--leads 0 -g 3456 --until 5176 --step 8 --scale 3`.
 `example/register` has the clock crossing each data wire, and `RIGHT` is what makes it neat: the way of the clock to the next bit
 is as long as the data wire gets longer, so no wire needs loops and all the outputs have the same delay, which the test
 checks. For that `RIGHT` has to be a multiple of 6, and the way down between two crossings not longer than the way to the

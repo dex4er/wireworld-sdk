@@ -175,6 +175,20 @@ with subtest('ping'):
     refused('ping/pong.py', '--listen', 'here')
     refused('ping/pong.py', '--listen', '7777', '--speed', '8')
 
+with subtest('udp-echo'):
+    script = 'udp-echo/circuit.py'
+    output, _ = run(script)
+    text = EXAMPLES.child('udp-echo', 'README.md').slurp('UTF-8') or ''
+    ok(f'```text\n{output}```\n' in text, 'the packets in the README')
+    other, _ = run(script, '--client', '192.168.1.20:5000', '--data', 'WireWrld')
+    like_ok(other, r'\nreply +10\.7\.0\.2:7 +192\.168\.1\.20:5000 +WireWrld\n', 'another client')
+    refused(script, '--data', '123456789')
+    refused(script, '--client', '10.7.0.1')
+    refused(script, '--client', '10.7.0.1:65536')
+    refused(script, '--client', '10.7.0.256:1')
+    refused('udp-echo/server.py', 'Hello')
+    refused('udp-echo/server.py', '--listen', 'here')
+
 with subtest('bitwise'):
     script = 'bitwise/circuit.py'
     output, _ = run(script)

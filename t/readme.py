@@ -49,6 +49,7 @@ EXAMPLES = {
     'sign': {'circuit.py': ['Sign']},
     'text': {'circuit.py': ['Text']},
     'ticker': {'circuit.py': ['Ticker']},
+    'udp-echo': {'circuit.py': ['UdpEcho']},
     'universal': {'nand.py': ['NandXor']},
     'xor': {'circuit.py': ['XorWires']},
 }
