@@ -1,3 +1,4 @@
+from .counter import Counter
 from .cross import Cross
 from .cross_and import CrossAnd
 from .decoder import Decoder
@@ -20,6 +21,7 @@ from .ticker import TickerDisplay
 __all__ = [
     'And',
     'CharacterDisplay',
+    'Counter',
     'Cross',
     'CrossAnd',
     'Decoder',

@@ -9,7 +9,7 @@ from wireworld.library.composite.seven_segment import LIT, display_for_6
 from wireworld.project import load_circuits
 from wireworld.verify import ENGINES
 
-EXAMPLE = curfile().dirname().sibling('example', 'decade-counter', 'circuit.py')
+EXAMPLE = curfile().dirname().sibling('example', 'decade-counter')
 TICK = 768
 DIGITS = 10
 # How often the bars are looked at.
@@ -53,36 +53,41 @@ def lit(grid: Grid, places: dict[str, Cells]) -> str:
     return ''.join(sorted(seen))
 
 
-circuits = load_circuits(EXAMPLE)
-circuit = circuits[0]
-start = circuit.element.variants[0].cells
-settled = start.run(2 * TICK)
+# Where a tick is looked at from: with the reset the number comes later, and the light with it.
+for script, title, begin in (
+    ('circuit.py', 'DecadeCounter', TICK // 2),
+    ('reset.py', 'DecadeWithReset', 3 * TICK // 4),
+):
+    circuits = load_circuits(EXAMPLE.child(script))
+    circuit = circuits[0]
+    start = circuit.element.variants[0].cells
+    settled = start.run(2 * TICK)
 
-with subtest('Counter'):
-    is_deeply_ok([circuit.name for circuit in circuits], ['DecadeCounter'], 'circuits')
-    for name, engine in engines.items():
-        # There is no output to compare, so the cells of both engines are.
-        is_ok(engine(start, 2 * TICK), settled, f'the same cells in {name}')
-    ok(circuit.loop < TICK, f'the bit of 8 is back in {circuit.loop} generations, before the next tick')
-    # A round turns over the FlipFlopT inside of the JK flip-flop once, so its electrons are the same only after two.
-    later = settled.run(DIGITS * TICK)
-    ok(later != settled, 'after 10 digits other electrons are in the JK flip-flop')
-    is_ok(later.run(DIGITS * TICK), settled, 'and after 20 everything begins anew')
+    with subtest(f'{script}: the counter'):
+        is_deeply_ok([circuit.name for circuit in circuits], [title], 'circuits')
+        for name, engine in engines.items():
+            # There is no output to compare, so the cells of both engines are.
+            is_ok(engine(start, 2 * TICK), settled, f'the same cells in {name}')
+        ok(circuit.loop < TICK, f'the state is back at the gates in {circuit.loop} generations, before the next tick')
+        # A round turns over some FlipFlopT inside once, so the electrons are the same only after two.
+        later = settled.run(DIGITS * TICK)
+        ok(later != settled, 'after 10 digits other electrons are in the flip-flops')
+        is_ok(later.run(DIGITS * TICK), settled, 'and after 20 everything begins anew')
 
-with subtest('Display'):
-    places = bars(circuit)
-    signs = {''.join(sorted(bar for bar in LIT if str(number) in LIT[bar])): number for number in range(DIGITS)}
-    grid = settled.run(TICK // 2)
-    seen: list[str] = []
-    for _ in range((DIGITS + 1) * TICK // EVERY):
-        seen.append(lit(grid, places))
-        grid = grid.run(EVERY)
-    found: list[int | None] = []
-    for tick in range(DIGITS + 1):
-        during = seen[tick * TICK // EVERY : (tick + 1) * TICK // EVERY]
-        changes = [sum((bar in one) != (bar in two) for one, two in pairwise(during)) for bar in LIT]
-        ok(max(changes) <= 1, f'tick {tick}: no bar changes twice')
-        found.append(signs.get(during[-1]))
-    is_deeply_ok(found, [3, 4, 5, 6, 7, 8, 9, 0, 1, 2, 3], 'after 9 comes 0')
+    with subtest(f'{script}: the display'):
+        places = bars(circuit)
+        signs = {''.join(sorted(bar for bar in LIT if str(number) in LIT[bar])): number for number in range(DIGITS)}
+        grid = settled.run(begin)
+        seen: list[str] = []
+        for _ in range((DIGITS + 1) * TICK // EVERY):
+            seen.append(lit(grid, places))
+            grid = grid.run(EVERY)
+        found: list[int | None] = []
+        for tick in range(DIGITS + 1):
+            during = seen[tick * TICK // EVERY : (tick + 1) * TICK // EVERY]
+            changes = [sum((bar in one) != (bar in two) for one, two in pairwise(during)) for bar in LIT]
+            ok(max(changes) <= 1, f'tick {tick}: no bar changes twice')
+            found.append(signs.get(during[-1]))
+        is_deeply_ok(found, [3, 4, 5, 6, 7, 8, 9, 0, 1, 2, 3], 'after 9 comes 0')
 
 done_testing()

@@ -146,6 +146,8 @@ way round for the wires that go over the counter. The places were found by tryin
 the highest. `LATE` is as in `example/seven-segment`: 0 to 6 and 14 to 15 are clean, and with the others a bar changes twice, which `t/decade_counter.py` finds. The cells repeat themselves after 20 digits and not 10, as the `FlipFlopT` in
 the JK flip-flop turns over once in a round. Its `decade-counter.gif` has 10 of them, so a few electrons in that flip-flop jump at the end: `--leads 0 -g 8680 --until 16305 --step 61 --scale 2`, and then
 `magick build/DecadeCounter.gif -coalesce -set delay 10 -layers optimize example/decade-counter/decade-counter.gif`.
+Its `reset.py` has a `Counter` and the same phase: `LATE` is clean from 1 to 9, and stands in the middle. The number comes to the display about 170 generations later than in `circuit.py`, so the test looks at other moments of a tick. Its places were found by
+trying many at random, with the gates connected before the display.
 `example/digital-clock` has its counters as nested circuits in `counters.py`, each with the outputs at the distances of the inputs of a display, so that they stand right above it. A carry that leaves a counter has to cross the
 bit that comes back to its gates. A `Cross` is a single element for the framework, so a carry that depends on the other wire there is a loop without a memory: the `Shift` of one period before it breaks the loop. The places in the counters were found by
 trying many at random. The phase is the one of `example/seven-segment`, and here for four displays that change at different times: each one is clean in 9 of the 16 periods of a round, and not in the same ones. Both `Delay` on the carries bring
@@ -498,6 +500,11 @@ and `json`: `Pyjo.GetOpt`, `Pyjo.File` (`path`, `tempdir`), `Pyjo.JSON`,
   `Start` of `SerialComparator` does. A wire for the data, one for `C` and the outside are three points that each flip-flop has to reach, so all the bits but one need a `Cross`. The small ones are cheaper than the other way, two `Xor` for a
   bit with the data inverted before. The way of the data from bit to bit must not be shorter than the one of `C` and a period together, or the difference adds up and
   8 bits fail where 4 work. The places of both shapes were found by trying many at random, each time with 16 bits as well. Its outputs are not made equal, as what follows does it.
+- `Counter` has for each bit a `FlipFlopT` that counts and a `FlipFlopD` that takes its state at `R`, and the number is the difference, as in `FlipFlopJK`. The textbook way, where the state comes back to turn over what is 1, is a loop longer than a period. So there is
+  no loop inside, and the circuit around it has the only one in `Circuit.loop`. `R` and `C` go along at two sides, and the number leaves through a `CrossAnd` over the carry, so nothing crosses. A `Nimply` keeps `C` out when `R` comes.
+- `R` has a `Delay` from bit to bit, as its straight wire is faster than the carry, and the difference would add up. Its length (`wait`) is the one with which all the bits are equally far apart in time up to 16, which the test checks. With a few cells more or less a shape for
+  4 bits works, and one for 9 has no room. So try 16 bits after each change of a `Plan`.
+- `Carry` of `Counter` has a `Shift(1)`, so it belongs to the next period. Without it this output would depend on `C` of the same slot, and the element could not be `registered`, as that counts for all of its outputs.
 - `Register` is a row of `FlipFlopD` with `W` across the wire of each bit but the last one, as `W`, the data and the outputs are on three sides of each flip-flop, and such a row cannot be drawn flat. The stairs make the way of `W` from bit to bit as
   long as the wire of the data gets longer, so nothing needs loops, and all the outputs have the same delay for each number of bits, which the test checks. So a `Plan` has one step for all the bits, and it was found by trying many at random with 4
   bits. The circuit grows in both directions, so the area grows with the square of the bits. The highest bit is at the top and `W` above it. It is `registered`, so a loop through it is possible.

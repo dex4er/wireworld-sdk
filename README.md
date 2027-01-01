@@ -200,7 +200,7 @@ comments explain what such a circuit is for and how it is built.
 
 [example/counter](example/counter) counts to 255 by itself and shows the number on 8 lamps.
 
-[example/decade-counter](example/decade-counter) counts from 0 to 9, as people do, and shows the digit on a display.
+[example/decade-counter](example/decade-counter) counts from 0 to 9, as people do, and shows the digit on a display. It does so in two ways: with gates between its bits, and with a `Counter` that is sent back to 0.
 
 [example/digital-clock](example/digital-clock) shows hours and minutes, with a colon that blinks. It has three such counters in a row. Another one there has seconds as well, and
 both start at the time of the computer.
@@ -442,6 +442,7 @@ animations, in [docs/gates](docs/gates).
 | `FlipFlopT`                       | `T` → `Q`                              | a memory of one bit that changes with each signal on `T`, and shows the new state from the next period on                                 |
 | `FlipFlopJK`                      | `J`, `K` → `Q`                         | a memory of one bit: `J` turns it on, `K` turns it off, and both together change it; `Q` shows the new state from the next period on      |
 | `Register(bits)`                  | `D0`…, `W` → `Q0`…                     | keeps a number of 2 to 16 bits, and takes another one with a signal on `W`; the outputs show it from the next period on                   |
+| `Counter(bits)`                   | `C`, `R` → `Q0`…, `Carry`              | counts the signals on `C` with 2 to 16 bits, and begins anew after a signal on `R`; `Carry` comes with the 0 after the highest number     |
 | `SerialAdder`                     | `A`, `B` → `S`                         | adds two numbers bit by bit, from the lowest one, with a pair of bits each 4 or 6 generations                                             |
 | `SerialSubtractor`                | `A`, `B` → `D`                         | subtracts `B` from `A` in the same way; a 1 on `A` alone after the last bits tells that the answer is not below zero                      |
 | `SerialComparator`                | `A`, `B`, `Start` → `Greater`, `Equal` | compares two numbers bit by bit, from the lowest one, which comes with a signal on `Start`; the answer is there after the highest one     |
@@ -549,6 +550,9 @@ In the period of that signal the outputs still have the old number, so a registe
 
 A `FlipFlopT` is off at the start, and each signal on `T` turns it on or off. `Q` still has the old state in the period of that
 signal, so an `And` of `T` and `Q` is the carry to the next digit of a counter.
+
+`Counter(4)` counts from 0 to 15 and then begins anew. `Q0` to `Q3` show the new number from the next period on. To stop at another number, find it with a gate and let the next signal go to `R` as well, which wins over `C`.
+[example/decade-counter](example/decade-counter) does that with the 9. For more bits give `Carry` to `C` of another one, and without a reset put `R` on the ground: `circuit.ground(counter.R)`.
 
 A `FlipFlopJK` is off at the start. A signal on `J` turns it on, one on `K` turns it off, and both together change it as `T` does. `Q` still has the old state in that
 period. [example/decade-counter](example/decade-counter) has one to go from 9 to 0.

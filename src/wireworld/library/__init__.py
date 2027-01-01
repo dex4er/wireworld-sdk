@@ -30,6 +30,7 @@ from .basic import (
 from .composite import (
     And,
     CharacterDisplay,
+    Counter,
     Cross,
     CrossAnd,
     Decoder,
@@ -57,6 +58,7 @@ __all__ = [
     'BitSequence',
     'CharacterDisplay',
     'Clock',
+    'Counter',
     'Cross',
     'CrossAnd',
     'Decoder',

@@ -98,5 +98,59 @@ uv run wireworld run --open circuit.py
 
 A tick takes 768 generations. The display starts with a 0, and the 1 is complete about 940 generations after the start.
 
-The comments in `circuit.py` explain how the counter is built, and the ones of `FlipFlopJK` in the library how such a flip-flop works without a wire that goes back. The display is the one of
+## Back to 0 with a reset
+
+`reset.py` has the same display and another counter. This one is a finished part of 4 bits, which counts to 15 and knows nothing about tens. It has an input `R` that sends it back to 0, and two gates
+beside it watch for the 9:
+
+```mermaid
+---
+title: "DecadeWithReset"
+---
+flowchart LR
+    Clock@{ shape: hourglass, label: "Clock" }
+    Counter("Counter [CTR4]")
+    And("And [#amp;] (ODD)")
+    And_2("And [#amp;] (9)")
+    SevenSegment("SevenSegment")
+    Clock e1@-->|"C"| Counter
+    And_2 e2@-->|"R"| Counter
+    Counter e3@-->|"Q0 → A"| And
+    Clock e4@-->|"B"| And
+    And e5@-->|"A"| And_2
+    Counter e6@-->|"Q3 → B"| And_2
+    Counter e7@-->|"Q0 → B1"| SevenSegment
+    Counter e8@-->|"Q1 → B2"| SevenSegment
+    Counter e9@-->|"Q2 → B4"| SevenSegment
+    Counter e10@-->|"Q3 → B8"| SevenSegment
+    e1@{ step: 1 }
+    e2@{ step: 4 }
+    e3@{ step: 2 }
+    e4@{ step: 1 }
+    e5@{ step: 3 }
+    e6@{ step: 2 }
+    e7@{ step: 2 }
+    e8@{ step: 2 }
+    e9@{ step: 2 }
+    e10@{ step: 2 }
+```
+
+```bash
+uv run wireworld run --open reset.py
+```
+
+Both ways give the same digits:
+
+|                                    | `circuit.py`     | `reset.py`           |
+| ---------------------------------- | ---------------- | -------------------- |
+| after 9                            | gates steer bits | the whole is cleared |
+| the number is at the display after | 258 generations  | 432 generations      |
+| ticks have to be apart by          | 276 generations  | 414 generations      |
+| to stop at another number          | think anew       | watch other bits     |
+
+The first one is smaller and faster, and was designed for the number 9 alone. The second one is easier to get right, and the same counter does for hours, minutes and seconds.
+
+When the gates see the 9, they only open the way for the next tick. So the 9 stays as long as all the other digits.
+
+The comments in `circuit.py` explain how the counter is built, and the ones of `FlipFlopJK` in the library how such a flip-flop works without a wire that goes back. The ones in `reset.py` are about the gates beside the counter, and `Counter` in the library tells how it is cleared. The display is the one of
 [seven-segment](../seven-segment), which counts to F.
