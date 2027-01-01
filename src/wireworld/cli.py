@@ -90,7 +90,8 @@ wireworld - check elements and circuits, and exchange them with Golly
           --rate <number>   Not faster than so many generations in a second
           --show   Write what the lamps and the displays show to the standard error, each
                    time that it changes, with the generation. Only the model knows it. A
-                   circuit without inputs runs by itself then, until Ctrl+C
+                   circuit without inputs runs by itself then, until Ctrl+C. With --json
+                   these are lines of JSON too
           --speed <number>   With --engine golly, the speed at the start, from 1 to 10,
                              defaults to 5
           --until <number>   With --show and without inputs, the last generation
@@ -480,7 +481,8 @@ def stream(argv: list[str]) -> int:
     words = Words(inputs, outputs, opts.bits)
 
     def watch(at: int, shows: dict[str, Shows]) -> None:
-        print(write_shows(at, shows), file=sys.stderr, flush=True)
+        text = to_json({'time': at, 'shows': shows}) if opts.json else write_shows(at, shows)
+        print(text, file=sys.stderr, flush=True)
 
     flow = Stream(circuit, opts.period, opts.engine, opts.wait, words.slots, opts.speed, watch if opts.show else None)
     by_itself = opts.show and not inputs

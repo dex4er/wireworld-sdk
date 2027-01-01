@@ -715,6 +715,20 @@ note: SecondsClock by itself -> no outputs, a line is 6 generations
 
 Pictures of pixels are below the line, as the text of [example/ticker](example/ticker). Only the engine `model` knows what the lights show.
 
+With `--json` these lines are JSON as well, with the names of `simulation.shows`. A lamp is `true` or `false`, and a picture has a row for each of its 5 rows of pixels:
+
+```console
+$ uv run wireworld stream --show --json example/adding-machine/circuit.py 2>&1 >/dev/null | grep '^{'
+{"time":0,"shows":{"SevenSegment":"0"}}
+{"time":1122,"shows":{"SevenSegment":"8"}}
+{"time":1128,"shows":{"SevenSegment":"C"}}
+{"time":1134,"shows":{"SevenSegment":"6"}}
+{"time":1140,"shows":{"SevenSegment":"3"}}
+...
+```
+
+This is what the signals mean at that moment. Here the bits of the 3 come into a register one after another, so other numbers are on the wires for a few periods. They never light up, as the display does not look at them in the meantime.
+
 These keys work in the window of Golly, for the scripts of the examples as well. The speeds go from 1 to 10. It starts with 5, or with another one: `--speed 8`.
 
 | Key   | What it does                                                               |

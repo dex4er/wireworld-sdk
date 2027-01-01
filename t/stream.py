@@ -6,13 +6,16 @@ import subprocess
 import sys
 import time
 from collections.abc import Iterator
+from typing import Any
 from unittest import mock
 
 from Pyjo.File import curfile, tempdir
+from Pyjo.JSON import from_json
 from Pyjo.Test import *
 
 from wireworld import Circuit
 from wireworld.cli import main
+from wireworld.font import picture
 from wireworld.golly import Window, find_bgolly
 from wireworld.library import Lamp, Nand, Nimply, SerialAdder, SerialComparator, SevenSegmentDecoder, Xor
 from wireworld.project import load_circuits
@@ -176,6 +179,21 @@ with subtest('wireworld stream --show'):
     is_ok(output, run(given, gate)[1], 'the standard output is the same')
     like_ok(errors, r'Alarm ○ ○ ○\n(?s:.*)Alarm ● ● ●\n$', 'the lamps are on the standard error')
     ok('Alarm' not in run(given, gate)[2], 'only when asked')
+
+    def shown(*args: str) -> list[dict[str, Any]]:
+        return [from_json(line) for line in run('', *args, '--show', '--json')[2].splitlines()[1:]]
+
+    lines = shown(clock, '--until', '3000')
+    is_deeply_ok([line['time'] for line in lines], [time for time in times if time <= 3000], 'the same times as JSON')
+    simulation = example('digital-clock', 'circuit.py').simulate()
+    simulation.run(lines[-1]['time'])
+    is_deeply_ok(lines[-1]['shows'], simulation.shows, 'with the names of the simulation')
+    ticker = shown(str(EXAMPLE.child('ticker', 'circuit.py')), '--until', '4900')
+    is_deeply_ok(
+        [*ticker[-1]['shows'].values()],
+        [[[*row] for row in picture(letter)] for letter in 'ELLO W'],
+        'pictures as rows of pixels',
+    )
 
     before = time.monotonic()
     run('', clock, '--show', '--until', '600', '--rate', '1000')

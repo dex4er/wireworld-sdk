@@ -624,6 +624,7 @@ the picture, so a circuit with many inputs and a long period takes much longer t
   port behind its edge gets wires.
 - A watcher of `Stream`, for `--show`, gets `Simulation.shows` when it changes. The model looks once in a period, so a change is told up to a period late. The lights are a debugger, so they go to the standard error: the standard output has only the
   outputs that the circuit defines. Lamps behind wires of different length change one after another, and all these steps are told.
+  With `--json` its lines are JSON with the names of `Simulation.shows`, as both streams are read by a program then. The note at the start stays text.
 - `Simulation.shows` is in the order of the places. The coordinates of a nested circuit begin anywhere, so a pin tells where it stands. This is without its orientation, so the lights of a turned one are in the order of its own drawing.
 - What an output gives at another time than the delay says is not seen here. This is the work of `check`.
 
