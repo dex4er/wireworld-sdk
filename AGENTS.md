@@ -197,6 +197,17 @@ a project that stands alone.
 `example/bitwise` has a row for each gate in `circuit.py`, without pins, as 17 inputs would be too many for `check`. `bitwise.py` has the same gate alone between long wires, with `wait` and `together` of a `Stream`, so an
 answer comes before the next line is read, as a filter in a pipe needs. `place` chooses the shape before the circuit is compiled: the port of the output is known only then, and the wire behind it has to be straight. Its
 `bitwise.gif` is a whole round of 8 bits: `--leads 0 -g 480 --until 526 --step 2 --scale 4`.
+`example/ping` has the circuit in `echo.py`, as a nested one for the picture of `circuit.py` and alone for `pong.py`. It cannot be drawn flat, and a program that tried each place for one `Cross` found one only
+when the type is cleared at the end (`reply`), or before the shift register with one `Shift` more. The places were found by trying many at random, for the smallest area and delay, and depend on the order of the connections.
+
+- `echo()` gives the reply `WORD` slots later, as `Shift` is not seen in a delay, so `pong.py` sends `WORD` empty slots at the end and leaves out the first answers. `wireworld stream` would show the bits moved by 16.
+- After the second round the adder gets the rest of the message, and a carry may stay in it. It is gone with the first pair of zeros, and the type of the next request has some, so requests may follow without a pause.
+- The reply has `ffff` as its checksum where adding up everything would give `0000`. Both are 0 in this sum, and whoever checks it takes both.
+- `pong.py` has no test with `socat`, as that needs Linux and root. After a change build the image of its `Dockerfile` and ping it, also from inside with `docker exec wireworld-ping ping -c 2 127.0.0.1`, where its own replies come back to it.
+  `socat` cuts the header of IP off, closes the input after a packet, and makes a packet of each piece that it reads, up to `-b` bytes. Without `-t` it waits only half a second for the reply. macOS was not tried: its
+  kernel should answer by itself and not show requests to programs, as others of the BSD family.
+
+Its `ping.gif` is a whole round of the request: `--leads 0 -g 864 --until 1294 --step 2`.
 `example/register` has the clock crossing each data wire, and `RIGHT` is what makes it neat: the way of the clock to the next bit
 is as long as the data wire gets longer, so no wire needs loops and all the outputs have the same delay, which the test
 checks. For that `RIGHT` has to be a multiple of 6, and the way down between two crossings not longer than the way to the

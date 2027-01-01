@@ -163,6 +163,16 @@ with subtest('arithmetic'):
     refused(script)
     refused(script, 'and')
 
+with subtest('ping'):
+    script = 'ping/circuit.py'
+    output, _ = run(script)
+    text = EXAMPLES.child('ping', 'README.md').slurp('UTF-8') or ''
+    ok(f'```text\n{output}```\n' in text, 'the messages in the README')
+    like_ok(run(script, '--identifier', '0xfefe')[0], r'\nreply +0000 0100 +fefe +0001\n', 'another identifier')
+    refused(script, '--sequence', '65536')
+    refused(script, '--identifier', 'x')
+    refused('ping/pong.py', 'Hello')
+
 with subtest('bitwise'):
     script = 'bitwise/circuit.py'
     output, _ = run(script)

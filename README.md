@@ -127,6 +127,7 @@ uv run wireworld run circuit.py
   functions that take signals and return a signal.
 - A single gate is enough for numbers, when their bits come one after another: [example/bitwise](example/bitwise) is a
   filter for the shell that does `and`, `xor` and the others.
+- A circuit can answer a real network: [example/ping](example/ping) replies to ping with 12 elements, and `socat` brings the packets to it.
 - Each input needs a wire, or the circuit is an error. One that should always be 0 goes to the ground: `circuit.ground(display.B8)`.
 - `circuit.logic()` runs the logic alone, without time, from `circuit.input` to `circuit.output`.
 
@@ -264,6 +265,7 @@ These examples have a script that talks to the circuit in this way, with the key
 | [bitwise/bitwise.py](example/bitwise/bitwise.py)             | two numbers       | `and`, `xor` or so of them    |
 | [full-adder/calculator.py](example/full-adder/calculator.py) | two digits        | their sum                     |
 | [one-wire/talk.py](example/one-wire/talk.py)                 | four texts        | the same, after a single wire |
+| [ping/pong.py](example/ping/pong.py)                         | a message of ICMP | the reply to it               |
 | [dice/throw.py](example/dice/throw.py)                       | Enter             | the face of the die           |
 | [pseudo-random/draw.py](example/pseudo-random/draw.py)       | Enter, or a limit | a random number               |
 | [ram/store.py](example/ram/store.py)                         | 2=13, or 2        | the number from the cell 2    |
