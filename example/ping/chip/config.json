@@ -1,0 +1,13 @@
+{
+  "DESIGN_NAME": "echo",
+  "VERILOG_FILES": "dir::../echo.v",
+  "CLOCK_PORT": "clk",
+  "CLOCK_PERIOD": 10,
+  "FP_SIZING": "absolute",
+  "DIE_AREA": [0, 0, 55, 55],
+  "PL_TARGET_DENSITY_PCT": 65,
+  "PDN_VPITCH": 20,
+  "PDN_HPITCH": 20,
+  "PDN_VOFFSET": 5,
+  "PDN_HOFFSET": 5
+}

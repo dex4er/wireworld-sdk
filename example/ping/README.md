@@ -177,3 +177,66 @@ uv run wireworld run --open circuit.py --identifier 0xfefe --sequence 1
 The second one is the sum from above. The script prints both messages.
 
 The comments in the scripts explain how it is built.
+
+## The same in Verilog
+
+How large would it be as real electronics? `echo.v` is the same circuit for a chip. It takes the same bits on `A` and `Start`, and gives the same reply on `Y`, 16 bits later. [Yosys](https://yosyshq.net/yosys/) makes gates of it
+and counts them:
+
+```bash
+yosys -p "read_verilog echo.v; synth_ice40 -top echo; stat"
+```
+
+Without Yosys on the computer, `uvx --from yowasp-yosys yowasp-yosys` takes its place.
+
+This is what it reads in the source, before it makes gates of it: the counter at the top right, the shift register below it, and the adder with its carry at the bottom.
+
+![The circuit drawn with the signs of gates](chip/echo.svg)
+
+| Made of                 | Size                                                                 | Bits that it remembers |
+| ----------------------- | -------------------------------------------------------------------- | ---------------------- |
+| WireWorld, `echo.py`    | 1482 cells, 76x93                                                    | 66                     |
+| gates and flip-flops    | 31 gates and 23 flip-flops, about 620 transistors in CMOS            | 23                     |
+| FPGA iCE40 of Lattice   | 14 LUTs, 23 flip-flops and 4 carry cells                             | 23                     |
+| FPGA 7 series of Xilinx | 6 LUTs, 7 flip-flops, 2 carry blocks and a shift register of 16 bits | 23                     |
+
+The difference in the last column is the time. Both circuits keep 16 bits of the message and a carry. The rest only tells when the checksum is there. In WireWorld long wires do that, as a signal needs time to get through them, and they
+are cheap. On a chip a wire takes hardly any time, so each bit that waits needs a flip-flop, and a counter of 6 bits is cheaper.
+
+For a processor it is only three instructions, 11 bytes for an old PC, with the message at `si`:
+
+```asm
+mov byte [si], 0        ; the type
+add word [si+2], 8      ; the checksum
+adc word [si+2], 0      ; and the carry that comes back
+```
+
+But they need a whole processor around them, and a memory with all of the message.
+
+## The same as a chip
+
+The last step is the one that a factory needs: where each transistor and each wire is. [LibreLane](https://github.com/librelane/librelane) does that with free tools, here for the process of SkyWater with details of 130 nm. At the left are the cells of
+WireWorld, and at the right the same circuit in silicon, about 44 x 33 micrometres, less than the width of a hair:
+
+![Echo in WireWorld beside the chip, with its rows of cells and the wires over them](chip/both.png)
+
+The blue lines and the dotted ones across them bring the power. Between the blue ones are 12 rows of ready gates and flip-flops, and the wires that connect them run above, pink ones up and down and blue ones to the sides. The ends at the
+left are `A`, `Start` and `clk`, and the one at the right is `Y`.
+
+The program that made it had the same work as this framework: to find places for the elements, and ways for the wires. Some of its troubles are the same too, and others are not:
+
+- **Signals that come too early.** From one flip-flop straight to the next one a signal is so fast that it could get there before the old bit has been taken. So 22 of the 31 amplifiers on the chip are there only to make signals late, and all 31 together take about a third
+  of the room of the cells. In WireWorld wires get loops for that.
+- **A clock for all.** All the 23 flip-flops have to hear it at the same moment, so it has a tree of amplifiers of its own, the long cells with many teeth. In WireWorld nobody has to bring it, as all the cells live in the same time.
+- **Wires that cross.** There are several layers of metal, so a wire just goes over another one. In the flat world of WireWorld this takes a `Cross`, which is as large as some gates.
+- **Power.** It has to come to each transistor. Electrons of WireWorld go on by themselves.
+
+The chip could take a bit every 10 nanoseconds, so a ping without data would be answered in less than a microsecond.
+
+`chip/echo.gds` has all the layers, for [KLayout](https://www.klayout.de). This makes it again, from `echo.v` and the few numbers in `chip/config.json`. It loads some gigabytes, and leaves the result in `chip/runs`:
+
+```bash
+docker run --rm -v "$PWD":/work -w /work -e HOME=/tmp ghcr.io/librelane/librelane:3.1.1 librelane chip/config.json
+```
+
+The gates and flip-flops in it are from [the library of SkyWater](https://github.com/google/skywater-pdk), under the Apache License 2.0.

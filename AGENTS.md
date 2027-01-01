@@ -211,6 +211,11 @@ when the type is cleared at the end (`reply`), or before the shift register with
 - The filter of ICMP in the option `setsockopt-socket` is needed with UDP. When nobody listens on the port, the system says so with a message of ICMP, `socat` gets it and sends it to the same port, and so on for ever, by thousands.
   The bytes of the filter are for a little-endian computer. It also keeps the own replies out when a computer pings itself, which `reply` does once more.
 - `-t` is how long `socat` waits for a reply, which takes long in the window of Golly. The default is half a second.
+- `echo.v` has no test, as that needs Yosys and a compiler of C++. After a change of it or of `echo.py` make C++ of it with `write_cxxrtl` and compare the replies, also with the checksums of `AROUND` in `t/ping.py` and with messages that follow without a
+  pause. The gates after `synth` can be compared in the same way. The numbers in the README are from `stat` of `synth_ice40` and `synth_xilinx -noiopad -noclkbuf`, and the transistors from `abc -g cmos2` with `stat -tech cmos`.
+- The files in `chip` are made from `echo.v`, so make them again after a change of it: `echo.gds` with LibreLane as in the README, `chip.png` with `klayout -b -r draw.py` in the same container and with
+  `QT_QPA_PLATFORM=offscreen`, and `both.png` of it and of `echo()` exported as a png, with ImageMagick. `echo.svg` is `netlistsvg` of what `prep -flatten` and `write_json` of Yosys give, with a white ground for the dark mode of GitHub.
+  The numbers in the README are in `metrics.json` of the run. The chip is so small that the size and the distance of the power lines have to be given in `config.json`, or none of these fits.
 - macOS does not send datagrams of more than 9216 bytes (`net.inet.udp.maxdgram`), so larger pings get no answer there. The event `error` tells it, and the next ones are answered.
 - The circuit works within the event `message`, so the event loop stands still for that time and the next messages wait in the socket. With `recv_p` or `iterate` in place of the event, Ctrl+C may come in the middle of a promise,
   which writes warnings of asyncio or loses it.
