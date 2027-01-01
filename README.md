@@ -226,12 +226,12 @@ simulation.run_until()            # 50, stops at a signal on any output
 simulation.run_until(1000)        # None, nothing in the next 1000 generations
 ```
 
-`simulation.shows` tells what one can see on the lamps and the displays at that moment, which helps to find mistakes. They are there by their labels, or by their names without one:
+`simulation.shows` tells what one can see on the lamps and the displays at that moment, which helps to find mistakes. They are there from the left to the right, by their labels, or by their names without one:
 
 ```python
 simulation = digital_clock("DigitalClock", 21, 37).simulate()
 simulation.run(1500)
-simulation.shows                  # {"SevenSegment": "2", "SevenSegment-2": "1", ..., "Pixel": True, "Pixel-2": True}
+simulation.shows                  # {"SevenSegment": "2", "SevenSegment-2": "1", "Pixel": True, "Pixel-2": True, "SevenSegment-3": "3", ...}
 ```
 
 | Element                                             | What it shows                                                 |
@@ -684,7 +684,23 @@ note: A of 16 bits, B of 16 bits -> S of 16 bits, 1 line later, a line is 64 gen
   another program. The bits of a number still follow each other without a pause.
 - `--period` sets the generations between the lines, the shortest that works without it.
 - `--name` chooses one of several circuits of a script.
+- `--rate` sets how many generations a second has at most.
+- `--show` is for looking inside, see below.
 - A circuit without inputs, such as a counter, takes empty lines: `yes '' | head -20 | uv run wireworld stream circuit.py`.
+
+`--show` writes what the lamps and the displays show to the standard error, with the generation, each time that it changes. The answers are still alone on the standard output. A circuit without inputs needs no lines then and
+runs by itself, until Ctrl+C or up to the generation of `--until`. So the clock with seconds can run in the terminal, and with 1920 generations per second its seconds are real ones. It starts at 21:37:00, the time in the variable of the script:
+
+```console
+$ uv run wireworld stream --show --rate 1920 example/digital-clock/seconds.py
+note: SecondsClock by itself -> no outputs, a line is 6 generations
+       0  SevenSegment 0 0 0 0 0 0, Pixel ○ ○ ○ ○
+...
+    4590  SevenSegment 2 1 3 7 0 1, Pixel ○ ○ ○ ○
+    5112  SevenSegment 2 1 3 7 0 1, Pixel ● ○ ● ○
+```
+
+Pictures of pixels are below the line, as the text of [example/ticker](example/ticker). Only the engine `model` knows what the lights show.
 
 These keys work in the window of Golly, for the scripts of the examples as well. The speeds go from 1 to 10. It starts with 5, or with another one: `--speed 8`.
 

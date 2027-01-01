@@ -4,6 +4,7 @@ import random
 import re
 import subprocess
 import sys
+import time
 from collections.abc import Iterator
 from unittest import mock
 
@@ -156,6 +157,46 @@ with subtest('wireworld stream'):
     is_ok(run('', 'Xor', 'Or')[0], 2, 'two files')
     with tempdir() as directory, mock.patch.dict('os.environ', BGOLLY=str(directory.child('missing'))):
         is_ok(run('01\n', 'Xor', '--engine', 'bgolly')[0], 1, 'no bgolly')
+
+with subtest('wireworld stream --show'):
+    clock = str(EXAMPLE.child('digital-clock', 'circuit.py'))
+    code, output, errors = run('', clock, '--show', '--until', '6000')
+    is_ok(code, 0, 'exit code')
+    is_ok(output, '', 'a clock has no outputs')
+    like_ok(
+        errors, r'^note: DigitalClock by itself -> no outputs, a line is 6 generations\n       0  ', 'it starts at once'
+    )
+    like_ok(errors, r'(?s)SevenSegment 2 1 3 7, Pixel ● ●\n.*SevenSegment 2 1 3 8', 'and goes on without any lines')
+    times = [int(line.split()[0]) for line in errors.splitlines()[1:]]
+    ok(times == sorted(set(times)) and times[-1] <= 6000, 'until the generation that is given')
+
+    gate = str(EXAMPLE.child('xor', 'circuit.py'))
+    given = '01\n11\n10\n00\n'
+    code, output, errors = run(given, gate, '--show')
+    is_ok(output, run(given, gate)[1], 'the standard output is the same')
+    like_ok(errors, r'Alarm ○ ○ ○\n(?s:.*)Alarm ● ● ●\n$', 'the lamps are on the standard error')
+    ok('Alarm' not in run(given, gate)[2], 'only when asked')
+
+    before = time.monotonic()
+    run('', clock, '--show', '--until', '600', '--rate', '1000')
+    ok(time.monotonic() - before >= 0.59, 'not faster than asked')
+
+    counter = str(EXAMPLE.child('counter', 'circuit.py'))
+    code, output, errors = run('', counter, '--show', '--until', '1500', '--period', '264')
+    ok(output.splitlines(), 'a circuit without inputs has outputs as well')
+    ok(int(errors.splitlines()[-1].split()[0]) <= 1500, 'and ends in time')
+
+    for message, *args in (
+        ('only the engine model', gate, '--show', '--engine', 'python'),
+        ('--until is for --show', gate, '--show', '--until', '9'),
+        ('--until is for --show', counter, '--until', '9'),
+        ('at least 1 generation', gate, '--rate', '0'),
+        ('has --speed', gate, '--rate', '9', '--engine', 'golly'),
+        ('no output', clock),
+    ):
+        code, _, errors = run('', *args)
+        ok(code != 0, 'exit code')
+        like_ok(errors, re.escape(message), message)
 
 with subtest('wireworld stream --json'):
     adder = (str(EXAMPLE.child('full-adder', 'four_bits.py')), '--name', 'Adder', '--json')

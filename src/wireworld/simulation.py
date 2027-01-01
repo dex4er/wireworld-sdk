@@ -41,6 +41,7 @@ class Simulation:
         self._entities: dict[Part, Entity] = {}
         # What can be seen, by its name, and how far apart the signals are that keep it lit.
         self._visible: dict[str, tuple[Part, int]] = {}
+        self._places: dict[str, tuple[int, int]] = {}
         self._last: dict[Part | Endpoint, int] = {}
         self._order = count()
         self._queue: list[tuple[int, int, Endpoint | Part]] = []
@@ -49,11 +50,13 @@ class Simulation:
         self._seen = 0
         self._started: list[tuple[Endpoint, int]] = []
         self._connect(circuit)
+        # From the left to the right, as one reads them in the picture.
+        self._visible = {name: self._visible[name] for name in sorted(self._visible, key=self._places.__getitem__)}
         for sink, time in self._started:
             self._deliver(sink, time)
         self.send(*(name for name, on in circuit.input.items() if on))
 
-    def _connect(self, circuit: Circuit, place: str = '') -> None:
+    def _connect(self, circuit: Circuit, place: str = '', left: int = 0, top: int = 0) -> None:
         self._started += circuit.started
         for link in circuit.connections:
             self._links.setdefault(link.source, []).append(link)
@@ -64,7 +67,15 @@ class Simulation:
                 for name, pin in part.entity.pins.items():
                     outer = part.ports[name]
                     self._through |= {outer: pin} if pin.source else {pin: outer}
-                self._connect(part.entity, f'{place}{part.name}.')
+                # Its own coordinates begin anywhere, and a pin tells where they are here.
+                corner = next(
+                    (
+                        (part.ports[name].at[0] - pin.at[0], part.ports[name].at[1] - pin.at[1])
+                        for name, pin in part.entity.pins.items()
+                    ),
+                    part.at,
+                )
+                self._connect(part.entity, f'{place}{part.name}.', left + corner[0], top + corner[1])
                 continue
             if not part.variant.period:
                 raise SimulationError(f'{part.name} has no period in its definition')
@@ -72,7 +83,9 @@ class Simulation:
             self._entities[part] = (part.fresh or part.entity).copy()
             if part.entity.shows is not None:
                 apart = gcd(*(circuit.apart(part.ports[name]) for name in part.variant.inputs)) or period
-                self._visible[place + names.get(part, part.name)] = part, apart
+                name = place + names.get(part, part.name)
+                self._visible[name] = part, apart
+                self._places[name] = left + part.at[0], top + part.at[1]
             self._owners |= {part.ports[name]: (part, name) for name in part.variant.inputs}
             if not part.variant.inputs:
                 self._owners[part] = (part, None)
@@ -172,7 +185,8 @@ class Simulation:
 
     @property
     def shows(self) -> dict[str, Shows]:
-        """What one can see on the lamps and the displays, by their labels, or by their names without one.
+        """What one can see on the lamps and the displays, by their labels, or by their names without one,
+        from the left to the right.
 
         It is what the signals say that are there now. The light itself is later, as it needs time to fill a bar or a pixel.
         """

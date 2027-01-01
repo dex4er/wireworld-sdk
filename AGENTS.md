@@ -26,6 +26,7 @@ The project and its distribution are `wireworld-sdk`, while the package to impor
 - `project.py`: loads the scripts of a project, with elements and circuits.
 - `golly.py`: RLE, the calls of `bgolly`, and Golly that goes on with a pattern, without a window or, with `window.lua`, in one.
 - `stream.py`: `Stream`, signals that come to a circuit while it works, for `wireworld stream`.
+- `view.py`: what lamps and displays show, as text for `wireworld stream --show`.
 - `words.py`: `Words`, numbers for the slots of a `Stream` and back, side by side on several wires or bit after bit on one.
 - `verify.py`: the test bench: `verify` against `logic()`, `probe` to measure an unknown element.
 - `cli.py`: `wireworld run | check | export | stream | import`.
@@ -619,6 +620,9 @@ the picture, so a circuit with many inputs and a long period takes much longer t
   so a pin such as `Start` gets its 1 with the first bit.
 - `alone` puts the pins of a single element on its ports, so nothing has to be routed and the delay is the one of the element. Only a shape with a
   port behind its edge gets wires.
+- A watcher of `Stream`, for `--show`, gets `Simulation.shows` when it changes. The model looks once in a period, so a change is told up to a period late. The lights are a debugger, so they go to the standard error: the standard output has only the
+  outputs that the circuit defines. Lamps behind wires of different length change one after another, and all these steps are told.
+- `Simulation.shows` is in the order of the places. The coordinates of a nested circuit begin anywhere, so a pin tells where it stands. This is without its orientation, so the lights of a turned one are in the order of its own drawing.
 - What an output gives at another time than the delay says is not seen here. This is the work of `check`.
 
 ## Golly
@@ -667,7 +671,6 @@ Not written yet, but the code should not get in the way of it:
 
 - Elements get more complex: comparators, and registers and counters as elements of the library. They keep a state in `self`.
 - A router that adds a `Cross` where wires do not fit without it.
-- A view of lamps, bars and pixels for `wireworld stream`, from `Simulation.shows`. It is a debugger, so it goes to the standard error: the standard output has only the outputs that the circuit defines. The engines with cells need another way,
-  as `shows` is only in the model.
+- `--show` of `wireworld stream` for the engines with cells. `shows` is only in the model, so they need another way, as a count of the electrons in each lamp, bar and pixel within a whole period.
 - An element may bring its own check of whether a circuit makes sense, for example that the delay or
   the skew of its inputs is within the range that it tolerates or requires.

@@ -8,10 +8,13 @@ from collections.abc import Callable, Generator, Iterable
 
 from .circuit import Circuit
 from .element import DIRECTIONS, Port
-from .entity import Entity, Model
+from .entity import Entity, Model, Shows
 from .golly import Session, Window
 from .grid import HEAD, Grid
 from .verify import Inputs, Outputs, first_slot
+
+# Gets the generation and what the lamps and the displays show from it on.
+type Watcher = Callable[[int, dict[str, Shows]], None]
 
 
 class StreamError(ValueError):
@@ -30,13 +33,33 @@ class _Runner(ABC):
 
 
 class _Model(_Runner):
-    def __init__(self, circuit: Circuit) -> None:
+    def __init__(self, circuit: Circuit, watcher: Watcher | None = None) -> None:
         self.simulation = circuit.simulate()
+        self.watcher = watcher
+        period = circuit.element.variants[0].period
+        # Nothing changes more often than the signals come.
+        self.step = period.least if period else 1
+        self.shown: dict[str, Shows] | None = None
+
+    def look(self) -> None:
+        if not self.watcher:
+            return
+        shows = self.simulation.shows
+        if shows != self.shown:
+            self.watcher(self.simulation.time, shows)
+        self.shown = shows
 
     def go(self, time: int, names: list[str]) -> set[str]:
         # First the signals, as all that comes to an element in a generation has to be known at once.
         self.simulation.send(*names, at=time)
+        if self.watcher:
+            if self.shown is None:
+                self.look()
+            while self.simulation.time + self.step < time:
+                self.simulation.run(self.step)
+                self.look()
         output = self.simulation.run(time - self.simulation.time)
+        self.look()
         return {name for name, on in output.items() if on}
 
 
@@ -119,6 +142,8 @@ class Stream:
     With wait, the next slot comes only when the answer to the one before is there, or the next so many
     slots, when they belong together, as the bits of a number that come one after another.
 
+    A watcher gets what the lamps and the displays show, each time that it changes. Only the model knows it.
+
     Only the engine golly has a speed, from 1 to 10, as somebody watches it. All the others are as fast as they can be.
     """
 
@@ -130,7 +155,10 @@ class Stream:
         wait: bool = False,
         together: int = 1,
         speed: int | None = None,
+        watcher: Watcher | None = None,
     ) -> None:
+        if watcher and engine != 'model':
+            raise StreamError(f'only the engine model knows what lamps and displays show, not {engine}')
         if speed is not None and engine != 'golly':
             raise StreamError(f'only the engine golly has a speed, not {engine}')
         if speed is not None and not 1 <= speed <= Window.SPEEDS:
@@ -139,7 +167,7 @@ class Stream:
         # What the circuit has on its inputs at the start would come before the first slot.
         circuit.input.update(dict.fromkeys(circuit.input, False))
         self.variant = variant = circuit.element.variants[0]
-        if not variant.outputs:
+        if not variant.outputs and not watcher:
             raise StreamError(f'{circuit.name} has no output, so there is nothing to read')
         assert variant.period
         least = variant.period.least
@@ -150,19 +178,23 @@ class Stream:
             raise StreamError(f'{circuit.name} works with the period {variant.period}, not {self.period}')
         self.engine = engine
         self.speed = speed
-        self._latest = max(variant.delay.values())
+        self.watcher = watcher
+        # When the last output of a slot is there, after its signals.
+        self.latest = max(variant.delay.values(), default=0)
         self.start = first_slot(variant, self.period)
         self._together = together
         # Generations without a new slot, after the ones that belong together.
-        self._pause = self._latest // self.period * self.period if wait else 0
+        self._pause = self.latest // self.period * self.period if wait else 0
         # How long the slots that belong together take, with the pause.
         self.step = self.period * together + self._pause
         # How many slots more have to come before the answer to the first one, or none when the pause is for that.
-        self.behind = 0 if wait else self._latest // self.period
+        self.behind = 0 if wait else self.latest // self.period
 
     def answers(self, slots: Iterable[Inputs]) -> Generator[Outputs]:
         """The outputs for each slot, as soon as they are known. A slot is taken only when it is needed."""
-        options = {} if self.speed is None else {'speed': self.speed}
+        options = {
+            name: value for name, value in (('speed', self.speed), ('watcher', self.watcher)) if value is not None
+        }
         runner = STREAM_ENGINES[self.engine](self.circuit, **options)
         # What to do in a generation: the inputs that get a signal, and the outputs to read, each with its answer.
         sent: dict[int, list[str]] = {}
@@ -184,7 +216,7 @@ class Stream:
                 answer: Outputs = dict.fromkeys(self.variant.outputs, False)
                 for name, delay in self.variant.delay.items():
                     read.setdefault(start + delay, []).append((name, answer))
-                waiting.append((start + self._latest, answer))
+                waiting.append((start + self.latest, answer))
                 start += self.period + (0 if number % self._together else self._pause)
                 # What comes in the next slot is not known yet, so only up to it.
                 yield from go_before(start)

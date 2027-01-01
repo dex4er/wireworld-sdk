@@ -17,6 +17,7 @@ from wireworld.library import (
     TickerDisplay,
 )
 from wireworld.project import load_circuits
+from wireworld.view import write_shows
 
 EXAMPLES = curfile().dirname().sibling('example')
 
@@ -104,7 +105,19 @@ with subtest('Examples'):
     simulation = load_circuits(EXAMPLES.child('ticker', 'circuit.py'))[0].simulate()
     simulation.run(4900)
     is_deeply_ok(
-        [*simulation.shows.values()][::-1], [picture(letter) for letter in 'ELLO W'], 'the letters on a ticker'
+        [*simulation.shows.values()],
+        [picture(letter) for letter in 'ELLO W'],
+        'the letters on a ticker, from the left to the right',
+    )
+
+with subtest('As text'):
+    text = write_shows(12, {'SevenSegment': '2', 'Lamp': True, 'SevenSegment-2': 'F', 'Lamp-2': False, 'ON': True})
+    is_ok(text, '      12  SevenSegment 2 F, Lamp ● ○, ON ●', 'lights and digits')
+    text = write_shows(6, {'PixelDisplay': picture('L'), 'PixelDisplay-2': picture('T')})
+    is_deeply_ok(
+        text.split('\n')[:3],
+        ['       6', '          ██····   ██████', '          ██····   ··██··'],
+        'pictures side by side',
     )
 
 done_testing()

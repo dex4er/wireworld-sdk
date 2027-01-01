@@ -18,6 +18,7 @@ wireworld - check elements and circuits, and exchange them with Golly
       wireworld stream Xor < bits.txt
       wireworld stream circuit.py --engine bgolly < bits.txt
       wireworld stream SerialAdder --json --bits 16 < numbers.txt
+      wireworld stream circuit.py --show --rate 1920
       wireworld import gate.rle
       wireworld import gate.rle --in A=1,0 --in B=1,4 --out Y=5,2 -o gate.py
 
@@ -79,8 +80,13 @@ wireworld - check elements and circuits, and exchange them with Golly
           --json   Lines of JSON, where A0, A1 and so on are the bits of a number A
           --name <name>   The circuit or the element of this name, when there are more
           --period <number>   Generations between lines, defaults to the shortest one
+          --rate <number>   Not faster than so many generations in a second
+          --show   Write what the lamps and the displays show to the standard error, each
+                   time that it changes, with the generation. Only the model knows it. A
+                   circuit without inputs runs by itself then, until Ctrl+C
           --speed <number>   With --engine golly, the speed at the start, from 1 to 10,
                              defaults to 5
+          --until <number>   With --show and without inputs, the last generation
           --wait   Take the next line only when the answer to the one before is there
 
     wireworld import PATTERN
@@ -108,10 +114,12 @@ from __future__ import annotations
 import os
 import re
 import sys
+import time
 import traceback
 from collections.abc import Callable, Iterable, Iterator
 from dataclasses import replace
 from functools import partial
+from itertools import repeat
 from typing import cast
 
 from Pyjo.File import path
@@ -126,7 +134,7 @@ from .element import (
     Variant,
     write_class,
 )
-from .entity import Entity
+from .entity import Entity, Shows
 from .golly import find_bgolly, open_golly, read_pattern
 from .grid import CONDUCTOR, EMPTY, NEIGHBOURS, CollisionError, Grid, Point
 from .info import describe
@@ -135,6 +143,7 @@ from .render import FORMATS, render_entity, write_shape
 from .simulation import SimulationError
 from .stream import STREAM_ENGINES, Stream, alone
 from .verify import ENGINES, Inputs, Outputs, VerifyError, check_entity, probe
+from .view import write_shows
 from .wire import RouteError
 from .words import Words
 
@@ -395,6 +404,14 @@ def read_words(lines: Iterable[str], words: Words) -> Iterator[Inputs]:
             raise ValueError(f'line {number}: {error}') from None
 
 
+def paced(slots: Iterable[Inputs], seconds: float) -> Iterator[Inputs]:
+    """The same slots, each one not before its time."""
+    start = time.monotonic()
+    for number, slot in enumerate(slots):
+        time.sleep(max(0, start + number * seconds - time.monotonic()))
+        yield slot
+
+
 def stream(argv: list[str]) -> int:
     getopt = GetOpt()
     getopt.option('bits=i')
@@ -402,11 +419,18 @@ def stream(argv: list[str]) -> int:
     getopt.option('json')
     getopt.option('name=s')
     getopt.option('period=i')
+    getopt.option('rate=i')
+    getopt.option('show')
     getopt.option('speed=i')
+    getopt.option('until=i')
     getopt.option('wait')
     opts, (file,) = parse(getopt, argv, most=1)
     if opts.bits is not None and not opts.json:
         raise ValueError('--bits is for numbers, which need --json')
+    if opts.rate is not None and opts.rate < 1:
+        raise ValueError(f'--rate is at least 1 generation in a second, not {opts.rate}')
+    if opts.rate is not None and opts.engine == 'golly':
+        raise ValueError('the window of Golly has --speed and its keys in place of --rate')
     subjects = {s.name if isinstance(s, Circuit) else Entity(s).element.name: s for s in load_subjects(file)}
     if opts.name is not None:
         if opts.name not in subjects:
@@ -422,13 +446,29 @@ def stream(argv: list[str]) -> int:
     variant = circuit.element.variants[0]
     inputs, outputs = list(variant.inputs), list(variant.outputs)
     words = Words(inputs, outputs, opts.bits)
-    flow = Stream(circuit, opts.period, opts.engine, opts.wait, words.slots, opts.speed)
+
+    def watch(at: int, shows: dict[str, Shows]) -> None:
+        print(write_shows(at, shows), file=sys.stderr, flush=True)
+
+    flow = Stream(circuit, opts.period, opts.engine, opts.wait, words.slots, opts.speed, watch if opts.show else None)
+    by_itself = opts.show and not inputs
+    if opts.until is not None and not by_itself:
+        raise ValueError('--until is for --show and a circuit without inputs, as the lines tell the end otherwise')
     if opts.json:
         given, result = words.describe(words.inputs) or 'an empty line', words.describe(words.outputs)
         slots = read_words(sys.stdin, words)
     else:
         given, result = ' '.join(inputs) or 'an empty line', ' '.join(outputs)
         slots = read_slots(sys.stdin, inputs)
+    if by_itself:
+        nothing: Inputs = {}
+        slots = repeat(nothing)
+        if opts.until is not None:
+            # The answer to the last slot is there in time as well.
+            slots = repeat(nothing, max(1, (opts.until - flow.start - flow.latest) // flow.step + 1))
+        given, result = f'{circuit.name} by itself', result or 'no outputs'
+    if opts.rate:
+        slots = paced(slots, flow.step / words.slots / opts.rate)
     behind = -(-flow.behind // words.slots)
     late = f', {behind} line{"s" if behind > 1 else ""} later' if behind else ''
     print(f'note: {given} -> {result}{late}, a line is {flow.step} generations', file=sys.stderr)
@@ -436,7 +476,7 @@ def stream(argv: list[str]) -> int:
         answers: list[Outputs] = []
         for answer in flow.answers(slots):
             answers.append(answer)
-            if len(answers) < words.slots:
+            if len(answers) < words.slots or not outputs:
                 continue
             print(
                 to_json(words.join(answers)) if opts.json else ' '.join(f'{answer[n]:d}' for n in outputs), flush=True
