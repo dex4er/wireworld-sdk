@@ -104,7 +104,8 @@ def addition(name: str, sums: list[tuple[int, int]]) -> Circuit:
             register.ports[f'Q{bit}'] >> display.ports[f'B{2**bit}']
 
     # The sum goes on, bit by bit, to whoever wants to calculate with it.
-    adder.S >> circuit.add_output('S', at=(590, -139))
+    end = circuit.add_output('S', at=(590, -139))
+    adder.S >> end
 
     # Between the digits.
     circuit.add(Plus, at=(152, 134))
@@ -114,6 +115,7 @@ def addition(name: str, sums: list[tuple[int, int]]) -> Circuit:
     circuit.add_label('B', (170, -94), of=b)
     circuit.add_label('CLOCK', clock)
     circuit.add_label('+', adder)
+    circuit.add_label('S', end)
     return circuit
 
 

@@ -65,6 +65,9 @@ def table(name: str) -> Circuit:
     right.Y >> circuit.add_output('D', at=(77, -38))
 
     lamps(circuit, left.Y, rolling.B, right.Z, rolling.D)
+
+    for name, pin in circuit.pins.items():
+        circuit.add_label(name, pin)
     return circuit
 
 
