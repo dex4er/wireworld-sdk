@@ -7,6 +7,7 @@ from wireworld import Circuit, Entity, Wire, render_entity
 from wireworld.library import (
     Alarm,
     And,
+    BitSequence,
     Clock,
     Cross,
     CrossAnd,
@@ -18,6 +19,7 @@ from wireworld.library import (
     Nor,
     Not,
     Or,
+    SerialAdder,
     Xnor,
     Xor,
 )
@@ -136,6 +138,23 @@ with subtest('Shapes'):
     lines = body(circuit)
     is_ok(lines[0], 'Alarm@{ shape: dbl-circ, label: "SUM" }', 'only the label is in it')
     is_ok(lines[-1], 'class Alarm lamp', 'and it is yellow too')
+
+with subtest('Data'):
+    circuit = Circuit('Sum')
+    a, b, adder = circuit.add(BitSequence(11, 5, 6)), circuit.add(BitSequence(14, 5, 6)), circuit.add(SerialAdder)
+    a.Q >> adder.A
+    b.Q >> adder.B
+    adder.S >> circuit.add_output('S')
+    circuit.add_label('A=11', a)
+    lines = body(circuit)
+    ok('BitSequence@{ shape: lean-r, label: "A=11" }' in lines, 'the label is enough')
+    ok('BitSequence_2@{ shape: lean-r, label: "BitSequence" }' in lines, 'without one it has its name')
+    is_deeply_ok(
+        [line for line in lines if line.startswith('class ')],
+        ['class BitSequence,BitSequence_2 data', 'class S pin'],
+        'and both have their colour',
+    )
+    is_ok(body(Entity(BitSequence(1, 2, 6)))[0], 'element@{ shape: lean-r, label: "BitSequence" }', 'one alone')
 
 with subtest('Ports'):
     circuit = Circuit('Loop')

@@ -36,7 +36,7 @@ from ram import BITS, STEP, ram
 from store import parse
 
 from wireworld import Circuit
-from wireworld.library import Lamp, Memory
+from wireworld.library import BitSequence, Lamp
 
 PROGRAM = '0=5,1=9,2=12,3=3,3,1,0,2'
 # Orders on a tape, and the time for all of them.
@@ -55,9 +55,9 @@ def program(text: str) -> list[Order]:
     return orders + orders[-1:] * (ORDERS - len(orders))
 
 
-def tape(words: list[int]) -> Memory:
+def tape(words: list[int]) -> BitSequence:
     """A loop with these numbers, one after another."""
-    return Memory(sum(word << place * BITS for place, word in enumerate(words)), PLACES, STEP)
+    return BitSequence(words, PLACES, STEP, width=BITS)
 
 
 def computer(name: str, orders: list[Order]) -> Circuit:

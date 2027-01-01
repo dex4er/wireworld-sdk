@@ -7,6 +7,7 @@ ones are made of others, in all of their shapes or in some of them.
 from .basic import (
     Alarm,
     Bar,
+    BitSequence,
     Clock,
     Delay,
     Doubler,
@@ -52,6 +53,7 @@ __all__ = [
     'Alarm',
     'And',
     'Bar',
+    'BitSequence',
     'CharacterDisplay',
     'Clock',
     'Cross',

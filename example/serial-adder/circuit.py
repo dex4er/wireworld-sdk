@@ -63,7 +63,7 @@ import sys
 from Pyjo.GetOpt import GetOpt
 
 from wireworld import Circuit
-from wireworld.library import And, Clock, Cross, FlipFlopD, Lamp, Memory, Or, Xor
+from wireworld.library import And, BitSequence, Clock, Cross, FlipFlopD, Lamp, Or, Xor
 
 FIRST, SECOND = 11, 14
 # One more than the numbers have, for the last carry.
@@ -133,8 +133,8 @@ def demonstration(name: str, first: int, second: int) -> Circuit:
 
     # The elements. The second number is upside down, so that both have their lowest bit next to the adder.
     clock = circuit.add(Clock(TICK), at=(-4, -34), orientation='m270')
-    a = circuit.add(Memory(first, BITS, TICK, tap=99), at=(-62, 14))
-    b = circuit.add(Memory(second, BITS, TICK, tap=108), at=(-62, 51), orientation='m180')
+    a = circuit.add(BitSequence(first, BITS, TICK, tap=99), at=(-62, 14))
+    b = circuit.add(BitSequence(second, BITS, TICK, tap=108), at=(-62, 51), orientation='m180')
     adder = circuit.add(serial_adder('Adder'), at=(0, 0))
 
     # The connections between them.

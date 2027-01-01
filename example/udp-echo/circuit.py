@@ -26,7 +26,7 @@ from Pyjo.GetOpt import GetOpt
 from swap import LATE, STEP, echo
 
 from wireworld import Circuit
-from wireworld.library import Memory
+from wireworld.library import BitSequence, Clock
 
 UDP = 17
 # The echo protocol has a port of its own.
@@ -62,13 +62,13 @@ def packet(source: tuple[str, int], destination: tuple[str, int], data: bytes) -
 def udp_echo(name: str, content: bytes) -> Circuit:
     """The packet in a loop, a loop with a signal for its first bit, and the circuit that answers."""
     circuit = Circuit(name, period=STEP)
-    sent = circuit.add(Memory(int.from_bytes(content, 'little'), PLACES, STEP), at=(-68, -30))
-    first = circuit.add(Memory(1, PLACES, STEP), at=(-68, 54))
+    sent = circuit.add(BitSequence(content, PLACES, STEP), at=(-68, -30))
+    first = circuit.add(Clock(ROUND, pace=STEP), at=(-68, 54))
     answer = circuit.add(echo(), at=(0, 0))
     end = circuit.add_output('Reply', at=(147, 26))
 
     sent.Q >> answer.A
-    first.Q >> answer.Start
+    first.Y >> answer.Start
     answer.Y >> end
 
     circuit.add_label('PACKET', at=(-68, 45), of=sent)

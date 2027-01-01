@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import re
-from collections.abc import Iterable, Iterator
+from collections.abc import Iterable, Iterator, Mapping
 
 from Pyjo.JSON import to_json
 
@@ -12,11 +12,15 @@ from .entity import Entity
 
 # The shapes that Mermaid draws without their text.
 WORDLESS = {'hourglass'}
-# The ones that tell what the element is, so its name is not needed.
-TELLING = {'circle', 'dbl-circ'}
-# The colours of lamps and of pins. The text has its own as well, or it would be white in a dark theme.
+# The ones of lamps, and of the data that a circuit has inside.
+LAMPS = {'circle', 'dbl-circ'}
+DATA = {'lean-r'}
+# The ones that tell what the element is, so its name is not needed beside a label.
+TELLING = LAMPS | DATA
+# The colours of lamps, of data and of pins. The text has its own as well, or it would be white in a dark theme.
 COLOURS = {
     'lamp': 'fill:#ffe066,stroke:#b08800,color:#000',
+    'data': 'fill:#dafbe1,stroke:#4ac26b,color:#000',
     'pin': 'fill:#ddf4ff,stroke:#54aeff,color:#000',
 }
 
@@ -68,8 +72,9 @@ def shaped(name: str, text: str, figure: str) -> str:
     return f'{name}@{{ shape: {figure}, label: {text} }}' if figure else f'{name}({text})'
 
 
-def coloured(lamps: Iterable[str], pins: Iterable[str]) -> Iterator[str]:
-    for kind, nodes in (('lamp', list(lamps)), ('pin', list(pins))):
+def coloured(nodes_of: Mapping[str, Iterable[str]]) -> Iterator[str]:
+    for kind, found in nodes_of.items():
+        nodes = list(found)
         if nodes:
             yield f'classDef {kind} {COLOURS[kind]}'
             yield f'class {",".join(nodes)} {kind}'
@@ -124,12 +129,18 @@ def waves(arrows: list[tuple[str, str]]) -> dict[str, int]:
 def alone(entity: Entity) -> Iterator[str]:
     inputs = {f'in{number}': port for number, port in enumerate(entity.input)}
     outputs = {f'out{number}': port for number, port in enumerate(entity.output)}
-    name = ' ' if entity.figure in TELLING else titled(entity.element.name, entity.symbol)
+    name = ' ' if entity.figure in LAMPS else titled(entity.element.name, entity.symbol)
     yield shaped('element', quoted(name), entity.figure)
     for node, port in (inputs | outputs).items():
         yield f'{node}([{quoted(port)}])'
     yield from moving([*((node, 'element', '') for node in inputs), *(('element', node, '') for node in outputs)])
-    yield from coloured(['element'] if entity.figure in TELLING else [], inputs | outputs)
+    yield from coloured(
+        {
+            'lamp': ['element'] if entity.figure in LAMPS else [],
+            'data': ['element'] if entity.figure in DATA else [],
+            'pin': inputs | outputs,
+        }
+    )
 
 
 class Flowchart:
@@ -180,15 +191,15 @@ class Flowchart:
     def _text(self, what: Part | Endpoint, name: str) -> str:
         """The name of a node, its symbol, and its labels in brackets, or the labels alone when its shape is enough."""
         labels = self.labels.get(what, [])
-        if isinstance(what, Part) and self._telling(what):
-            # Without any text Mermaid would show the identifier.
-            return quoted(', '.join(labels) or ' ')
+        if isinstance(what, Part) and self._figured(what, TELLING):
+            # A lamp needs no name either. Without any text Mermaid would show the identifier.
+            return quoted(', '.join(labels) or (' ' if self._figured(what, LAMPS) else name))
         symbol = what.entity.symbol if isinstance(what, Part) and isinstance(what.entity, Entity) else ''
         full, more = named(name, labels)
         return quoted(' '.join([titled(full, symbol), *(f'({label})' for label in more)]))
 
-    def _telling(self, part: Part) -> bool:
-        return isinstance(part.entity, Entity) and part.entity.figure in TELLING
+    def _figured(self, part: Part, figures: set[str]) -> bool:
+        return isinstance(part.entity, Entity) and part.entity.figure in figures
 
     def drawn(self, part: Part) -> bool:
         """Whether it does more than to lead signals further."""
@@ -224,8 +235,14 @@ class Flowchart:
         yield from self._nodes(self.circuit)
         yield from self._pins(source=False)
         yield from moving(self._arrows())
-        lamps = [what for what in self.ids if isinstance(what, Part) and self._telling(what)]
-        yield from coloured((self.ids[lamp] for lamp in lamps), (self.ids[pin] for pin in self.circuit.pins.values()))
+        parts = [what for what in self.ids if isinstance(what, Part)]
+        yield from coloured(
+            {
+                'lamp': (self.ids[part] for part in parts if self._figured(part, LAMPS)),
+                'data': (self.ids[part] for part in parts if self._figured(part, DATA)),
+                'pin': (self.ids[pin] for pin in self.circuit.pins.values()),
+            }
+        )
 
     def _pins(self, source: bool) -> Iterator[str]:
         for name, pin in self.circuit.pins.items():

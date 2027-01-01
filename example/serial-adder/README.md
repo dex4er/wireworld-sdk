@@ -19,8 +19,8 @@ title: "SerialAdder"
 ---
 flowchart LR
     Clock@{ shape: hourglass, label: "Clock" }
-    Memory("Memory")
-    Memory_2("Memory")
+    BitSequence@{ shape: lean-r, label: "BitSequence" }
+    BitSequence_2@{ shape: lean-r, label: "BitSequence" }
     subgraph Adder["Adder"]
         subgraph First["First"]
             Xor("Xor [=1]")
@@ -40,10 +40,10 @@ flowchart LR
     Lamp_4@{ shape: circle, label: "S" }
     S(["S"])
     Xor_2 e1@--> S
-    Memory e2@-->|"Q → A"| Xor
-    Memory_2 e3@-->|"Q → B"| Xor
-    Memory e4@-->|"Q → A"| And
-    Memory_2 e5@-->|"Q → B"| And
+    BitSequence e2@-->|"Q → A"| Xor
+    BitSequence_2 e3@-->|"Q → B"| Xor
+    BitSequence e4@-->|"Q → A"| And
+    BitSequence_2 e5@-->|"Q → B"| And
     And_3 e6@-->|"A"| Xor_2
     Xor e7@-->|"B"| Xor_2
     And_3 e8@-->|"A"| And_2
@@ -54,8 +54,8 @@ flowchart LR
     Clock e13@-->|"C"| FlipFlopD
     Clock e14@-->|"A"| And_3
     FlipFlopD e15@-->|"B"| And_3
-    Memory e16@-->|"Tap →"| Lamp
-    Memory_2 e17@-->|"Tap →"| Lamp_2
+    BitSequence e16@-->|"Tap →"| Lamp
+    BitSequence_2 e17@-->|"Tap →"| Lamp_2
     And_3 e18@--> Lamp_3
     Xor_2 e19@--> Lamp_4
     e1@{ step: 7 }
@@ -79,6 +79,8 @@ flowchart LR
     e19@{ step: 7 }
     classDef lamp fill:#ffe066,stroke:#b08800,color:#000
     class Lamp,Lamp_2,Lamp_3,Lamp_4 lamp
+    classDef data fill:#dafbe1,stroke:#4ac26b,color:#000
+    class BitSequence,BitSequence_2 data
     classDef pin fill:#ddf4ff,stroke:#54aeff,color:#000
     class S pin
 ```

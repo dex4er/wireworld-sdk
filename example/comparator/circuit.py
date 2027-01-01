@@ -48,7 +48,7 @@ import sys
 from Pyjo.GetOpt import GetOpt
 
 from wireworld import Circuit
-from wireworld.library import Clock, FlipFlopD, Lamp, Memory, Nor, SerialComparator
+from wireworld.library import BitSequence, Clock, FlipFlopD, Lamp, Nor, SerialComparator
 
 NUMBER = 11
 GUESSES = [8, 12, 10, 11]
@@ -67,12 +67,11 @@ def comparison(name: str, number: int, guesses: list[int]) -> Circuit:
     """The comparator with its numbers and with the lamps. The last guess is repeated when there are less than four."""
     circuit = Circuit(name, period=STEP)
     guesses = guesses + guesses[-1:] * (COUNT - len(guesses))
-    bits = sum(guess << place * PLACES for place, guess in enumerate(guesses))
 
     # The numbers, and what compares them.
     clock = circuit.add(Clock(TICK, pace=STEP), at=(19, 51), orientation='r180')
-    a = circuit.add(Memory(number, PLACES, STEP), at=(16, -4))
-    b = circuit.add(Memory(bits, COUNT * PLACES, STEP), at=(13, 17))
+    a = circuit.add(BitSequence(number, PLACES, STEP), at=(16, -4))
+    b = circuit.add(BitSequence(guesses, COUNT * PLACES, STEP, width=PLACES), at=(13, 17))
     comparator = circuit.add(SerialComparator, at=(69, 1))
     greater = circuit.add(FlipFlopD, at=(123, -10), orientation='m180')
     equal = circuit.add(FlipFlopD, at=(128, 47))

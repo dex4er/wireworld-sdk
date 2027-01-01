@@ -2,7 +2,7 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 
 from wireworld.circuit import Circuit, Endpoint, Part
-from wireworld.library.basic import Memory
+from wireworld.library.basic import Clock
 from wireworld.wire import Wire
 
 from .rom import PLACES, PLANS
@@ -54,7 +54,7 @@ def stacked(
     circuit = Circuit(f'TowerFor{period}', period=period)
     first = tower.last - (len(address) - 1) * plan.apart
     x, y = tower.below if 2 ** len(address) == PLACES else tower.start
-    pulse = circuit.add(Memory(1 << start, PLACES, period), at=(first + x, y)).Q
+    pulse = circuit.add(Clock(PLACES * period, first=start * period, pace=period), at=(first + x, y)).Y
     for bit, name in enumerate(address):
         x = first + bit * plan.apart
         stage = circuit.add(plan.late(2**bit), at=(x, 0))

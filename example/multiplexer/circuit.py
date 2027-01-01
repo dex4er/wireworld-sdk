@@ -43,7 +43,7 @@ import sys
 from Pyjo.GetOpt import GetOpt
 
 from wireworld import Circuit, Endpoint
-from wireworld.library import Lamp, Memory, Multiplexer
+from wireworld.library import BitSequence, Lamp, Multiplexer
 
 CHANNELS = [0, 1, 2, 3]
 # What each lighthouse does, moment by moment.
@@ -57,10 +57,9 @@ ROUND = PLACES * STEP
 COUNT = 4
 
 
-def long(bits: list[bool], times: int) -> int:
-    """The number for a Memory, with each of the bits repeated."""
-    ones = (1 << times) - 1
-    return sum(ones << place * times for place, bit in enumerate(bits) if bit)
+def long(bits: list[bool], times: int) -> list[bool]:
+    """Each of the bits repeated."""
+    return [bit for bit in bits for _ in range(times)]
 
 
 def lighthouses(name: str, channels: list[int]) -> Circuit:
@@ -75,11 +74,11 @@ def lighthouses(name: str, channels: list[int]) -> Circuit:
 
     # The rhythms and the numbers of the inputs.
     data = [
-        circuit.add(Memory(long([moment == '#' for moment in light], MOMENT), PLACES, STEP), at=(0, y))
+        circuit.add(BitSequence(long([moment == '#' for moment in light], MOMENT), PLACES, STEP), at=(0, y))
         for light, y in zip(LIGHTS, (21, 0, 82, 103), strict=True)
     ]
     select = [
-        circuit.add(Memory(long([bool(n >> bit & 1) for n in channels], PLACES), COUNT * PLACES, STEP), at=at)
+        circuit.add(BitSequence(long([bool(n >> bit & 1) for n in channels], PLACES), COUNT * PLACES, STEP), at=at)
         for bit, at in enumerate(((-24, 44), (62, -20)))
     ]
 
@@ -105,10 +104,10 @@ def lighthouses(name: str, channels: list[int]) -> Circuit:
     end = circuit.add_output('Y', at=(146, 60))
     lamp.Y >> end
 
-    for number, memory in enumerate(data):
-        circuit.add_label(f'D{number}', memory)
-    for bit, memory in enumerate(select):
-        circuit.add_label(f'S{bit}', memory)
+    for number, rhythm in enumerate(data):
+        circuit.add_label(f'D{number}', rhythm)
+    for bit, address in enumerate(select):
+        circuit.add_label(f'S{bit}', address)
     circuit.add_label(','.join(map(str, channels)), lamp)
     circuit.add_label('Y', end)
     return circuit

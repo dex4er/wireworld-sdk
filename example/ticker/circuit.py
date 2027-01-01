@@ -35,7 +35,7 @@ from Pyjo.GetOpt import GetOpt
 
 from wireworld import Circuit, Endpoint
 from wireworld.font import write
-from wireworld.library import Memory, TickerDisplay
+from wireworld.library import BitSequence, TickerDisplay
 
 TEXT = 'HELLO WIREWORLD'
 DISPLAYS = 6
@@ -70,15 +70,17 @@ def ticker(name: str, text: str) -> Circuit:
     circuit = Circuit(name)
     letters = alphabet(text)
     periods = TICK // STEP
-    signals = sum(1 << number * periods + letters.index(letter) for number, letter in enumerate(text.ljust(LETTERS)))
-    memory = circuit.add(
-        Memory(signals, LETTERS * periods, STEP), at=(DISPLAYS * APART + ROUND - 64, 35), orientation='r180'
+    signals = [1 << letters.index(letter) for letter in text.ljust(LETTERS)]
+    source = circuit.add(
+        BitSequence(signals, LETTERS * periods, STEP, width=periods),
+        at=(DISPLAYS * APART + ROUND - 64, 35),
+        orientation='r180',
     )
     right, _ = row(circuit, letters)
 
-    memory.Q >> right
+    source.Q >> right
 
-    circuit.add_label('TEXT', memory)
+    circuit.add_label('TEXT', source)
     return circuit
 
 

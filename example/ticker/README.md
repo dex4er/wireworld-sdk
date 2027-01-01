@@ -18,14 +18,14 @@ This is what it is made of. The dots go along the wires as the signals do:
 title: "Ticker"
 ---
 flowchart LR
-    Memory("Memory (TEXT)")
+    BitSequence@{ shape: lean-r, label: "TEXT" }
     TickerDisplay("TickerDisplay")
     TickerDisplay_2("TickerDisplay")
     TickerDisplay_3("TickerDisplay")
     TickerDisplay_4("TickerDisplay")
     TickerDisplay_5("TickerDisplay")
     TickerDisplay_6("TickerDisplay")
-    Memory e1@--> TickerDisplay
+    BitSequence e1@--> TickerDisplay
     TickerDisplay e2@--> TickerDisplay_2
     TickerDisplay_2 e3@--> TickerDisplay_3
     TickerDisplay_3 e4@--> TickerDisplay_4
@@ -37,6 +37,8 @@ flowchart LR
     e4@{ step: 4 }
     e5@{ step: 5 }
     e6@{ step: 6 }
+    classDef data fill:#dafbe1,stroke:#4ac26b,color:#000
+    class BitSequence data
 ```
 
 ```bash

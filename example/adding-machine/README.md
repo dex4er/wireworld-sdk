@@ -16,8 +16,8 @@ title: "AddingMachine"
 ---
 flowchart LR
     Memory("Memory (SUM)")
-    Memory_2("Memory (+3)")
-    Memory_3("Memory (WRITE)")
+    BitSequence@{ shape: lean-r, label: "+3" }
+    BitSequence_2@{ shape: lean-r, label: "WRITE" }
     SerialAdder("SerialAdder")
     SevenSegment("SevenSegment")
     FlipFlopD("FlipFlopD (1)")
@@ -27,21 +27,21 @@ flowchart LR
     Q(["Q"])
     FlipFlopD e1@--> Q
     SerialAdder e2@-->|"D"| Memory
-    Memory_3 e3@-->|"W"| Memory
-    Memory_2 e4@-->|"A"| SerialAdder
+    BitSequence_2 e3@-->|"W"| Memory
+    BitSequence e4@-->|"A"| SerialAdder
     Memory e5@-->|"Tap → B"| SerialAdder
     FlipFlopD e6@-->|"B1"| SevenSegment
     FlipFlopD_2 e7@-->|"B2"| SevenSegment
     FlipFlopD_3 e8@-->|"B4"| SevenSegment
     FlipFlopD_4 e9@-->|"B8"| SevenSegment
     FlipFlopD_2 e10@-->|"D"| FlipFlopD
-    Memory_3 e11@-->|"C"| FlipFlopD
+    BitSequence_2 e11@-->|"C"| FlipFlopD
     FlipFlopD_3 e12@-->|"D"| FlipFlopD_2
-    Memory_3 e13@-->|"C"| FlipFlopD_2
+    BitSequence_2 e13@-->|"C"| FlipFlopD_2
     FlipFlopD_4 e14@-->|"D"| FlipFlopD_3
-    Memory_3 e15@-->|"C"| FlipFlopD_3
+    BitSequence_2 e15@-->|"C"| FlipFlopD_3
     Memory e16@-->|"Q → D"| FlipFlopD_4
-    Memory_3 e17@-->|"C"| FlipFlopD_4
+    BitSequence_2 e17@-->|"C"| FlipFlopD_4
     e1@{ step: 6 }
     e2@{ step: 3 }
     e3@{ step: 1 }
@@ -59,6 +59,8 @@ flowchart LR
     e15@{ step: 1 }
     e16@{ step: 2 }
     e17@{ step: 1 }
+    classDef data fill:#dafbe1,stroke:#4ac26b,color:#000
+    class BitSequence,BitSequence_2 data
     classDef pin fill:#ddf4ff,stroke:#54aeff,color:#000
     class Q pin
 ```

@@ -26,8 +26,8 @@ title: "Comparator"
 ---
 flowchart LR
     Clock@{ shape: hourglass, label: "Clock" }
-    Memory("Memory (A=11)")
-    Memory_2("Memory (B=8,12,10,11)")
+    BitSequence@{ shape: lean-r, label: "A=11" }
+    BitSequence_2@{ shape: lean-r, label: "B=8,12,10,11" }
     SerialComparator("SerialComparator")
     FlipFlopD("FlipFlopD")
     FlipFlopD_2("FlipFlopD")
@@ -41,8 +41,8 @@ flowchart LR
     Lamp e1@--> Greater
     Lamp_2 e2@--> Less
     Lamp_3 e3@--> Equal
-    Memory e4@-->|"A"| SerialComparator
-    Memory_2 e5@-->|"B"| SerialComparator
+    BitSequence e4@-->|"A"| SerialComparator
+    BitSequence_2 e5@-->|"B"| SerialComparator
     Clock e6@-->|"Start"| SerialComparator
     SerialComparator e7@-->|"Greater → D"| FlipFlopD
     Clock e8@-->|"C"| FlipFlopD
@@ -70,6 +70,8 @@ flowchart LR
     e15@{ step: 3 }
     classDef lamp fill:#ffe066,stroke:#b08800,color:#000
     class Lamp,Lamp_2,Lamp_3 lamp
+    classDef data fill:#dafbe1,stroke:#4ac26b,color:#000
+    class BitSequence,BitSequence_2 data
     classDef pin fill:#ddf4ff,stroke:#54aeff,color:#000
     class Greater,Less,Equal pin
 ```

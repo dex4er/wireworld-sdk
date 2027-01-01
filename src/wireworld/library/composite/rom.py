@@ -4,7 +4,7 @@ from functools import cache, partial
 
 from wireworld.circuit import Circuit, Composite, Part
 from wireworld.element import Element
-from wireworld.library.basic import FlipFlopD, Memory, Or, Shift, Xor
+from wireworld.library.basic import BitSequence, Clock, FlipFlopD, Or, Shift, Xor
 
 from .gates import And
 
@@ -61,7 +61,7 @@ def column_for_4(name: str, bits: int) -> Circuit:
     circuit = Circuit(f'Column{name}', period=4)
     pulse = circuit.add_input('C', at=(-3, -2), facing='N')
     kept = circuit.add(FlipFlopD, at=(0, 0), orientation='r180', variant=0)
-    column = circuit.add(Memory(bits, PLACES, 4), at=(-5, 19), orientation='r180')
+    column = circuit.add(BitSequence(bits, PLACES, 4), at=(-5, 19), orientation='r180')
 
     column.Q >> kept.D
     pulse >> kept.C
@@ -74,7 +74,7 @@ def column_for_6(name: str, bits: int) -> Circuit:
     circuit = Circuit(f'Column{name}', period=6)
     pulse = circuit.add_input('C', at=(-3, -3), facing='N')
     kept = circuit.add(FlipFlopD, at=(0, 0), orientation='m270', variant=1)
-    column = circuit.add(Memory(bits, PLACES, 6), at=(-6, 7), orientation='m180')
+    column = circuit.add(BitSequence(bits, PLACES, 6), at=(-6, 7), orientation='m180')
 
     column.Q >> kept.D
     pulse >> kept.C
@@ -150,7 +150,7 @@ def connected(
     """The circuit whose pulse starts so many periods late, and with the columns turned by so many places."""
     plan = PLANS[period]
     circuit = Circuit(f'RomFor{period}', period=period)
-    pulse = circuit.add(Memory(1 << start, PLACES, period), at=plan.start).Q
+    pulse = circuit.add(Clock(PLACES * period, first=start * period, pace=period), at=plan.start).Y
     x = 0
     for bit, name in enumerate(address):
         x = bit * plan.apart

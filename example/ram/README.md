@@ -56,27 +56,27 @@ flowchart LR
         Multiplexer_2("Multiplexer [MUX]")
         Multiplexer_3("Multiplexer [MUX]")
     end
-    Memory_5("Memory (A1)")
-    Memory_6("Memory (A0)")
-    Memory_7("Memory (W)")
-    Memory_8("Memory (D)")
+    BitSequence@{ shape: lean-r, label: "A1" }
+    BitSequence_2@{ shape: lean-r, label: "A0" }
+    BitSequence_3@{ shape: lean-r, label: "W" }
+    BitSequence_4@{ shape: lean-r, label: "D" }
     Lamp@{ shape: circle, label: "WRITE" }
     Lamp_2@{ shape: circle, label: "READ" }
     Q(["Q"])
     Lamp_2 e1@--> Q
-    Memory_6 e2@-->|"A0"| Decoder
-    Memory_5 e3@-->|"A1"| Decoder
+    BitSequence_2 e2@-->|"A0"| Decoder
+    BitSequence e3@-->|"A1"| Decoder
     Lamp e4@-->|"E"| Decoder
-    Memory_8 e5@-->|"D"| Memory
+    BitSequence_4 e5@-->|"D"| Memory
     Decoder e6@-->|"Y0 → W"| Memory
-    Memory_8 e7@-->|"D"| Memory_2
+    BitSequence_4 e7@-->|"D"| Memory_2
     Decoder e8@-->|"Y1 → W"| Memory_2
-    Memory_8 e9@-->|"D"| Memory_3
+    BitSequence_4 e9@-->|"D"| Memory_3
     Decoder e10@-->|"Y2 → W"| Memory_3
-    Memory_8 e11@-->|"D"| Memory_4
+    BitSequence_4 e11@-->|"D"| Memory_4
     Decoder e12@-->|"Y3 → W"| Memory_4
-    Memory_5 e13@--> Delay
-    Memory_6 e14@--> Delay_2
+    BitSequence e13@--> Delay
+    BitSequence_2 e14@--> Delay_2
     Delay e15@-->|"A"| Demultiplexer
     Delay_2 e16@-->|"S"| Demultiplexer
     Memory e17@-->|"A"| Multiplexer
@@ -88,7 +88,7 @@ flowchart LR
     Multiplexer_2 e23@-->|"A"| Multiplexer_3
     Memory_4 e24@-->|"B"| Multiplexer_3
     Demultiplexer e25@-->|"Z → S"| Multiplexer_3
-    Memory_7 e26@--> Lamp
+    BitSequence_3 e26@--> Lamp
     Multiplexer_3 e27@--> Lamp_2
     e1@{ step: 8 }
     e2@{ step: 1 }
@@ -119,6 +119,8 @@ flowchart LR
     e27@{ step: 7 }
     classDef lamp fill:#ffe066,stroke:#b08800,color:#000
     class Lamp,Lamp_2 lamp
+    classDef data fill:#dafbe1,stroke:#4ac26b,color:#000
+    class BitSequence,BitSequence_2,BitSequence_3,BitSequence_4 data
     classDef pin fill:#ddf4ff,stroke:#54aeff,color:#000
     class Q pin
 ```

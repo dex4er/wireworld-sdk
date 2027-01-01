@@ -25,7 +25,7 @@ How it is built in WireWorld:
 """
 
 from wireworld import Circuit
-from wireworld.library import Demultiplexer, Memory, Multiplexer
+from wireworld.library import BitSequence, Demultiplexer, Multiplexer
 
 # The distance between two signals on the wire.
 STEP = 6
@@ -34,10 +34,10 @@ CALLS = 4
 ORDER = [1, 0, 2, 3]
 
 
-def counter(bit: int, late: int = 0) -> Memory:
+def counter(bit: int, late: int = 0) -> BitSequence:
     """A loop with this bit of the numbers 0, 1, 2 and 3, which come so many signals later."""
     turns = [(place - late) % CALLS for place in range(CALLS)]
-    return Memory(sum((number >> bit & 1) << place for place, number in enumerate(turns)), CALLS, STEP)
+    return BitSequence([number >> bit & 1 for number in turns], CALLS, STEP)
 
 
 def sender() -> Circuit:

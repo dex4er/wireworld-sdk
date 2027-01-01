@@ -33,23 +33,23 @@ title: "OneWire"
 ---
 flowchart LR
     subgraph Sender["Sender"]
-        Memory("Memory (S0)")
-        Memory_2("Memory (S1)")
+        BitSequence@{ shape: lean-r, label: "S0" }
+        BitSequence_2@{ shape: lean-r, label: "S1" }
         Multiplexer("Multiplexer [MUX]")
         Multiplexer_2("Multiplexer [MUX]")
         Multiplexer_3("Multiplexer [MUX]")
     end
     subgraph Receiver["Receiver"]
-        Memory_3("Memory (S1)")
-        Memory_4("Memory (S0)")
+        BitSequence_3@{ shape: lean-r, label: "S1" }
+        BitSequence_4@{ shape: lean-r, label: "S0" }
         Demultiplexer("Demultiplexer [DMUX]")
         Demultiplexer_2("Demultiplexer [DMUX]")
         Demultiplexer_3("Demultiplexer [DMUX]")
     end
-    Memory_5("Memory")
-    Memory_6("Memory")
-    Memory_7("Memory")
-    Memory_8("Memory")
+    BitSequence_5@{ shape: lean-r, label: "BitSequence" }
+    BitSequence_6@{ shape: lean-r, label: "BitSequence" }
+    BitSequence_7@{ shape: lean-r, label: "BitSequence" }
+    BitSequence_8@{ shape: lean-r, label: "BitSequence" }
     Lamp@{ shape: circle, label: "H" }
     Lamp_2@{ shape: circle, label: "E" }
     Lamp_3@{ shape: circle, label: "A" }
@@ -68,23 +68,23 @@ flowchart LR
     Lamp_8 e4@--> Y3
     Lamp_2 e5@-->|"A"| Multiplexer
     Lamp e6@-->|"B"| Multiplexer
-    Memory e7@-->|"S"| Multiplexer
+    BitSequence e7@-->|"S"| Multiplexer
     Lamp_3 e8@-->|"A"| Multiplexer_2
     Lamp_4 e9@-->|"B"| Multiplexer_2
-    Memory e10@-->|"S"| Multiplexer_2
+    BitSequence e10@-->|"S"| Multiplexer_2
     Multiplexer e11@-->|"A"| Multiplexer_3
     Multiplexer_2 e12@-->|"B"| Multiplexer_3
-    Memory_2 e13@-->|"S"| Multiplexer_3
+    BitSequence_2 e13@-->|"S"| Multiplexer_3
     Multiplexer_3 e14@-->|"A"| Demultiplexer
-    Memory_3 e15@-->|"S"| Demultiplexer
+    BitSequence_3 e15@-->|"S"| Demultiplexer
     Demultiplexer e16@-->|"Y → A"| Demultiplexer_2
-    Memory_4 e17@-->|"S"| Demultiplexer_2
+    BitSequence_4 e17@-->|"S"| Demultiplexer_2
     Demultiplexer e18@-->|"Z → A"| Demultiplexer_3
-    Memory_4 e19@-->|"S"| Demultiplexer_3
-    Memory_5 e20@--> Lamp
-    Memory_6 e21@--> Lamp_2
-    Memory_7 e22@--> Lamp_3
-    Memory_8 e23@--> Lamp_4
+    BitSequence_4 e19@-->|"S"| Demultiplexer_3
+    BitSequence_5 e20@--> Lamp
+    BitSequence_6 e21@--> Lamp_2
+    BitSequence_7 e22@--> Lamp_3
+    BitSequence_8 e23@--> Lamp_4
     Demultiplexer_2 e24@-->|"Z →"| Lamp_5
     Demultiplexer_2 e25@-->|"Y →"| Lamp_6
     Demultiplexer_3 e26@-->|"Y →"| Lamp_7
@@ -118,6 +118,8 @@ flowchart LR
     e27@{ step: 6 }
     classDef lamp fill:#ffe066,stroke:#b08800,color:#000
     class Lamp,Lamp_2,Lamp_3,Lamp_4,Lamp_5,Lamp_6,Lamp_7,Lamp_8 lamp
+    classDef data fill:#dafbe1,stroke:#4ac26b,color:#000
+    class BitSequence,BitSequence_2,BitSequence_3,BitSequence_4,BitSequence_5,BitSequence_6,BitSequence_7,BitSequence_8 data
     classDef pin fill:#ddf4ff,stroke:#54aeff,color:#000
     class Y1,Y0,Y2,Y3 pin
 ```

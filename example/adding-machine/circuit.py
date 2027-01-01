@@ -47,7 +47,7 @@ import sys
 from Pyjo.GetOpt import GetOpt
 
 from wireworld import Circuit
-from wireworld.library import FlipFlopD, Memory, SerialAdder, SevenSegment
+from wireworld.library import BitSequence, FlipFlopD, Memory, SerialAdder, SevenSegment
 
 # What is added each time.
 STEP = 3
@@ -68,8 +68,8 @@ def machine(name: str, number: int) -> Circuit:
 
     # The accumulator. Its result is mirrored, so that its gates are at the side where the sum comes out.
     result = circuit.add(Memory(0, PLACES, BIT, tap=36, write=True), at=(121, -66), orientation='m0')
-    step = circuit.add(Memory(number % 2**BITS << FIRST, PLACES, BIT), at=(103, -69), orientation='r90')
-    write = circuit.add(Memory((2**BITS - 1) << FIRST, ROUNDS * PLACES, BIT), at=(162, -90), orientation='r270')
+    step = circuit.add(BitSequence(number % 2**BITS << FIRST, PLACES, BIT), at=(103, -69), orientation='r90')
+    write = circuit.add(BitSequence((2**BITS - 1) << FIRST, ROUNDS * PLACES, BIT), at=(162, -90), orientation='r270')
     adder = circuit.add(SerialAdder, at=(124, -84))
 
     step.Q >> adder.A

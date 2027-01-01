@@ -1,4 +1,5 @@
 from .bar import Bar
+from .bit_sequence import BitSequence
 from .clock import Clock
 from .delay import Delay
 from .doubler import Doubler
@@ -12,6 +13,7 @@ from .shift import Shift
 __all__ = [
     'Alarm',
     'Bar',
+    'BitSequence',
     'Clock',
     'Delay',
     'Doubler',

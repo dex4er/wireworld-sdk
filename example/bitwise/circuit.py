@@ -40,7 +40,7 @@ from Pyjo.GetOpt import GetOpt
 
 from wireworld import Circuit, Entity
 from wireworld.circuit import Part
-from wireworld.library import And, Imply, Memory, Nand, Nimply, Nor, Not, Or, Xnor, Xor
+from wireworld.library import And, BitSequence, Imply, Nand, Nimply, Nor, Not, Or, Xnor, Xor
 
 GATES = {
     'and': And,
@@ -75,7 +75,7 @@ def gates(name: str, a: int, b: int) -> Circuit:
         gate = place(circuit, operation, at=(36, y + 6))
         for port, value, down in (('A', a, 0), ('B', b, 12)):
             if port in gate.ports:
-                loop = circuit.add(Memory(value, BITS, STEP), at=(0, y + down))
+                loop = circuit.add(BitSequence(value, BITS, STEP), at=(0, y + down))
 
                 loop.Q >> gate.ports[port]
 

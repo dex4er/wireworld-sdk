@@ -23,12 +23,12 @@ This is what it is made of. The dots go along the wires as the signals do:
 title: "Multiplexer"
 ---
 flowchart LR
-    Memory("Memory (D0)")
-    Memory_2("Memory (D1)")
-    Memory_3("Memory (D2)")
-    Memory_4("Memory (D3)")
-    Memory_5("Memory (S0)")
-    Memory_6("Memory (S1)")
+    BitSequence@{ shape: lean-r, label: "D0" }
+    BitSequence_2@{ shape: lean-r, label: "D1" }
+    BitSequence_3@{ shape: lean-r, label: "D2" }
+    BitSequence_4@{ shape: lean-r, label: "D3" }
+    BitSequence_5@{ shape: lean-r, label: "S0" }
+    BitSequence_6@{ shape: lean-r, label: "S1" }
     Multiplexer("Multiplexer [MUX]")
     Multiplexer_2("Multiplexer [MUX]")
     Multiplexer_3("Multiplexer [MUX]")
@@ -41,17 +41,17 @@ flowchart LR
     Lamp_5 e1@--> Y
     Lamp e2@-->|"A"| Multiplexer
     Lamp_2 e3@-->|"B"| Multiplexer
-    Memory_5 e4@-->|"S"| Multiplexer
+    BitSequence_5 e4@-->|"S"| Multiplexer
     Lamp_3 e5@-->|"A"| Multiplexer_2
     Lamp_4 e6@-->|"B"| Multiplexer_2
-    Memory_5 e7@-->|"S"| Multiplexer_2
+    BitSequence_5 e7@-->|"S"| Multiplexer_2
     Multiplexer e8@-->|"A"| Multiplexer_3
     Multiplexer_2 e9@-->|"B"| Multiplexer_3
-    Memory_6 e10@-->|"S"| Multiplexer_3
-    Memory e11@--> Lamp
-    Memory_2 e12@--> Lamp_2
-    Memory_3 e13@--> Lamp_3
-    Memory_4 e14@--> Lamp_4
+    BitSequence_6 e10@-->|"S"| Multiplexer_3
+    BitSequence e11@--> Lamp
+    BitSequence_2 e12@--> Lamp_2
+    BitSequence_3 e13@--> Lamp_3
+    BitSequence_4 e14@--> Lamp_4
     Multiplexer_3 e15@--> Lamp_5
     e1@{ step: 5 }
     e2@{ step: 2 }
@@ -70,6 +70,8 @@ flowchart LR
     e15@{ step: 4 }
     classDef lamp fill:#ffe066,stroke:#b08800,color:#000
     class Lamp,Lamp_2,Lamp_3,Lamp_4,Lamp_5 lamp
+    classDef data fill:#dafbe1,stroke:#4ac26b,color:#000
+    class BitSequence,BitSequence_2,BitSequence_3,BitSequence_4,BitSequence_5,BitSequence_6 data
     classDef pin fill:#ddf4ff,stroke:#54aeff,color:#000
     class Y pin
 ```

@@ -23,8 +23,8 @@ This is what it is made of. The dots go along the wires as the signals do:
 title: "Addition"
 ---
 flowchart LR
-    Memory("Memory (A)")
-    Memory_2("Memory (B)")
+    BitSequence@{ shape: lean-r, label: "A" }
+    BitSequence_2@{ shape: lean-r, label: "B" }
     Clock@{ shape: hourglass, label: "Clock" }
     SerialAdder("SerialAdder (+)")
     Deserializer("Deserializer")
@@ -37,15 +37,15 @@ flowchart LR
     Equals("Equals")
     S(["S"])
     SerialAdder e1@--> S
-    Memory e2@-->|"A"| SerialAdder
-    Memory_2 e3@-->|"B"| SerialAdder
-    Memory e4@-->|"D"| Deserializer
+    BitSequence e2@-->|"A"| SerialAdder
+    BitSequence_2 e3@-->|"B"| SerialAdder
+    BitSequence e4@-->|"D"| Deserializer
     Clock e5@-->|"C"| Deserializer
     Deserializer e6@-->|"Q0 → B1"| SevenSegment
     Deserializer e7@-->|"Q1 → B2"| SevenSegment
     Deserializer e8@-->|"Q2 → B4"| SevenSegment
     Deserializer e9@-->|"Q3 → B8"| SevenSegment
-    Memory_2 e10@-->|"D"| Deserializer_2
+    BitSequence_2 e10@-->|"D"| Deserializer_2
     Clock e11@-->|"C"| Deserializer_2
     Deserializer_2 e12@-->|"Q0 → B1"| SevenSegment_2
     Deserializer_2 e13@-->|"Q1 → B2"| SevenSegment_2
@@ -78,6 +78,8 @@ flowchart LR
     e19@{ step: 3 }
     e20@{ step: 3 }
     e21@{ step: 3 }
+    classDef data fill:#dafbe1,stroke:#4ac26b,color:#000
+    class BitSequence,BitSequence_2 data
     classDef pin fill:#ddf4ff,stroke:#54aeff,color:#000
     class S pin
 ```

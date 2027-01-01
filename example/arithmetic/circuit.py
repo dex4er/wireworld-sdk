@@ -38,7 +38,7 @@ import sys
 from Pyjo.GetOpt import GetOpt
 
 from wireworld import Circuit
-from wireworld.library import Memory, SerialAdder, SerialSubtractor
+from wireworld.library import BitSequence, SerialAdder, SerialSubtractor
 
 BITS = 8
 TOP = 1 << BITS
@@ -58,8 +58,8 @@ def arithmetic(name: str, a: int, b: int) -> Circuit:
     for number, (answer, operation, first, x, second, y) in enumerate(rows):
         top = 40 * number
         kind, output, loan = OPERATIONS[operation]
-        upper = circuit.add(Memory(x + loan, PLACES, STEP), at=(0, top))
-        lower = circuit.add(Memory(y, PLACES, STEP), at=(0, top + 16))
+        upper = circuit.add(BitSequence(x + loan, PLACES, STEP), at=(0, top))
+        lower = circuit.add(BitSequence(y, PLACES, STEP), at=(0, top + 16))
         element = circuit.add(kind, at=(40, top + (4 if operation == 'add' else 12)), variant=1)
         row = element.ports[output].at[1]
 

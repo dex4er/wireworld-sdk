@@ -107,8 +107,8 @@ printf '\x08\0\xe5\xca\x12\x34\0\1' | uv run python pong.py | xxd
 title: "Ping"
 ---
 flowchart LR
-    Memory("Memory (REQUEST)")
-    Memory_2("Memory (START)")
+    BitSequence@{ shape: lean-r, label: "REQUEST" }
+    Clock("Clock (START)")
     subgraph Echo["Echo"]
         Shift("Shift (19)")
         Shift_2("Shift (13)")
@@ -124,14 +124,14 @@ flowchart LR
     end
     Reply(["Reply"])
     Nimply e1@--> Reply
-    Memory_2 e2@--> Shift
+    Clock e2@--> Shift
     Shift e3@--> Shift_2
     Shift_2 e4@--> Shift_3
     Shift_3 e5@--> Shift_4
     Shift_2 e6@-->|"S"| FlipFlopRS
     Shift_4 e7@-->|"R"| FlipFlopRS
-    Memory e8@--> Shift_5
-    Memory e9@-->|"A"| Multiplexer
+    BitSequence e8@--> Shift_5
+    BitSequence e9@-->|"A"| Multiplexer
     Shift_5 e10@-->|"B"| Multiplexer
     FlipFlopRS e11@-->|"S"| Multiplexer
     Shift e12@-->|"A"| Or
@@ -163,6 +163,8 @@ flowchart LR
     e18@{ step: 6 }
     e19@{ step: 9 }
     e20@{ step: 2 }
+    classDef data fill:#dafbe1,stroke:#4ac26b,color:#000
+    class BitSequence data
     classDef pin fill:#ddf4ff,stroke:#54aeff,color:#000
     class Reply pin
 ```

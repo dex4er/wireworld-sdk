@@ -18,20 +18,22 @@ title: "Accumulator"
 ---
 flowchart LR
     Memory("Memory (RESULT)")
-    Memory_2("Memory (+3)")
-    Memory_3("Memory (WRITE)")
+    BitSequence@{ shape: lean-r, label: "+3" }
+    BitSequence_2@{ shape: lean-r, label: "WRITE" }
     SerialAdder("SerialAdder")
     Q(["Q"])
     Memory e1@-->|"Q →"| Q
     SerialAdder e2@-->|"D"| Memory
-    Memory_3 e3@-->|"W"| Memory
-    Memory_2 e4@-->|"A"| SerialAdder
+    BitSequence_2 e3@-->|"W"| Memory
+    BitSequence e4@-->|"A"| SerialAdder
     Memory e5@-->|"Tap → B"| SerialAdder
     e1@{ step: 2 }
     e2@{ step: 3 }
     e3@{ step: 1 }
     e4@{ step: 1 }
     e5@{ step: 2 }
+    classDef data fill:#dafbe1,stroke:#4ac26b,color:#000
+    class BitSequence,BitSequence_2 data
     classDef pin fill:#ddf4ff,stroke:#54aeff,color:#000
     class Q pin
 ```

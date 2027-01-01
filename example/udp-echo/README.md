@@ -83,8 +83,8 @@ sudo socat TUN:10.7.0.1/24,iff-up,iff-no-pi UDP4-DATAGRAM:127.0.0.1:7777
 title: "UdpEcho"
 ---
 flowchart LR
-    Memory("Memory (PACKET)")
-    Memory_2("Memory (START)")
+    BitSequence@{ shape: lean-r, label: "PACKET" }
+    Clock("Clock (START)")
     subgraph Echo["Echo"]
         subgraph SwapAddresses["SwapAddresses"]
             Shift("Shift (32)")
@@ -111,9 +111,9 @@ flowchart LR
     end
     Reply(["Reply"])
     Xor_4 e1@--> Reply
-    Memory e2@--> Shift
+    BitSequence e2@--> Shift
     Shift e3@-->|"A"| Xor
-    Memory e4@-->|"B"| Xor
+    BitSequence e4@-->|"B"| Xor
     Shift_5 e5@-->|"S"| FlipFlopRS
     Shift_6 e6@-->|"R"| FlipFlopRS
     Xor e7@-->|"A"| And
@@ -135,7 +135,7 @@ flowchart LR
     And_2 e23@-->|"B"| Or_2
     Or_2 e24@-->|"A"| Xor_4
     Shift_3 e25@-->|"B"| Xor_4
-    Memory_2 e26@--> Shift_5
+    Clock e26@--> Shift_5
     Shift_5 e27@--> Shift_6
     Shift_6 e28@--> Shift_7
     Shift_7 e29@--> Shift_8
@@ -168,6 +168,8 @@ flowchart LR
     e27@{ step: 2 }
     e28@{ step: 3 }
     e29@{ step: 4 }
+    classDef data fill:#dafbe1,stroke:#4ac26b,color:#000
+    class BitSequence data
     classDef pin fill:#ddf4ff,stroke:#54aeff,color:#000
     class Reply pin
 ```

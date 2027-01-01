@@ -47,7 +47,7 @@ import sys
 from Pyjo.GetOpt import GetOpt
 
 from wireworld import Circuit
-from wireworld.library import Memory, SerialAdder
+from wireworld.library import BitSequence, Memory, SerialAdder
 
 # What is added in each round.
 STEP = 3
@@ -65,8 +65,8 @@ def accumulator(name: str, number: int, bits: int = BITS) -> Circuit:
 
     # The elements. The result is mirrored, so that its gates are at the side where the sum comes out.
     result = circuit.add(Memory(0, PLACES, BIT, tap=36, write=True), at=(0, 0), orientation='m0')
-    step = circuit.add(Memory(number % 2**bits, PLACES, BIT), at=(-18, -3), orientation='r90')
-    write = circuit.add(Memory(2**bits - 1, PLACES, BIT), at=(35, -18), orientation='m270')
+    step = circuit.add(BitSequence(number % 2**bits, PLACES, BIT), at=(-18, -3), orientation='r90')
+    write = circuit.add(BitSequence(2**bits - 1, PLACES, BIT), at=(35, -18), orientation='m270')
     adder = circuit.add(SerialAdder, at=(3, -18), variant=1)
 
     # The connections between them.

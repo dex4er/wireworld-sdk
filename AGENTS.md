@@ -96,7 +96,7 @@ together, which the test checks, and depend on the wires to them. With more `BIT
 need other places. Its `serial-adder.gif` has two rounds and goes around without a jump: `--leads 0 -g 1080 --until 2152 --step 8
 --scale 3`.
 It stays with the full adder on purpose, to show such a loop. `SerialAdder` of the library is the one to use in circuits.
-`example/comparator` has all the three loops in time without any number to measure, as `Memory` and `Clock` start together, and the framework makes the wires equal for the signals that
+`example/comparator` has all the three loops in time without any number to measure, as `BitSequence` and `Clock` start together, and the framework makes the wires equal for the signals that
 start together. The wire of the clock to the flip-flops needs room for loops. The places were found by trying many at random. Its `comparator.gif` is a whole round of 4 guesses, from the
 answer to the first one: `--leads 0 -g 1200 --until 1956 --step 7 --scale 3`.
 Its `one_bit.py` is the comparator of the textbooks gate by gate, which cannot be drawn flat, whatever the order of the pins. Its `four_bits.py` is the same comparison as in `SerialComparator`, with a
@@ -181,8 +181,8 @@ at any point of their rounds of 96. With one bit of the address this is harmless
 `LATE` in `example/text`, and a `Cross` for each branch. A tick has to be longer than the way to the last letter and its change together, or the whole word is never there: this
 limits `LETTERS`. Its `sign.gif` is a whole round of both words, from the first one: `--leads 0 -g 6600 --until 12569 --step 127 --scale 1`, and then `magick build/Sign.gif
 -coalesce -set delay 10 -layers optimize example/sign/sign.gif`.
-`example/ticker` has a `Memory` with one electron for each letter, in the first of the 8 rounds that a letter has. The way from it to the first display has to be a multiple of a round, 96, or
-all the letters are other ones: the 64 in its place is where `Q` is in the turned memory, so a change of `LETTERS` or `TICK` may need another number. The framework does not
+`example/ticker` has a `BitSequence` with one electron for each letter, in the first of the 8 rounds that a letter has. The way from it to the first display has to be a multiple of a round, 96, or
+all the letters are other ones: the 64 in its place is where `Q` is in the turned loop, so a change of `LETTERS` or `TICK` may need another number. The framework does not
 see that, only `t/ticker.py` does. A letter is complete about 1000 generations after its signal, when the next one is on its way already. Its `ticker.gif` is a whole round of 16 letters,
 from `HELLO` on: `--leads 0 -g 4936 --until 17001 --step 127 --scale 1`, and then `magick build/Ticker.gif -coalesce -set delay 10 -layers optimize example/ticker/ticker.gif`.
 The main `README.md` shows only its pixels, `screen.gif`: `magick build/Ticker.gif -coalesce -crop 957x193+8+411 +repage -set delay 10 -layers optimize example/ticker/screen.gif`.
@@ -474,6 +474,9 @@ and `json`: `Pyjo.GetOpt`, `Pyjo.File` (`path`, `tempdir`), `Pyjo.JSON`,
   periods from the generation 0, as nothing else tells which bit comes. `delay` of a tap is below the period, and the whole periods
   go to `logic()` as an older bit: at the start this one is already on its way in the loop, while the framework takes a signal with a
   longer delay as one that has not left yet. An exit right behind a turn leaves from the turn, or it lights up one generation late.
+- `BitSequence` is a `Memory` without a write, as a class of its own, because it has another role: it does not remember anything, it is the data that a circuit has inside. Its cells are the same, so one can take the place
+  of the other without any change of the wires. Use `BitSequence` for data, `Clock` with `pace` for a single signal in each round, and `Memory` for what is written. It is not called a port, as nothing comes in from outside: for that
+  are the inputs of a circuit and `Stream`.
 - `Memory(write=True)` is `FlipFlopD` with its loop cut open at the gates, so its two sets of gates (`GATES`) are the ones of the two shapes
   there, for 4 and for everything longer. In the one for 4 the turn is a cell longer than in the flip-flop, or the rows
   that come and go would touch, and the way of `W` to the lower bar is a cell shorter for that. Electrons near the gates light cells beside the
@@ -586,7 +589,7 @@ and `json`: `Pyjo.GetOpt`, `Pyjo.File` (`path`, `tempdir`), `Pyjo.JSON`,
 - `figure` in the class of an element is its shape in Mermaid. A circle is enough to tell that it is a `Lamp`, and a double one an `Alarm` (`TELLING`), so only its label is
   in it. The circle with a cross, `cross-circ`, would be the lamp of IEC 60617, but Mermaid draws some shapes without their text (`WORDLESS`),
   whatever `label` says, and the lamps show what a bit is worth. The hourglass is one of these, so a clock with a label of its own has the usual
-  shape.
+  shape. A `BitSequence` is a parallelogram, `lean-r`, the sign of input and output in flowcharts of programs, with only its label in it as well. Without one it has its name, as the shape is not known as well as the one of a lamp.
 - A label with coordinates is there before the wires, and one near something after them. So coordinates close to a wire send it another way: compare the cells with and without such a label.
 - A label with coordinates is left out without `of`, as nothing tells what it is about: the nearest element is often another one. `of` does not
   move the label, so the cells and the animations stay as they are. Titles have none.
@@ -598,7 +601,7 @@ and `json`: `Pyjo.GetOpt`, `Pyjo.File` (`path`, `tempdir`), `Pyjo.JSON`,
   `to_mermaid`, `UPDATE=1 uv run python t/readme.py` writes them anew. It fills the blocks that are there, in the order of `EXAMPLES`, so a new
   example needs an empty block of the type `mermaid` and an entry there. Of two circuits that differ only in the period one is enough, as the
   flowcharts are the same.
-- The tests compare the text only. To see whether Mermaid takes it, draw it with `mmdc -i build/Dice.mmd -o build/Dice.png`.
+- The tests compare the text only. To see whether Mermaid takes it, draw it with `mmdc -i build/Dice.mmd -o build/Dice.png`. The one of Homebrew comes without its browser. The error tells the version, and `npx puppeteer browsers install chrome-headless-shell@<version>` gets it.
 
 ## Pictures of the gates
 

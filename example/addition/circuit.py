@@ -53,7 +53,7 @@ from Pyjo.GetOpt import GetOpt
 from signs import Equals, Plus
 
 from wireworld import Circuit
-from wireworld.library import Clock, Cross, Deserializer, Memory, SerialAdder, SevenSegment
+from wireworld.library import BitSequence, Clock, Cross, Deserializer, SerialAdder, SevenSegment
 
 # What is added, one after another.
 SUMS = '1+2 5+4 3+3 0+1 2+6 4+3 1+1 7+2 4+1 0+0 2+2'
@@ -71,10 +71,9 @@ TICK = (3 * COUNT + 1) * PLACES * STEP
 APART = 192
 
 
-def film(numbers: list[int]) -> Memory:
+def film(numbers: list[int]) -> BitSequence:
     """A loop with the numbers one after another."""
-    bits = sum(number << place * PLACES for place, number in enumerate(numbers))
-    return Memory(bits, COUNT * PLACES, STEP)
+    return BitSequence(numbers, COUNT * PLACES, STEP, width=PLACES)
 
 
 def addition(name: str, sums: list[tuple[int, int]]) -> Circuit:

@@ -73,31 +73,31 @@ title: "Bitwise"
 ---
 flowchart LR
     And("And [#amp;]")
-    Memory("Memory (A)")
-    Memory_2("Memory (B)")
+    BitSequence@{ shape: lean-r, label: "A" }
+    BitSequence_2@{ shape: lean-r, label: "B" }
     Nand("Nand [#amp;#92;]")
-    Memory_3("Memory (A)")
-    Memory_4("Memory (B)")
+    BitSequence_3@{ shape: lean-r, label: "A" }
+    BitSequence_4@{ shape: lean-r, label: "B" }
     Or("Or [≥1]")
-    Memory_5("Memory (A)")
-    Memory_6("Memory (B)")
+    BitSequence_5@{ shape: lean-r, label: "A" }
+    BitSequence_6@{ shape: lean-r, label: "B" }
     Nor("Nor [≥1#92;]")
-    Memory_7("Memory (A)")
-    Memory_8("Memory (B)")
+    BitSequence_7@{ shape: lean-r, label: "A" }
+    BitSequence_8@{ shape: lean-r, label: "B" }
     Xor("Xor [=1]")
-    Memory_9("Memory (A)")
-    Memory_10("Memory (B)")
+    BitSequence_9@{ shape: lean-r, label: "A" }
+    BitSequence_10@{ shape: lean-r, label: "B" }
     Xnor("Xnor [=1#92;]")
-    Memory_11("Memory (A)")
-    Memory_12("Memory (B)")
+    BitSequence_11@{ shape: lean-r, label: "A" }
+    BitSequence_12@{ shape: lean-r, label: "B" }
     Imply("Imply")
-    Memory_13("Memory (A)")
-    Memory_14("Memory (B)")
+    BitSequence_13@{ shape: lean-r, label: "A" }
+    BitSequence_14@{ shape: lean-r, label: "B" }
     Nimply("Nimply")
-    Memory_15("Memory (A)")
-    Memory_16("Memory (B)")
+    BitSequence_15@{ shape: lean-r, label: "A" }
+    BitSequence_16@{ shape: lean-r, label: "B" }
     Not("Not [1#92;]")
-    Memory_17("Memory (A)")
+    BitSequence_17@{ shape: lean-r, label: "A" }
     And_2(["And"])
     Nand_2(["Nand"])
     Or_2(["Or"])
@@ -116,23 +116,23 @@ flowchart LR
     Imply e7@--> Imply_2
     Nimply e8@--> Nimply_2
     Not e9@--> Not_2
-    Memory e10@-->|"A"| And
-    Memory_2 e11@-->|"B"| And
-    Memory_3 e12@-->|"A"| Nand
-    Memory_4 e13@-->|"B"| Nand
-    Memory_5 e14@-->|"A"| Or
-    Memory_6 e15@-->|"B"| Or
-    Memory_7 e16@-->|"A"| Nor
-    Memory_8 e17@-->|"B"| Nor
-    Memory_9 e18@-->|"A"| Xor
-    Memory_10 e19@-->|"B"| Xor
-    Memory_11 e20@-->|"A"| Xnor
-    Memory_12 e21@-->|"B"| Xnor
-    Memory_13 e22@-->|"A"| Imply
-    Memory_14 e23@-->|"B"| Imply
-    Memory_15 e24@-->|"A"| Nimply
-    Memory_16 e25@-->|"B"| Nimply
-    Memory_17 e26@--> Not
+    BitSequence e10@-->|"A"| And
+    BitSequence_2 e11@-->|"B"| And
+    BitSequence_3 e12@-->|"A"| Nand
+    BitSequence_4 e13@-->|"B"| Nand
+    BitSequence_5 e14@-->|"A"| Or
+    BitSequence_6 e15@-->|"B"| Or
+    BitSequence_7 e16@-->|"A"| Nor
+    BitSequence_8 e17@-->|"B"| Nor
+    BitSequence_9 e18@-->|"A"| Xor
+    BitSequence_10 e19@-->|"B"| Xor
+    BitSequence_11 e20@-->|"A"| Xnor
+    BitSequence_12 e21@-->|"B"| Xnor
+    BitSequence_13 e22@-->|"A"| Imply
+    BitSequence_14 e23@-->|"B"| Imply
+    BitSequence_15 e24@-->|"A"| Nimply
+    BitSequence_16 e25@-->|"B"| Nimply
+    BitSequence_17 e26@--> Not
     e1@{ step: 2 }
     e2@{ step: 2 }
     e3@{ step: 2 }
@@ -159,6 +159,8 @@ flowchart LR
     e24@{ step: 1 }
     e25@{ step: 1 }
     e26@{ step: 1 }
+    classDef data fill:#dafbe1,stroke:#4ac26b,color:#000
+    class BitSequence,BitSequence_2,BitSequence_3,BitSequence_4,BitSequence_5,BitSequence_6,BitSequence_7,BitSequence_8,BitSequence_9,BitSequence_10,BitSequence_11,BitSequence_12,BitSequence_13,BitSequence_14,BitSequence_15,BitSequence_16,BitSequence_17 data
     classDef pin fill:#ddf4ff,stroke:#54aeff,color:#000
     class And_2,Nand_2,Or_2,Nor_2,Xor_2,Xnor_2,Imply_2,Nimply_2,Not_2 pin
 ```

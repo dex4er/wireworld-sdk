@@ -71,14 +71,14 @@ echo '6 13' | uv run python arithmetic.py --engine golly --speed 3 sub
 title: "Arithmetic"
 ---
 flowchart LR
-    Memory("Memory (A)")
-    Memory_2("Memory (B)")
+    BitSequence@{ shape: lean-r, label: "A" }
+    BitSequence_2@{ shape: lean-r, label: "B" }
     SerialAdder("SerialAdder (ADD)")
-    Memory_3("Memory (A)")
-    Memory_4("Memory (B)")
+    BitSequence_3@{ shape: lean-r, label: "A" }
+    BitSequence_4@{ shape: lean-r, label: "B" }
     SerialSubtractor("SerialSubtractor (SUB)")
-    Memory_5("Memory (B)")
-    Memory_6("Memory (A)")
+    BitSequence_5@{ shape: lean-r, label: "B" }
+    BitSequence_6@{ shape: lean-r, label: "A" }
     SerialSubtractor_2("SerialSubtractor (SUB)")
     Sum(["Sum"])
     Difference(["Difference"])
@@ -86,12 +86,12 @@ flowchart LR
     SerialAdder e1@--> Sum
     SerialSubtractor e2@--> Difference
     SerialSubtractor_2 e3@--> Reverse
-    Memory e4@-->|"A"| SerialAdder
-    Memory_2 e5@-->|"B"| SerialAdder
-    Memory_3 e6@-->|"A"| SerialSubtractor
-    Memory_4 e7@-->|"B"| SerialSubtractor
-    Memory_5 e8@-->|"A"| SerialSubtractor_2
-    Memory_6 e9@-->|"B"| SerialSubtractor_2
+    BitSequence e4@-->|"A"| SerialAdder
+    BitSequence_2 e5@-->|"B"| SerialAdder
+    BitSequence_3 e6@-->|"A"| SerialSubtractor
+    BitSequence_4 e7@-->|"B"| SerialSubtractor
+    BitSequence_5 e8@-->|"A"| SerialSubtractor_2
+    BitSequence_6 e9@-->|"B"| SerialSubtractor_2
     e1@{ step: 2 }
     e2@{ step: 2 }
     e3@{ step: 2 }
@@ -101,6 +101,8 @@ flowchart LR
     e7@{ step: 1 }
     e8@{ step: 1 }
     e9@{ step: 1 }
+    classDef data fill:#dafbe1,stroke:#4ac26b,color:#000
+    class BitSequence,BitSequence_2,BitSequence_3,BitSequence_4,BitSequence_5,BitSequence_6 data
     classDef pin fill:#ddf4ff,stroke:#54aeff,color:#000
     class Sum,Difference,Reverse pin
 ```

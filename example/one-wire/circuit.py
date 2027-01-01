@@ -30,7 +30,7 @@ from exchange import CALLS, ORDER, STEP, receiver, sender
 from Pyjo.GetOpt import GetOpt
 
 from wireworld import Circuit
-from wireworld.library import Lamp, Memory
+from wireworld.library import BitSequence, Lamp
 
 LETTERS = 'HEAR'
 # The ones that are not too long: a dash is as long as three dots, and the parts are a dot apart.
@@ -56,10 +56,9 @@ ROUND = DOTS * DOT * STEP
 WAY = 30
 
 
-def code(letter: str) -> int:
-    """The number for a Memory with this letter."""
-    signals = ''.join(dot * DOT for dot in MORSE[letter])
-    return sum(1 << place for place, signal in enumerate(signals) if signal == '#')
+def code(letter: str) -> list[bool]:
+    """The signals of this letter."""
+    return [dot == '#' for dot in MORSE[letter] for _ in range(DOT)]
 
 
 def one_wire(name: str, letters: str) -> Circuit:
@@ -73,7 +72,7 @@ def one_wire(name: str, letters: str) -> Circuit:
     near.Y >> far.A
 
     operators = [
-        circuit.add(Memory(code(letter), DOTS * DOT, STEP), at=at, orientation=turn)
+        circuit.add(BitSequence(code(letter), DOTS * DOT, STEP), at=at, orientation=turn)
         for letter, at, turn in zip(
             letters, ((0, 0), (0, 44), (0, 88), (0, 132)), ('r0', 'r0', 'm180', 'm180'), strict=True
         )

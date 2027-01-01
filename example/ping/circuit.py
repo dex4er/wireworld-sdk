@@ -25,7 +25,7 @@ from echo import STEP, WORD, echo
 from Pyjo.GetOpt import GetOpt
 
 from wireworld import Circuit
-from wireworld.library import Memory
+from wireworld.library import BitSequence, Clock
 
 # The shortest message has no data, only these four words.
 WORDS = 4
@@ -54,13 +54,13 @@ def icmp(kind: int, identifier: int, sequence: int, data: bytes = b'') -> bytes:
 def ping(name: str, message: bytes) -> Circuit:
     """The message in a loop, a loop with a signal for its first bit, and the circuit that answers."""
     circuit = Circuit(name, period=STEP)
-    request = circuit.add(Memory(int.from_bytes(message, 'little'), PLACES, STEP), at=(-36, 0))
-    first = circuit.add(Memory(1, PLACES, STEP), at=(-36, 46))
+    request = circuit.add(BitSequence(message, PLACES, STEP), at=(-36, 0))
+    first = circuit.add(Clock(ROUND, pace=STEP), at=(-36, 46))
     answer = circuit.add(echo(), at=(0, -6))
     end = circuit.add_output('Reply', at=(96, 2))
 
     request.Q >> answer.A
-    first.Q >> answer.Start
+    first.Y >> answer.Start
     answer.Y >> end
 
     circuit.add_label('REQUEST', at=(-36, 39), of=request)
