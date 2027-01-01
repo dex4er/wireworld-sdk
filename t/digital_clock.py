@@ -20,9 +20,15 @@ CHANGE = 2000
 
 type Cells = set[tuple[int, int]]
 
+# The same for the clock with seconds.
+SECOND = 1920
+BEFORE = 4880
+AT_ONCE = 720
+
 bgolly = find_bgolly()
 engine = ENGINES['bgolly' if bgolly else 'python']
 module = load_module(EXAMPLE)
+seconds = load_module(EXAMPLE.sibling('seconds.py'))
 counters = load_module(EXAMPLE.sibling('counters.py'))
 signs = {''.join(sorted(bar for bar in LIT if str(number) in LIT[bar])): str(number) for number in range(10)}
 
@@ -144,9 +150,56 @@ for hour, minute in ((23, 59), (19, 59), (5, 37), (3, 39)):
             changed = sum(len(set(one[place]) ^ set(two[place])) for one, two in pairwise(seen))
             is_ok(changed, len(set(seen[0][place]) ^ set(seen[-1][place])), f'{name}: no bar changes in vain')
 
+
+def later(time: str, more: int) -> str:
+    hour, minute, second = (int(time[place : place + 2]) for place in (0, 2, 4))
+    total = (hour * 3600 + minute * 60 + second + more) % (60 * DAY)
+    return f'{total // 3600:02}{total // 60 % 60:02}{total % 60:02}'
+
+
+with subtest('example/digital-clock/seconds.py'):
+    circuits = load_circuits(EXAMPLE.sibling('seconds.py'))
+    is_deeply_ok([circuit.name for circuit in circuits], ['SecondsClock'], 'circuits')
+    if not bgolly:
+        skip('no bgolly', 3)
+    else:
+        circuit = circuits[0]
+        displays, colon = places(circuit)
+        grid = start = engine(circuit.element.variants[0].cells, BEFORE)
+        seen = [digits(lit(grid, displays))]
+        # Each hour once, and each time another minute and another second.
+        for _ in range(25):
+            grid = engine(grid, 3661 * SECOND)
+            seen.append(digits(lit(grid, displays)))
+        is_deeply_ok(seen, [later('213700', 3661 * step) for step in range(26)], 'the time, each 3661 seconds')
+        is_ok(engine(start, 120 * DAY * SECOND), start, 'after two days it begins anew')
+        # From the moment when the digits change, in the middle of both halves.
+        halves = [engine(start, 750 + half * SECOND // 2) for half in range(4)]
+        glowing = [[sum(half.get(point) == HEAD for point in dot) > 20 for dot in colon] for half in halves]
+        is_deeply_ok(glowing, [[True] * 4, [False] * 4] * 2, 'the colons are lit in the first half of each second')
+
+for time in ('235959', '195959', '053737', '033939'):
+    with subtest(f'{time} with seconds'):
+        circuit = seconds.seconds_clock('Watched', *(int(time[place : place + 2]) for place in (0, 2, 4)))
+        displays = places(circuit)[0]
+        grid = engine(circuit.element.variants[0].cells, BEFORE)
+        seen = [lit(grid, displays)]
+        for _ in range(AT_ONCE // EVERY):
+            grid = engine(grid, EVERY)
+            seen.append(lit(grid, displays))
+        is_deeply_ok([digits(seen[0]), digits(seen[-1])], [time, later(time, 1)], 'all the digits change at once')
+        for place in range(6):
+            changed = sum(len(set(one[place]) ^ set(two[place])) for one, two in pairwise(seen))
+            is_ok(
+                changed, len(set(seen[0][place]) ^ set(seen[-1][place])), f'digit {place + 1}: no bar changes in vain'
+            )
+
 with subtest('What is typed'):
     is_deeply_ok([module.read(text) for text in ('0:00', '07:05', '23:59')], [(0, 0), (7, 5), (23, 59)], 'times')
-    for text in ('', '12', '24:00', '12:60', '1:2', '-1:00'):
+    for text in ('', '12', '24:00', '12:60', '1:2', '-1:00', '7:05:09'):
         is_ok(module.read(text), None, f'not "{text}"')
+    is_deeply_ok(module.read('7:05:09', seconds=True), (7, 5, 9), 'with seconds')
+    for text in ('7:05', '24:00:00', '0:60:00', '0:00:60'):
+        is_ok(module.read(text, seconds=True), None, f'not "{text}" with seconds')
 
 done_testing()

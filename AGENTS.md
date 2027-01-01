@@ -150,6 +150,13 @@ these windows together, and then `LATE` is clean from 322 to 330, which `t/digit
 `Delay` by the difference. A minute has to be a multiple of 96, half of it does not. It takes about 2400 generations until midnight is complete, so a minute of 2016 is too short. The cells repeat themselves after two days, as a JK flip-flop
 may keep the same state in two ways. `bgolly` runs a whole day in about a second. The circuit has no output, so `check` has nothing to compare. Its `digital-clock.gif` has the first four minutes, with a jump at the end: `--leads 0 -g 1200 --until
 17207 --step 121 --scale 1`, and then `magick build/DigitalClock.gif -coalesce -set delay 10 -layers optimize example/digital-clock/digital-clock.gif`.
+Both clocks there are made of the same parts, a small library of the example: `counters.py`, `chain.py`, `face.py` and `setting.py`. The places in `add_sixty` and `add_crossing` are relative to the left display of a pair, so a pair fits anywhere with 192
+between its displays. The module variables have a fixed time, for `check`, `export` and the tests, and only under `__main__` it is the one of the computer. After a change of the parts compare the cells of both clocks, as the order of the
+connections matters.
+Its `seconds.py` has a `WAIT` for each digit, so that all six change after the same look of the displays. Besides the phase, which is as above, these have to have the right number of whole rounds of 96, and the delays of the
+framework do not tell it: look in the cells when the last signal of `B1` comes to each display at 19:59:59, and which bars change at once. `LATE` is clean from 143 to 151 there, and has to be below `HALF / STEP`. `GLOW` makes both colons light up
+when the digits change. Its `seconds.gif` has 10 seconds, and plays at the real speed: `--leads 0 -g 110480 --until 129680 --step 193 --scale 1`, and then `magick build/SecondsClock.gif -coalesce -set delay 10 -layers optimize
+example/digital-clock/seconds.gif`. It has no flowchart, as it is the same but for one more pair.
 `example/message` is `Rom` between a counter and `SevenSegment`. `Rom` and the counter are mirrored, as the display has its lowest bit at
 the left. Two rounds of 96 generations have to fit: `LATE` moves the change of the counter in the round of `Rom`, and is clean from 0
 to 11, while what `Rom` gives to the display changes always at the same point of its round, which depends only on the

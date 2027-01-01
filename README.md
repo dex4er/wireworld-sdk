@@ -144,7 +144,8 @@ comments explain what such a circuit is for and how it is built.
 
 [example/decade-counter](example/decade-counter) counts from 0 to 9, as people do, and shows the digit on a display.
 
-[example/digital-clock](example/digital-clock) shows hours and minutes, with a colon that blinks. It has three such counters in a row.
+[example/digital-clock](example/digital-clock) shows hours and minutes, with a colon that blinks. It has three such counters in a row. Another one there has seconds as well, and
+both start at the time of the computer.
 
 [example/register](example/register) keeps a number of 4 bits, which it takes from the wires when the clock says so.
 

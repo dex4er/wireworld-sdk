@@ -39,16 +39,15 @@ How it is built in WireWorld:
   0. In electronics such an input must not be left open, as it would catch noise. It is connected to the ground.
 """
 
-import re
-import sys
+from chain import add_crossing, add_sixty
+from counters import BITS, STEP, hours
+from face import above, add_colon, add_digit, digit
+from setting import asked, read
 
-from counters import BITS, STEP, hours, tens, units
-from Pyjo.GetOpt import GetOpt
+from wireworld import Circuit
+from wireworld.library import Clock, FlipFlopT, Nimply
 
-from wireworld import Circuit, Endpoint
-from wireworld.library import Clock, Cross, Delay, Doubler, FlipFlopT, Nimply, Pixel, SevenSegment
-
-# The time at the start.
+# The time at the start, for the circuit below.
 TIME = '21:37'
 # Half a minute, in generations. The displays look at their numbers every 96 generations, and a whole minute is 42 times as long.
 HALF = 2016
@@ -59,80 +58,37 @@ PLACES = (0, 192, 432, 624)
 DISPLAY = 50
 
 
-def above(place: int, counter: Circuit, output: str) -> tuple[int, int]:
-    """Where a counter has this output right above the first input of the display at this place."""
-    x, y = counter.element.variants[0].outputs[output].at
-    return place + BITS[1] - x, -y
-
-
 def digital_clock(name: str, hour: int, minute: int) -> Circuit:
     """The beat and the counters at the top, and the displays below them."""
     circuit = Circuit(name)
     beat = circuit.add(Clock(HALF, first=LATE * STEP, pace=STEP), at=(348, -249))
     half = circuit.add(FlipFlopT(on=True), at=(420, -185))
     full = circuit.add(Nimply, at=(435, -195))
-    inside = units(minute % 10), tens(minute // 10), hours(hour)
-    ones, decades, day = (
-        circuit.add(counter, at=above(place, counter, output))
-        for counter, output, place in zip(inside, ('B1', 'B1', 'A1'), (PLACES[3], PLACES[2], PLACES[0]), strict=True)
-    )
-    to_decades = circuit.add(Delay(9 * STEP), at=(550, -178), orientation='r180')
-    to_day = circuit.add(Delay(6 * STEP), at=(439, -136), orientation='r180')
-    cross = circuit.add(Cross, at=(410, -160), orientation='m0')
+    minutes = add_sixty(circuit, PLACES[2], minute)
+    inside = hours(hour)
+    day = circuit.add(inside, at=above(PLACES[0], inside, 'A1'))
 
     # The flip-flop still shows its old state when the beat comes. So every second beat goes through, the one that turns it on.
     beat.Y >> half.T
     beat.Y >> full.A
     half.Q >> full.B
-    full.Y >> ones.T
-    ones.C >> to_decades.A
-    to_decades.Y >> decades.T
-    half.Q >> cross.A
-    decades.C >> to_day.A
-    to_day.Y >> cross.B
-    cross.Z >> day.T
+    full.Y >> minutes.units.T
+    carry, light = add_crossing(circuit, PLACES[2], minutes.tens.C, half.Q, 6)
+    carry >> day.T
 
-    bits: list[dict[int, Endpoint]] = [
-        {1: day.A1, 2: day.A2},
-        {weight: day.ports[f'B{weight}'] for weight in BITS},
-        {weight: decades.ports[f'B{weight}'] for weight in (1, 2, 4)},
-        {weight: ones.ports[f'B{weight}'] for weight in BITS},
-    ]
-    for place, digit in zip(PLACES, bits, strict=True):
-        display = circuit.add(SevenSegment, at=(place, DISPLAY))
-        for weight, bit in digit.items():
-            bit >> display.ports[f'B{weight}']
-        for weight in BITS.keys() - digit.keys():
-            circuit.ground(display.ports[f'B{weight}'])
-
-    # The colon. It gets twice as many signals as there are in the wire, as the bars of the digits do, so it is as bright as they are.
-    brighter = circuit.add(Doubler, at=(400, DISPLAY + 110), orientation='r90')
-    dots = [circuit.add(Pixel(4), at=(408, DISPLAY + y)) for y in (135, 185)]
-    cross.Y >> brighter.A
-    for dot in dots:
-        brighter.Y >> dot.A
+    digits = digit(day, 'A', (1, 2)), digit(day, 'B', tuple(BITS)), *minutes.digits
+    for place, bits in zip(PLACES, digits, strict=True):
+        add_digit(circuit, (place, DISPLAY), bits)
+    add_colon(circuit, (400, DISPLAY + 110), light)
 
     circuit.add_label('CLOCK', beat)
     circuit.add_label('HOURS', day)
-    circuit.add_label('TENS', decades)
-    circuit.add_label('UNITS', ones)
+    circuit.add_label('TENS', minutes.tens)
+    circuit.add_label('UNITS', minutes.units)
     return circuit
-
-
-def read(text: str) -> tuple[int, int] | None:
-    """The hour and the minute, or nothing when there is no such time."""
-    found = re.fullmatch(r'(\d\d?):(\d\d)', text)
-    if not found or int(found[1]) > 23 or int(found[2]) > 59:
-        return None
-    return int(found[1]), int(found[2])
 
 
 circuit = digital_clock('DigitalClock', *(read(TIME) or (0, 0)))
 
 if __name__ == '__main__':
-    opts = GetOpt().option('time=s', default=TIME).parse()
-    time = read(opts.time) if opts and not sys.argv[1:] else None
-    if not time:
-        raise SystemExit('Usage: circuit.py [--time <from 0:00 to 23:59>]')
-
-    circuit = digital_clock('DigitalClock', *time)
+    circuit = digital_clock('DigitalClock', *asked())

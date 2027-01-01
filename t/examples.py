@@ -82,6 +82,12 @@ with subtest('digital-clock'):
     is_deeply_ok(run(script, '--time', '7:05')[1], ['DigitalClock'], 'another time')
     refused(script, '--time', '24:00')
     refused(script, '7:05')
+    is_deeply_ok(run(script)[1], ['DigitalClock'], 'the time of the computer')
+    script = 'digital-clock/seconds.py'
+    is_deeply_ok(run(script, '--time', '7:05:09')[1], ['SecondsClock'], 'with seconds')
+    refused(script, '--time', '7:05')
+    refused(script, '--time', '7:05:60')
+    is_deeply_ok(run(script)[1], ['SecondsClock'], 'the time of the computer')
 
 with subtest('message'):
     script = 'message/circuit.py'
