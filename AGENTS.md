@@ -522,6 +522,8 @@ and `json`: `Pyjo.GetOpt`, `Pyjo.File` (`path`, `tempdir`), `Pyjo.JSON`,
   when the last signal is older than the distance of its signals, as nobody calls its `logic()` then. It tells what the signals mean now, and not when a display looks at them or how far the light is.
 - The time of `answer` in `wireworld info` cannot be added up from delays, as a registered element gives its old state in a slot and a carry waits in `Shift` for whole periods. So `Stopped` runs the model and stops its clocks after a tick: the last change after that
   is caused by it, also when it takes longer than to the next tick. What goes on changing without a clock, as a `Memory`, is left out.
+- `measure` gives the numbers of `wireworld info` as an `Info` or a `CircuitInfo`, and the text, JSON and YAML are made of it. The names of its fields are the keys there, so scripts depend on them. A circuit has all the keys each time,
+  empty or null when there is no such thing. Mistakes go to the standard error with `--json` and `--yaml`.
 - `wireworld info` takes the technology of a circuit, 4 or 6, from the distance of the signals that come to elements with outputs. What only shines gets them 3 apart from a `Doubler`, and this would hide it. The shape of a `Clock` with `pace` has only the
   pace as its period, so `ticks` of the object tells the real one, and `round` the one of a `Memory`. A `Composite` counts as one element, as its shape does not know what it was made of.
 - `check` compiles a circuit once for all periods and engines, as that takes most of its time and the simulation

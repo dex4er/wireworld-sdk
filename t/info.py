@@ -1,14 +1,17 @@
 import contextlib
 import io
 import re
+from dataclasses import asdict, fields
 from unittest import mock
 
 from Pyjo.File import curfile, tempdir
+from Pyjo.JSON import from_json
 from Pyjo.Test import *
+from Pyjo.YAML import load_all
 
 from wireworld import Circuit, Entity
 from wireworld.cli import main
-from wireworld.info import answers, describe, technology
+from wireworld.info import CircuitInfo, answers, measure, technology, write_info
 from wireworld.library import Clock, Delay, FlipFlopT, Lamp, Memory, Nand, Xor
 from wireworld.project import load_circuits
 
@@ -17,7 +20,7 @@ EXAMPLES = curfile().dirname().sibling('example')
 
 def rows(entity: Entity | Circuit, variant: int = 0) -> dict[str, str]:
     """The lines with a name, by this name."""
-    found = re.findall(r'^ {2}(\w+) +(.*)$', describe(entity, variant), re.MULTILINE)
+    found = re.findall(r'^ {2}(\w+) +(.*)$', write_info(measure(entity, variant)), re.MULTILINE)
     return dict(found)
 
 
@@ -138,11 +141,25 @@ with subtest('The command'), tempdir() as directory:
     with mock.patch('wireworld.cli.check_entity') as checked:
         info('Xor')
     ok(not checked.called, 'nothing is checked')
+    found = measure(Entity(Nand), 1)
+    is_deeply_ok(from_json(info('--json', 'Nand')[1].splitlines()[1]), asdict(found), 'a line of JSON for each shape')
+    is_deeply_ok(load_all(info('--yaml', 'Nand')[1])[1], asdict(found), 'a document of YAML for each shape')
+    script = str(EXAMPLES.child('digital-clock', 'circuit.py'))
+    clock = from_json(info('--json', script)[1])
+    is_deeply_ok(load_all(info('--yaml', script)[1]), [clock], 'a circuit as JSON and as YAML')
+    is_deeply_ok(clock['clocks'], [{'ticks': 2016, 'signals': 336, 'count': 1}], 'numbers and not text')
+    is_ok(clock['elements']['SevenSegment']['count'], 4, 'by the names of elements')
+    is_deeply_ok([*clock], [field.name for field in fields(CircuitInfo)], 'with all the fields')
+    like_ok(info('--json', '--yaml', 'Xor')[1], 'not both', 'one format at a time')
     text = (
         "from wireworld import Circuit\nfrom wireworld.library import Xor\ncircuit = Circuit('Bad')\ncircuit.add(Xor)\n"
     )
     code, output = info(str(directory.child('bad.py').spew(text, 'UTF-8')))
     is_ok(code, 1, 'exit code of a circuit that does not compile')
     is_ok(len(re.findall('not connected', output)), 1, 'whose mistake is told once')
+    output, errors = io.StringIO(), io.StringIO()
+    with contextlib.redirect_stdout(output), contextlib.redirect_stderr(errors):
+        main(['info', '--json', str(directory.child('bad.py'))])
+    ok(output.getvalue() == '' and 'not connected' in errors.getvalue(), 'mistakes are not among the numbers')
 
 done_testing()

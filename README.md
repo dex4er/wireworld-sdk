@@ -583,6 +583,7 @@ uv run wireworld check circuit.py
 
 # Tell how large and how fast they are, and what they are made of, without a check
 uv run wireworld info circuit.py
+uv run wireworld info --json circuit.py
 
 # Write files into build: rle, mc, png, gif, text, which is the diagram alone, or mermaid, a flowchart
 uv run wireworld export Xor --orientations
@@ -613,6 +614,18 @@ DigitalClock
 The technology is the distance of signals for which the gates are made, mostly 4 or 6. An element that is made of others, as a `SevenSegment`, counts as one.
 The answer is there when nothing changes any more: on the last output after signals on the inputs, or, in a circuit that runs by itself, on the displays, the lamps and the outputs after a tick of its clock. A rare change, as the one at midnight, may take longer
 than the first ticks tell. The light in the displays comes on top of it.
+
+With `--json` the same numbers are a line of JSON for each circuit and for each shape of an element, and with `--yaml` a document of YAML, for scripts that compare them:
+
+```console
+$ uv run wireworld info --json Xor | yq -pj -oy -N '.size.cells'
+14
+34
+54
+21
+```
+
+In Python they are in the fields of `measure(circuit)` from `wireworld.info`.
 
 What comes after the script are arguments of its own. With `choose`, a script makes only the circuits that they name,
 and all of them without any:

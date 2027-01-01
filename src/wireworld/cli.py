@@ -46,6 +46,11 @@ wireworld - check elements and circuits, and exchange them with Golly
     often their clocks tick, how long it takes until the answer is there, and of how many
     elements and wires they are. Nothing is checked, and no cells run.
 
+    Options:
+          --json   The numbers as JSON, a line for each circuit and for each shape of an
+                   element
+          --yaml   The same as YAML, a document for each one
+
     wireworld export FILE...
     Write elements and circuits as patterns, pictures or diagrams.
 
@@ -119,7 +124,7 @@ import sys
 import time
 import traceback
 from collections.abc import Callable, Iterable, Iterator
-from dataclasses import replace
+from dataclasses import asdict, replace
 from functools import partial
 from itertools import repeat
 from typing import cast
@@ -128,6 +133,7 @@ from Pyjo.File import path
 from Pyjo.GetOpt import GetOpt, format_usage
 from Pyjo.JSON import from_json, to_json
 from Pyjo.Util import extract_usage
+from Pyjo.YAML import dump
 
 from .circuit import Circuit, CircuitError, choose
 from .element import (
@@ -139,7 +145,7 @@ from .element import (
 from .entity import Entity, Shows
 from .golly import find_bgolly, open_golly, read_pattern
 from .grid import CONDUCTOR, EMPTY, NEIGHBOURS, CollisionError, Grid, Point
-from .info import describe
+from .info import measure, write_info
 from .project import load_subjects, run_script
 from .render import FORMATS, render_entity, write_shape
 from .simulation import SimulationError
@@ -211,15 +217,25 @@ def load_cases(file: str) -> list[Case]:
 
 
 def info(argv: list[str]) -> int:
-    _, files = parse(GetOpt(), argv)
+    opts, files = parse(GetOpt().option('json').option('yaml'), argv)
+    if opts.json and opts.yaml:
+        raise ValueError('either --json or --yaml, not both')
     failures = 0
     for file in files:
         for name, make, number in load_cases(file):
             try:
-                print(f'{name}\n{describe(make(), number)}', flush=True)
+                found = measure(make(), number)
             except (CircuitError, CollisionError, RouteError, SimulationError) as error:
                 failures += 1
-                print(f'FAIL  {name}: {error}')
+                # Only the numbers are on the standard output then.
+                print(f'FAIL  {name}: {error}', file=sys.stderr if opts.json or opts.yaml else sys.stdout)
+                continue
+            if opts.json:
+                print(to_json(asdict(found)), flush=True)
+            elif opts.yaml:
+                print(dump(asdict(found), explicit_start=True), end='', flush=True)
+            else:
+                print(write_info(found), flush=True)
     return 1 if failures else 0
 
 

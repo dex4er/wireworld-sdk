@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from collections import Counter
 from collections.abc import Iterator
+from dataclasses import dataclass
 
 from .circuit import Circuit, Endpoint, Part
 from .element import Variant
@@ -125,28 +126,91 @@ def answers(circuit: Circuit) -> dict[str, int]:
     return found
 
 
-def describe_shape(shape: Variant) -> list[tuple[str, str]]:
-    area = shape.width * shape.height
-    heads = sum(state == HEAD for state in shape.cells.values())
-    return [
-        (
-            'size',
-            f'{shape.width}x{shape.height}, {number(len(shape.cells), "cell")}, {len(shape.cells) / area:.0%} full',
-        ),
-        ('electrons', f'{heads} at the start'),
-        ('inputs', ', '.join(shape.inputs) or 'none'),
-        ('outputs', ', '.join(f'{name} after {delay}' for name, delay in shape.delay.items()) or 'none'),
-    ]
+@dataclass(frozen=True)
+class Size:
+    width: int
+    height: int
+    cells: int
 
 
-def describe_period(shape: Variant) -> str:
-    period = shape.period
-    if period is None:
-        return 'any, it is only wires'
-    if shape.clocked:
-        return f'{period} generations from one signal to the next one, with a clock or a memory inside'
-    most = '' if period.exact else ' or more' if period.most is None else f' to {period.most}'
-    return f'{period.least}{most} generations from one signal to the next one'
+@dataclass(frozen=True)
+class Signals:
+    """How many generations apart they come. Without most, they can be as rare as one likes."""
+
+    least: int
+    most: int | None
+
+
+@dataclass(frozen=True)
+class Ticks:
+    """Clocks of one kind: the generations from a tick to the next one, and how many signals would fit into them."""
+
+    ticks: int
+    signals: int
+    count: int
+
+
+@dataclass(frozen=True)
+class Loops:
+    """Memories of one kind: the generations of a round."""
+
+    round: int
+    count: int
+
+
+@dataclass(frozen=True)
+class Amount:
+    count: int
+    cells: int
+
+
+@dataclass(frozen=True)
+class Info:
+    """The numbers of a shape of an element. The names of the fields are the ones of --json and --yaml."""
+
+    name: str
+    # The place in shapes, none for a circuit.
+    variant: int | None
+    size: Size
+    # Heads at the start.
+    electrons: int
+    inputs: list[str]
+    # How long after the inputs each one comes.
+    outputs: dict[str, int]
+    # None when there are only wires.
+    period: Signals | None
+    # Whether there is a clock or a memory inside.
+    clocked: bool
+
+
+@dataclass(frozen=True)
+class CircuitInfo(Info):
+    # How far apart the signals in it are, the fastest ones first.
+    technology: list[int]
+    clocks: list[Ticks]
+    # How long after a tick something changes at the latest, when it runs by itself.
+    answer: dict[str, int]
+    memories: list[Loops]
+    # The longest loop, none without any.
+    feedback: int | None
+    # How many there are of each name.
+    circuits: dict[str, int]
+    elements: dict[str, Amount]
+    wires: Amount
+    labels: Amount
+
+
+def measure_shape(name: str, variant: int | None, shape: Variant) -> Info:
+    return Info(
+        name=name,
+        variant=variant,
+        size=Size(shape.width, shape.height, len(shape.cells)),
+        electrons=sum(state == HEAD for state in shape.cells.values()),
+        inputs=list(shape.inputs),
+        outputs=dict(shape.delay),
+        period=Signals(shape.period.least, shape.period.most) if shape.period else None,
+        clocked=shape.clocked,
+    )
 
 
 def count_all(parts: list[Part], attribute: str) -> list[tuple[int, int]]:
@@ -157,56 +221,96 @@ def count_all(parts: list[Part], attribute: str) -> list[tuple[int, int]]:
     return sorted((value, count) for value, count in values.items() if value)
 
 
-def describe_circuit(circuit: Circuit) -> list[tuple[str, str]]:
+def measure_circuit(circuit: Circuit) -> CircuitInfo:
     shape = circuit.element.variants[0]
-    rows = describe_shape(shape)
-    parts, inside = elements(circuit), list(circuits(circuit))[1:]
+    everything = list(circuits(circuit))
+    parts = elements(circuit)
     paces = technology(circuit)
-    if shape.clocked and paces:
-        also = f', slower ones {", ".join(map(str, paces[1:]))}' if paces[1:] else ''
-        rows.append(('technology', f'{paces[0]} generations from one signal to the next one{also}'))
-    else:
-        rows.append(('technology', describe_period(shape)))
-    for ticks, count in count_all(parts, 'ticks'):
-        pace = next((pace for pace in paces if ticks % pace == 0), ticks)
-        signals = f', the time of {ticks // pace} signals' if ticks > pace else ''
-        rows.append(('clock', f'a tick each {ticks} generations{signals}{f", in {count} clocks" if count > 1 else ""}'))
-    after: dict[str, int] = {}
-    if shape.inputs and shape.outputs:
-        rows.append(('answer', f'{max(shape.delay.values())} generations from the inputs to the last output'))
-    elif not shape.inputs and count_all(parts, 'ticks'):
-        after = answers(circuit)
-    if after:
-        each = ', '.join(f'{name} {time}' for name, time in sorted(after.items(), key=lambda item: item[1]))
-        rows.append(('answer', f'{each} generations after a tick at the latest, in the first {TICKS} ticks'))
-    for turn, count in count_all(parts, 'round'):
-        rows.append(('memory', f'a round of {turn} generations{f", in {count} loops" if count > 1 else ""}'))
-    if circuit.loop:
-        rows.append(('feedback', f'{circuit.loop} generations in the longest loop, ticks cannot be closer'))
-    nested = Counter(one.name for one in inside)
-    if nested:
-        names = ', '.join(name if count == 1 else f'{count} {name}' for name, count in nested.items())
-        rows.append(('circuits', f'{len(inside)} nested: {names}'))
+    clocks = [
+        Ticks(ticks, ticks // next((pace for pace in paces if ticks % pace == 0), ticks), count)
+        for ticks, count in count_all(parts, 'ticks')
+    ]
     kinds = Counter(part.entity.element.name for part in parts)
     sizes: Counter[str] = Counter()
     for part in parts:
         sizes[part.entity.element.name] += len(part.variant.cells)
-    rows.append(('elements', f'{len(parts)}, with {number(sum(sizes.values()), "cell")}'))
-    rows += [('', f'{count:>4} {name}, {number(sizes[name], "cell")}') for name, count in kinds.most_common()]
-    everything = [circuit, *inside]
-    joined = sum(len(one.connections) for one in everything)
-    rows.append(('wires', f'{joined}, with {number(sum(map(wires, everything)), "cell")}'))
-    labels = sum(len(one.texts) for one in everything)
-    if labels:
-        rows.append(('labels', f'{labels}, with {number(sum(map(letters, everything)), "cell")}'))
-    return rows
+    return CircuitInfo(
+        **vars(measure_shape(circuit.name, None, shape)),
+        technology=paces,
+        clocks=clocks,
+        answer=dict(sorted(answers(circuit).items(), key=lambda item: item[1])) if clocks and not shape.inputs else {},
+        memories=[Loops(turn, count) for turn, count in count_all(parts, 'round')],
+        feedback=circuit.loop or None,
+        circuits=dict(Counter(one.name for one in everything[1:])),
+        elements={name: Amount(count, sizes[name]) for name, count in kinds.most_common()},
+        wires=Amount(sum(len(one.connections) for one in everything), sum(map(wires, everything))),
+        labels=Amount(sum(len(one.texts) for one in everything), sum(map(letters, everything))),
+    )
 
 
-def describe(entity: Entity | Circuit, variant: int = 0) -> str:
-    """A few lines about a circuit, or about a shape of an element."""
+def measure(entity: Entity | Circuit, variant: int = 0) -> Info:
+    """The numbers of a circuit, a CircuitInfo, or of a shape of an element."""
     if isinstance(entity, Circuit):
-        rows = describe_circuit(entity)
+        return measure_circuit(entity)
+    return measure_shape(entity.element.name, variant, entity.element.variants[variant])
+
+
+def write_period(info: Info) -> str:
+    if info.period is None:
+        return 'any, it is only wires'
+    least, most = info.period.least, info.period.most
+    span = f'{least} or more' if most is None else f'{least}' if most == least else f'{least} to {most}'
+    clock = ', with a clock or a memory inside' if info.clocked else ''
+    return f'{span} generations from one signal to the next one{clock}'
+
+
+def write_circuit(info: CircuitInfo) -> Iterator[tuple[str, str]]:
+    """The rows that only a circuit has."""
+    for clock in info.clocks:
+        signals = f', the time of {clock.signals} signals' if clock.signals > 1 else ''
+        several = f', in {clock.count} clocks' if clock.count > 1 else ''
+        yield 'clock', f'a tick each {clock.ticks} generations{signals}{several}'
+    if info.inputs and info.outputs:
+        yield 'answer', f'{max(info.outputs.values())} generations from the inputs to the last output'
+    if info.answer:
+        each = ', '.join(f'{name} {time}' for name, time in info.answer.items())
+        yield 'answer', f'{each} generations after a tick at the latest, in the first {TICKS} ticks'
+    for memory in info.memories:
+        several = f', in {memory.count} loops' if memory.count > 1 else ''
+        yield 'memory', f'a round of {memory.round} generations{several}'
+    if info.feedback:
+        yield 'feedback', f'{info.feedback} generations in the longest loop, ticks cannot be closer'
+    if info.circuits:
+        names = ', '.join(name if count == 1 else f'{count} {name}' for name, count in info.circuits.items())
+        yield 'circuits', f'{sum(info.circuits.values())} nested: {names}'
+    amounts = info.elements.values()
+    cells = number(sum(one.cells for one in amounts), 'cell')
+    yield 'elements', f'{sum(one.count for one in amounts)}, with {cells}'
+    for name, amount in info.elements.items():
+        yield '', f'{amount.count:>4} {name}, {number(amount.cells, "cell")}'
+    yield 'wires', f'{info.wires.count}, with {number(info.wires.cells, "cell")}'
+    if info.labels.count:
+        yield 'labels', f'{info.labels.count}, with {number(info.labels.cells, "cell")}'
+
+
+def write_info(info: Info) -> str:
+    """A few lines to read, with the name above them."""
+    size = info.size
+    full = size.cells / (size.width * size.height)
+    rows = [
+        ('size', f'{size.width}x{size.height}, {number(size.cells, "cell")}, {full:.0%} full'),
+        ('electrons', f'{info.electrons} at the start'),
+        ('inputs', ', '.join(info.inputs) or 'none'),
+        ('outputs', ', '.join(f'{name} after {delay}' for name, delay in info.outputs.items()) or 'none'),
+    ]
+    made_for = write_period(info)
+    if isinstance(info, CircuitInfo):
+        if info.clocked and info.technology:
+            fast, *slow = info.technology
+            also = f', slower ones {", ".join(map(str, slow))}' if slow else ''
+            made_for = f'{fast} generations from one signal to the next one{also}'
+        rows += [('technology', made_for), *write_circuit(info)]
     else:
-        shape = entity.element.variants[variant]
-        rows = [*describe_shape(shape), ('technology', describe_period(shape))]
-    return '\n'.join(f'  {name:<12}{value}' for name, value in rows)
+        rows.append(('technology', made_for))
+    title = info.name if info.variant is None else f'{info.name} variant {info.variant}'
+    return '\n'.join([title, *(f'  {name:<12}{value}' for name, value in rows)])
