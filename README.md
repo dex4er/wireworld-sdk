@@ -243,6 +243,8 @@ carry. The numbers go around in loops of wire.
 A loop can also be the whole circuit: in [example/kitt](example/kitt) a few electrons in a loop make a light that runs
 there and back.
 
+[example/inception](example/inception) is WireWorld in WireWorld: each cell of a small wire is a circuit, and an electron of the small world runs through it.
+
 ### Labels
 
 A label is a letter or a text of 3x5 letters, made of conductors that touch nothing:

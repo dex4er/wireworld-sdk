@@ -164,6 +164,17 @@ Its `seconds.py` has a `WAIT` for each digit, so that all six change after the s
 framework do not tell it: look in the cells when the last signal of `B1` comes to each display at 19:59:59, and which bars change at once. `LATE` is clean from 143 to 151 there, and has to be below `HALF / STEP`. `GLOW` makes both colons light up
 when the digits change. Its `seconds.gif` has 10 seconds, and plays at the real speed: `--leads 0 -g 110480 --until 129680 --step 193 --scale 1`, and then `magick build/SecondsClock.gif -coalesce -set delay 10 -layers optimize
 example/digital-clock/seconds.gif`. It has no flowchart, as it is the same but for one more pair.
+`example/inception` has loops that the framework cannot check, as `Shift` is `moving`: a way that is a period longer compiles as well, and only the heads are wrong then. Three things have to be true, and `t/inception.py`, which compares
+all the starts of a row with a real wire, finds a mistake in each of them: within a cell the head comes back to its gate after one `ROUND` and the tail after two, the way to a neighbour and back takes two, and in a loop the ways in one
+direction add up to one for each cell. A lone electron does not show the second one. To measure them, take `Circuit.starts` of both ends, the delay of the wire and the periods of the `Shift`.
+
+- The places of a cell were found by trying many at random, first a cell alone, then three in a row, and then four in a loop, which is the same after half a turn, so that it closes by itself and only two places are free. A loop of two rows
+  side by side has too long wires at its ends. In `row.py` an `APART` from 47 to 52 gives the same time in both directions.
+- `put_head` and `put_tail` put signals on wires where they are in the same moment of the world inside: the tail has left its cell 54 generations before the head of the next one. Both have to come to a `Shift` at a multiple of 6. In the cells 2 and
+  4 of the loop all of this is 24 generations later, and no wire there is long enough to begin with a head.
+- It goes on with a crossing of three wires and a gate `Not`, whose cells have up to 5 neighbours and have to count them. These are not written yet.
+- `row.gif` is made with `--leads 0 -g 0 --until 462 --step 7 --scale 3`, and `loop.gif`, a whole round of 312 generations, with `--leads 0 -g 312 --until 618 --step 6 --scale 4`.
+
 `example/interrupt` has the counter of `example/seven-segment` mirrored, with a `PriorityEncoder` before the display. The bits go to the devices in reverse, so the highest priority changes each tick, and every digit is there more than once in a round. The places
 were found by trying many at random, for a small area and labels beside their lamps. `LATE` is as in `example/seven-segment`: only with 13 a bar changes twice, which `t/interrupt.py` finds. Its `interrupt.gif` is a whole round of 16 ticks, from the
 first 3: `--leads 0 -g 13224 --until 25469 --step 31 --scale 2`, and then `magick build/Interrupt.gif -coalesce -set delay 10 -layers optimize example/interrupt/interrupt.gif`.

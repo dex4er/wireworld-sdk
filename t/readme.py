@@ -41,6 +41,7 @@ EXAMPLES = {
         'lookahead.py': ['Lookahead'],
     },
     'half-adder': {'circuit.py': ['HalfAdder']},
+    'inception': {'row.py': ['Row']},
     'interrupt': {'circuit.py': ['Interrupt']},
     'kitt': {'circuit.py': ['Kitt']},
     'message': {'circuit.py': ['Message']},
@@ -98,6 +99,9 @@ for example, scripts in EXAMPLES.items():
         if example == 'ping':
             # The circuit that the chip in echo.v is compared with.
             circuits.append(load_module(directory.child('echo.py')).echo())
+        if example == 'inception':
+            # It has the same cells as the row, so there is no second flowchart.
+            circuits += load_circuits(directory.child('loop.py'))
         for circuit in circuits:
             pattern, chip = (directory.child(f'{circuit.name}.{suffix}') for suffix in ('mc', 'model.v'))
             if os.environ.get('UPDATE'):

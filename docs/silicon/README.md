@@ -58,6 +58,8 @@ a generation, so a wire has to remember where each of its electrons is. On a chi
 
 A chip for the same circuit that is made of its elements, with `--format verilog-model`, needs about 46 times less room. Both are side by side in [example/ping](../../example/ping#wireworld-itself-as-a-chip).
 
+The same gates work in WireWorld too. [example/inception](../../example/inception) has wires made of such cells, without any flip-flop: there a signal on its way is the memory.
+
 ## A surface for any circuit
 
 The chip above can do only one thing, as its cells are connected once and for all. In the simulator one can draw a wire wherever one likes. For that each place needs a cell, also an empty one, with all

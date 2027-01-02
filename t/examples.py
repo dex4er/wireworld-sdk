@@ -89,6 +89,18 @@ with subtest('digital-clock'):
     refused(script, '--time', '7:05:60')
     is_deeply_ok(run(script)[1], ['SecondsClock'], 'the time of the computer')
 
+with subtest('inception'):
+    script = 'inception/row.py'
+    like_ok(run(script)[0], r'\n 312    4   \. \. \. \. #   \. \. \. \. #\n', 'the default')
+    output = run(script, '--heads', '1,5')[0]
+    readme = EXAMPLES.child('inception', 'README.md').slurp('UTF-8') or ''
+    ok(f'```text\n{output}```' in readme, 'two electrons, as in the README')
+    refused(script, '--heads', '6')
+    refused(script, '--heads', '1,1')
+    refused(script, '--heads', '')
+    refused(script, '5')
+    like_ok(run('inception/loop.py')[0], r'\n 312    4   # \. \. \.   # \. \. \.\n', 'a loop')
+
 with subtest('message'):
     script = 'message/circuit.py'
     is_deeply_ok(run(script, '--text', 'c0ffee')[1], ['Message'], 'a single circuit is left')

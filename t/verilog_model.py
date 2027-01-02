@@ -264,7 +264,8 @@ with subtest('The examples in a simulator of Verilog'):
     else:
         files = sorted(str(file) for file in EXAMPLES.list_tree() if str(file).endswith('circuit.py'))
         files += [
-            str(EXAMPLES.child(*name.split('/'))) for name in ('digital-clock/seconds.py', 'decade-counter/reset.py')
+            str(EXAMPLES.child(*name.split('/')))
+            for name in ('digital-clock/seconds.py', 'decade-counter/reset.py', 'inception/row.py', 'inception/loop.py')
         ]
         for file in files:
             for circuit in load_circuits(file):
