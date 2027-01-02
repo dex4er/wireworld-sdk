@@ -101,7 +101,11 @@ for example, scripts in EXAMPLES.items():
             circuits.append(load_module(directory.child('echo.py')).echo())
         if example == 'inception':
             # Their cells are the ones of the row, so there is a single flowchart.
-            circuits += [*load_circuits(directory.child('loop.py')), *load_circuits(directory.child('junction.py'))]
+            circuits += [
+                circuit
+                for script in ('loop.py', 'junction.py', 'inverter.py')
+                for circuit in load_circuits(directory.child(script))
+            ]
         for circuit in circuits:
             pattern, chip = (directory.child(f'{circuit.name}.{suffix}') for suffix in ('mc', 'model.v'))
             if os.environ.get('UPDATE'):

@@ -65,6 +65,28 @@ class Not:
             period=6,
             at={'Y': (6, 1)},
         ),
+        # A loop of 6 cells that stands above a small ring and sends a signal down at both of its sides. The one at the side of Y
+        # comes first. It gets out, and lights the top and the bottom of the ring. So the other signal finds three heads
+        # around the next cell, both of these and the loop's own, and ends there. A signal on A turns this round: it lights the top and
+        # the bottom first, and now the cell before Y has three heads around it and stays dark. No cell has more than 4
+        # neighbours, and no three cells touch each other. It is the fastest one for 6, but higher than the one above.
+        Shape(
+            """
+            ...+++.
+            .+++#++
+            .++#+#+
+            .++#+*+
+            ++#+@++
+            +#+++#+
+            +#+#+#+
+            ++#+#++
+            .A+#+Y.
+            .++++..
+            """,
+            delay=4,
+            period=6,
+            facing={'A': 'W', 'Y': 'E'},
+        ),
     ]
 
     verilog = 'assign Y = ~A;'

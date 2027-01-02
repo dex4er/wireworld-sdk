@@ -142,6 +142,7 @@ output, and the size is in cells.
 gate    period  clock  delay     size  cells
 Not          4    yes      5    6 x 8     14
 Not          6    yes      6    7 x 8     16
+Not          6    yes      4   7 x 10     17
 And         5+     no     10    9 x 9     23
 And         3+     no     20  19 x 12     62
 And          4    yes     13  15 x 10     40

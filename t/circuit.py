@@ -21,6 +21,7 @@ from wireworld.grid import Grid, Point
 from wireworld.library import Delay, Xor
 from wireworld.placement import beside
 from wireworld.verify import ENGINES, Engine, VerifyError, check_entity, probe
+from wireworld.verilog_model import to_verilog_model
 
 
 def xor_wires() -> Circuit:
@@ -372,6 +373,27 @@ with subtest('An input without a wire'):
             circuit.logic()
             seen.append(circuit.output['Y'])
         is_deeply_ok(seen, [False, True], 'the other input alone')
+
+    # The same with a nested circuit around the gate.
+    for period in (None, 4, 6):
+        inner = Circuit('Inner', period=period)
+        xor = inner.add(Xor)
+        inner.add_input('A') >> xor.A
+        inner.add_input('B') >> xor.B
+        xor.Y >> inner.add_output('Y')
+        circuit = Circuit('Outer', period=period)
+        part = circuit.add(inner)
+        circuit.add_input('A') >> part.A
+        circuit.ground(part.B)
+        part.Y >> circuit.add_output('Y')
+        for name, engine in ENGINES.items():
+            if name != 'bgolly' or find_bgolly():
+                check_entity(lambda circuit=circuit: circuit, engine=engine)
+                pass_ok(f'period {period}: a nested circuit in {name}')
+        circuit.input['A'] = True
+        circuit.logic()
+        ok(circuit.output['Y'], 'its other input alone')
+        like_ok(to_verilog_model(circuit), r'module Outer', 'in Verilog')
 
 with subtest('Mistakes'):
     circuit = Circuit('Wrong')

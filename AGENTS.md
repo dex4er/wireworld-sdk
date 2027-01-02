@@ -178,8 +178,16 @@ direction add up to one for each cell. A lone electron does not show the second 
   after 90 generations. `starts` of a part that is fed by `Cross` is not the one of the others, so the way from cell to cell is the arrival at the gate and the difference between the `starts` of both `Shift` at the gates together. The simplest proof is the
   generation in which each lamp gets light: always a multiple of `ROUND` after the one of the start.
 - The label `JUNCTION` has to stay at the left, as the router works within the bounds of what is placed: without these free columns the wires find no way around.
-- It goes on with a gate `Not`, whose cells have up to 5 neighbours, and some of them touch each other. It is not written yet.
+- `inverter.py` is put together from nested circuits, the tiles of `tiles.py`, as searching all the places at once is hopeless with 16 cells. Each tile was found alone, by trying many at random: the plain one first, the others from its left side and a sketch of the right
+  one. The score was how short the ways through the tile are, as these limit `ROUND`. Its own loops have to take exactly one and two `ROUND`, which two pulses on an input show: the second one is lost only when it comes so much later.
+- Between the tiles each way has a `Shift`. It cuts the loops, so the framework asks only for the right phase, and its periods make up for the distance. A way is from gate to gate: out of the tile, both wires, 6 for each period, and into the next tile.
+  A tile may be later than others by any time. Then a way to it is longer by that and a way from it shorter, so only the sum around each loop is fixed: `ROUND` for each step. The slowest loop is from 4 to 5 and back, with exactly 102 and a `Shift` of a single period, so `ROUND` cannot be shorter with these tiles.
+- The places of the tiles were found for the shortest slowest loop, with straight distances in place of wires. Then each pair of neighbours was searched alone, with the tiles around it as obstacles, until both ways had the time that was needed. Put together it worked at once.
+- A plain tile has a near and a far way out. Mirrored tiles are there to let each loop have as many of the near ones in both directions.
+- The head starts on the wire before the gate of the cell 4, so it gets to all the sides by itself. The tail is a signal on the wire between both delays of the cell 3, 99 generations after its gate. Nothing can be put into a `Shift`.
+- `FIRST` is measured: it depends on the wire from the source to `A`. So the source has the same number of bits each time, as another shape of it has another wire.
 - `row.gif` is made with `--leads 0 -g 0 --until 462 --step 7 --scale 3`, and `loop.gif`, a whole round of 312 generations, with `--leads 0 -g 312 --until 618 --step 6 --scale 4`. `junction.gif` has `--leads 0 -g 0 --until 294 --step 6 --scale 4`.
+  `inverter.gif` is a whole round of two bits: `--leads 0 -g 1224 --until 2442 --step 6 --scale 2`.
 
 `example/interrupt` has the counter of `example/seven-segment` mirrored, with a `PriorityEncoder` before the display. The bits go to the devices in reverse, so the highest priority changes each tick, and every digit is there more than once in a round. The places
 were found by trying many at random, for a small area and labels beside their lamps. `LATE` is as in `example/seven-segment`: only with 13 a bar changes twice, which `t/interrupt.py` finds. Its `interrupt.gif` is a whole round of 16 ticks, from the
@@ -475,7 +483,9 @@ and `json`: `Pyjo.GetOpt`, `Pyjo.File` (`path`, `tempdir`), `Pyjo.JSON`,
 - `Not`, `Nand` and `Nor` are made of the same inverter: a loop of 4 cells with one electron, whose way out a signal on the
   input closes for one round. `Not` is one of it, `Nand` joins the outputs of two,
   `Nor` joins the inputs of one.
-- The variants of these gates for 6 are a loop of 6 cells whose signal passes the middle of a bar of 3 cells. A signal on
+- The last shape of `Not` has another way: its loop sends a signal to both sides of a small ring, and the one that is late ends at three heads. It was found with a SAT solver that was asked for few neighbours and no three cells that touch each other. With at most 3
+  neighbours, or with a single cell that has 4, nothing was found in short searches, which proves nothing. It is the fastest one for 6, but it stands last, so that circuits with a clock of 6 keep their wires. `example/inception` is made of it, as each neighbour costs wires there.
+- The other variants of these gates for 6 are a loop of 6 cells whose signal passes the middle of a bar of 3 cells. A signal on
   the input lights the whole bar at that moment, and a cell with more than two heads around stays dark. The signal
   of the loop does not get back to the input for the same reason: it lights the whole bar as well.
 - An element gets variants for both 4 and 6, unless a range covers them. 4 is taken when everything works with it, as the
@@ -703,7 +713,7 @@ the tables of truth differ. After a change of a gate or of `to_gif`, `UPDATE=1 u
   tail of an electron is the next cell in that direction, so a two-cell port would add nothing.
 - Two elements may share a cell only where both have a port. Everything else is a `CollisionError`.
 - A cell inside an element must not touch another element either (`Layout._apart`), or electrons get in with no wire there. A diagram with a cell at its edge
-  that is not a port needs a `+` beside it. Two ports may touch, as a wire of two cells joins them.
+  that is not a port needs a `+` beside it. Two ports may touch, as a wire of two cells joins them. Nothing tells when two that are not connected do, and signals get across then, which only `check` finds.
 - `.` is preferred over a space in diagrams: spaces at the start of all lines are the indentation of the code.
 - `Input` and `Output` are both `bool`, with an annotation that `define` reads with `get_type_hints`. So the
   direction of a port is written once, and a letter of the diagram that is not a port of the class is an error.

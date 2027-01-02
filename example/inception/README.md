@@ -4,13 +4,14 @@ WireWorld in WireWorld: each cell of a small WireWorld is a circuit in a larger 
 
 ![An electron of the small WireWorld goes around in a loop of four cells, and the lamp of each one lights up in turn](loop.gif)
 
-There are three steps, each in a script of its own:
+There are four steps, each in a script of its own:
 
 | Script                     | The WireWorld inside                                                              |
 | -------------------------- | --------------------------------------------------------------------------------- |
 | [row.py](row.py)           | a wire of five cells, with an electron that runs to its end                       |
 | [loop.py](loop.py)         | a loop of four cells, a clock: its electron never gets lost                       |
 | [junction.py](junction.py) | three wires that meet: one electron goes on as two, two as one, and three as none |
+| [inverter.py](inverter.py) | a whole gate, the `Not`, with a clock inside and an input                         |
 
 ## A cell
 
@@ -24,7 +25,7 @@ gates and "A and not B" are the whole rule, and [cell.py](cell.py) tells how the
 
 A cell [in silicon](../../docs/silicon/README.md) has the same gates, and both of these flip-flops.
 
-One cell inside takes about 300 cells outside, and one generation 78 of them.
+One cell inside takes about 300 cells outside, and one generation 78 of them. In the gate, where the cells have more neighbours, these are about 460 and 102.
 
 ## A row
 
@@ -242,3 +243,74 @@ Y = (A xor B) or (B xor C)
 
 And there is one more new thing: with three neighbours the wires get in the way of each other, so this is the first step with a
 `Cross`.
+
+## A gate
+
+![The electron of the clock at the top goes around, and each time sends one down on both sides. Only when A is silent one comes out at Y](inverter.gif)
+
+```bash
+uv run wireworld run inverter.py
+uv run wireworld run inverter.py --bits 01
+uv run wireworld run --open inverter.py
+```
+
+This is the third shape of `Not` in the library. At the left is the pattern, and at the right are the names of its cells:
+
+```text
+. . . # .          1
+. . # . #        6   2
+. . # . ~        5   3
+. # . @ .      11  4
+# . . . #    12      7
+# . # . #    13  10  8
+. # . # .      14   9
+A . # . Y    A   10  Y
+```
+
+- **The clock.** The electron at the top goes around in 6 generations. Each time it sends one down on both sides.
+- **A is 0.** The right way is shorter, so this electron is the first one at the bottom. It goes out through `Y`. On its way it lights both cells 10, and with the
+  electron from the left these are three heads around 14. So that one ends there.
+- **A is 1.** Now the electron from `A` is the first one. It lights both cells 10 from the other side, and the three heads are around 9. Nothing comes
+  out at `Y`.
+
+`--bits` is what comes to `A`, in turns of the clock. With `10` there is an electron in the generation 6, and none in 12. So `Y` is silent in the generation 10, and
+answers in 16. The columns are the cells from 1 to 14, `A` and `Y`:
+
+```text
+            inside                           a wire
+   0    0   . . . # . . . . . . . . . . . .   . . . # . . . . . . . . . . . .
+ 102    1   . . . . # . # . . . . . . . . .   . . . . # . # . . . . . . . . .
+ 204    2   . . . . . # . # . . # . . . . .   . . . . . # . # . . # . . . . .
+ 306    3   # . . . . . . . # . . # . . . .   # . . . . . . . # . . # . . . .
+ 408    4   . # . . . . . . . # . . # . . #   . # . . . . . . . # . . # . . #
+ 510    5   . . # . . . . . . . . . . . . .   . . # . . . . . . . . . . . . .
+ 612    6   . . . # . . . . . . . . . . # .   . . . # . . . . . . . . . . # .
+ 714    7   . . . . # . # . . . . . . # . .   . . . . # . # . . . . . . # . .
+ 816    8   . . . . . # . # . # # . # . . .   . . . . . # . # . # # . # . . .
+ 918    9   # . . . . . . . . . . # . . . .   # . . . . . . . . . . # . . . .
+1020   10   . # . . . . . . . . . . . . . .   . # . . . . . . . . . . . . . .
+1122   11   . . # . . . . . . . . . . . . .   . . # . . . . . . . . . . . . .
+1224   12   . . . # . . . . . . . . . . . .   . . . # . . . . . . . . . . . .
+1326   13   . . . . # . # . . . . . . . . .   . . . . # . # . . . . . . . . .
+1428   14   . . . . . # . # . . # . . . . .   . . . . . # . # . . # . . . . .
+1530   15   # . . . . . . . # . . # . . . .   # . . . . . . . # . . # . . . .
+1632   16   . # . . . . . . . # . . # . . #   . # . . . . . . . # . . # . . #
+1734   17   . . # . . . . . . . . . . . . .   . . # . . . . . . . . . . . . .
+1836   18   . . . # . . . . . . . . . . # .   . . . # . . . . . . . . . . # .
+1938   19   . . . . # . # . . . . . . # . .   . . . . # . # . . . . . . # . .
+2040   20   . . . . . # . # . # # . # . . .   . . . . . # . # . # # . # . . .
+2142   21   # . . . . . . . . . . # . . . .   # . . . . . . . . . . # . . . .
+2244   22   . # . . . . . . . . . . . . . .   . # . . . . . . . . . . . . . .
+```
+
+Both cells 10 have the same neighbours, so they always do the same. Here they are one circuit, and its head counts twice. That leaves 16
+circuits, which [tiles.py](tiles.py) has ready in three kinds:
+
+| Kind     | Neighbours       | When heads light it          |
+| -------- | ---------------- | ---------------------------- |
+| plain    | two              | `A or B`                     |
+| junction | three            | `NotAllEqual`                |
+| twins    | two and the pair | `(A or B) xor` both cells 10 |
+
+They are put together as the blocks of a chip. Only the distances differ, and a `Shift` on each wire makes up for them, so that every piece of news is there
+in time.

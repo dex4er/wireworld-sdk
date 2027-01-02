@@ -496,8 +496,10 @@ class Circuit:
             given = {name: apart[self._drivers[part.ports[name]].source] for name in part.variant.inputs}
             if isinstance(part.entity, Circuit):
                 # Its shape is made already.
+                # An input without a wire has no signals, so it makes nothing closer.
+                every = dict.fromkeys(part.entity.input, pace) | given
                 try:
-                    given = part.entity._pace(pace, given, {})
+                    given = part.entity._pace(pace, every, {})
                 except CircuitError as error:
                     raise CircuitError(f'{part.name}: {error}') from None
             else:

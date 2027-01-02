@@ -64,14 +64,16 @@ class Simulation:
         names = circuit.visible
         for part in circuit.parts:
             if not isinstance(part.entity, Entity):
-                for name, pin in part.entity.pins.items():
+                # An input without a wire is no port of the part any more.
+                pins = {name: pin for name, pin in part.entity.pins.items() if name in part.ports}
+                for name, pin in pins.items():
                     outer = part.ports[name]
                     self._through |= {outer: pin} if pin.source else {pin: outer}
                 # Its own coordinates begin anywhere, and a pin tells where they are here.
                 corner = next(
                     (
                         (part.ports[name].at[0] - pin.at[0], part.ports[name].at[1] - pin.at[1])
-                        for name, pin in part.entity.pins.items()
+                        for name, pin in pins.items()
                     ),
                     part.at,
                 )

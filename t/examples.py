@@ -105,6 +105,11 @@ with subtest('inception'):
         ok(f'```text\n{run(script, "--heads", heads)[0]}```' in readme, f'electrons from {heads}, as in the README')
     refused(script, '--heads', '5')
     refused(script, '--heads', '2,2')
+    script = 'inception/inverter.py'
+    ok(f'```text\n{run(script)[0]}```' in readme, 'a gate, as in the README')
+    isnt_ok(run(script, '--bits', '01')[0], run(script)[0], 'other bits')
+    for bits in ('', '2', '101'):
+        refused(script, '--bits', bits)
 
 with subtest('message'):
     script = 'message/circuit.py'

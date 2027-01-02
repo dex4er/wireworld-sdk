@@ -243,7 +243,7 @@ carry. The numbers go around in loops of wire.
 A loop can also be the whole circuit: in [example/kitt](example/kitt) a few electrons in a loop make a light that runs
 there and back.
 
-[example/inception](example/inception) is WireWorld in WireWorld: each cell of a small wire is a circuit, and an electron of the small world runs through it, around a loop, or to a place where three wires meet.
+[example/inception](example/inception) is WireWorld in WireWorld: each cell of a small wire is a circuit, and an electron of the small world runs through it, around a loop, to a place where three wires meet, or through a whole gate.
 
 ### Labels
 

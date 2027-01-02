@@ -144,15 +144,18 @@ def join(cell: Cell, following: Cell) -> None:
     following.head >> cell.after
 
 
-def heads_inside(circuit: Circuit, generations: int) -> list[set[str]]:
-    """Which lamps get light in each generation of the WireWorld inside."""
+def heads_inside(circuit: Circuit, generations: int, outside: int = ROUND, early: int = 0) -> list[set[str]]:
+    """Which lamps get light in each generation of the WireWorld inside, which takes so many outside.
+
+    Some cells may be early, by so many generations at most.
+    """
     simulation = circuit.simulate()
     found: list[set[str]] = []
-    for _ in range(generations):
+    for generation in range(generations):
         lit: set[str] = set()
-        for _ in range(0, ROUND, PERIOD):
+        for _ in range(0 if generation else early, outside, PERIOD):
             simulation.run(PERIOD)
-            lit |= {name for name, on in simulation.shows.items() if on}
+            lit |= {name.partition('.')[0] for name, on in simulation.shows.items() if on}
         found.append(lit)
     return found
 
@@ -169,9 +172,9 @@ def heads_of_wire(
     ]
 
 
-def show(inside: list[set[str]], wire: list[set[str]], names: Collection[str]) -> None:
+def show(inside: list[set[str]], wire: list[set[str]], names: Collection[str], outside: int = ROUND) -> None:
     """Print both side by side, with a line for each generation."""
     print(f'{"":10}  {"inside":{2 * len(names)}} a wire')
     for generation, both in enumerate(zip(inside, wire, strict=True)):
         columns = (' '.join('#' if name in heads else '.' for name in names) for heads in both)
-        print(f'{generation * ROUND:4} {generation:4}   {"   ".join(columns)}')
+        print(f'{generation * outside:4} {generation:4}   {"   ".join(columns)}')
