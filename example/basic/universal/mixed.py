@@ -8,7 +8,7 @@ import sys
 
 from gates import build, nand, nor, show
 
-from wireworld import Endpoint, choose
+from wirematrix import Endpoint, choose
 
 
 def and_(a: Endpoint, b: Endpoint) -> Endpoint:

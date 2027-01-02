@@ -5,8 +5,8 @@ bottom, and the column between them decides. One signal lights two of its cells,
 light three, and a cell with three heads beside it stays dark, so nothing goes on.
 """
 
-from wireworld import Entity, render_entity
-from wireworld.library import Xor
+from wirematrix import Entity, render_entity
+from wirematrix.library import Xor
 
 
 def render() -> None:

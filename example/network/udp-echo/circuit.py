@@ -25,8 +25,8 @@ from ipaddress import IPv4Address
 from Pyjo.GetOpt import GetOpt
 from swap import LATE, STEP, echo
 
-from wireworld import Circuit
-from wireworld.library import BitSequence, Clock
+from wirematrix import Circuit
+from wirematrix.library import BitSequence, Clock
 
 UDP = 17
 # The echo protocol has a port of its own.

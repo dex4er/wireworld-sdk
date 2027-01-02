@@ -2,8 +2,9 @@
 
 How the project works and why. Usage is in [README.md](README.md).
 
-The project and its distribution are `wireworld-sdk`, while the package to import and the command are
-`wireworld`.
+The project is WireMatrix, and its distribution, the package to import and the command are `wirematrix`. WireWorld is the cellular automaton
+that its patterns are for, so this name stays where the cells are meant: `rule = WireWorld` in the patterns, the engine `wireworld`, which runs them
+without Golly, and the format `verilog-wireworld`, whose files end with `.wireworld.v`.
 
 ## Modules
 
@@ -21,20 +22,20 @@ The project and its distribution are `wireworld-sdk`, while the package to impor
   `composite` imports `basic` and never the other way.
 - `simulation.py`: `Simulation`, the model of a circuit in motion, without cells.
 - `render.py`: files of elements and circuits, `image.py`: PNG and GIF, without a library for them, and `colours.py`: the colours there and in Golly.
-- `info.py`: the numbers of `wireworld info`: sizes, neighbours of the cells, the distance of signals, ticks, elements and wires.
+- `info.py`: the numbers of `wirematrix info`: sizes, neighbours of the cells, the distance of signals, ticks, elements and wires.
 - `mermaid.py`: circuits as flowcharts of Mermaid, from their connections alone.
 - `verilog.py`: shapes as chips in Verilog, cell by cell, and `verilog_model.py`: circuits as chips made of their elements.
 - `hardware.py`: what an element says about itself for the latter.
 - `project.py`: loads the scripts of a project, with elements and circuits.
 - `golly.py`: RLE, the calls of `bgolly`, and Golly that goes on with a pattern, without a window or, with `window.lua`, in one.
-- `stream.py`: `Stream`, signals that come to a circuit while it works, for `wireworld stream`.
+- `stream.py`: `Stream`, signals that come to a circuit while it works, for `wirematrix stream`.
 - `serial_port.py`: `SerialPort`, bytes that go through a circuit and come back, on top of a `Stream`.
-- `view.py`: what lamps and displays show, as text for `wireworld stream --show`.
+- `view.py`: what lamps and displays show, as text for `wirematrix stream --show`.
 - `words.py`: `Words`, numbers for the slots of a `Stream` and back, side by side on several wires or bit after bit on one.
 - `verify.py`: the test bench: `verify` against `logic()`, `probe` to measure an unknown element.
-- `cli.py`: `wireworld run | check | info | export | stream | import`.
+- `cli.py`: `wirematrix run | check | info | export | stream | import`.
 
-Commands: `uv run pyjo-prove -r -j 4 t`, `uv run wireworld check Xor`.
+Commands: `uv run pyjo-prove -r -j 4 t`, `uv run wirematrix check Xor`.
 Subtests that need `bgolly`, `lua` or `iverilog` are skipped without it, so look for skips before you call a change verified.
 
 Tests are TAP scripts in `t`, written with `Pyjo.Test` of
@@ -68,7 +69,7 @@ what comes in the next `n` generations.
 clock of 264, so it would take the ones of 4, with a large `And`. `period=6` is not possible, as the clock does not keep it. The
 clock is longer than the way of the carry through all the bits, 36 generations for each, so a change of `STEP` or of the lamps
 may need a longer one. All its outputs face down, so they have to be below the loop of the clock.
-Its `counter.gif`, which the main `README.md` shows as well, can be made again with `wireworld export example/sequential/counter/circuit.py --format gif
+Its `counter.gif`, which the main `README.md` shows as well, can be made again with `wirematrix export example/sequential/counter/circuit.py --format gif
 --leads 0 -g 33504 --until 34054 --step 2`. Do it when the circuit changes. With signals 6 apart, a larger step
 looks as if they went backwards.
 `example/sequential/pseudo-random` has two feedback loops. Its `Xor` and `Not` stand at the start of the register, as what leaves them
@@ -234,10 +235,10 @@ answer comes before the next line is read, as a filter in a pipe needs. `place` 
 `example/network/ping` has the circuit in `echo.py`, as a nested one for the picture of `circuit.py` and alone for `pong.py`. It cannot be drawn flat, and a program that tried each place for one `Cross` found one only
 when the type is cleared at the end (`reply`), or before the shift register with one `Shift` more. The places were found by trying many at random, for the smallest area and delay, and depend on the order of the connections.
 
-- `echo()` gives the reply `WORD` slots later, as `Shift` is not seen in a delay, so `pong.py` sends `WORD` empty slots at the end and leaves out the first answers. `wireworld stream` would show the bits moved by 16.
+- `echo()` gives the reply `WORD` slots later, as `Shift` is not seen in a delay, so `pong.py` sends `WORD` empty slots at the end and leaves out the first answers. `wirematrix stream` would show the bits moved by 16.
 - After the second round the adder gets the rest of the message, and a carry may stay in it. It is gone with the first pair of zeros, and the type of the next request has some, so requests may follow without a pause.
 - The reply has `ffff` as its checksum where adding up everything would give `0000`. Both are 0 in this sum, and whoever checks it takes both.
-- `pong.py` has no test with `socat`, as that needs Linux and root. After a change build the image of its `Dockerfile` and ping it, also from inside with `docker exec wireworld-ping ping -c 2 127.0.0.1`.
+- `pong.py` has no test with `socat`, as that needs Linux and root. After a change build the image of its `Dockerfile` and ping it, also from inside with `docker exec wirematrix-ping ping -c 2 127.0.0.1`.
 - It gets the messages in datagrams of UDP, as these keep their borders. `socat` ends a message of TCP by closing its half of the connection, and `Pyjo.IOLoop.Stream` closes both then, so there would be no way back for the reply.
 - The filter of ICMP in the option `setsockopt-socket` is needed with UDP. When nobody listens on the port, the system says so with a message of ICMP, `socat` gets it and sends it to the same port, and so on for ever, by thousands.
   The bytes of the filter are for a little-endian computer. It also keeps the own replies out when a computer pings itself, which `reply` does once more.
@@ -623,15 +624,15 @@ and `json`: `Pyjo.GetOpt`, `Pyjo.File` (`path`, `tempdir`), `Pyjo.JSON`,
   circuit is a multiple of all the clocks in it.
 - `shows` is what one can see on an element, set by its `logic()`. It is no memory, so `Entity.needs` leaves it out, or a lamp would count as an element with a state and change the periods. `Simulation.shows` asks a copy of an element without a clock
   when the last signal is older than the distance of its signals, as nobody calls its `logic()` then. It tells what the signals mean now, and not when a display looks at them or how far the light is.
-- The time of `answer` in `wireworld info` cannot be added up from delays, as a registered element gives its old state in a slot and a carry waits in `Shift` for whole periods. So `Stopped` runs the model and stops its clocks after a tick: the last change after that
+- The time of `answer` in `wirematrix info` cannot be added up from delays, as a registered element gives its old state in a slot and a carry waits in `Shift` for whole periods. So `Stopped` runs the model and stops its clocks after a tick: the last change after that
   is caused by it, also when it takes longer than to the next tick. What goes on changing without a clock, as a `Memory`, is left out.
-- `measure` gives the numbers of `wireworld info` as an `Info` or a `CircuitInfo`, and the text, JSON and YAML are made of it. The names of its fields are the keys there, so scripts depend on them. A circuit has all the keys each time,
+- `measure` gives the numbers of `wirematrix info` as an `Info` or a `CircuitInfo`, and the text, JSON and YAML are made of it. The names of its fields are the keys there, so scripts depend on them. A circuit has all the keys each time,
   empty or null when there is no such thing. Mistakes go to the standard error with `--json` and `--yaml`.
 - `capacity` and `constant` of an element are set by hand, as nothing else tells them: cells hold as many bits as fit between the signals, a clock has electrons that are no data, and a `Composite` does not know its parts.
   They are the bits that `logic()` keeps from one period to the next one, and not what the cells use for it: a `FlipFlopJK` has 1, with two flip-flops inside. So the flip-flops behind the columns of a `Rom` or of a display do
   not count, only its table. A `Delay` has none, as its signal still belongs to the same slot, and a `Shift` has. `t/info.py` has a list of all the elements of the library, and fails when one is missing there or has a state without bits.
-- The neighbours in `wireworld info` are counted among the cells that `needed` of `verilog.py` finds, so their sum is less than the cells of the size when there are labels or lamps. Wires outside of the ports are not there, so a port at the end of a wire has one neighbour.
-- `wireworld info` takes the technology of a circuit, 4 or 6, from the distance of the signals that come to elements with outputs. What only shines gets them 3 apart from a `Doubler`, and this would hide it. The shape of a `Clock` with `pace` has only the
+- The neighbours in `wirematrix info` are counted among the cells that `needed` of `verilog.py` finds, so their sum is less than the cells of the size when there are labels or lamps. Wires outside of the ports are not there, so a port at the end of a wire has one neighbour.
+- `wirematrix info` takes the technology of a circuit, 4 or 6, from the distance of the signals that come to elements with outputs. What only shines gets them 3 apart from a `Doubler`, and this would hide it. The shape of a `Clock` with `pace` has only the
   pace as its period, so `ticks` of the object tells the real one, and `round` the one of a `Memory`. A `Composite` counts as one element, as its shape does not know what it was made of.
 - `check` compiles a circuit once for all periods and engines, as that takes most of its time and the simulation
   works on copies of the elements. An element alone is made anew for each period, so that no state is left.
@@ -781,7 +782,7 @@ the picture, so a circuit with many inputs and a long period takes much longer t
 - The colours in Golly belong to a rule and not to a pattern. An `.rle` may have a rule after its cells, and Golly copies it to its temporary folder, where it looks first. So it also counts for `.mc` files opened later, until Golly is closed, and is
   stronger than a `WireWorld.rule` in the folder of the user. It has to be the whole rule (`RULE` in `colours.py`): with the colours alone `bgolly` refuses the file. A zip file can have a rule as well, but Golly installs that one for good.
 - `bgolly` runs patterns for the tests without this rule, so that the one of Golly stays the reference. `t/golly.py` compares both.
-- `WIREWORLD_COLORS` is read by `render_entity` and `Window` only. `to_gif` and `to_png` take what they are given, so the pictures in `docs/gates` do not depend on it, and `t/readme.py` takes it out of the environment.
+- `WIREMATRIX_COLORS` is read by `render_entity` and `Window` only. `to_gif` and `to_png` take what they are given, so the pictures in `docs/gates` do not depend on it, and `t/readme.py` takes it out of the environment.
 - `bgolly` reads `.mcl` but writes only `.rle` and `.mc`.
 - `bgolly` needs `-a RuleLoader`: the default algorithm knows only two-state rules, and the error is
   a misleading `Cannot read macrocell format`.
@@ -825,6 +826,6 @@ Not written yet, but the code should not get in the way of it:
 
 - Elements get more complex: comparators, and registers and counters as elements of the library. They keep a state in `self`.
 - A router that adds a `Cross` where wires do not fit without it.
-- `--show` of `wireworld stream` for the engines with cells. `shows` is only in the model, so they need another way, as the cells in `lights` of the `Variant`.
+- `--show` of `wirematrix stream` for the engines with cells. `shows` is only in the model, so they need another way, as the cells in `lights` of the `Variant`.
 - An element may bring its own check of whether a circuit makes sense, for example that the delay or
   the skew of its inputs is within the range that it tolerates or requires.

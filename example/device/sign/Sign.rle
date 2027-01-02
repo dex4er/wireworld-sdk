@@ -1,6 +1,6 @@
 #C Sign
-#C source: https://github.com/dex4er/wireworld-sdk/tree/main/example/device/sign
-#C made with wireworld-sdk: https://github.com/dex4er/wireworld-sdk
+#C source: https://github.com/dex4er/wirematrix/tree/main/example/device/sign
+#C made with wirematrix: https://github.com/dex4er/wirematrix
 x = 876, y = 664, rule = WireWorld
 119.47C.159C.159C.159C.159C$.97C20.C47.C159.C159.C159.C159.C$C97.C18.C
 49.5C155.C159.3C157.5C155.C$C2.95C18.C55.C155.C161.C161.C155.C$C.C112.

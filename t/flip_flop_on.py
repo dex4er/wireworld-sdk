@@ -1,9 +1,9 @@
 from Pyjo.Test import *
 
-from wireworld import Circuit, Entity
-from wireworld.golly import find_bgolly
-from wireworld.library import FlipFlopD, FlipFlopJK, FlipFlopRS, FlipFlopT
-from wireworld.verify import ENGINES, check_entity
+from wirematrix import Circuit, Entity
+from wirematrix.golly import find_bgolly
+from wirematrix.library import FlipFlopD, FlipFlopJK, FlipFlopRS, FlipFlopT
+from wirematrix.verify import ENGINES, check_entity
 
 KINDS = (FlipFlopRS, FlipFlopD, FlipFlopT, FlipFlopJK)
 

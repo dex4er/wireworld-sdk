@@ -37,8 +37,8 @@ import sys
 
 from Pyjo.GetOpt import GetOpt
 
-from wireworld import Circuit
-from wireworld.library import BitSequence, SerialAdder, SerialSubtractor
+from wirematrix import Circuit
+from wirematrix.library import BitSequence, SerialAdder, SerialSubtractor
 
 BITS = 8
 TOP = 1 << BITS

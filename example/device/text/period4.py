@@ -13,8 +13,8 @@ import sys
 from circuit import BITS, LETTERS, TEXT, TICK, known
 from Pyjo.GetOpt import GetOpt
 
-from wireworld import Circuit
-from wireworld.library import And, CharacterDisplay, Clock, FlipFlopT
+from wirematrix import Circuit
+from wirematrix.library import And, CharacterDisplay, Clock, FlipFlopT
 
 # The distance between two signals.
 STEP = 4

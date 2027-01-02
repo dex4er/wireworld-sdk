@@ -3,9 +3,9 @@ import random
 from Pyjo.File import curfile
 from Pyjo.Test import *
 
-from wireworld.golly import find_bgolly
-from wireworld.project import load_circuits
-from wireworld.verify import ENGINES, bench, verify_circuit
+from wirematrix.golly import find_bgolly
+from wirematrix.project import load_circuits
+from wirematrix.verify import ENGINES, bench, verify_circuit
 
 EXAMPLE = curfile().dirname().sibling('example', 'sequential', 'register', 'circuit.py')
 PERIOD = 6

@@ -36,9 +36,9 @@ import sys
 
 from Pyjo.GetOpt import GetOpt
 
-from wireworld import Circuit
-from wireworld.font import write
-from wireworld.library import CharacterDisplay, Clock, FlipFlopT
+from wirematrix import Circuit
+from wirematrix.font import write
+from wirematrix.library import CharacterDisplay, Clock, FlipFlopT
 
 FIRST = 'HELLO'
 SECOND = 'WORLD'

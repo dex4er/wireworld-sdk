@@ -40,8 +40,8 @@ import sys
 
 from Pyjo.GetOpt import GetOpt
 
-from wireworld import Circuit
-from wireworld.library import BitSequence, Lamp, Register
+from wirematrix import Circuit
+from wirematrix.library import BitSequence, Lamp, Register
 
 PROGRAM = 'MOV A,5; MOV B,A; MOV A,12; MOV A,3; MOV B,A; MOV A,10; MOV B,A; MOV A,0'
 BITS = 4

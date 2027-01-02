@@ -11,11 +11,11 @@ from Pyjo.JSON import from_json
 from Pyjo.Test import *
 from Pyjo.YAML import load_all
 
-from wireworld import Circuit, Entity, library
-from wireworld.cli import main
-from wireworld.info import CircuitInfo, answers, measure, technology, write_info
-from wireworld.library import Clock, Delay, FlipFlopT, Lamp, Memory, Nand, Not, Xor
-from wireworld.project import load_circuits
+from wirematrix import Circuit, Entity, library
+from wirematrix.cli import main
+from wirematrix.info import CircuitInfo, answers, measure, technology, write_info
+from wirematrix.library import Clock, Delay, FlipFlopT, Lamp, Memory, Nand, Not, Xor
+from wirematrix.project import load_circuits
 
 EXAMPLES = curfile().dirname().sibling('example')
 
@@ -239,7 +239,7 @@ with subtest('The command'), tempdir() as directory:
         r'(?s)^Xor variant 0\n  size .*\nXor variant 1\n  size ',
         'the numbers of each shape',
     )
-    with mock.patch('wireworld.cli.check_entity') as checked:
+    with mock.patch('wirematrix.cli.check_entity') as checked:
         info('Xor')
     ok(not checked.called, 'nothing is checked')
     found = measure(Entity(Nand), 1)
@@ -252,9 +252,7 @@ with subtest('The command'), tempdir() as directory:
     is_ok(clock['elements']['SevenSegment']['count'], 4, 'by the names of elements')
     is_deeply_ok([*clock], [field.name for field in fields(CircuitInfo)], 'with all the fields')
     like_ok(info('--json', '--yaml', 'Xor')[1], 'not both', 'one format at a time')
-    text = (
-        "from wireworld import Circuit\nfrom wireworld.library import Xor\ncircuit = Circuit('Bad')\ncircuit.add(Xor)\n"
-    )
+    text = "from wirematrix import Circuit\nfrom wirematrix.library import Xor\ncircuit = Circuit('Bad')\ncircuit.add(Xor)\n"
     code, output = info(str(directory.child('bad.py').spew(text, 'UTF-8')))
     is_ok(code, 1, 'exit code of a circuit that does not compile')
     is_ok(len(re.findall('not connected', output)), 1, 'whose mistake is told once')

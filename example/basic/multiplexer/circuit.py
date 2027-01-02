@@ -42,8 +42,8 @@ import sys
 
 from Pyjo.GetOpt import GetOpt
 
-from wireworld import Circuit, Endpoint
-from wireworld.library import BitSequence, Lamp, Multiplexer
+from wirematrix import Circuit, Endpoint
+from wirematrix.library import BitSequence, Lamp, Multiplexer
 
 CHANNELS = [0, 1, 2, 3]
 # What each lighthouse does, moment by moment.

@@ -1,7 +1,7 @@
 #C OneWire
 #C ports: Y1=358,49 Y0=358,79 Y2=358,113 Y3=358,143
-#C source: https://github.com/dex4er/wireworld-sdk/tree/main/example/network/one-wire
-#C made with wireworld-sdk: https://github.com/dex4er/wireworld-sdk
+#C source: https://github.com/dex4er/wirematrix/tree/main/example/network/one-wire
+#C made with wirematrix: https://github.com/dex4er/wirematrix
 x = 363, y = 171, rule = WireWorld
 .25C$C25.C$C2.23C$C.C$C2.23C$C25.C$C2.23C$C.C$C2.9CBA4CBA4CBA$C25.C$C
 2.AB4CAB4CAB4CAB3C$C.C$C2.3CBA18C$C25.C$C2.23C$C.C$C2.9CBA4CBA4CBA$C

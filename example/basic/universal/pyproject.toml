@@ -3,10 +3,10 @@ name = "universal-example"
 version = "0.1.0"
 description = "All the gates made of NAND and NOR for WireWorld"
 requires-python = ">=3.12"
-dependencies = ["wireworld-sdk"]
+dependencies = ["wirematrix"]
 
 [tool.uv]
 package = false
 
 [tool.uv.sources]
-wireworld-sdk = { path = "../../..", editable = true }
+wirematrix = { path = "../../..", editable = true }

@@ -4,12 +4,12 @@ from itertools import combinations
 from Pyjo.File import curfile
 from Pyjo.Test import *
 
-from wireworld import HEAD, Circuit
-from wireworld.golly import find_bgolly
-from wireworld.image import to_gif
-from wireworld.library import Not
-from wireworld.project import load_circuits, load_module
-from wireworld.verify import ENGINES
+from wirematrix import HEAD, Circuit
+from wirematrix.golly import find_bgolly
+from wirematrix.image import to_gif
+from wirematrix.library import Not
+from wirematrix.project import load_circuits, load_module
+from wirematrix.verify import ENGINES
 
 EXAMPLE = curfile().dirname().sibling('example', 'device', 'inception')
 

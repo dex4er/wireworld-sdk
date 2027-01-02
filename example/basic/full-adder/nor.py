@@ -24,8 +24,8 @@ How it is built in WireWorld:
 
 from circuit import alarm, answer
 
-from wireworld import Circuit, Endpoint
-from wireworld.library import Cross, Nor
+from wirematrix import Circuit, Endpoint
+from wirematrix.library import Cross, Nor
 
 
 def nor(a: Endpoint, b: Endpoint) -> Endpoint:

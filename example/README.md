@@ -4,7 +4,7 @@ Each of them is a project of its own, with a description of the circuit and its 
 
 ```bash
 cd example/basic/xor
-uv run wireworld run --open circuit.py
+uv run wirematrix run --open circuit.py
 ```
 
 The order is the one to read them in, as each group needs only what is in the ones before it. The last two can be read in any order.

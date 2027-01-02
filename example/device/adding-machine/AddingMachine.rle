@@ -1,7 +1,7 @@
 #C AddingMachine
 #C ports: Q=4,86
-#C source: https://github.com/dex4er/wireworld-sdk/tree/main/example/device/adding-machine
-#C made with wireworld-sdk: https://github.com/dex4er/wireworld-sdk
+#C source: https://github.com/dex4er/wirematrix/tree/main/example/device/adding-machine
+#C made with wirematrix: https://github.com/dex4er/wirematrix
 x = 200, y = 321, rule = WireWorld
 178.9C$177.C9.C$176.C11.C$175.C13.C$174.C15.C$173.C17.C$172.C19.C$171.
 C21.C$170.C23.C$169.C25.C$104.22C.40C.C27.C$103.C22.C40.C2.C3.C3.C3.C

@@ -37,8 +37,8 @@ How it is built in WireWorld:
 
 from loop import RHYTHM, Exit, Loop
 
-from wireworld import Circuit
-from wireworld.library import Lamp, Or
+from wirematrix import Circuit
+from wirematrix.library import Lamp, Or
 
 LAMPS = 8
 # The lamps between the ends, which get light on the way there and on the way back.

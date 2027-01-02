@@ -13,14 +13,14 @@ from Pyjo.File import curfile, tempdir
 from Pyjo.JSON import from_json
 from Pyjo.Test import *
 
-from wireworld import Circuit
-from wireworld.cli import main
-from wireworld.font import picture
-from wireworld.golly import Window, find_bgolly
-from wireworld.library import Lamp, Nand, Nimply, SerialAdder, SerialComparator, SevenSegmentDecoder, Xor
-from wireworld.project import load_circuits
-from wireworld.stream import STREAM_ENGINES, Stream, StreamError, alone
-from wireworld.verify import Inputs, Outputs
+from wirematrix import Circuit
+from wirematrix.cli import main
+from wirematrix.font import picture
+from wirematrix.golly import Window, find_bgolly
+from wirematrix.library import Lamp, Nand, Nimply, SerialAdder, SerialComparator, SevenSegmentDecoder, Xor
+from wirematrix.project import load_circuits
+from wirematrix.stream import STREAM_ENGINES, Stream, StreamError, alone
+from wirematrix.verify import Inputs, Outputs
 
 EXAMPLE = curfile().dirname().sibling('example')
 FULL_ADDER = EXAMPLE.child('basic', 'full-adder', 'circuit.py')
@@ -135,7 +135,7 @@ with subtest('Mistakes'):
     circuit.add_input('A') >> circuit.add(Lamp).A
     throws_ok(lambda: Stream(circuit), StreamError, 'no output')
 
-with subtest('wireworld stream'):
+with subtest('wirematrix stream'):
     code, output, errors = run('01\n1 1\n10\n00\n', 'SerialAdder')
     is_ok(code, 0, 'exit code')
     is_ok(output, '1\n0\n0\n1\n', '6 + 3, from the lowest bit')
@@ -165,7 +165,7 @@ with subtest('wireworld stream'):
     with tempdir() as directory, mock.patch.dict('os.environ', BGOLLY=str(directory.child('missing'))):
         is_ok(run('01\n', 'Xor', '--engine', 'bgolly')[0], 1, 'no bgolly')
 
-with subtest('wireworld stream --show'):
+with subtest('wirematrix stream --show'):
     clock = str(EXAMPLE.child('device', 'digital-clock', 'circuit.py'))
     code, output, errors = run('', clock, '--show', '--until', '6000')
     is_ok(code, 0, 'exit code')
@@ -222,12 +222,12 @@ with subtest('wireworld stream --show'):
 
 with subtest('Ctrl+C'):
     for name in ('load_subjects', 'write_shows'):
-        with mock.patch(f'wireworld.cli.{name}', side_effect=KeyboardInterrupt):
+        with mock.patch(f'wirematrix.cli.{name}', side_effect=KeyboardInterrupt):
             code, _, errors = run('', str(EXAMPLE.child('sequential', 'counter', 'circuit.py')), '--show')
         is_ok(code, 130, f'exit code, in {name}')
         ok('Traceback' not in errors, 'without a traceback')
 
-with subtest('wireworld stream --json'):
+with subtest('wirematrix stream --json'):
     adder = (str(EXAMPLE.child('basic', 'full-adder', 'four_bits.py')), '--name', 'Adder', '--json')
     code, output, errors = run('{"A": 7, "B": 5}\n{"CarryIn": true, "B": 15}\n{}\n', *adder)
     is_ok(code, 0, 'exit code')
@@ -269,8 +269,8 @@ with subtest('wireworld stream --json'):
 GOLLY = """#!{python}
 import os, sys, time
 from pathlib import Path
-from wireworld import Grid
-from wireworld.golly import from_rle
+from wirematrix import Grid
+from wirematrix.golly import from_rle
 
 directory = Path(sys.argv[1]).parent
 mode = os.environ.get('MODE')
@@ -351,7 +351,7 @@ with subtest('In the window of Golly'), tempdir() as directory:
             like_ok(errors, message, message)
 
 with subtest('In a pipe'):
-    script = 'import sys; from wireworld.cli import main; sys.exit(main())'
+    script = 'import sys; from wirematrix.cli import main; sys.exit(main())'
     command = [sys.executable, '-c', script, 'stream', 'Xor']
     for engine in ENGINES:
         pipe = subprocess.PIPE

@@ -27,9 +27,9 @@ from itertools import repeat
 from circuit import BITS, generator
 from Pyjo.GetOpt import GetOpt
 
-from wireworld import Stream
-from wireworld.golly import GollyError
-from wireworld.stream import StreamError
+from wirematrix import Stream
+from wirematrix.golly import GollyError
+from wirematrix.stream import StreamError
 
 ENGINES = ['model', 'wireworld', 'bgolly', 'golly']
 # Different numbers, as all ones never come.

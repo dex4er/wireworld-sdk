@@ -3,8 +3,8 @@
 from four_inputs import gates, tree
 from textbook import textbook
 
-from wireworld import Entity, Variant
-from wireworld.library import Multiplexer
+from wirematrix import Entity, Variant
+from wirematrix.library import Multiplexer
 
 
 def line(inputs: int, period: int, title: str, shape: Variant) -> str:

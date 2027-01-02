@@ -1,6 +1,6 @@
 #C Ticker
-#C source: https://github.com/dex4er/wireworld-sdk/tree/main/example/device/ticker
-#C made with wireworld-sdk: https://github.com/dex4er/wireworld-sdk
+#C source: https://github.com/dex4er/wirematrix/tree/main/example/device/ticker
+#C made with wirematrix: https://github.com/dex4er/wirematrix
 x = 1188, y = 602, rule = WireWorld
 41.C3.C3.C3.C3.C3.C3.C3.C131.C3.C3.C3.C3.C3.C3.C3.C131.C3.C3.C3.C3.C3.
 C3.C3.C131.C3.C3.C3.C3.C3.C3.C3.C131.C3.C3.C3.C3.C3.C3.C3.C131.C3.C3.C

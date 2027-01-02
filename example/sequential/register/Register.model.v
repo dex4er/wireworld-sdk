@@ -1,4 +1,4 @@
-// Register from the elements of its model. It is made by wireworld export.
+// Register from the elements of its model. It is made by wirematrix export.
 //
 // Each tick of clk is a period of 6 generations in WireWorld. After a tick with reset all is as at the start.
 // The signals that are on the wires at the start take 36 ticks. The ones of the inputs come after them.

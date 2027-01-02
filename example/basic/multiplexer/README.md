@@ -77,8 +77,8 @@ flowchart LR
 ```
 
 ```bash
-uv run wireworld run --open circuit.py
-uv run wireworld run --open circuit.py -c 3,0,3,1
+uv run wirematrix run --open circuit.py
+uv run wirematrix run --open circuit.py -c 3,0,3,1
 ```
 
 `-c` are 1 to 4 numbers of lighthouses, in the order in which the lamp shows them. The script prints what the lamp does:
@@ -214,8 +214,8 @@ flowchart LR
 ```
 
 ```bash
-uv run wireworld run --open textbook.py -a 1 -b 0 -s 0
-uv run wireworld run --open four_inputs.py -d 6 -s 2
+uv run wirematrix run --open textbook.py -a 1 -b 0 -s 0
+uv run wirematrix run --open four_inputs.py -d 6 -s 2
 ```
 
 `-d` are the four inputs as a number, with `D0` as its lowest bit.

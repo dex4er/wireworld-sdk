@@ -32,8 +32,8 @@ from itertools import product
 
 from Pyjo.GetOpt import GetOpt
 
-from wireworld import Circuit, Endpoint, choose
-from wireworld.library import Alarm, And, Cross, Xor
+from wirematrix import Circuit, Endpoint, choose
+from wirematrix.library import Alarm, And, Cross, Xor
 
 
 def alarm(signal: Endpoint) -> Endpoint:

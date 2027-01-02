@@ -31,8 +31,8 @@ How it is built in WireWorld:
 - One crossing is enough: the message goes over the wire of the window, which has to reach the multiplexers on both sides of it.
 """
 
-from wireworld import Circuit
-from wireworld.library import Cross, FlipFlopRS, Multiplexer, Nimply, Or, SerialAdder, Shift
+from wirematrix import Circuit
+from wirematrix.library import Cross, FlipFlopRS, Multiplexer, Nimply, Or, SerialAdder, Shift
 
 STEP = 6
 # The bits of a word of the checksum, and how many periods later the reply leaves.

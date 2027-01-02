@@ -3,10 +3,10 @@ name = "decade-counter-example"
 version = "0.1.0"
 description = "A counter that counts from 0 to 9, with a JK flip-flop and a seven-segment display for WireWorld"
 requires-python = ">=3.12"
-dependencies = ["wireworld-sdk"]
+dependencies = ["wirematrix"]
 
 [tool.uv]
 package = false
 
 [tool.uv.sources]
-wireworld-sdk = { path = "../../..", editable = true }
+wirematrix = { path = "../../..", editable = true }

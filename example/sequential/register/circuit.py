@@ -41,8 +41,8 @@ import sys
 
 from Pyjo.GetOpt import GetOpt
 
-from wireworld import Circuit, Connection
-from wireworld.library import Cross, FlipFlopD, Lamp
+from wirematrix import Circuit, Connection
+from wirematrix.library import Cross, FlipFlopD, Lamp
 
 BITS = 4
 PERIOD = 6

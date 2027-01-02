@@ -4,7 +4,7 @@ from dataclasses import replace
 from Pyjo.File import tempdir
 from Pyjo.Test import *
 
-from wireworld import (
+from wirematrix import (
     HEAD,
     TAIL,
     Circuit,
@@ -13,9 +13,9 @@ from wireworld import (
     Shape,
     SimulationError,
 )
-from wireworld.library import BitSequence, Delay, Xor
-from wireworld.render import render_entity
-from wireworld.verify import check_entity
+from wirematrix.library import BitSequence, Delay, Xor
+from wirematrix.render import render_entity
+from wirematrix.verify import check_entity
 
 
 def xor_wires(**inputs: bool) -> Circuit:

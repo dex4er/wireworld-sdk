@@ -9,14 +9,14 @@ from os.path import exists
 from Pyjo.File import curfile, tempdir
 from Pyjo.Test import *
 
-from wireworld.golly import HOME
-from wireworld.mermaid import to_mermaid
-from wireworld.project import load_circuits, load_module
-from wireworld.render import render_entity
+from wirematrix.golly import HOME
+from wirematrix.mermaid import to_mermaid
+from wirematrix.project import load_circuits, load_module
+from wirematrix.render import render_entity
 
 ROOT = curfile().dirname().dirname()
 # The files have the usual colours, whatever the person who makes them likes.
-os.environ.pop('WIREWORLD_COLORS', None)
+os.environ.pop('WIREMATRIX_COLORS', None)
 BLOCK = re.compile(r'```mermaid\n(.*?)```\n', re.DOTALL)
 # The circuits in the README of each example, by their scripts, in the order in which they are there.
 EXAMPLES = {

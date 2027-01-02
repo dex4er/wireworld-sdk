@@ -41,10 +41,10 @@ gate that says "A and not B".
 from collections.abc import Callable, Collection, Mapping
 from dataclasses import dataclass
 
-from wireworld import CONDUCTOR, HEAD, TAIL, Circuit, Grid
-from wireworld.circuit import Connection, Endpoint, Part
-from wireworld.entity import Model
-from wireworld.library import Lamp, Nimply, Or, Shift
+from wirematrix import CONDUCTOR, HEAD, TAIL, Circuit, Grid
+from wirematrix.circuit import Connection, Endpoint, Part
+from wirematrix.entity import Model
+from wirematrix.library import Lamp, Nimply, Or, Shift
 
 PERIOD = 6
 ROUND = 78

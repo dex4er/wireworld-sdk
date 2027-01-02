@@ -42,8 +42,8 @@ from functools import partial
 from circuit import HalfAdder, alarm
 from four_bits import BITS, RINGS, answer, put
 
-from wireworld import Circuit, Composite, Endpoint, Input, Output
-from wireworld.library import And, Cross, Or, Xor
+from wirematrix import Circuit, Composite, Endpoint, Input, Output
+from wirematrix.library import And, Cross, Or, Xor
 
 
 def cross(upper: Endpoint, lower: Endpoint) -> tuple[Endpoint, Endpoint]:

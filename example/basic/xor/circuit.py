@@ -32,8 +32,8 @@ import sys
 
 from Pyjo.GetOpt import GetOpt
 
-from wireworld import Circuit, Endpoint, render_entity
-from wireworld.library import Alarm, Xor
+from wirematrix import Circuit, Endpoint, render_entity
+from wirematrix.library import Alarm, Xor
 
 
 def alarm(signal: Endpoint) -> Endpoint:

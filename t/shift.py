@@ -1,9 +1,9 @@
 from Pyjo.Test import *
 
-from wireworld import Circuit, Entity
-from wireworld.golly import find_bgolly
-from wireworld.library import Shift, Xor
-from wireworld.verify import ENGINES, check_entity
+from wirematrix import Circuit, Entity
+from wirematrix.golly import find_bgolly
+from wirematrix.library import Shift, Xor
+from wirematrix.verify import ENGINES, check_entity
 
 engines = {name: engine for name, engine in ENGINES.items() if name != 'bgolly' or find_bgolly()}
 

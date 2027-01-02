@@ -1,9 +1,9 @@
 from Pyjo.File import curfile
 from Pyjo.Test import *
 
-from wireworld import Circuit, Entity
-from wireworld.font import picture
-from wireworld.library import (
+from wirematrix import Circuit, Entity
+from wirematrix.font import picture
+from wirematrix.library import (
     Alarm,
     Bar,
     CharacterDisplay,
@@ -16,8 +16,8 @@ from wireworld.library import (
     SevenSegment,
     TickerDisplay,
 )
-from wireworld.project import load_circuits
-from wireworld.view import write_shows
+from wirematrix.project import load_circuits
+from wirematrix.view import write_shows
 
 EXAMPLES = curfile().dirname().sibling('example')
 

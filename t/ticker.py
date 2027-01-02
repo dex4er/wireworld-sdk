@@ -5,16 +5,16 @@ from unittest import mock
 from Pyjo.File import curfile
 from Pyjo.Test import *
 
-from wireworld import CONDUCTOR, HEAD, TAIL, Circuit, Entity, Grid
-from wireworld.element import Variant
-from wireworld.font import write
-from wireworld.golly import find_bgolly
-from wireworld.library import TickerDisplay
-from wireworld.library.composite.pixels import ORDER
-from wireworld.library.composite.ticker import ticker_display
-from wireworld.project import load_circuits, load_module
-from wireworld.stream import STREAM_ENGINES
-from wireworld.verify import ENGINES, check_entity
+from wirematrix import CONDUCTOR, HEAD, TAIL, Circuit, Entity, Grid
+from wirematrix.element import Variant
+from wirematrix.font import write
+from wirematrix.golly import find_bgolly
+from wirematrix.library import TickerDisplay
+from wirematrix.library.composite.pixels import ORDER
+from wirematrix.library.composite.ticker import ticker_display
+from wirematrix.project import load_circuits, load_module
+from wirematrix.stream import STREAM_ENGINES
+from wirematrix.verify import ENGINES, check_entity
 
 EXAMPLE = curfile().dirname().sibling('example', 'device', 'ticker', 'circuit.py')
 TICK = 768

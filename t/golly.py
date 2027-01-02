@@ -6,9 +6,9 @@ from unittest import mock
 from Pyjo.File import tempdir
 from Pyjo.Test import *
 
-from wireworld import HEAD, Grid
-from wireworld.colours import Colours
-from wireworld.golly import (
+from wirematrix import HEAD, Grid
+from wirematrix.colours import Colours
+from wirematrix.golly import (
     GollyError,
     Session,
     bgolly,

@@ -1,7 +1,7 @@
 #C Bitwise
 #C ports: And=109,8 Nand=109,38 Or=109,55 Nor=109,80 Xor=109,104 Xnor=109,129 Imply=109,158 Nimply=109,175 Not=109,199
-#C source: https://github.com/dex4er/wireworld-sdk/tree/main/example/cpu/bitwise
-#C made with wireworld-sdk: https://github.com/dex4er/wireworld-sdk
+#C source: https://github.com/dex4er/wirematrix/tree/main/example/cpu/bitwise
+#C made with wirematrix: https://github.com/dex4er/wirematrix
 x = 114, y = 207, rule = WireWorld
 37.C$7.13C16.C.C$3C3.C13.C14.C3.C$C.C3.C2.2CAB4CABC14.C5.C$3C3.C.C24.C
 7.C$C.C3.C2.CBA4C5.C10.C9.C$C.C3.C9.BA2.C.10C11.C$7.8CA2.C.C22.C$19.C

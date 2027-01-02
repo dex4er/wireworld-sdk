@@ -47,8 +47,8 @@ import sys
 
 from Pyjo.GetOpt import GetOpt
 
-from wireworld import Circuit
-from wireworld.library import BitSequence, Clock, FlipFlopD, Lamp, Nor, SerialComparator
+from wirematrix import Circuit
+from wirematrix.library import BitSequence, Clock, FlipFlopD, Lamp, Nor, SerialComparator
 
 NUMBER = 11
 GUESSES = [8, 12, 10, 11]

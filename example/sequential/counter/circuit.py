@@ -54,8 +54,8 @@ How it is built in WireWorld:
 
 import sys
 
-from wireworld import Circuit
-from wireworld.library import And, Clock, FlipFlopT, Lamp
+from wirematrix import Circuit
+from wirematrix.library import And, Clock, FlipFlopT, Lamp
 
 BITS = 8
 # The time for one number, in generations.

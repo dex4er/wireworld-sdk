@@ -32,9 +32,9 @@ One cell inside takes about 300 cells outside, and one generation 78 of them. In
 ![An electron of the small WireWorld runs along five cells from the left to the right](row.gif)
 
 ```bash
-uv run wireworld run row.py
-uv run wireworld run row.py --heads 1,5
-uv run wireworld run --open row.py
+uv run wirematrix run row.py
+uv run wirematrix run row.py --heads 1,5
+uv run wirematrix run --open row.py
 ```
 
 The script prints the heads in each generation, first the ones of the lamps, and then the ones of a real wire with five cells. Both
@@ -195,8 +195,8 @@ flowchart LR
 ## A loop
 
 ```bash
-uv run wireworld run loop.py
-uv run wireworld run --open loop.py
+uv run wirematrix run loop.py
+uv run wirematrix run --open loop.py
 ```
 
 It is the smallest clock of WireWorld, with four generations for a round, and so 312 outside. The ways between its cells are not equally
@@ -207,10 +207,10 @@ long, and it works all the same. The comments in the script tell why.
 ![An electron of the small WireWorld comes to the cell in the middle and goes on in both of the other wires](junction.gif)
 
 ```bash
-uv run wireworld run junction.py
-uv run wireworld run junction.py --heads 1,2
-uv run wireworld run junction.py --heads 1,2,3
-uv run wireworld run --open junction.py
+uv run wirematrix run junction.py
+uv run wirematrix run junction.py --heads 1,2
+uv run wirematrix run junction.py --heads 1,2,3
+uv run wirematrix run --open junction.py
 ```
 
 The cell 4 has three neighbours, so for the first time it matters that "one or two heads" light a cell and three do not. Two
@@ -254,9 +254,9 @@ same time, so a lamp at the right flashes when its cell at the left is a head. F
 there is none, and an electron comes out at `Y`.
 
 ```bash
-uv run wireworld run inverter.py
-uv run wireworld run inverter.py --bits 01
-uv run wireworld run --open inverter.py
+uv run wirematrix run inverter.py
+uv run wirematrix run inverter.py --bits 01
+uv run wirematrix run --open inverter.py
 ```
 
 This is the third shape of `Not` in the library. At the left is the pattern, and at the right are the names of its cells:

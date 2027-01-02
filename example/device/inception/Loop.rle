@@ -1,6 +1,6 @@
 #C Loop
-#C source: https://github.com/dex4er/wireworld-sdk/tree/main/example/device/inception
-#C made with wireworld-sdk: https://github.com/dex4er/wireworld-sdk
+#C source: https://github.com/dex4er/wirematrix/tree/main/example/device/inception
+#C made with wirematrix: https://github.com/dex4er/wirematrix
 x = 93, y = 94, rule = WireWorld
 13.18C.16C.12C$12.C18.C16.C.C10.9C$11.C16.3C16.C3.C13.C11.C$10.C16.C9.
 C10.2C2.C7.C4.C10.C.C$10.C6.C8.C9.C.C11.C2.C5.2C3.C.C8.C3.C$10.C5.C.5C

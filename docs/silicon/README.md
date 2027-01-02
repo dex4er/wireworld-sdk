@@ -4,7 +4,7 @@ A circuit of WireWorld is a drawing that a program brings to life. Nothing stops
 no program then, and no processor that goes from cell to cell: all the cells take their steps at the same moment.
 
 ```bash
-uv run wireworld export circuit.py --format verilog-wireworld
+uv run wirematrix export circuit.py --format verilog-wireworld
 ```
 
 This writes such a chip in Verilog, the language from which chips are made.

@@ -57,8 +57,8 @@ flowchart LR
 ```
 
 ```bash
-uv run wireworld run --open circuit.py
-uv run wireworld run --open circuit.py --text "3.14159265358979"
+uv run wirematrix run --open circuit.py
+uv run wirematrix run --open circuit.py --text "3.14159265358979"
 ```
 
 It shows `HELLO WIREWORLD` over and over again. `--text` is another one, of 1 to 16 characters of ASCII. A shorter one ends with spaces. Two equal
@@ -78,7 +78,7 @@ generation. The light seems to stand still in `period4.py`, and it flickers in `
 has moved just to the place of the next one, and the picture is the same. None of them is a multiple of 3, the distance between the electrons in `circuit.py`.
 
 ```bash
-uv run wireworld run --open period4.py
+uv run wirematrix run --open period4.py
 ```
 
 The comments in `circuit.py` explain how it is built, and the ones of `Pixel`, `PixelDisplay` and `CharacterDisplay` in the library tell how the

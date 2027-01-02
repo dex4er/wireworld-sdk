@@ -1,7 +1,7 @@
 #C Ping
 #C ports: Reply=132,7
-#C source: https://github.com/dex4er/wireworld-sdk/tree/main/example/network/ping
-#C made with wireworld-sdk: https://github.com/dex4er/wireworld-sdk
+#C source: https://github.com/dex4er/wirematrix/tree/main/example/network/ping
+#C made with wirematrix: https://github.com/dex4er/wirematrix
 x = 137, y = 94, rule = WireWorld
 69.C2.3C$68.2C2.C41.3C.3C.3C.C3.C.C$69.C2.3C39.C.C.C3.C.C.C3.C.C$69.C
 2.C.C39.2C2.2C2.3C.C4.C$69.C2.3C39.C.C.C3.C3.C4.C$114.C.C.3C.C3.3C2.C$

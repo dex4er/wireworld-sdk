@@ -39,8 +39,8 @@ import sys
 
 from Pyjo.GetOpt import GetOpt
 
-from wireworld import Circuit
-from wireworld.library import And, Clock, FlipFlopT, Rom, SevenSegment
+from wirematrix import Circuit
+from wirematrix.library import And, Clock, FlipFlopT, Rom, SevenSegment
 
 TEXT = 'DEADC0DE'
 # The counter has 3 bits, so there are 8 letters.

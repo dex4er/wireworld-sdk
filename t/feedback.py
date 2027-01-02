@@ -4,10 +4,10 @@ from collections.abc import Callable
 
 from Pyjo.Test import *
 
-from wireworld import Circuit, CircuitError, Entity, TimingError
-from wireworld.golly import find_bgolly
-from wireworld.library import Clock, FlipFlopD, FlipFlopRS, FlipFlopT, Nor, Not, Or, Xor
-from wireworld.verify import ENGINES, VerifyError, check_entity
+from wirematrix import Circuit, CircuitError, Entity, TimingError
+from wirematrix.golly import find_bgolly
+from wirematrix.library import Clock, FlipFlopD, FlipFlopRS, FlipFlopT, Nor, Not, Or, Xor
+from wirematrix.verify import ENGINES, VerifyError, check_entity
 
 engines = {name: engine for name, engine in ENGINES.items() if name != 'bgolly' or find_bgolly()}
 

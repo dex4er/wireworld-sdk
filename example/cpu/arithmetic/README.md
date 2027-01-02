@@ -108,8 +108,8 @@ flowchart LR
 ```
 
 ```bash
-uv run wireworld run --open circuit.py
-uv run wireworld run --open circuit.py -a 100 -b 200
+uv run wirematrix run --open circuit.py
+uv run wirematrix run --open circuit.py -a 100 -b 200
 ```
 
 `-a` and `-b` are other numbers. The script prints the answers, with the first place apart:

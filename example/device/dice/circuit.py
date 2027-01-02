@@ -55,8 +55,8 @@ How it is built in WireWorld:
   go out. This leaves a third of a tick to see a face as a whole when the die rolls on at once.
 """
 
-from wireworld import Circuit, Endpoint
-from wireworld.library import And, Clock, Cross, FlipFlopD, Lamp, Nand, Not, Xor
+from wirematrix import Circuit, Endpoint
+from wirematrix.library import And, Clock, Cross, FlipFlopD, Lamp, Nand, Not, Xor
 
 # The time from one tick to the next one, in generations.
 TICK = 360

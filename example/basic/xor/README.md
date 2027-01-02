@@ -3,7 +3,7 @@
 `XOR` is 1 when its inputs are different, as the light on a staircase with a switch at each end. It gives the last digit of
 a sum, and it tells whether two bits differ. In WireWorld it is made of electrons that stop each other when they meet.
 
-This is also a project to start from. Copy the directory, and set the path of `wireworld-sdk` in `pyproject.toml`.
+This is also a project to start from. Copy the directory, and set the path of `wirematrix` in `pyproject.toml`.
 
 - `circuit.py`: a XOR gate with wires, labels and alarms, which are the rings that stay lit after a signal. It simulates itself and writes `XorWires.rle`.
   `-a` and `-b` are its inputs, 1 and 0 without them.
@@ -44,10 +44,10 @@ flowchart LR
 
 ```bash
 uv run python xor_gate.py
-uv run wireworld run circuit.py
-uv run wireworld run circuit.py -a 1 -b 1
-uv run wireworld check circuit.py
-uv run wireworld export circuit.py --format rle
-uv run wireworld export circuit.py --format png --generations 12
-uv run wireworld export circuit.py --format text
+uv run wirematrix run circuit.py
+uv run wirematrix run circuit.py -a 1 -b 1
+uv run wirematrix check circuit.py
+uv run wirematrix export circuit.py --format rle
+uv run wirematrix export circuit.py --format png --generations 12
+uv run wirematrix export circuit.py --format text
 ```

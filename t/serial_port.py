@@ -3,9 +3,9 @@ import re
 
 from Pyjo.Test import *
 
-from wireworld import Circuit, SerialPort
-from wireworld.golly import find_bgolly
-from wireworld.library import FlipFlopT, Shift, Xor
+from wirematrix import Circuit, SerialPort
+from wirematrix.golly import find_bgolly
+from wirematrix.library import FlipFlopT, Shift, Xor
 
 engines = ['model', 'wireworld', *(['bgolly'] if find_bgolly() else [])]
 

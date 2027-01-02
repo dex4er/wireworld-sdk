@@ -2,10 +2,10 @@ from itertools import pairwise
 
 from Pyjo.Test import *
 
-from wireworld import Entity, Grid, Shape, Variant
-from wireworld.golly import bgolly_engine, find_bgolly
-from wireworld.library import FlipFlopRS, Xor
-from wireworld.verify import (
+from wirematrix import Entity, Grid, Shape, Variant
+from wirematrix.golly import bgolly_engine, find_bgolly
+from wirematrix.library import FlipFlopRS, Xor
+from wirematrix.verify import (
     Engine,
     Inputs,
     Logic,

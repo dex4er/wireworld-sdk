@@ -166,8 +166,8 @@ flowchart LR
 ```
 
 ```bash
-uv run wireworld run --open circuit.py
-uv run wireworld run --open circuit.py -a 202 -b 15
+uv run wirematrix run --open circuit.py
+uv run wirematrix run --open circuit.py -a 202 -b 15
 ```
 
 `-a` and `-b` are other numbers. The script prints the answers of all the gates:

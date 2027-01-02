@@ -33,9 +33,9 @@ from itertools import pairwise
 
 from Pyjo.GetOpt import GetOpt
 
-from wireworld import Circuit, Endpoint
-from wireworld.font import write
-from wireworld.library import BitSequence, TickerDisplay
+from wirematrix import Circuit, Endpoint
+from wirematrix.font import write
+from wirematrix.library import BitSequence, TickerDisplay
 
 TEXT = 'HELLO WIREWORLD'
 DISPLAYS = 6

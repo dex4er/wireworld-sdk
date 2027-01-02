@@ -80,8 +80,8 @@ flowchart LR
 ```
 
 ```bash
-uv run wireworld run circuit.py
-uv run wireworld run --open circuit.py
+uv run wirematrix run circuit.py
+uv run wirematrix run --open circuit.py
 ```
 
 `run` prints which lamp gets light in which generation:

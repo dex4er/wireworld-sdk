@@ -1,6 +1,6 @@
 #C Text
-#C source: https://github.com/dex4er/wireworld-sdk/tree/main/example/device/text
-#C made with wireworld-sdk: https://github.com/dex4er/wireworld-sdk
+#C source: https://github.com/dex4er/wirematrix/tree/main/example/device/text
+#C made with wirematrix: https://github.com/dex4er/wirematrix
 x = 211, y = 664, rule = WireWorld
 104.C38.C$103.C.C36.C.C$103.C.C36.C.C$103.C.C36.C.C$103.C.C36.C.C$68.C
 33.C3.2C33.C3.2C$67.C.C31.C6.C31.C6.C$66.C2.C31.C6.C31.C6.C$65.C3.C2.C

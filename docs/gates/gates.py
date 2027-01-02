@@ -9,12 +9,12 @@ from itertools import product
 
 from Pyjo.File import File, curfile
 
-from wireworld import CONDUCTOR, HEAD, TAIL, Entity, Grid
-from wireworld.element import Port, Variant
-from wireworld.entity import Model
-from wireworld.font import write
-from wireworld.image import to_gif
-from wireworld.library import And, Imply, Nand, Nimply, Nor, Not, Or, Xnor, Xor
+from wirematrix import CONDUCTOR, HEAD, TAIL, Entity, Grid
+from wirematrix.element import Port, Variant
+from wirematrix.entity import Model
+from wirematrix.font import write
+from wirematrix.image import to_gif
+from wirematrix.library import And, Imply, Nand, Nimply, Nor, Not, Or, Xnor, Xor
 
 GATES: list[type[Model]] = [Not, And, Nand, Or, Nor, Xor, Xnor, Imply, Nimply]
 PERIOD = 6

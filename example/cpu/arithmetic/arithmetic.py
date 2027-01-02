@@ -21,9 +21,9 @@ from itertools import islice
 from circuit import OPERATIONS, PLACES, ROUND, STEP, TOP
 from Pyjo.GetOpt import GetOpt
 
-from wireworld import Circuit, Stream
-from wireworld.golly import GollyError
-from wireworld.stream import StreamError
+from wirematrix import Circuit, Stream
+from wirematrix.golly import GollyError
+from wirematrix.stream import StreamError
 
 ENGINES = ['model', 'wireworld', 'bgolly', 'golly']
 # How a number is written, by its first two characters.

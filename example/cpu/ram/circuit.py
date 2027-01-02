@@ -35,8 +35,8 @@ from Pyjo.GetOpt import GetOpt
 from ram import BITS, STEP, ram
 from store import parse
 
-from wireworld import Circuit
-from wireworld.library import BitSequence, Lamp
+from wirematrix import Circuit
+from wirematrix.library import BitSequence, Lamp
 
 PROGRAM = '0=5,1=9,2=12,3=3,3,1,0,2'
 # Orders on a tape, and the time for all of them.

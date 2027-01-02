@@ -4,9 +4,9 @@ from itertools import product
 
 from Pyjo.Test import *
 
-from wireworld import CONDUCTOR, HEAD, TAIL, Circuit, CircuitError, Entity, Grid, Period
-from wireworld.golly import find_bgolly
-from wireworld.library import (
+from wirematrix import CONDUCTOR, HEAD, TAIL, Circuit, CircuitError, Entity, Grid, Period
+from wirematrix.golly import find_bgolly
+from wirematrix.library import (
     Alarm,
     And,
     Clock,
@@ -39,8 +39,8 @@ from wireworld.library import (
     Xnor,
     Xor,
 )
-from wireworld.project import find_element
-from wireworld.verify import ENGINES, bench, check_entity
+from wirematrix.project import find_element
+from wirematrix.verify import ENGINES, bench, check_entity
 
 engines = {name: engine for name, engine in ENGINES.items() if name != 'bgolly' or find_bgolly()}
 

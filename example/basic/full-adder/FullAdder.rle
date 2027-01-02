@@ -1,7 +1,7 @@
 #C FullAdder
 #C ports: CarryIn=4,23 A=4,47 B=4,71 Sum=224,12 Carry=224,46
-#C source: https://github.com/dex4er/wireworld-sdk/tree/main/example/basic/full-adder
-#C made with wireworld-sdk: https://github.com/dex4er/wireworld-sdk
+#C source: https://github.com/dex4er/wirematrix/tree/main/example/basic/full-adder
+#C made with wirematrix: https://github.com/dex4er/wirematrix
 x = 229, y = 79, rule = WireWorld
 131.12C$130.C12.C$129.C14.C$128.C16.C$127.C18.6C$126.C25.C$125.C27.C
 60.3C.C.C.C.C$124.C29.C59.C3.C.C.3C$123.C28.2C60.3C.C.C.C.C$122.C28.C

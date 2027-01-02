@@ -28,8 +28,8 @@ import sys
 from cell import PERIOD, add_cell, heads_inside, heads_of_wire, show
 from Pyjo.GetOpt import GetOpt
 
-from wireworld import Circuit
-from wireworld.library import Cross, Lamp, Nimply, NotAllEqual, Or, Shift
+from wirematrix import Circuit
+from wirematrix.library import Cross, Lamp, Nimply, NotAllEqual, Or, Shift
 
 # The same cells in the WireWorld outside. Those at the ends do not touch each other.
 WIRE = {'1': (0, 2), '2': (2, 2), '3': (1, 0), '4': (1, 1)}

@@ -175,9 +175,9 @@ flowchart LR
 ```
 
 ```bash
-uv run wireworld run circuit.py
-uv run wireworld run --open circuit.py
-uv run wireworld run circuit.py --program 'MOV A,9; MOV B,A; MOV A,0; JMP 0'
+uv run wirematrix run circuit.py
+uv run wirematrix run --open circuit.py
+uv run wirematrix run circuit.py --program 'MOV A,9; MOV B,A; MOV A,0; JMP 0'
 ```
 
 `run` prints the orders as they are done, with their addresses and words, and what B gives after each of them:

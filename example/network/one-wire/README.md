@@ -125,8 +125,8 @@ flowchart LR
 ```
 
 ```bash
-uv run wireworld run --open circuit.py
-uv run wireworld run --open circuit.py -l UNIT
+uv run wirematrix run --open circuit.py
+uv run wirematrix run --open circuit.py -l UNIT
 ```
 
 `-l` are the letters of the four operators, from the top to the bottom. The long ones, as `Q`, do not fit into the loops. The script prints what comes out of the wire, dot by dot:

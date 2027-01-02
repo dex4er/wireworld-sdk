@@ -131,8 +131,8 @@ flowchart LR
 ```
 
 ```bash
-uv run wireworld run circuit.py
-uv run wireworld run --open circuit.py
+uv run wirematrix run circuit.py
+uv run wirematrix run --open circuit.py
 ```
 
 `run` prints the faces for 90 ticks, after which all begins anew. Each face comes 15 times, so the die is fair:

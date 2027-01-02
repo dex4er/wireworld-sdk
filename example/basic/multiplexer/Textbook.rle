@@ -1,7 +1,7 @@
 #C Textbook
 #C ports: A=4,6 S=4,9 B=4,20 Y=27,24
-#C source: https://github.com/dex4er/wireworld-sdk/tree/main/example/basic/multiplexer
-#C made with wireworld-sdk: https://github.com/dex4er/wireworld-sdk
+#C source: https://github.com/dex4er/wirematrix/tree/main/example/basic/multiplexer
+#C made with wirematrix: https://github.com/dex4er/wirematrix
 x = 32, y = 31, rule = WireWorld
 4.3C3.3C$4.C.C3.C$4.3C3.3C$4.C.C5.C$4.C.C3.3C2$3CBA14C$19.C$10.C9.3C$
 7C2.C.4C8.C$5.C.C.C5.C4.3C$5.C2.C5.3C2.C$5.C6.B2.C3.C$5.C5.C.AC.C2.C2.

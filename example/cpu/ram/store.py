@@ -19,9 +19,9 @@ from itertools import islice
 from Pyjo.GetOpt import GetOpt
 from ram import BITS, CELLS, ram
 
-from wireworld import Stream
-from wireworld.golly import GollyError
-from wireworld.stream import StreamError
+from wirematrix import Stream
+from wirematrix.golly import GollyError
+from wirematrix.stream import StreamError
 
 ENGINES = ['model', 'wireworld', 'bgolly', 'golly']
 

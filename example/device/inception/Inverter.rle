@@ -1,6 +1,6 @@
 #C Inverter
-#C source: https://github.com/dex4er/wireworld-sdk/tree/main/example/device/inception
-#C made with wireworld-sdk: https://github.com/dex4er/wireworld-sdk
+#C source: https://github.com/dex4er/wirematrix/tree/main/example/device/inception
+#C made with wirematrix: https://github.com/dex4er/wirematrix
 x = 309, y = 322, rule = WireWorld
 216.C$215.C.C$215.C.C$214.C2.C.20C$205.C3.C3.C4.C20.C$204.C.C.C.C.C3.C
 23.C$203.C2.C.C.C.C2.C.14C10.6C$202.C3.C.C2.C3.C15.3C.2C10.C$202.C3.C.

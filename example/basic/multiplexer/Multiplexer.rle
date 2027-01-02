@@ -1,7 +1,7 @@
 #C Multiplexer
 #C ports: Y=169,84
-#C source: https://github.com/dex4er/wireworld-sdk/tree/main/example/basic/multiplexer
-#C made with wireworld-sdk: https://github.com/dex4er/wireworld-sdk
+#C source: https://github.com/dex4er/wirematrix/tree/main/example/basic/multiplexer
+#C made with wirematrix: https://github.com/dex4er/wirematrix
 x = 174, y = 151, rule = WireWorld
 80.3C2.C$80.C3.2C$80.3C2.C$82.C2.C$80.3C2.C$87.3CBA4CBA4CBA4CBA4CBA4CB
 A4CBA4CBA2C$86.C49.C$86.A2.2CAB4CAB4CAB4CAB4CAB4CAB4CAB4CABC$86.B.C$

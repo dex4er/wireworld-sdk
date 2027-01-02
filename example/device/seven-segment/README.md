@@ -57,7 +57,7 @@ flowchart LR
 ```
 
 ```bash
-uv run wireworld run --open circuit.py
+uv run wirematrix run --open circuit.py
 ```
 
 A tick takes 768 generations. The display starts with a 0, and the 1 is complete about 940 generations after the start. After 16 ticks
@@ -69,7 +69,7 @@ generation. The light seems to stand still in `period4.py`, and it flickers in `
 has moved just to the place of the next one, and the picture is the same. None of them is a multiple of 3, the distance between the electrons in `circuit.py`.
 
 ```bash
-uv run wireworld run --open period4.py
+uv run wirematrix run --open period4.py
 ```
 
 The comments in `circuit.py` explain how the counter is built, and the ones of `SevenSegmentDecoder` in the library tell about the

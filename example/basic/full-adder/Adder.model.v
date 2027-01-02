@@ -1,4 +1,4 @@
-// Adder from the elements of its model. It is made by wireworld export.
+// Adder from the elements of its model. It is made by wirematrix export.
 //
 // Each tick of clk is a period of 5 generations in WireWorld. After a tick with reset all is as at the start.
 

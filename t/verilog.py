@@ -9,10 +9,10 @@ from typing import Any
 from Pyjo.File import curfile, tempdir
 from Pyjo.Test import *
 
-from wireworld import CONDUCTOR, HEAD, TAIL, Circuit, Entity, Grid
-from wireworld.element import Variant
-from wireworld.golly import find_bgolly
-from wireworld.library import (
+from wirematrix import CONDUCTOR, HEAD, TAIL, Circuit, Entity, Grid
+from wirematrix.element import Variant
+from wirematrix.golly import find_bgolly
+from wirematrix.library import (
     Alarm,
     And,
     Bar,
@@ -30,10 +30,10 @@ from wireworld.library import (
     TickerDisplay,
     Xor,
 )
-from wireworld.library.composite.seven_segment import LIT
-from wireworld.project import load_circuits, load_module
-from wireworld.verify import ENGINES
-from wireworld.verilog import identifier, needed, to_verilog
+from wirematrix.library.composite.seven_segment import LIT
+from wirematrix.project import load_circuits, load_module
+from wirematrix.verify import ENGINES
+from wirematrix.verilog import identifier, needed, to_verilog
 
 EXAMPLES = curfile().dirname().sibling('example')
 run = ENGINES['bgolly' if find_bgolly() else 'wireworld']

@@ -3,11 +3,11 @@ from itertools import pairwise
 from Pyjo.File import curfile
 from Pyjo.Test import *
 
-from wireworld import HEAD, Circuit, Grid
-from wireworld.golly import find_bgolly
-from wireworld.library.composite.seven_segment import LIT, display_for_6
-from wireworld.project import load_circuits
-from wireworld.verify import ENGINES
+from wirematrix import HEAD, Circuit, Grid
+from wirematrix.golly import find_bgolly
+from wirematrix.library.composite.seven_segment import LIT, display_for_6
+from wirematrix.project import load_circuits
+from wirematrix.verify import ENGINES
 
 EXAMPLE = curfile().dirname().sibling('example', 'sequential', 'decade-counter')
 TICK = 768

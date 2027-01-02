@@ -1,7 +1,7 @@
 #C NandXor
 #C ports: A=4,6 B=4,30 Y=96,25
-#C source: https://github.com/dex4er/wireworld-sdk/tree/main/example/basic/universal
-#C made with wireworld-sdk: https://github.com/dex4er/wireworld-sdk
+#C source: https://github.com/dex4er/wirematrix/tree/main/example/basic/universal
+#C made with wirematrix: https://github.com/dex4er/wirematrix
 x = 101, y = 50, rule = WireWorld
 4.3C$4.C.C$4.3C57.C.C.3C.C.C.2C$4.C.C57.3C.C.C.3C.C.C$4.C.C57.3C.3C.3C
 .C.C$31.25C8.C.C.C.C.C.C.C.C$31C25.C7.C.C.C.C.C.C.2C$19.C11.C24.C5.C$

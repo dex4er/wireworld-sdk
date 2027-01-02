@@ -33,8 +33,8 @@ from cell import heads_inside, show
 from Pyjo.GetOpt import GetOpt
 from tiles import JUNCTION, PERIOD, PLAIN, ROUND, TWINS, Kind, tile
 
-from wireworld import CONDUCTOR, HEAD, TAIL, Circuit, Grid
-from wireworld.library import BitSequence, Shift
+from wirematrix import CONDUCTOR, HEAD, TAIL, Circuit, Grid
+from wirematrix.library import BitSequence, Shift
 
 # What comes to A, one bit for each round of the clock inside.
 BITS = '10'

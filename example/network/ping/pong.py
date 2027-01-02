@@ -30,9 +30,9 @@ from echo import WORD, echo
 from Pyjo.GetOpt import GetOpt
 from Pyjo.IOLoop.Datagram import Datagram
 
-from wireworld import SerialPort
-from wireworld.golly import GollyError
-from wireworld.stream import StreamError
+from wirematrix import SerialPort
+from wirematrix.golly import GollyError
+from wirematrix.stream import StreamError
 
 ENGINES = ['model', 'wireworld', 'bgolly', 'golly']
 REQUEST = bytes([8, 0])

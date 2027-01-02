@@ -1,6 +1,6 @@
 #C Kitt
-#C source: https://github.com/dex4er/wireworld-sdk/tree/main/example/device/kitt
-#C made with wireworld-sdk: https://github.com/dex4er/wireworld-sdk
+#C source: https://github.com/dex4er/wirematrix/tree/main/example/device/kitt
+#C made with wirematrix: https://github.com/dex4er/wirematrix
 x = 246, y = 39, rule = WireWorld
 .A243C$B30.C29.C29.C29.C29.C29.C63.C$C30.C29.C29.C29.C29.C29.C63.C$C
 30.C29.C29.C29.C29.C29.C63.C$C30.C29.C29.C29.C29.C29.C63.C$C5.C24.C4.C

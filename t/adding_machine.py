@@ -1,12 +1,12 @@
 from Pyjo.File import curfile
 from Pyjo.Test import *
 
-from wireworld import HEAD, Circuit, Entity, Grid
-from wireworld.golly import find_bgolly
-from wireworld.library import SevenSegment
-from wireworld.library.composite.seven_segment import LIT, display_for_6
-from wireworld.project import load_circuits, load_module
-from wireworld.verify import ENGINES, bench, check_entity
+from wirematrix import HEAD, Circuit, Entity, Grid
+from wirematrix.golly import find_bgolly
+from wirematrix.library import SevenSegment
+from wirematrix.library.composite.seven_segment import LIT, display_for_6
+from wirematrix.project import load_circuits, load_module
+from wirematrix.verify import ENGINES, bench, check_entity
 
 EXAMPLE = curfile().dirname().sibling('example', 'device', 'adding-machine', 'circuit.py')
 TICK = 768

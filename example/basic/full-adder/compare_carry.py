@@ -5,8 +5,8 @@ from four_bits import BITS
 from four_bits import adder as of_full_adders
 from lookahead import adder
 
-from wireworld import Circuit
-from wireworld.font import write
+from wirematrix import Circuit
+from wirematrix.font import write
 
 
 def letters(circuit: Circuit) -> int:

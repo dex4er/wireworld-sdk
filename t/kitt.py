@@ -3,10 +3,10 @@ from itertools import groupby
 from Pyjo.File import curfile
 from Pyjo.Test import *
 
-from wireworld import HEAD
-from wireworld.golly import find_bgolly
-from wireworld.project import load_circuits
-from wireworld.verify import ENGINES
+from wirematrix import HEAD
+from wirematrix.golly import find_bgolly
+from wirematrix.project import load_circuits
+from wirematrix.verify import ENGINES
 
 EXAMPLE = curfile().dirname().sibling('example', 'device', 'kitt', 'circuit.py')
 ROUND = 546

@@ -40,8 +40,8 @@ How it is built in WireWorld:
 - A number below 4 has only two bits. The other two inputs of the display have no wires at all. Where nothing comes in, there is always a 0.
 """
 
-from wireworld import Circuit
-from wireworld.library import And, Clock, FlipFlopT, Lamp, PriorityEncoder, SevenSegment
+from wirematrix import Circuit
+from wirematrix.library import And, Clock, FlipFlopT, Lamp, PriorityEncoder, SevenSegment
 
 DEVICES = 4
 # The distance between two signals.

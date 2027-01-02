@@ -62,8 +62,8 @@ import sys
 
 from Pyjo.GetOpt import GetOpt
 
-from wireworld import Circuit
-from wireworld.library import And, BitSequence, Clock, Cross, FlipFlopD, Lamp, Or, Xor
+from wirematrix import Circuit
+from wirematrix.library import And, BitSequence, Clock, Cross, FlipFlopD, Lamp, Or, Xor
 
 FIRST, SECOND = 11, 14
 # One more than the numbers have, for the last carry.

@@ -3,9 +3,9 @@
 from four_bits import STEP, comparator
 from one_bit import one_bit
 
-from wireworld import Circuit, Entity, Variant
-from wireworld.font import write
-from wireworld.library import SerialComparator
+from wirematrix import Circuit, Entity, Variant
+from wirematrix.font import write
+from wirematrix.library import SerialComparator
 
 
 def cells(circuit: Circuit) -> int:

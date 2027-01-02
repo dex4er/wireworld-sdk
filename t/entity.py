@@ -3,10 +3,10 @@ import contextlib
 from Pyjo.File import curfile, tempdir
 from Pyjo.Test import *
 
-from wireworld import HEAD, Entity
-from wireworld.golly import find_bgolly, read_pattern
-from wireworld.library import Xor
-from wireworld.project import load_module
+from wirematrix import HEAD, Entity
+from wirematrix.golly import find_bgolly, read_pattern
+from wirematrix.library import Xor
+from wirematrix.project import load_module
 
 EXAMPLE = curfile().dirname().sibling('example', 'basic', 'xor', 'xor_gate.py')
 

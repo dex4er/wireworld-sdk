@@ -7,10 +7,10 @@ from typing import Any
 from Pyjo.File import tempdir
 from Pyjo.Test import *
 
-from wireworld import HEAD, TAIL, Circuit, Grid, render_entity
-from wireworld.colours import Colours
-from wireworld.image import FRAME, LINES_FROM, SAME, lzw, picture, to_gif, to_png
-from wireworld.library import Clock, Xor
+from wirematrix import HEAD, TAIL, Circuit, Grid, render_entity
+from wirematrix.colours import Colours
+from wirematrix.image import FRAME, LINES_FROM, SAME, lzw, picture, to_gif, to_png
+from wirematrix.library import Clock, Xor
 
 
 def unpacked(data: bytes, depth: int) -> bytes:

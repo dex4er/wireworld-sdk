@@ -1,7 +1,7 @@
 #C Accumulator
 #C ports: Q=40,38
-#C source: https://github.com/dex4er/wireworld-sdk/tree/main/example/cpu/accumulator
-#C made with wireworld-sdk: https://github.com/dex4er/wireworld-sdk
+#C source: https://github.com/dex4er/wirematrix/tree/main/example/cpu/accumulator
+#C made with wirematrix: https://github.com/dex4er/wirematrix
 x = 69, y = 43, rule = WireWorld
 21.C3.10C19.13C$20.C.C.C10.C17.C13.C$20.C.C.C9.3C16.C2.C3.C3.C2.C$20.C
 2.C4.C6.A6.2C9.C.C.C.C.C.A.C.C$20.C6.A.C4.B.C4.C2.2C7.C.C.C.C.C.B.C.C$

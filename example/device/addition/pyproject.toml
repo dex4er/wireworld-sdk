@@ -3,10 +3,10 @@ name = "addition-example"
 version = "0.1.0"
 description = "An adder that works bit by bit and shows its numbers and their sum on seven-segment displays, for WireWorld"
 requires-python = ">=3.12"
-dependencies = ["wireworld-sdk"]
+dependencies = ["wirematrix"]
 
 [tool.uv]
 package = false
 
 [tool.uv.sources]
-wireworld-sdk = { path = "../../..", editable = true }
+wirematrix = { path = "../../..", editable = true }

@@ -46,8 +46,8 @@ import sys
 
 from Pyjo.GetOpt import GetOpt
 
-from wireworld import Circuit
-from wireworld.library import BitSequence, Memory, SerialAdder
+from wirematrix import Circuit
+from wirematrix.library import BitSequence, Memory, SerialAdder
 
 # What is added in each round.
 STEP = 3

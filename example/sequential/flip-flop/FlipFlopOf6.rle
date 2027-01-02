@@ -1,7 +1,7 @@
 #C FlipFlopOf6
 #C ports: S=4,15 R=4,6 Q=184,10
-#C source: https://github.com/dex4er/wireworld-sdk/tree/main/example/sequential/flip-flop
-#C made with wireworld-sdk: https://github.com/dex4er/wireworld-sdk
+#C source: https://github.com/dex4er/wirematrix/tree/main/example/sequential/flip-flop
+#C made with wirematrix: https://github.com/dex4er/wirematrix
 x = 189, y = 20, rule = WireWorld
 4.3C$4.C.C$4.2C$4.C.C$4.C.C175.3C$182.C.C$15CBA16CBA46CBA45C54.C.C$
 128.C53.3C$127.3C54.C$4.3C121.C$4.C122.C.60C$4.3C120.C.C$6.C119.3C$4.

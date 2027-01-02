@@ -168,10 +168,10 @@ Nimply       4    yes      6   10 x 8     22
 Two things are worth noticing. A shape that is faster in taking signals, for 4 generations in place of 6, may be slower in answering, as the ones of `And` and
 `Xor` without a clock are. And 4 is not always the better choice for a circuit: when all of it works with 6, the small shapes of `Xor`, `And` and of the crossing can be used.
 
-How the shapes are built, cell by cell, is told in the comments of [gates.py](../../src/wireworld/library/basic/gates.py) and, for `And`, of
-[its own file](../../src/wireworld/library/composite/gates.py). To see one in Golly or to check it:
+How the shapes are built, cell by cell, is told in the comments of [gates.py](../../src/wirematrix/library/basic/gates.py) and, for `And`, of
+[its own file](../../src/wirematrix/library/composite/gates.py). To see one in Golly or to check it:
 
 ```bash
-uv run wireworld export Xor --format rle
-uv run wireworld check Xor
+uv run wirematrix export Xor --format rle
+uv run wirematrix check Xor
 ```

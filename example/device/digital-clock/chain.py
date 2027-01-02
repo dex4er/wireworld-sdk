@@ -12,9 +12,9 @@ from dataclasses import dataclass
 from counters import BITS, STEP, tens, units
 from face import above, digit
 
-from wireworld import Circuit, Endpoint
-from wireworld.circuit import Part
-from wireworld.library import Cross, Delay
+from wirematrix import Circuit, Endpoint
+from wirematrix.circuit import Part
+from wirematrix.library import Cross, Delay
 
 # From the tens to the units, as far as their displays are from each other.
 PAIR = 192

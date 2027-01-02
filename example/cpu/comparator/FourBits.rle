@@ -1,7 +1,7 @@
 #C FourBits
 #C ports: A0=9,4 B0=27,4 A1=46,4 B1=61,4 A2=81,4 B2=96,4 A3=116,4 B3=131,4 Greater=205,21 Less=205,48 Equal=205,75
-#C source: https://github.com/dex4er/wireworld-sdk/tree/main/example/cpu/comparator
-#C made with wireworld-sdk: https://github.com/dex4er/wireworld-sdk
+#C source: https://github.com/dex4er/wirematrix/tree/main/example/cpu/comparator
+#C made with wirematrix: https://github.com/dex4er/wirematrix
 x = 210, y = 101, rule = WireWorld
 9.C17.C18.C14.C19.C14.C19.C14.C$9.C17.C18.C14.C19.C14.C19.C14.C$9.C17.
 C18.C14.C19.C14.C19.C14.C$9.B17.C18.B14.C19.C14.B19.B14.B$3C.3C2.A9.3C

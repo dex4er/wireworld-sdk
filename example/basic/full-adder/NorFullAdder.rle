@@ -1,7 +1,7 @@
 #C NorFullAdder
 #C ports: CarryIn=4,10 A=4,34 B=4,58 Sum=304,13 Carry=304,35
-#C source: https://github.com/dex4er/wireworld-sdk/tree/main/example/basic/full-adder
-#C made with wireworld-sdk: https://github.com/dex4er/wireworld-sdk
+#C source: https://github.com/dex4er/wirematrix/tree/main/example/basic/full-adder
+#C made with wirematrix: https://github.com/dex4er/wirematrix
 x = 309, y = 66, rule = WireWorld
 166.C$165.C.C$165.C.C$165.C.C$4.3C2.C2.C.C150.C.C$4.C7.3C150.C.C$4.C4.
 C2.3C150.C.C$4.C4.C2.C.C150.C.C126.3C.C.C.C.C$4.3C2.C2.C.C149.C3.30C

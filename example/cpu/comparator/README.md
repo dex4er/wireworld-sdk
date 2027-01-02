@@ -77,8 +77,8 @@ flowchart LR
 ```
 
 ```bash
-uv run wireworld run --open circuit.py
-uv run wireworld run --open circuit.py -a 200 -b 128,192,224,200
+uv run wirematrix run --open circuit.py
+uv run wirematrix run --open circuit.py -a 200 -b 128,192,224,200
 ```
 
 `-a` is another number, from 0 to 255, and `-b` are 1 to 4 guesses. The script prints the answers of the lamps too:
@@ -288,8 +288,8 @@ flowchart LR
 ```
 
 ```bash
-uv run wireworld run --open one_bit.py -a 1 -b 0
-uv run wireworld run --open four_bits.py -a 11 -b 12
+uv run wirematrix run --open one_bit.py -a 1 -b 0
+uv run wirematrix run --open four_bits.py -a 11 -b 12
 ```
 
 A link does what the serial comparator does with each pair of bits. So the same work is done with four links at once, or with one of them four times. `compare.py` shows what each way costs. The times are

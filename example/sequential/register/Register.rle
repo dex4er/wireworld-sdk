@@ -1,7 +1,7 @@
 #C Register
 #C ports: C=4,6 D3=4,12 D2=4,38 D1=4,64 D0=4,90 Q3=394,14 Q2=394,40 Q1=394,66 Q0=394,92
-#C source: https://github.com/dex4er/wireworld-sdk/tree/main/example/sequential/register
-#C made with wireworld-sdk: https://github.com/dex4er/wireworld-sdk
+#C source: https://github.com/dex4er/wirematrix/tree/main/example/sequential/register
+#C made with wirematrix: https://github.com/dex4er/wirematrix
 x = 399, y = 114, rule = WireWorld
 4.3C$4.C$4.C$4.C220.2C$4.3C217.C2.C$222.2C2.4C$27CBA82CBA82CBA25C4.C2.
 13C$222.C3.4C12.C$221.4C2.C13.3C144.3C.2C$221.C2.3C15.C145.C.C3.C$221.

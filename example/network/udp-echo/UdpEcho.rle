@@ -1,7 +1,7 @@
 #C UdpEcho
 #C ports: Reply=215,55
-#C source: https://github.com/dex4er/wireworld-sdk/tree/main/example/network/udp-echo
-#C made with wireworld-sdk: https://github.com/dex4er/wireworld-sdk
+#C source: https://github.com/dex4er/wirematrix/tree/main/example/network/udp-echo
+#C made with wirematrix: https://github.com/dex4er/wirematrix
 x = 220, y = 163, rule = WireWorld
 2.49C$.C49.C$.C2.4CAB10CAB4CAB23C$.C.B$.C2.A4CBA4CBA10CBA4CBA10CBA4C$.
 C49.B$.C2.4CAB10CAB4CAB22CA$.C.B$.C2.A22CBA4CBA16C$.C49.B$.C2.4CAB16CA

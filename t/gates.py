@@ -6,7 +6,7 @@ import re
 from Pyjo.File import curfile
 from Pyjo.Test import *
 
-from wireworld.project import load_module
+from wirematrix.project import load_module
 
 DOCS = curfile().dirname().sibling('docs', 'gates')
 BLOCK = re.compile(r'```text\n(.*?)```\n', re.DOTALL)

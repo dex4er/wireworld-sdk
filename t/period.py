@@ -5,10 +5,10 @@ from dataclasses import replace
 
 from Pyjo.Test import *
 
-from wireworld import Circuit, Element, Entity, Input, Output, Period, SimulationError
-from wireworld.golly import find_bgolly
-from wireworld.library import And, Clock, Cross, Delay, FlipFlopD, Memory, Nand, Or, Xor
-from wireworld.verify import ENGINES, check_entity
+from wirematrix import Circuit, Element, Entity, Input, Output, Period, SimulationError
+from wirematrix.golly import find_bgolly
+from wirematrix.library import And, Clock, Cross, Delay, FlipFlopD, Memory, Nand, Or, Xor
+from wirematrix.verify import ENGINES, check_entity
 
 
 def gate(what: type, period: int | None = None, name: str = 'Gate', variant: int | None = None) -> Circuit:

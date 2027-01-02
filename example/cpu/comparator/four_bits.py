@@ -42,8 +42,8 @@ from functools import partial
 
 from Pyjo.GetOpt import GetOpt
 
-from wireworld import Circuit, Composite, Input, Output
-from wireworld.library import Cross, Lamp, Nimply, Nor, Not, Or, Xor
+from wirematrix import Circuit, Composite, Input, Output
+from wirematrix.library import Cross, Lamp, Nimply, Nor, Not, Or, Xor
 
 A, B = 11, 12
 BITS = 4

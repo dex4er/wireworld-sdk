@@ -3,10 +3,10 @@ import random
 from Pyjo.File import curfile
 from Pyjo.Test import *
 
-from wireworld import HEAD, Circuit
-from wireworld.golly import find_bgolly
-from wireworld.project import load_circuits, load_module
-from wireworld.verify import ENGINES, Engine, bench, check_entity, verify_circuit
+from wirematrix import HEAD, Circuit
+from wirematrix.golly import find_bgolly
+from wirematrix.project import load_circuits, load_module
+from wirematrix.verify import ENGINES, Engine, bench, check_entity, verify_circuit
 
 EXAMPLE = curfile().dirname().sibling('example', 'sequential', 'serial-adder', 'circuit.py')
 TICK = 108

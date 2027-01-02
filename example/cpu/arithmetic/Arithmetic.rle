@@ -1,7 +1,7 @@
 #C Arithmetic
 #C ports: Sum=135,8 Difference=135,53 Reverse=135,93
-#C source: https://github.com/dex4er/wireworld-sdk/tree/main/example/cpu/arithmetic
-#C made with wireworld-sdk: https://github.com/dex4er/wireworld-sdk
+#C source: https://github.com/dex4er/wirematrix/tree/main/example/cpu/arithmetic
+#C made with wirematrix: https://github.com/dex4er/wirematrix
 x = 140, y = 113, rule = WireWorld
 7.10C$3C3.C10.C$C.C3.C2.8C$3C3.C.C$C.C3.C2.2CBA4C29.C3.10C$C.C3.C10.B
 27.C.C.C10.C$6.C2.7CA28.C.C.C9.3C$6.C.C36.C2.C4.C6.A6.2C$6.C2.2C34.C6.

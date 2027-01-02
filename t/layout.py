@@ -2,9 +2,9 @@ import re
 
 from Pyjo.Test import *
 
-from wireworld import HEAD, CollisionError, Entity, Grid, Layout, Wire
-from wireworld.grid import Point
-from wireworld.library import Xor
+from wirematrix import HEAD, CollisionError, Entity, Grid, Layout, Wire
+from wirematrix.grid import Point
+from wirematrix.library import Xor
 
 xor = Entity(Xor).element.variants[0]
 

@@ -38,8 +38,8 @@ import sys
 
 from Pyjo.GetOpt import GetOpt
 
-from wireworld import Circuit
-from wireworld.library import And, Cross, CrossAnd, Multiplexer, Not, Or
+from wirematrix import Circuit
+from wirematrix.library import And, Cross, CrossAnd, Multiplexer, Not, Or
 
 STEP = 6
 DATA = 0b0110

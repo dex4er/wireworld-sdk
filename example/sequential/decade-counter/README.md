@@ -93,7 +93,7 @@ flowchart LR
 In the picture the long wire at the very top brings the bit of 8 back to the gates at the left. The one below it is the way to `K`. Both go over the whole counter, and so no wires cross.
 
 ```bash
-uv run wireworld run --open circuit.py
+uv run wirematrix run --open circuit.py
 ```
 
 A tick takes 768 generations. The display starts with a 0, and the 1 is complete about 940 generations after the start.
@@ -136,7 +136,7 @@ flowchart LR
 ```
 
 ```bash
-uv run wireworld run --open reset.py
+uv run wirematrix run --open reset.py
 ```
 
 Both ways give the same digits:

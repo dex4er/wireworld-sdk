@@ -24,8 +24,8 @@ How it is built in WireWorld:
 - No wires cross. S0 has to get to two switches, so it comes from between them, and the upper one is upside down. This is why the call 1 is above the call 0.
 """
 
-from wireworld import Circuit
-from wireworld.library import BitSequence, Demultiplexer, Multiplexer
+from wirematrix import Circuit
+from wirematrix.library import BitSequence, Demultiplexer, Multiplexer
 
 # The distance between two signals on the wire.
 STEP = 6

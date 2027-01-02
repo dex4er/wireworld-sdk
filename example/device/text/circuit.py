@@ -42,9 +42,9 @@ import sys
 
 from Pyjo.GetOpt import GetOpt
 
-from wireworld import Circuit
-from wireworld.font import write
-from wireworld.library import And, CharacterDisplay, Clock, FlipFlopT
+from wirematrix import Circuit
+from wirematrix.font import write
+from wirematrix.library import And, CharacterDisplay, Clock, FlipFlopT
 
 TEXT = 'HELLO WIREWORLD'
 BITS = 4

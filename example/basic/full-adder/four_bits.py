@@ -29,7 +29,7 @@ from functools import partial
 from circuit import alarm, full_adder
 from Pyjo.GetOpt import GetOpt
 
-from wireworld import Circuit, Composite, Endpoint, Input, Output, choose
+from wirematrix import Circuit, Composite, Endpoint, Input, Output, choose
 
 BITS = 4
 # The circuit is large, and so are its lamps.

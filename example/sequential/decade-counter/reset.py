@@ -36,8 +36,8 @@ How it is built in WireWorld:
 - From a tick until the gates know the new number it takes longer than in circuit.py, but a tick has more than enough time.
 """
 
-from wireworld import Circuit
-from wireworld.library import And, Clock, Counter, SevenSegment
+from wirematrix import Circuit
+from wirematrix.library import And, Clock, Counter, SevenSegment
 
 # The distance between two signals.
 STEP = 6

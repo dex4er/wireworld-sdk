@@ -1,7 +1,7 @@
 #C SerialAdder
 #C ports: S=173,73
-#C source: https://github.com/dex4er/wireworld-sdk/tree/main/example/sequential/serial-adder
-#C made with wireworld-sdk: https://github.com/dex4er/wireworld-sdk
+#C source: https://github.com/dex4er/wirematrix/tree/main/example/sequential/serial-adder
+#C made with wirematrix: https://github.com/dex4er/wirematrix
 x = 178, y = 139, rule = WireWorld
 59.27C$58.C27.C$58.C27.C$58.C27.C$58.C27.C$58.C27.C$58.C27.C$58.C27.C$
 58.C27.C$58.C27.C$58.C27.C$58.C4.3C.C3.3C.3C.C.C4.C$15.3C17.3C.3C.3C.

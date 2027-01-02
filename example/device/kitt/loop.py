@@ -7,10 +7,10 @@ when the electron passes it, a copy goes out, and the electron itself goes on.
 
 from typing import NamedTuple
 
-from wireworld.element import DIRECTIONS, Element, Period, Port, Variant
-from wireworld.grid import CONDUCTOR, HEAD, TAIL, Grid, Point
-from wireworld.hardware import Hardware, binary, flip_flops
-from wireworld.wire import around
+from wirematrix.element import DIRECTIONS, Element, Period, Port, Variant
+from wirematrix.grid import CONDUCTOR, HEAD, TAIL, Grid, Point
+from wirematrix.hardware import Hardware, binary, flip_flops
+from wirematrix.wire import around
 
 # The distance between two electrons that follow each other.
 RHYTHM = 6

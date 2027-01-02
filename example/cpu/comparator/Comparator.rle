@@ -1,7 +1,7 @@
 #C Comparator
 #C ports: Greater=221,1 Less=221,28 Equal=221,55
-#C source: https://github.com/dex4er/wireworld-sdk/tree/main/example/cpu/comparator
-#C made with wireworld-sdk: https://github.com/dex4er/wireworld-sdk
+#C source: https://github.com/dex4er/wirematrix/tree/main/example/cpu/comparator
+#C made with wirematrix: https://github.com/dex4er/wirematrix
 x = 226, y = 82, rule = WireWorld
 35.3C6.C3.C$35.C.C.3C.2C2.2C109.C9.58C$35.3C6.C3.C108.C.C.C5.C38.C$35.
 C.C.3C2.C3.C108.C2.3C3.C39.C$35.C.C6.C3.C109.C2.C.C.C35.5C.5C$50.108C

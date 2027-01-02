@@ -86,9 +86,9 @@ flowchart LR
 ```
 
 ```bash
-uv run wireworld run circuit.py
-uv run wireworld run circuit.py -a 7 -b 15
-uv run wireworld run --open circuit.py -a 7 -b 15
+uv run wirematrix run circuit.py
+uv run wirematrix run circuit.py -a 7 -b 15
+uv run wirematrix run --open circuit.py -a 7 -b 15
 ```
 
 `run` prints the whole addition:

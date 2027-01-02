@@ -10,8 +10,8 @@ in every 8th or 64th generation the light seems to stand still, as the wheels of
 
 from circuit import BITS, TICK
 
-from wireworld import Circuit
-from wireworld.library import And, Clock, FlipFlopT, SevenSegment
+from wirematrix import Circuit
+from wirematrix.library import And, Clock, FlipFlopT, SevenSegment
 
 # The distance between two signals.
 STEP = 4

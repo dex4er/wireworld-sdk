@@ -18,10 +18,10 @@ crossing inside, where the news for this neighbour goes over the wire that comes
 
 from dataclasses import dataclass
 
-from wireworld import Circuit
-from wireworld.circuit import Part
-from wireworld.entity import Model
-from wireworld.library import Cross, Lamp, Nimply, NotAllEqual, Or, Shift, Xor
+from wirematrix import Circuit
+from wirematrix.circuit import Part
+from wirematrix.entity import Model
+from wirematrix.library import Cross, Lamp, Nimply, NotAllEqual, Or, Shift, Xor
 
 PERIOD = 6
 # A head comes back to its own gate after so many generations, and once more after twice as many. The cells of cell.py are faster, with

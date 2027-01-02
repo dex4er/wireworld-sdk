@@ -58,8 +58,8 @@ uv run python pong.py --listen 7777 --engine golly --speed 7
 container, and hands them over to port 7777. In another terminal:
 
 ```bash
-docker build -t wireworld-ping .
-docker run -it --rm --name wireworld-ping --sysctl net.ipv4.icmp_echo_ignore_all=1 wireworld-ping
+docker build -t wirematrix-ping .
+docker run -it --rm --name wirematrix-ping --sysctl net.ipv4.icmp_echo_ignore_all=1 wirematrix-ping
 ```
 
 The option `--sysctl` turns off the answer of the system, or there would be two of them. Then ping it from a third one:
@@ -71,7 +71,7 @@ docker run --rm alpine ping -c 1 172.17.0.2
 This is the address that Docker gives to its first container. When there are others, ask for it:
 
 ```bash
-docker inspect -f '{{range .NetworkSettings.Networks}}{{.IPAddress}}{{end}}' wireworld-ping
+docker inspect -f '{{range .NetworkSettings.Networks}}{{.IPAddress}}{{end}}' wirematrix-ping
 ```
 
 With `--speed 10` the reply comes in less than a second, so ping can run as usual, with a request each second. At lower speeds it takes longer, about 4 seconds with 7. There is a single circuit, so requests that come too
@@ -170,8 +170,8 @@ flowchart LR
 ```
 
 ```bash
-uv run wireworld run --open circuit.py
-uv run wireworld run --open circuit.py --identifier 0xfefe --sequence 1
+uv run wirematrix run --open circuit.py
+uv run wirematrix run --open circuit.py --identifier 0xfefe --sequence 1
 ```
 
 The second one is the sum from above. The script prints both messages.

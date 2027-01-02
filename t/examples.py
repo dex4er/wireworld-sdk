@@ -9,8 +9,8 @@ from unittest import mock
 from Pyjo.File import curfile, tempdir
 from Pyjo.Test import *
 
-from wireworld.golly import find_bgolly
-from wireworld.project import load_module, run_script
+from wirematrix.golly import find_bgolly
+from wirematrix.project import load_module, run_script
 
 EXAMPLES = curfile().dirname().sibling('example')
 

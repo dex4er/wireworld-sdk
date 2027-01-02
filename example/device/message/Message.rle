@@ -1,6 +1,6 @@
 #C Message
-#C source: https://github.com/dex4er/wireworld-sdk/tree/main/example/device/message
-#C made with wireworld-sdk: https://github.com/dex4er/wireworld-sdk
+#C source: https://github.com/dex4er/wirematrix/tree/main/example/device/message
+#C made with wirematrix: https://github.com/dex4er/wirematrix
 x = 182, y = 360, rule = WireWorld
 82.C3.19C3.C$81.C.C.C19.C.C.C22.49C$80.C2.C.C19.C.C2.C9.3C8.C49.C$79.C
 3.C.C20.C4.C7.C3.C8.47C2.C$79.C3.C.C26.C6.C4.C54.C.C$48.22C3.2C.C2.C3.

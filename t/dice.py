@@ -5,11 +5,11 @@ from unittest import mock
 from Pyjo.File import curfile
 from Pyjo.Test import *
 
-from wireworld import HEAD, Circuit, Grid
-from wireworld.golly import find_bgolly
-from wireworld.project import load_circuits, load_module
-from wireworld.stream import STREAM_ENGINES
-from wireworld.verify import ENGINES, check_entity
+from wirematrix import HEAD, Circuit, Grid
+from wirematrix.golly import find_bgolly
+from wirematrix.project import load_circuits, load_module
+from wirematrix.stream import STREAM_ENGINES
+from wirematrix.verify import ENGINES, check_entity
 
 EXAMPLE = curfile().dirname().sibling('example', 'device', 'dice', 'circuit.py')
 TICK = 360

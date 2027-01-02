@@ -24,8 +24,8 @@ import sys
 from echo import STEP, WORD, echo
 from Pyjo.GetOpt import GetOpt
 
-from wireworld import Circuit
-from wireworld.library import BitSequence, Clock
+from wirematrix import Circuit
+from wirematrix.library import BitSequence, Clock
 
 # The shortest message has no data, only these four words.
 WORDS = 4

@@ -63,11 +63,11 @@ flowchart LR
 ```
 
 ```bash
-uv run wireworld run circuit.py
-uv run wireworld run circuit.py HalfAdder
-uv run wireworld run --open circuit.py -a 1 -b 0 FastHalfAdder
-uv run wireworld check circuit.py
-uv run wireworld export circuit.py --format png
+uv run wirematrix run circuit.py
+uv run wirematrix run circuit.py HalfAdder
+uv run wirematrix run --open circuit.py -a 1 -b 0 FastHalfAdder
+uv run wirematrix check circuit.py
+uv run wirematrix export circuit.py --format png
 ```
 
 The rings on the wires of inputs and outputs are alarms, lamps that stay lit: an electron stays in each one that a signal has passed, so

@@ -49,8 +49,8 @@ How it is built in WireWorld:
   early, so it waits in two delay lines.
 """
 
-from wireworld import Circuit
-from wireworld.library import Cross, Decoder, Delay, Demultiplexer, Memory, Multiplexer
+from wirematrix import Circuit
+from wirematrix.library import Cross, Decoder, Delay, Demultiplexer, Memory, Multiplexer
 
 STEP = 6
 CELLS = 4

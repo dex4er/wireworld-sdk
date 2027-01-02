@@ -1,7 +1,7 @@
 #C Echo
 #C ports: A=4,36 Start=4,84 Y=79,7
-#C source: https://github.com/dex4er/wireworld-sdk/tree/main/example/network/ping
-#C made with wireworld-sdk: https://github.com/dex4er/wireworld-sdk
+#C source: https://github.com/dex4er/wirematrix/tree/main/example/network/ping
+#C made with wirematrix: https://github.com/dex4er/wirematrix
 x = 84, y = 91, rule = WireWorld
 37.C2.3C$36.2C2.C$37.C2.3C$37.C2.C.C$37.C2.3C2$8.C15.28C3.6C$7.C.C13.C
 28.C.C6.C11.3C.7C$7.C2.11C3.4C4.C19.C.C6.C10.C3.C$7.C13.C6.C2.C.13C6.C

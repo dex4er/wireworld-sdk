@@ -53,8 +53,8 @@ flowchart LR
 ```
 
 ```bash
-uv run wireworld run --open circuit.py
-uv run wireworld run --open circuit.py --text C0FFEE
+uv run wirematrix run --open circuit.py
+uv run wirematrix run --open circuit.py --text C0FFEE
 ```
 
 It spells `DEADC0DE` over and over again. `--text` is another word, of 1 to 8 digits from `0` to `F`. When it is shorter than 8, its last

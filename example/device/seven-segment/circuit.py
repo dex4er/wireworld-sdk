@@ -29,8 +29,8 @@ How it is built in WireWorld:
   through a bar. Then the digit stands still for most of the 768 generations.
 """
 
-from wireworld import Circuit
-from wireworld.library import And, Clock, FlipFlopT, SevenSegment
+from wirematrix import Circuit
+from wirematrix.library import And, Clock, FlipFlopT, SevenSegment
 
 BITS = 4
 # The distance between two signals.

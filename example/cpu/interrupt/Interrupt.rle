@@ -1,7 +1,7 @@
 #C Interrupt
 #C ports: V=4,80
-#C source: https://github.com/dex4er/wireworld-sdk/tree/main/example/cpu/interrupt
-#C made with wireworld-sdk: https://github.com/dex4er/wireworld-sdk
+#C source: https://github.com/dex4er/wirematrix/tree/main/example/cpu/interrupt
+#C made with wirematrix: https://github.com/dex4er/wirematrix
 x = 185, y = 328, rule = WireWorld
 50.3C21.3C20.8C.C$49.C3.C19.C3.C18.C8.C.C18.C3.C3.C3.C3.C3.C3.C$48.C4.
 C18.C4.C17.C8.C3.C16.C.C.C.C.C.C.C.C.C.C.C.C.C.C$47.C5.C17.C5.C16.C8.C

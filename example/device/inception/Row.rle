@@ -1,6 +1,6 @@
 #C Row
-#C source: https://github.com/dex4er/wireworld-sdk/tree/main/example/device/inception
-#C made with wireworld-sdk: https://github.com/dex4er/wireworld-sdk
+#C source: https://github.com/dex4er/wirematrix/tree/main/example/device/inception
+#C made with wirematrix: https://github.com/dex4er/wirematrix
 x = 246, y = 50, rule = WireWorld
 100.C92.C.C$99.C.C91.C.C$101.C91.3C$100.C94.C$99.3C93.C$53.13C.16C.12C
 51.13C.16C.12C$52.C13.C16.C.C10.9C41.C13.C16.C.C10.9C$51.C11.3C16.C3.C

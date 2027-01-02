@@ -19,7 +19,7 @@ cell 3 and be gone. So the cell 4, behind the head, begins as a tail.
 
 from cell import PERIOD, add_cell, heads_inside, heads_of_wire, join, show
 
-from wireworld import Circuit
+from wirematrix import Circuit
 
 # Where each cell is, and how far it is turned.
 PLACES = {'1': (0, 0, 0), '2': (43, 25, 90), '3': (3, 48, 180), '4': (-40, 23, 270)}

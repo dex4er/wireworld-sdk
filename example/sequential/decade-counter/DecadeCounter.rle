@@ -1,6 +1,6 @@
 #C DecadeCounter
-#C source: https://github.com/dex4er/wireworld-sdk/tree/main/example/sequential/decade-counter
-#C made with wireworld-sdk: https://github.com/dex4er/wireworld-sdk
+#C source: https://github.com/dex4er/wirematrix/tree/main/example/sequential/decade-counter
+#C made with wirematrix: https://github.com/dex4er/wirematrix
 x = 214, y = 277, rule = WireWorld
 99.54C$98.C54.C$97.C56.C$96.C58.C$95.C60.C$94.C62.C$93.C64.C$92.C66.C$
 91.C68.C$90.C70.C$89.C4.66C2.C$83.3C2.2C3.C66.C2.C$82.2C.3C2.C2.C64.C

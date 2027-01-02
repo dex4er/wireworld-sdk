@@ -1,12 +1,12 @@
 from Pyjo.File import curfile
 from Pyjo.Test import *
 
-from wireworld import HEAD, Circuit, Grid
-from wireworld.font import write
-from wireworld.golly import find_bgolly
-from wireworld.library.composite.pixels import ORDER, character_display
-from wireworld.project import load_circuits, load_module
-from wireworld.verify import ENGINES
+from wirematrix import HEAD, Circuit, Grid
+from wirematrix.font import write
+from wirematrix.golly import find_bgolly
+from wirematrix.library.composite.pixels import ORDER, character_display
+from wirematrix.project import load_circuits, load_module
+from wirematrix.verify import ENGINES
 
 EXAMPLE = curfile().dirname().sibling('example', 'device', 'text')
 # The scripts with the names of their circuits and the distances between two signals.

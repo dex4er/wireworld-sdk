@@ -1,6 +1,6 @@
 #C DigitalClock
-#C source: https://github.com/dex4er/wireworld-sdk/tree/main/example/device/digital-clock
-#C made with wireworld-sdk: https://github.com/dex4er/wireworld-sdk
+#C source: https://github.com/dex4er/wirematrix/tree/main/example/device/digital-clock
+#C made with wirematrix: https://github.com/dex4er/wirematrix
 x = 804, y = 519, rule = WireWorld
 349.49C$348.C49.C$348.C2.47C$348.C.C$348.C2.47C$348.C49.C$348.C2.47C$
 348.C.C$348.C2.47C$348.C49.C$348.C2.47C$348.C.C$348.C2.47C$348.C49.C$

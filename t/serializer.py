@@ -3,10 +3,10 @@ import re
 
 from Pyjo.Test import *
 
-from wireworld import Circuit, Entity, Period
-from wireworld.golly import find_bgolly
-from wireworld.library import Clock, FlipFlopT, Memory, Serializer
-from wireworld.verify import ENGINES, bench, check_entity
+from wirematrix import Circuit, Entity, Period
+from wirematrix.golly import find_bgolly
+from wirematrix.library import Clock, FlipFlopT, Memory, Serializer
+from wirematrix.verify import ENGINES, bench, check_entity
 
 engines = {name: engine for name, engine in ENGINES.items() if name != 'bgolly' or find_bgolly()}
 # For what takes long.

@@ -3,10 +3,10 @@ from itertools import groupby
 from Pyjo.File import curfile
 from Pyjo.Test import *
 
-from wireworld import HEAD
-from wireworld.golly import find_bgolly
-from wireworld.project import load_circuits, load_module
-from wireworld.verify import ENGINES, check_entity
+from wirematrix import HEAD
+from wirematrix.golly import find_bgolly
+from wirematrix.project import load_circuits, load_module
+from wirematrix.verify import ENGINES, check_entity
 
 EXAMPLE = curfile().dirname().sibling('example', 'sequential', 'pseudo-random', 'circuit.py')
 TICK = 264

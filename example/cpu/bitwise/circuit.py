@@ -38,9 +38,9 @@ import sys
 
 from Pyjo.GetOpt import GetOpt
 
-from wireworld import Circuit, Entity
-from wireworld.circuit import Part
-from wireworld.library import And, BitSequence, Imply, Nand, Nimply, Nor, Not, Or, Xnor, Xor
+from wirematrix import Circuit, Entity
+from wirematrix.circuit import Part
+from wirematrix.library import And, BitSequence, Imply, Nand, Nimply, Nor, Not, Or, Xnor, Xor
 
 GATES = {
     'and': And,

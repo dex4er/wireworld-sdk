@@ -5,7 +5,7 @@ from itertools import product
 from Pyjo.File import tempdir
 from Pyjo.Test import *
 
-from wireworld import (
+from wirematrix import (
     HEAD,
     Circuit,
     CircuitError,
@@ -15,13 +15,13 @@ from wireworld import (
     TimingError,
     render_entity,
 )
-from wireworld.font import write
-from wireworld.golly import bgolly_engine, find_bgolly, read_pattern
-from wireworld.grid import Grid, Point
-from wireworld.library import Delay, Xor
-from wireworld.placement import beside
-from wireworld.verify import ENGINES, Engine, VerifyError, check_entity, probe
-from wireworld.verilog_model import to_verilog_model
+from wirematrix.font import write
+from wirematrix.golly import bgolly_engine, find_bgolly, read_pattern
+from wirematrix.grid import Grid, Point
+from wirematrix.library import Delay, Xor
+from wirematrix.placement import beside
+from wirematrix.verify import ENGINES, Engine, VerifyError, check_entity, probe
+from wirematrix.verilog_model import to_verilog_model
 
 
 def xor_wires() -> Circuit:

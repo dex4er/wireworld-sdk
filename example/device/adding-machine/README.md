@@ -66,9 +66,9 @@ flowchart LR
 ```
 
 ```bash
-uv run wireworld run circuit.py
-uv run wireworld run --open circuit.py
-uv run wireworld run --open circuit.py --step 1
+uv run wirematrix run circuit.py
+uv run wirematrix run --open circuit.py
+uv run wirematrix run --open circuit.py --step 1
 ```
 
 `run` prints what the display shows. It adds 3 each time, and after F there is a 2, as 18 does not fit into 4 bits and only 18 - 16 is left:

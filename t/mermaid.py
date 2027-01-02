@@ -3,8 +3,8 @@ import re
 from Pyjo.File import curfile, tempdir
 from Pyjo.Test import *
 
-from wireworld import Circuit, Entity, Wire, render_entity
-from wireworld.library import (
+from wirematrix import Circuit, Entity, Wire, render_entity
+from wirematrix.library import (
     Alarm,
     And,
     BitSequence,
@@ -23,8 +23,8 @@ from wireworld.library import (
     Xnor,
     Xor,
 )
-from wireworld.mermaid import named, to_mermaid, waves
-from wireworld.project import load_circuits
+from wirematrix.mermaid import named, to_mermaid, waves
+from wirematrix.project import load_circuits
 
 EXAMPLES = curfile().dirname().sibling('example')
 

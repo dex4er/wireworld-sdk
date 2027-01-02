@@ -1,7 +1,7 @@
 #C Random
 #C ports: Q=163,48
-#C source: https://github.com/dex4er/wireworld-sdk/tree/main/example/sequential/pseudo-random
-#C made with wireworld-sdk: https://github.com/dex4er/wireworld-sdk
+#C source: https://github.com/dex4er/wirematrix/tree/main/example/sequential/pseudo-random
+#C made with wirematrix: https://github.com/dex4er/wirematrix
 x = 168, y = 129, rule = WireWorld
 41.62C$40.C62.C$39.C64.C$38.C66.C$37.C68.C$36.C70.C$35.C72.C$34.C74.C$
 33.C76.C$32.C78.C$31.C6.39C35.C$15.AB2C.C8.4C4.C39.C35.C$14.C4.5C3.3C

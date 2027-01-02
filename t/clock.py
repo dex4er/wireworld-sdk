@@ -2,12 +2,12 @@ import re
 
 from Pyjo.Test import *
 
-from wireworld import Circuit, Entity, Period
-from wireworld.golly import bgolly_engine, find_bgolly
-from wireworld.library import Clock, Xor
-from wireworld.library.basic.clock import ring
-from wireworld.verify import Engine, check_entity
-from wireworld.wire import touches_itself
+from wirematrix import Circuit, Entity, Period
+from wirematrix.golly import bgolly_engine, find_bgolly
+from wirematrix.library import Clock, Xor
+from wirematrix.library.basic.clock import ring
+from wirematrix.verify import Engine, check_entity
+from wirematrix.wire import touches_itself
 
 with subtest('Loop'):
     for length in (4, *range(6, 40)):

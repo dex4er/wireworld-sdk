@@ -28,8 +28,8 @@ import sys
 
 from Pyjo.GetOpt import GetOpt
 
-from wireworld import Circuit
-from wireworld.library import And, Not, Or
+from wirematrix import Circuit
+from wirematrix.library import And, Not, Or
 
 # The places for signals 6 generations apart, and for the ones 4 generations apart, whose gates have other shapes.
 PLACES = {

@@ -1,6 +1,6 @@
 #C Junction
-#C source: https://github.com/dex4er/wireworld-sdk/tree/main/example/device/inception
-#C made with wireworld-sdk: https://github.com/dex4er/wireworld-sdk
+#C source: https://github.com/dex4er/wirematrix/tree/main/example/device/inception
+#C made with wirematrix: https://github.com/dex4er/wirematrix
 x = 149, y = 80, rule = WireWorld
 92.12C.2C3.7C$83.9C10.C.C2.C.C7.C$87.C13.C3.C.C.C8.C$87.C12.C2.2C3.C
 10.C22.C$86.C.C10.C2.C14.C2.C15.6C.C$85.C3.C8.C4.C12.C.C2.C13.C8.C$84.

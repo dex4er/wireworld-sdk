@@ -2,9 +2,9 @@
 
 from counters import BITS
 
-from wireworld import Circuit, Endpoint
-from wireworld.circuit import Part
-from wireworld.library import Delay, Doubler, Pixel, SevenSegment
+from wirematrix import Circuit, Endpoint
+from wirematrix.circuit import Part
+from wirematrix.library import Delay, Doubler, Pixel, SevenSegment
 
 
 def above(place: int, counter: Circuit, output: str) -> tuple[int, int]:

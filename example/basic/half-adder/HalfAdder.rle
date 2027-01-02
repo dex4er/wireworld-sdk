@@ -1,7 +1,7 @@
 #C HalfAdder
 #C ports: A=4,6 B=4,30 Sum=108,10 Carry=108,34
-#C source: https://github.com/dex4er/wireworld-sdk/tree/main/example/basic/half-adder
-#C made with wireworld-sdk: https://github.com/dex4er/wireworld-sdk
+#C source: https://github.com/dex4er/wirematrix/tree/main/example/basic/half-adder
+#C made with wirematrix: https://github.com/dex4er/wirematrix
 x = 113, y = 42, rule = WireWorld
 4.3C28.3C.3C.3C.3C.3C$4.C.C28.C3.C.C.C.C.C3.C$4.3C28.C3.2C2.C.C.3C.3C$
 4.C.C28.C3.C.C.C.C3.C3.C15.C.C.3C.3C$4.C.C28.3C.C.C.3C.3C.3C15.C.C.C.C

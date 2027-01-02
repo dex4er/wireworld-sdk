@@ -61,8 +61,8 @@ How it is built in WireWorld:
   wires, and only the last bit leaves the circuit. It is enough: the other bits come out as well, one tick after another.
 """
 
-from wireworld import Circuit
-from wireworld.library import Clock, FlipFlopD, Lamp, Not, Xor
+from wirematrix import Circuit
+from wirematrix.library import Clock, FlipFlopD, Lamp, Not, Xor
 
 BITS = 4
 # The time for one number, in generations.

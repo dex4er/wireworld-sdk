@@ -179,12 +179,12 @@ flowchart LR
 ```
 
 ```bash
-uv run wireworld run circuit.py
-uv run wireworld run circuit.py FullAdder
-uv run wireworld run --open circuit.py -a 1 -b 0 --carry-in 1 FastFullAdder
-uv run wireworld run --open four_bits.py -a 6 -b 7 Adder
-uv run wireworld check circuit.py
-uv run wireworld export circuit.py --format png
+uv run wirematrix run circuit.py
+uv run wirematrix run circuit.py FullAdder
+uv run wirematrix run --open circuit.py -a 1 -b 0 --carry-in 1 FastFullAdder
+uv run wirematrix run --open four_bits.py -a 6 -b 7 Adder
+uv run wirematrix check circuit.py
+uv run wirematrix export circuit.py --format png
 ```
 
 The rings on the wires of inputs and outputs are alarms, lamps that stay lit: an electron stays in each one that a signal has passed, so
@@ -346,8 +346,8 @@ There are no lamps on the outputs, as they would always be lit: until the first 
 and gives 1.
 
 ```bash
-uv run wireworld run nor.py
-uv run wireworld run --open nor.py -a 1 -b 1 --carry-in 0 NorFullAdder
+uv run wirematrix run nor.py
+uv run wirematrix run --open nor.py -a 1 -b 1 --carry-in 0 NorFullAdder
 uv run python compare.py
 ```
 
@@ -528,7 +528,7 @@ for the carry before anything is done with them. `Ripple` only splits it into tw
 These are the drawings that the framework finds by itself. With elements placed by hand all the adders would be faster, and the differences would be others.
 
 ```bash
-uv run wireworld run lookahead.py
-uv run wireworld run --open lookahead.py -a 15 -b 1 Lookahead
+uv run wirematrix run lookahead.py
+uv run wirematrix run --open lookahead.py -a 15 -b 1 Lookahead
 uv run python compare_carry.py
 ```

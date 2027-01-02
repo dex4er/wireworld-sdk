@@ -2,13 +2,13 @@ import re
 
 from Pyjo.Test import *
 
-from wireworld import CONDUCTOR, HEAD, TAIL, Circuit, Entity, Grid
-from wireworld.element import Variant
-from wireworld.font import write
-from wireworld.golly import find_bgolly
-from wireworld.library import CharacterDisplay, Pixel, PixelDisplay
-from wireworld.library.composite.pixels import ORDER, character_display, pin, pixel_display
-from wireworld.verify import ENGINES
+from wirematrix import CONDUCTOR, HEAD, TAIL, Circuit, Entity, Grid
+from wirematrix.element import Variant
+from wirematrix.font import write
+from wirematrix.golly import find_bgolly
+from wirematrix.library import CharacterDisplay, Pixel, PixelDisplay
+from wirematrix.library.composite.pixels import ORDER, character_display, pin, pixel_display
+from wirematrix.verify import ENGINES
 
 type Cells = set[tuple[int, int]]
 

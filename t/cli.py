@@ -8,14 +8,14 @@ from unittest import mock
 from Pyjo.File import File, curfile, tempdir
 from Pyjo.Test import *
 
-from wireworld import HEAD, Entity
-from wireworld.cli import main
-from wireworld.golly import find_bgolly, read_pattern
-from wireworld.library import Xor
-from wireworld.project import load_circuits, load_subjects
-from wireworld.render import render_entity
+from wirematrix import HEAD, Entity
+from wirematrix.cli import main
+from wirematrix.golly import find_bgolly, read_pattern
+from wirematrix.library import Xor
+from wirematrix.project import load_circuits, load_subjects
+from wirematrix.render import render_entity
 
-GATES = curfile().dirname().sibling('src', 'wireworld', 'library', 'basic', 'gates.py')
+GATES = curfile().dirname().sibling('src', 'wirematrix', 'library', 'basic', 'gates.py')
 CIRCUIT = curfile().dirname().sibling('example', 'basic', 'xor', 'circuit.py')
 xor = Entity(Xor).element.variants[0]
 
@@ -41,7 +41,7 @@ with subtest('run'), tempdir() as directory:
     def script(text: str) -> File:
         return directory.child('script.py').spew(text, 'UTF-8')
 
-    text = 'from wireworld import Circuit\nfrom wireworld.library import Xor\n'
+    text = 'from wirematrix import Circuit\nfrom wirematrix.library import Xor\n'
     text += "import sys\nprint(sys.argv[1:])\ncircuit = Circuit('Bad')\n"
     code, output = run('run', script(text + 'circuit.add(Xor)\n'), '--help', 'x')
     is_ok(code, 1, 'exit code of a circuit that does not compile')
@@ -57,7 +57,7 @@ with subtest('run'), tempdir() as directory:
 with subtest('run --open'), tempdir() as directory, contextlib.chdir(directory):
     golly = directory.child('golly').spew('#!/bin/sh\necho "$@" > "$0.tmp" && mv "$0.tmp" "$0.log"\n', 'UTF-8')
     golly.chmod(0o755)
-    text = 'import sys\nfrom wireworld import Circuit\nprint(sys.argv[1:])\n'
+    text = 'import sys\nfrom wirematrix import Circuit\nprint(sys.argv[1:])\n'
     wire = "circuit = Circuit('Wire')\ncircuit.add_input('A') >> circuit.add_output('Y')\n"
     source = directory.child('script.py').spew(text + wire, 'UTF-8')
     with mock.patch.dict(os.environ, GOLLY=str(golly)):
@@ -90,7 +90,7 @@ with subtest('run --open'), tempdir() as directory, contextlib.chdir(directory):
         is_ok(code, 1, 'exit code with a wrong name')
         like_ok(output, r'no circuit Nope, there is Wire, Other', 'names to choose from')
 
-        listed = 'import sys\nfrom wireworld import Circuit, choose\ndef wire(name):\n    circuit = Circuit(name)\n'
+        listed = 'import sys\nfrom wirematrix import Circuit, choose\ndef wire(name):\n    circuit = Circuit(name)\n'
         listed += "    circuit.add_input('A') >> circuit.add_output('Y')\n    return circuit\n"
         listed += "circuits = [wire('One'), wire('Two')]\n"
         listed += "if __name__ == '__main__':\n    circuits = choose(circuits, sys.argv[1:])\n"
@@ -127,7 +127,7 @@ with subtest('projects with files of the same name'), tempdir() as directory:
     for project in ('First', 'Second'):
         directory.child(project).make_path()
         directory.child(project, 'parts.py').spew(
-            f"from wireworld import Circuit\ncircuit = Circuit('{project}')\ncircuit.add_input('A') >> circuit.add_output('Y')\n",
+            f"from wirematrix import Circuit\ncircuit = Circuit('{project}')\ncircuit.add_input('A') >> circuit.add_output('Y')\n",
             'UTF-8',
         )
         directory.child(project, 'main.py').spew('from parts import circuit\n', 'UTF-8')
@@ -212,11 +212,11 @@ with subtest('export of a circuit'), tempdir() as directory:
 with subtest('usage'):
     code, output = run('--help')
     is_ok(code, 0, 'exit code of --help')
-    like_ok(output, r'^Usage: wireworld COMMAND', 'usage')
+    like_ok(output, r'^Usage: wirematrix COMMAND', 'usage')
     for args in ([], ['nope'], ['check'], ['check', 'Xor', '--nope'], ['import', 'a', 'b']):
         code, output = run(*args)
         is_ok(code, 2, f'exit code of {args}')
-        like_ok(output, r'Usage: wireworld', f'usage of {args}')
+        like_ok(output, r'Usage: wirematrix', f'usage of {args}')
     like_ok(run('check', 'Xor', '--engine', 'x')[1], r'invalid for option engine', 'choices')
     is_ok(run('check', 'nope.py')[0], 1, 'exit code of a missing file')
     like_ok(run('check', 'Nope')[1], r'Nope is not an element of the library', 'unknown element')

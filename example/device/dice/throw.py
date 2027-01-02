@@ -34,10 +34,10 @@ from collections.abc import Callable, Iterable, Iterator
 from circuit import DOTS, PERIOD, die, lamps
 from Pyjo.GetOpt import GetOpt
 
-from wireworld import Circuit, Stream
-from wireworld.golly import GollyError
-from wireworld.library import Cross
-from wireworld.stream import StreamError
+from wirematrix import Circuit, Stream
+from wirematrix.golly import GollyError
+from wirematrix.library import Cross
+from wirematrix.stream import StreamError
 
 ENGINES = ['model', 'wireworld', 'bgolly', 'golly']
 FACES = 6

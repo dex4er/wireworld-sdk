@@ -2,7 +2,7 @@ import re
 
 from Pyjo.Test import *
 
-from wireworld.font import FONT, write
+from wirematrix.font import FONT, write
 
 with subtest('Font'):
     is_ok(''.join(FONT), ''.join(map(chr, range(32, 127))), 'characters of ASCII')

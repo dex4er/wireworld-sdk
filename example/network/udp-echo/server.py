@@ -29,9 +29,9 @@ from Pyjo.GetOpt import GetOpt
 from Pyjo.IOLoop.Datagram import Datagram
 from swap import LATE, echo
 
-from wireworld import SerialPort
-from wireworld.golly import GollyError
-from wireworld.stream import StreamError
+from wirematrix import SerialPort
+from wirematrix.golly import GollyError
+from wirematrix.stream import StreamError
 
 ENGINES = ['model', 'wireworld', 'bgolly', 'golly']
 # Version 4, and a header of 5 words, which has no options.

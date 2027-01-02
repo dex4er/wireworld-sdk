@@ -42,8 +42,8 @@ flowchart LR
 ```
 
 ```bash
-uv run wireworld run --open circuit.py
-uv run wireworld run --open circuit.py --text "TO BE OR NOT..."
+uv run wirematrix run --open circuit.py
+uv run wirematrix run --open circuit.py --text "TO BE OR NOT..."
 ```
 
 `--text` is another text, of 1 to 16 characters of ASCII. There can be at most 15 different ones, as the space takes the 16th place. A shorter

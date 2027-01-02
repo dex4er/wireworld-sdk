@@ -19,8 +19,8 @@ How they are built in WireWorld:
 - The carry leaves at the left, where the next digit is, and the signal to count comes from the right. This is one more crossing.
 """
 
-from wireworld import Circuit, Endpoint
-from wireworld.library import And, Cross, CrossAnd, FlipFlopJK, FlipFlopT, Nimply, Shift
+from wirematrix import Circuit, Endpoint
+from wirematrix.library import And, Cross, CrossAnd, FlipFlopJK, FlipFlopT, Nimply, Shift
 
 # The distance between two signals.
 STEP = 6

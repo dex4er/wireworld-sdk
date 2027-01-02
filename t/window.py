@@ -5,9 +5,9 @@ import subprocess
 from Pyjo.File import curfile, tempdir
 from Pyjo.Test import *
 
-from wireworld.golly import Window
+from wirematrix.golly import Window
 
-WINDOW = curfile().dirname().sibling('src', 'wireworld', 'window.lua')
+WINDOW = curfile().dirname().sibling('src', 'wirematrix', 'window.lua')
 
 # What the script needs of Golly, with a clock of its own: a picture takes 16 milliseconds, and nothing else but sleep takes any. A cell has
 # the generation in it, so an answer tells when it was read.

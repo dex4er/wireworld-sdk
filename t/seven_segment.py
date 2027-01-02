@@ -3,13 +3,13 @@ import re
 from Pyjo.File import curfile
 from Pyjo.Test import *
 
-from wireworld import CONDUCTOR, HEAD, TAIL, Circuit, Entity, Grid
-from wireworld.golly import find_bgolly
-from wireworld.library import Bar, SevenSegment, SevenSegmentDecoder
-from wireworld.library.composite.rom import late_for_4, late_for_6
-from wireworld.library.composite.seven_segment import display_for_4, display_for_6
-from wireworld.project import load_circuits
-from wireworld.verify import ENGINES, check_entity
+from wirematrix import CONDUCTOR, HEAD, TAIL, Circuit, Entity, Grid
+from wirematrix.golly import find_bgolly
+from wirematrix.library import Bar, SevenSegment, SevenSegmentDecoder
+from wirematrix.library.composite.rom import late_for_4, late_for_6
+from wirematrix.library.composite.seven_segment import display_for_4, display_for_6
+from wirematrix.project import load_circuits
+from wirematrix.verify import ENGINES, check_entity
 
 EXAMPLE = curfile().dirname().sibling('example', 'device', 'seven-segment')
 TICK = 768

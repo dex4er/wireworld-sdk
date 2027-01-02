@@ -55,8 +55,8 @@ import sys
 
 from Pyjo.GetOpt import GetOpt
 
-from wireworld import Circuit
-from wireworld.library import And, Clock, Counter, Delay, Lamp, Register, Rom, Shift
+from wirematrix import Circuit
+from wirematrix.library import And, Clock, Counter, Delay, Lamp, Register, Rom, Shift
 
 PROGRAM = 'MOV A,5; MOV B,A; MOV A,12; MOV A,3; MOV B,A; JMP 0'
 BITS = 4

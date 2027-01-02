@@ -3,7 +3,7 @@
 from circuit import full_adder
 from nor import nor_full_adder
 
-from wireworld.font import write
+from wirematrix.font import write
 
 if __name__ == '__main__':
     print('period  made of         cells       size   Sum  Carry')

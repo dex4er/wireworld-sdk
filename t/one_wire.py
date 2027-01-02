@@ -5,11 +5,11 @@ from unittest import mock
 from Pyjo.File import curfile
 from Pyjo.Test import *
 
-from wireworld import HEAD, Circuit, Entity, Stream
-from wireworld.golly import Session, find_bgolly
-from wireworld.library import Demultiplexer
-from wireworld.project import load_circuits, load_module
-from wireworld.verify import ENGINES, check_entity
+from wirematrix import HEAD, Circuit, Entity, Stream
+from wirematrix.golly import Session, find_bgolly
+from wirematrix.library import Demultiplexer
+from wirematrix.project import load_circuits, load_module
+from wirematrix.verify import ENGINES, check_entity
 
 EXAMPLE = curfile().dirname().sibling('example', 'network', 'one-wire')
 

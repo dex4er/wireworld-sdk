@@ -29,8 +29,8 @@ import sys
 from exchange import CALLS, ORDER, STEP, receiver, sender
 from Pyjo.GetOpt import GetOpt
 
-from wireworld import Circuit
-from wireworld.library import BitSequence, Lamp
+from wirematrix import Circuit
+from wirematrix.library import BitSequence, Lamp
 
 LETTERS = 'HEAR'
 # The ones that are not too long: a dash is as long as three dots, and the parts are a dot apart.

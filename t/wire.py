@@ -3,10 +3,10 @@ from collections.abc import Callable
 
 from Pyjo.Test import *
 
-from wireworld import HEAD, Entity, Grid, Layout, RouteError, Wire
-from wireworld.library import Delay, Xor
-from wireworld.verify import VerifyError, check_entity, probe
-from wireworld.wire import Net, branch, lengthen, route
+from wirematrix import HEAD, Entity, Grid, Layout, RouteError, Wire
+from wirematrix.library import Delay, Xor
+from wirematrix.verify import VerifyError, check_entity, probe
+from wirematrix.wire import Net, branch, lengthen, route
 
 
 def error(make: Callable[[], Entity]) -> str | None:

@@ -8,10 +8,10 @@ from concurrent.futures import ThreadPoolExecutor
 from Pyjo.File import curfile, tempdir
 from Pyjo.Test import *
 
-from wireworld import Circuit, Input, Output
-from wireworld.entity import Model, Shows
-from wireworld.hardware import Hardware
-from wireworld.library import (
+from wirematrix import Circuit, Input, Output
+from wirematrix.entity import Model, Shows
+from wirematrix.hardware import Hardware
+from wirematrix.library import (
     Alarm,
     And,
     Bar,
@@ -55,12 +55,12 @@ from wireworld.library import (
     Xnor,
     Xor,
 )
-from wireworld.library.composite.pixels import glyph
-from wireworld.library.composite.seven_segment import LIT
-from wireworld.project import load_circuits
-from wireworld.stream import alone
-from wireworld.verilog import identifier
-from wireworld.verilog_model import Chip, to_verilog_model
+from wirematrix.library.composite.pixels import glyph
+from wirematrix.library.composite.seven_segment import LIT
+from wirematrix.project import load_circuits
+from wirematrix.stream import alone
+from wirematrix.verilog import identifier
+from wirematrix.verilog_model import Chip, to_verilog_model
 
 EXAMPLES = curfile().dirname().sibling('example')
 TICKS = 400

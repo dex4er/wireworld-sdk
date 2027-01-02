@@ -1,4 +1,4 @@
-# wireworld-sdk
+# WireMatrix
 
 A compiler of logic circuits written in Python to [WireWorld](https://en.wikipedia.org/wiki/Wireworld)
 patterns, which run in [Golly](https://golly.sourceforge.io/).
@@ -88,10 +88,10 @@ $ echo '12 10' | uv run python bitwise.py --engine bgolly and | uv run python bi
 247
 ```
 
-`wireworld stream` does this with any element or circuit, without a script for it. `SerialAdder` takes one pair of bits at a time, so it adds numbers of any length:
+`wirematrix stream` does this with any element or circuit, without a script for it. `SerialAdder` takes one pair of bits at a time, so it adds numbers of any length:
 
 ```console
-$ echo '{"A": 1234, "B": 5678}' | uv run wireworld stream SerialAdder --json --bits 16 --engine bgolly
+$ echo '{"A": 1234, "B": 5678}' | uv run wirematrix stream SerialAdder --json --bits 16 --engine bgolly
 note: A of 16 bits, B of 16 bits -> S of 16 bits, 1 line later, a line is 64 generations
 {"S":6912}
 ```
@@ -101,8 +101,8 @@ note: A of 16 bits, B of 16 bits -> S of 16 bits, 1 line later, a line is 64 gen
 In Python bytes go in and bytes come out, and electrons do the work in between:
 
 ```python
-from wireworld import Circuit, SerialPort
-from wireworld.library import Not
+from wirematrix import Circuit, SerialPort
+from wirematrix.library import Not
 
 circuit = Circuit("Inverter", period=4)
 inverter = circuit.add(Not)
@@ -120,7 +120,7 @@ as what computers send through the Internet, and the circuit makes the reply, bi
 
 ### More about it
 
-[Simulation](#simulation) tells how to do this in Python, with a list of the examples that talk to you, and [Commands](#commands) has all the options of `wireworld stream`.
+[Simulation](#simulation) tells how to do this in Python, with a list of the examples that talk to you, and [Commands](#commands) has all the options of `wirematrix stream`.
 
 ## Installation
 
@@ -148,8 +148,8 @@ Each example is a project of its own, with a description of the circuit and its 
 [circuit.py](example/basic/xor/circuit.py) is a XOR gate with wires, as here, and with a few additions:
 
 ```python
-from wireworld import Circuit, render_entity
-from wireworld.library import Xor
+from wirematrix import Circuit, render_entity
+from wirematrix.library import Xor
 
 circuit = Circuit("XorWires")
 a = circuit.add_input("A")
@@ -168,7 +168,7 @@ render_entity(circuit, "xor.mc")
 
 ```bash
 cd example/basic/xor
-uv run wireworld run circuit.py
+uv run wirematrix run circuit.py
 ```
 
 - Elements find their places when the circuit is compiled, in columns from the inputs to the outputs.
@@ -223,7 +223,7 @@ flip_flop.Q >> toggle.add_output("Q")
 ```
 
 The new state needs time to go around the loop, so the signals on `C` cannot come faster than that. `toggle.loop` tells
-how many generations they have to be apart, 80 here, and `wireworld run` prints it. A `Clock` in the circuit that is
+how many generations they have to be apart, 80 here, and `wirematrix run` prints it. A `Clock` in the circuit that is
 faster is a `TimingError`, while for signals from the outside it is up to you.
 
 Give the connection that goes back as the last one, as elements without `at` are placed along the others. With more
@@ -316,7 +316,7 @@ This is what the signals say. In the cells one sees it some hundreds of generati
 With `engine="wireworld"`, `engine="bgolly"` or `engine="golly"` it is WireWorld in place of the model:
 
 ```python
-from wireworld import Stream
+from wirematrix import Stream
 
 stream = Stream(circuit, engine="bgolly", wait=True)
 for output in stream.answers({"A": a, "B": b} for a, b in [(True, False), (True, True)]):
@@ -326,7 +326,7 @@ for output in stream.answers({"A": a, "B": b} for a, b in [(True, False), (True,
 `SerialPort` is for whole messages. It sends bytes bit after bit, from the lowest one, and gives back what comes out for them:
 
 ```python
-from wireworld import SerialPort
+from wirematrix import SerialPort
 
 with SerialPort(circuit, late=16, engine="golly", speed=7) as port:
     reply = port.send(b"Hello")   # as many bytes
@@ -365,7 +365,7 @@ render_entity(circuit, "xor.gif", generations=12, until=60, step=2, scale=4)
 ```
 
 The head of an electron is light yellow, as the light of a bulb, and its tail blue, the other way round than in Golly, so that one sees which way it goes. Take other colors with `colors="head=yellow,tail=#b08000"`, or `--colors` of
-`wireworld export`, for `empty`, `head`, `tail`, `wire`, and `line`, which is between the cells of a picture. The variable `WIREWORLD_COLORS` in the environment has the ones that you want every time, in the same form.
+`wirematrix export`, for `empty`, `head`, `tail`, `wire`, and `line`, which is between the cells of a picture. The variable `WIREMATRIX_COLORS` in the environment has the ones that you want every time, in the same form.
 
 An `.rle` file has its colors inside, and a comment that tells where it comes from, which Golly shows with the button "information". Golly keeps these colors until you close it, for all patterns of WireWorld.
 An `.mc` file has no place for colors, so such a pattern has the ones of Golly. It is smaller when a large circuit has many equal parts.
@@ -445,7 +445,7 @@ The echo of [example/network/ping](example/network/ping) needs 2826 flip-flops i
 An element of your own without a memory needs nothing for `.model.v`, as its `logic()` tells what it does. One that remembers something or shines has to say it in Verilog, in the attribute `verilog`:
 
 ```python
-from wireworld.hardware import Hardware, binary, flip_flops
+from wirematrix.hardware import Hardware, binary, flip_flops
 
 class Toggle:
     ...
@@ -457,7 +457,7 @@ class Toggle:
 
 ## An element
 
-The elements that come with the framework are in `wireworld.library`. What the basic gates are for and how they work is told, with
+The elements that come with the framework are in `wirematrix.library`. What the basic gates are for and how they work is told, with
 animations, in [docs/gates](docs/gates).
 
 | Element                           | Ports                                  |                                                                                                                                           |
@@ -619,7 +619,7 @@ Nyles Heise, and `FlipFlopRS` for 6 is a variation of [the one of Quinapalus](ht
 An element is a class with the types of its ports, its shapes and its logic:
 
 ```python
-from wireworld import Input, Output, Shape
+from wirematrix import Input, Output, Shape
 
 
 class Xor:
@@ -648,8 +648,8 @@ class Xor:
 An element can be made of others too. Its shape is a function that returns a circuit with the same ports:
 
 ```python
-from wireworld import Circuit, Composite, Input, Output
-from wireworld.library import Nor, Not
+from wirematrix import Circuit, Composite, Input, Output
+from wirematrix.library import Nor, Not
 
 
 def of_nor_and_not() -> Circuit:
@@ -690,8 +690,8 @@ Characters of the diagram:
   at 0. For a port in a corner or inside the diagram give the side of its wire, `facing={"A": "N"}`.
 - `delay`: generations from the inputs to the output, one number or one for each output, `{"Y": 4}`.
 - `registered = True` in the class, next to `shapes`, says that the outputs do not depend on the signals of the same period, so
-  that a loop can go through the element. `wireworld check` compares it with `logic()`.
-- `capacity = 1` in the class is how many bits the element remembers, and `constant` how many it has inside that never change, for `wireworld info`.
+  that a loop can go through the element. `wirematrix check` compares it with `logic()`.
+- `capacity = 1` in the class is how many bits the element remembers, and `constant` how many it has inside that never change, for `wirematrix info`.
 - `symbol = "&"` in the class is what a flowchart shows in square brackets next to the name.
 - `figure = "lean-r"` in the class is its shape in a flowchart, one of the names that Mermaid has for them.
 - `role = "And"` in the class is the name in a flowchart, when the one of the class tells more than the logic, as `CrossAnd`.
@@ -709,37 +709,37 @@ name of an element of the library, such as `Xor`.
 
 ```bash
 # Run a script and see whether its circuits compile
-uv run wireworld run circuit.py
+uv run wirematrix run circuit.py
 
 # The same, and open them in Golly, which shows only the last one of several
-uv run wireworld run --open circuit.py
-uv run wireworld run --open --name FullAdder circuit.py
+uv run wirematrix run --open circuit.py
+uv run wirematrix run --open --name FullAdder circuit.py
 
 # Run elements against their logic, and circuits against their simulation,
 # in the built-in simulator of WireWorld and in bgolly
-uv run wireworld check Xor
-uv run wireworld check circuit.py
+uv run wirematrix check Xor
+uv run wirematrix check circuit.py
 
 # Tell how large and how fast they are, and what they are made of, without a check
-uv run wireworld info circuit.py
-uv run wireworld info --json circuit.py
+uv run wirematrix info circuit.py
+uv run wirematrix info --json circuit.py
 
 # Write files into build: rle and mc for Golly, png, gif, text, which is the diagram alone, mermaid, a flowchart,
 # verilog-wireworld, a chip made of cells, or verilog-model, one made of gates and flip-flops
-uv run wireworld export Xor --orientations
-uv run wireworld export circuit.py --colors head=yellow,tail=#b08000
-uv run wireworld export Xor --format text
-uv run wireworld export circuit.py --format png --generations 12
-uv run wireworld export circuit.py --format gif --generations 12 --until 60 --step 2 --scale 4
-uv run wireworld export circuit.py --format mermaid
-uv run wireworld export circuit.py --format verilog-wireworld
-uv run wireworld export circuit.py --format verilog-model
+uv run wirematrix export Xor --orientations
+uv run wirematrix export circuit.py --colors head=yellow,tail=#b08000
+uv run wirematrix export Xor --format text
+uv run wirematrix export circuit.py --format png --generations 12
+uv run wirematrix export circuit.py --format gif --generations 12 --until 60 --step 2 --scale 4
+uv run wirematrix export circuit.py --format mermaid
+uv run wirematrix export circuit.py --format verilog-wireworld
+uv run wirematrix export circuit.py --format verilog-model
 
 # Send signals through a circuit, a line of the standard input each period
-uv run wireworld stream Xor < bits.txt
+uv run wirematrix stream Xor < bits.txt
 ```
 
-`wireworld info` tells a few numbers about each element and circuit. These are some of the ones of [example/device/digital-clock](example/device/digital-clock):
+`wirematrix info` tells a few numbers about each element and circuit. These are some of the ones of [example/device/digital-clock](example/device/digital-clock):
 
 ```text
 DigitalClock
@@ -766,14 +766,14 @@ than the first ticks tell. The light in the displays comes on top of it.
 With `--json` the same numbers are a line of JSON for each circuit and for each shape of an element, and with `--yaml` a document of YAML, for scripts that compare them:
 
 ```console
-$ uv run wireworld info --json Xor | yq -pj -oy -N '.size.cells'
+$ uv run wirematrix info --json Xor | yq -pj -oy -N '.size.cells'
 14
 34
 54
 21
 ```
 
-In Python they are in the fields of `measure(circuit)` from `wireworld.info`.
+In Python they are in the fields of `measure(circuit)` from `wirematrix.info`.
 
 What comes after the script are arguments of its own. With `choose`, a script makes only the circuits that they name,
 and all of them without any:
@@ -786,7 +786,7 @@ if __name__ == "__main__":
 ```
 
 ```bash
-uv run wireworld run --open circuit.py FastHalfAdder
+uv run wirematrix run --open circuit.py FastHalfAdder
 ```
 
 A script can take the numbers for its circuit in the same way, with `Pyjo.GetOpt`. The circuit that is in the variable at
@@ -803,14 +803,14 @@ if __name__ == "__main__":
 ```
 
 ```bash
-uv run wireworld run --open circuit.py --step 5
+uv run wirematrix run --open circuit.py --step 5
 ```
 
 `stream` makes a filter of a circuit. Each line has a digit for each input, 0 or 1, and gives a line with the outputs. This adds
 6 and 3, from the lowest bit on:
 
 ```console
-$ printf '01\n11\n10\n00\n' | uv run wireworld stream SerialAdder
+$ printf '01\n11\n10\n00\n' | uv run wirematrix stream SerialAdder
 note: A B -> S, 11 lines later, a line is 4 generations
 1
 0
@@ -824,7 +824,7 @@ note tells how many, and the order of the digits.
 With `--json` the lines are objects with numbers. `A0`, `A1` and so on are the bits of a number `A`, and what is left out has no signals:
 
 ```console
-$ echo '{"A": 7, "B": 5}' | uv run wireworld stream example/basic/full-adder/four_bits.py --name Adder --json
+$ echo '{"A": 7, "B": 5}' | uv run wirematrix stream example/basic/full-adder/four_bits.py --name Adder --json
 note: CarryIn, A of 4 bits, B of 4 bits -> S of 4 bits, Carry, 197 lines later, a line is 5 generations
 {"S":12,"Carry":0}
 ```
@@ -833,7 +833,7 @@ Other circuits take a number bit after bit on a single wire. `--bits` tells how 
 to be room for the result as well, or the last carry gets into the next sum:
 
 ```console
-$ echo '{"A": 1234, "B": 5678}' | uv run wireworld stream SerialAdder --json --bits 16
+$ echo '{"A": 1234, "B": 5678}' | uv run wirematrix stream SerialAdder --json --bits 16
 note: A of 16 bits, B of 16 bits -> S of 16 bits, 1 line later, a line is 64 generations
 {"S":6912}
 ```
@@ -847,13 +847,13 @@ note: A of 16 bits, B of 16 bits -> S of 16 bits, 1 line later, a line is 64 gen
 - `--name` chooses one of several circuits of a script.
 - `--rate` sets how many generations a second has at most.
 - `--show` is for looking inside, see below.
-- A circuit without inputs, such as a counter, takes empty lines: `yes '' | head -20 | uv run wireworld stream circuit.py`.
+- A circuit without inputs, such as a counter, takes empty lines: `yes '' | head -20 | uv run wirematrix stream circuit.py`.
 
 `--show` writes what the lamps and the displays show to the standard error, with the generation, each time that it changes. The answers are still alone on the standard output. A circuit without inputs needs no lines then and
 runs by itself, until Ctrl+C or up to the generation of `--until`. So the clock with seconds can run in the terminal, and with 1920 generations per second its seconds are real ones. It starts at 21:37:00, the time in the variable of the script:
 
 ```console
-$ uv run wireworld stream --show --rate 1920 example/device/digital-clock/seconds.py
+$ uv run wirematrix stream --show --rate 1920 example/device/digital-clock/seconds.py
 note: SecondsClock by itself -> no outputs, a line is 6 generations
        0  SevenSegment 0 0 0 0 0 0, Pixel ○ ○ ○ ○
 ...
@@ -866,7 +866,7 @@ Pictures of pixels are below the line, as the text of [example/device/ticker](ex
 With `--json` these lines are JSON as well, with the names of `simulation.shows`. A lamp is `true` or `false`, and a picture has a row for each of its 5 rows of pixels:
 
 ```console
-$ uv run wireworld stream --show --json example/device/adding-machine/circuit.py 2>&1 >/dev/null | grep '^{'
+$ uv run wirematrix stream --show --json example/device/adding-machine/circuit.py 2>&1 >/dev/null | grep '^{'
 {"time":0,"shows":{"SevenSegment":"0"}}
 {"time":1122,"shows":{"SevenSegment":"8"}}
 {"time":1128,"shows":{"SevenSegment":"C"}}
@@ -896,15 +896,15 @@ To make an element of a pattern from Golly, print it first and find the ports. T
 comes with Golly, in `Patterns/WireWorld`:
 
 ```bash
-uv run wireworld import gate-XOR.mcl
-uv run wireworld import gate-XOR.mcl --crop 0,3,5,7
+uv run wirematrix import gate-XOR.mcl
+uv run wirematrix import gate-XOR.mcl --crop 0,3,5,7
 ```
 
 Then name the ports. The delay, the period and the truth table are measured, and the class is
 written with them:
 
 ```bash
-uv run wireworld import gate-XOR.mcl --crop 0,3,5,7 --name Gate -o gate.py \
+uv run wirematrix import gate-XOR.mcl --crop 0,3,5,7 --name Gate -o gate.py \
   --in A=1,0 --in B=1,4 --out Y=5,2
 ```
 
@@ -914,8 +914,8 @@ Give `--delay` and `--period`, such as `5+`, for an element that keeps a state, 
 ## Python
 
 ```python
-from wireworld import Entity, render_entity
-from wireworld.library import Xor
+from wirematrix import Entity, render_entity
+from wirematrix.library import Xor
 
 e = Entity(Xor)
 e.input["A"] = True

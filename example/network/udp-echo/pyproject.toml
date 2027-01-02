@@ -3,10 +3,10 @@ name = "udp-echo-example"
 version = "0.1.0"
 description = "A server of the echo protocol for packets of UDP, for WireWorld"
 requires-python = ">=3.12"
-dependencies = ["wireworld-sdk"]
+dependencies = ["wirematrix"]
 
 [tool.uv]
 package = false
 
 [tool.uv.sources]
-wireworld-sdk = { path = "../../..", editable = true }
+wirematrix = { path = "../../..", editable = true }

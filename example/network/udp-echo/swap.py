@@ -38,8 +38,8 @@ How it is built in WireWorld:
 - No wire crosses another one. The packet goes along the top, from one stage to the next one, and the moments come from below.
 """
 
-from wireworld import Circuit
-from wireworld.library import And, FlipFlopRS, Or, Shift, Xor
+from wirematrix import Circuit
+from wirematrix.library import And, FlipFlopRS, Or, Shift, Xor
 
 STEP = 6
 ADDRESS, PORT = 32, 16

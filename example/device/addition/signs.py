@@ -5,8 +5,8 @@ has no supply, and what comes closest is the fastest clock that there is: a ring
 3 generations. A wire cannot hold more, so the signs are as bright as the digits.
 """
 
-from wireworld import Circuit, Composite
-from wireworld.library import Bar, Clock
+from wirematrix import Circuit, Composite
+from wirematrix.library import Bar, Clock
 
 # The distance between two signals, as in the bars of the digits.
 FAST = 3

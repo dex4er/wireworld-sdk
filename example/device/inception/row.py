@@ -18,7 +18,7 @@ import sys
 from cell import PERIOD, add_cell, heads_inside, heads_of_wire, join, show
 from Pyjo.GetOpt import GetOpt
 
-from wireworld import Circuit
+from wirematrix import Circuit
 
 CELLS = 5
 NAMES = [str(number + 1) for number in range(CELLS)]

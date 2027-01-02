@@ -65,8 +65,8 @@ import sys
 
 from Pyjo.GetOpt import GetOpt
 
-from wireworld import Circuit, choose
-from wireworld.library import FlipFlopRS
+from wirematrix import Circuit, choose
+from wirematrix.library import FlipFlopRS
 
 # What happens to it, from left to right. A "#" is a signal.
 #

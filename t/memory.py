@@ -3,12 +3,12 @@ import re
 
 from Pyjo.Test import *
 
-from wireworld import Circuit, Entity, Period
-from wireworld.golly import find_bgolly
-from wireworld.library import Clock, FlipFlopT, Memory, Xor
-from wireworld.library.basic.memory import readable, writable
-from wireworld.verify import ENGINES, Inputs, bench, check_entity
-from wireworld.wire import touches_itself
+from wirematrix import Circuit, Entity, Period
+from wirematrix.golly import find_bgolly
+from wirematrix.library import Clock, FlipFlopT, Memory, Xor
+from wirematrix.library.basic.memory import readable, writable
+from wirematrix.verify import ENGINES, Inputs, bench, check_entity
+from wirematrix.wire import touches_itself
 
 # For what takes long.
 fastest = ENGINES['bgolly' if find_bgolly() else 'wireworld']

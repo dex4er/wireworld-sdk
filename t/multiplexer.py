@@ -3,11 +3,11 @@ from itertools import product
 from Pyjo.File import curfile
 from Pyjo.Test import *
 
-from wireworld import HEAD, Circuit, Entity
-from wireworld.golly import find_bgolly
-from wireworld.library import Multiplexer
-from wireworld.project import load_circuits, load_module
-from wireworld.verify import ENGINES, check_entity
+from wirematrix import HEAD, Circuit, Entity
+from wirematrix.golly import find_bgolly
+from wirematrix.library import Multiplexer
+from wirematrix.project import load_circuits, load_module
+from wirematrix.verify import ENGINES, check_entity
 
 EXAMPLE = curfile().dirname().sibling('example', 'basic', 'multiplexer', 'circuit.py')
 README = EXAMPLE.sibling('README.md')

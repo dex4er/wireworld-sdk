@@ -3,9 +3,9 @@ from typing import Any
 
 from Pyjo.Test import *
 
-from wireworld import ElementError, Entity, Input, Output, Period, Shape, Variant
-from wireworld.element import write_class
-from wireworld.library import Nand, Xor
+from wirematrix import ElementError, Entity, Input, Output, Period, Shape, Variant
+from wirematrix.element import write_class
+from wirematrix.library import Nand, Xor
 
 xor = Entity(Xor).element.variants[0]
 

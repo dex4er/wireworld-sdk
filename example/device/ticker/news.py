@@ -30,10 +30,10 @@ from collections.abc import Callable, Iterable, Iterator
 from circuit import PLACES, ROUND, STEP, TICK, alphabet, row
 from Pyjo.GetOpt import GetOpt
 
-from wireworld import Circuit, Stream
-from wireworld.font import write
-from wireworld.golly import GollyError
-from wireworld.stream import StreamError
+from wirematrix import Circuit, Stream
+from wirematrix.font import write
+from wirematrix.golly import GollyError
+from wirematrix.stream import StreamError
 
 ENGINES = ['model', 'wireworld', 'bgolly', 'golly']
 # Enough for HELLO WORLD! and for quite a lot of other words.

@@ -46,8 +46,8 @@ import sys
 
 from Pyjo.GetOpt import GetOpt
 
-from wireworld import Circuit
-from wireworld.library import BitSequence, FlipFlopD, Memory, SerialAdder, SevenSegment
+from wirematrix import Circuit
+from wirematrix.library import BitSequence, FlipFlopD, Memory, SerialAdder, SevenSegment
 
 # What is added each time.
 STEP = 3

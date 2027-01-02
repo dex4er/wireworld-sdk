@@ -1,7 +1,7 @@
 #C Gates
 #C ports: D1=4,6 D3=4,22 S0=4,25 S1=4,32 D2=4,44 D0=4,49 Y=75,40
-#C source: https://github.com/dex4er/wireworld-sdk/tree/main/example/basic/multiplexer
-#C made with wireworld-sdk: https://github.com/dex4er/wireworld-sdk
+#C source: https://github.com/dex4er/wirematrix/tree/main/example/basic/multiplexer
+#C made with wirematrix: https://github.com/dex4er/wirematrix
 x = 80, y = 79, rule = WireWorld
 4.2C3.C3.2C2.2C4.3C.3C$4.C.C.2C3.C.C3.C3.C3.C.C$4.C.C2.C3.C.C2.C4.3C.C
 .C$4.C.C2.C3.C.C3.C5.C.C.C$4.2C3.C3.2C2.2C4.3C.3C$48.8C$3CBA3C3.25C11.

@@ -1,7 +1,7 @@
 #C Counter
 #C ports: Q0=210,69 Q1=183,69 Q2=156,69 Q3=129,69 Q4=102,69 Q5=75,69 Q6=48,69 Q7=21,69
-#C source: https://github.com/dex4er/wireworld-sdk/tree/main/example/sequential/counter
-#C made with wireworld-sdk: https://github.com/dex4er/wireworld-sdk
+#C source: https://github.com/dex4er/wirematrix/tree/main/example/sequential/counter
+#C made with wirematrix: https://github.com/dex4er/wirematrix
 x = 285, y = 74, rule = WireWorld
 44.13C3.C10.13C3.C10.13C3.C10.13C3.C10.13C3.C10.13C3.C9.10C$43.C13.C.C
 .C8.C13.C.C.C8.C13.C.C.C8.C13.C.C.C8.C13.C.C.C8.C13.C.C.C7.C10.CA.66C$

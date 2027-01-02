@@ -1,7 +1,7 @@
 #C Addition
 #C ports: S=635,15
-#C source: https://github.com/dex4er/wireworld-sdk/tree/main/example/device/addition
-#C made with wireworld-sdk: https://github.com/dex4er/wireworld-sdk
+#C source: https://github.com/dex4er/wirematrix/tree/main/example/device/addition
+#C made with wirematrix: https://github.com/dex4er/wirematrix
 x = 640, y = 375, rule = WireWorld
 67.C$5.C3.C3.C3.C3.C3.C3.C3.C3.C3.C24.C.C$4.C.C.C.C.C.C.C.C.C.C.C.C.C.
 C.C.C.C.C.C.C22.C3.C$4.C.C.C.C.C.C.C.C.C.C.C.C.C.C.C.C.C.C.C.C21.C5.C$

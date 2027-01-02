@@ -1,7 +1,7 @@
 #C Link
 #C ports: A=7,4 B=22,4 G=4,24 E=4,33 Greater=35,34 Equal=35,40
-#C source: https://github.com/dex4er/wireworld-sdk/tree/main/example/cpu/comparator
-#C made with wireworld-sdk: https://github.com/dex4er/wireworld-sdk
+#C source: https://github.com/dex4er/wirematrix/tree/main/example/cpu/comparator
+#C made with wirematrix: https://github.com/dex4er/wirematrix
 x = 40, y = 42, rule = WireWorld
 7.C14.C$7.C14.C$7.C14.C$7.C14.C$7.C14.C$7.C6.9C$7.C5.C9.C$7.C4.C11.8C$
 7.C3.4C17.C$7.C3.C2.3C6.9C$8.C2.4C2.C4.C$9.C2.C4.2C4.C$7.C2.2C4.C2.C3.

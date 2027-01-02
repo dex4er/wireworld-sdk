@@ -3,10 +3,10 @@ from itertools import product
 from Pyjo.File import curfile
 from Pyjo.Test import *
 
-from wireworld import Period
-from wireworld.golly import find_bgolly
-from wireworld.project import load_circuits
-from wireworld.verify import ENGINES, verify_circuit
+from wirematrix import Period
+from wirematrix.golly import find_bgolly
+from wirematrix.project import load_circuits
+from wirematrix.verify import ENGINES, verify_circuit
 
 EXAMPLE = curfile().dirname().sibling('example', 'basic', 'full-adder', 'four_bits.py')
 

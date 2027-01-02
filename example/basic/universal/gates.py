@@ -7,8 +7,8 @@ not_(nand(a, b)) is a NAND gate with an inverter behind it.
 from collections.abc import Callable
 from itertools import product
 
-from wireworld import Circuit, Endpoint
-from wireworld.library import Alarm, Nand, Nor
+from wirematrix import Circuit, Endpoint
+from wirematrix.library import Alarm, Nand, Nor
 
 
 def nand(a: Endpoint, b: Endpoint) -> Endpoint:

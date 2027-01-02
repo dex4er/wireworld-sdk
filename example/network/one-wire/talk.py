@@ -23,9 +23,9 @@ from itertools import islice
 from exchange import CALLS, STEP, receiver, sender
 from Pyjo.GetOpt import GetOpt
 
-from wireworld import Circuit, Stream
-from wireworld.golly import GollyError
-from wireworld.stream import StreamError
+from wirematrix import Circuit, Stream
+from wirematrix.golly import GollyError
+from wirematrix.stream import StreamError
 
 ENGINES = ['model', 'wireworld', 'bgolly', 'golly']
 BITS = 8

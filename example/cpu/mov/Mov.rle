@@ -1,7 +1,7 @@
 #C Mov
 #C ports: Q3=272,37 Q2=272,61 Q1=272,85 Q0=272,109
-#C source: https://github.com/dex4er/wireworld-sdk/tree/main/example/cpu/mov
-#C made with wireworld-sdk: https://github.com/dex4er/wireworld-sdk
+#C source: https://github.com/dex4er/wirematrix/tree/main/example/cpu/mov
+#C made with wirematrix: https://github.com/dex4er/wirematrix
 x = 277, y = 191, rule = WireWorld
 11.49C$10.C49.C$10.C2.47C$10.C.C$10.C2.31CBA14C$10.C49.C$10.C2.47C$10.
 C.C$10.C2.47C$10.C49.C$10.C2.47C$C.C.3C3.C.C$C.C.C.C3.C2.31CBA14C$C.C.

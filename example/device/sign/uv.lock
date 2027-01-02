@@ -16,14 +16,14 @@ name = "sign-example"
 version = "0.1.0"
 source = { virtual = "." }
 dependencies = [
-    { name = "wireworld-sdk" },
+    { name = "wirematrix" },
 ]
 
 [package.metadata]
-requires-dist = [{ name = "wireworld-sdk", editable = "../../../" }]
+requires-dist = [{ name = "wirematrix", editable = "../../../" }]
 
 [[package]]
-name = "wireworld-sdk"
+name = "wirematrix"
 version = "0.1.0"
 source = { editable = "../../../" }
 dependencies = [

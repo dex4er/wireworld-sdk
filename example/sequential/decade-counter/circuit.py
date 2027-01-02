@@ -46,8 +46,8 @@ How it is built in WireWorld:
   while the display does not look at it, or it would show a wrong digit for a while.
 """
 
-from wireworld import Circuit
-from wireworld.library import And, Clock, CrossAnd, FlipFlopJK, FlipFlopT, Nimply, SevenSegment
+from wirematrix import Circuit
+from wirematrix.library import And, Clock, CrossAnd, FlipFlopJK, FlipFlopT, Nimply, SevenSegment
 
 # The distance between two signals.
 STEP = 6

@@ -74,9 +74,9 @@ flowchart LR
 ```
 
 ```bash
-uv run wireworld run circuit.py
-uv run wireworld run circuit.py --data 2718281828 --clock '..#...#'
-uv run wireworld run --open circuit.py
+uv run wirematrix run circuit.py
+uv run wirematrix run circuit.py --data 2718281828 --clock '..#...#'
+uv run wirematrix run --open circuit.py
 ```
 
 `run` prints the numbers that come, the signals of the clock, and what the register has:

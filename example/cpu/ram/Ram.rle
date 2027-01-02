@@ -1,7 +1,7 @@
 #C Ram
 #C ports: Q=249,75
-#C source: https://github.com/dex4er/wireworld-sdk/tree/main/example/cpu/ram
-#C made with wireworld-sdk: https://github.com/dex4er/wireworld-sdk
+#C source: https://github.com/dex4er/wirematrix/tree/main/example/cpu/ram
+#C made with wirematrix: https://github.com/dex4er/wirematrix
 x = 254, y = 118, rule = WireWorld
 .25C$C25.C$C2.AB21C$C.C$C2.3CBA4CBA4CBA4CBA$C25.C$A2.AB4CAB4CAB4CAB3C$
 B.C$C2.3CBA4CBA4CBA6C$C25.C$C2.23C$C.C$A2.15C$B17.2C3.25C$.4CAB4CAB5C

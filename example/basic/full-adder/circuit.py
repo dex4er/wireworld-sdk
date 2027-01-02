@@ -26,8 +26,8 @@ from itertools import product
 
 from Pyjo.GetOpt import GetOpt
 
-from wireworld import Circuit, Composite, Endpoint, Input, Output, choose
-from wireworld.library import Alarm, And, Cross, Or, Xor
+from wirematrix import Circuit, Composite, Endpoint, Input, Output, choose
+from wirematrix.library import Alarm, And, Cross, Or, Xor
 
 
 def half_adder(period: int | None = None) -> Circuit:

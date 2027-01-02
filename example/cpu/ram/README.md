@@ -126,8 +126,8 @@ flowchart LR
 ```
 
 ```bash
-uv run wireworld run --open circuit.py
-uv run wireworld run --open circuit.py -p 0=1,0,0=7,0
+uv run wirematrix run --open circuit.py
+uv run wirematrix run --open circuit.py -p 0=1,0,0=7,0
 ```
 
 `-p` is another list, with at most 8 orders. The last one is repeated until the tapes are full. The script prints what comes out of the memory:

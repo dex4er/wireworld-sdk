@@ -2,7 +2,7 @@ import re
 
 from Pyjo.Test import *
 
-from wireworld.words import WordError, Words
+from wirematrix.words import WordError, Words
 
 with subtest('A number on several wires'):
     words = Words(['CarryIn', 'A0', 'A1', 'A2', 'B2', 'B0', 'B1'], ['S0', 'S1', 'Carry'])

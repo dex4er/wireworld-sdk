@@ -16,7 +16,7 @@ import sys
 
 from gates import build, nand, show
 
-from wireworld import Endpoint, choose
+from wirematrix import Endpoint, choose
 
 
 # The same signal on both inputs: "not both" is then simply "not".

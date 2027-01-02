@@ -1,7 +1,7 @@
 #C XorWires
 #C ports: A=4,6 B=4,30 Y=80,18
-#C source: https://github.com/dex4er/wireworld-sdk/tree/main/example/basic/xor
-#C made with wireworld-sdk: https://github.com/dex4er/wireworld-sdk
+#C source: https://github.com/dex4er/wirematrix/tree/main/example/basic/xor
+#C made with wirematrix: https://github.com/dex4er/wirematrix
 x = 85, y = 38, rule = WireWorld
 4.3C$4.C.C$4.3C$4.C.C$4.C.C2$3CBA27C$19.C12.C$19.C13.C$18.4C12.C$19.C
 2.C12.C$18.C3.C13.C6.C.C.3C.3C$18.C3.C14.C5.C.C.C.C.C.C24.C.C$19.3C16.

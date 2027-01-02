@@ -44,8 +44,8 @@ from counters import BITS, STEP, hours
 from face import above, add_colon, add_digit, digit
 from setting import asked, read
 
-from wireworld import Circuit
-from wireworld.library import Clock, FlipFlopT, Nimply
+from wirematrix import Circuit
+from wirematrix.library import Clock, FlipFlopT, Nimply
 
 # The time at the start, for the circuit below.
 TIME = '21:37'

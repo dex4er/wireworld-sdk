@@ -54,11 +54,11 @@ flowchart LR
 ```
 
 ```bash
-uv run wireworld run nand.py
-uv run wireworld run --open nand.py NandXor
-uv run wireworld check nand.py nor.py mixed.py
-uv run wireworld export nand.py --format rle
-uv run wireworld export nand.py --format png
+uv run wirematrix run nand.py
+uv run wirematrix run --open nand.py NandXor
+uv run wirematrix check nand.py nor.py mixed.py
+uv run wirematrix export nand.py --format rle
+uv run wirematrix export nand.py --format png
 ```
 
 `run` prints the tables of truth, taken from the simulation, of all the gates or of the ones named after the script:

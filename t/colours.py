@@ -9,12 +9,12 @@ from unittest import mock
 from Pyjo.File import tempdir
 from Pyjo.Test import *
 
-from wireworld import Entity, render_entity
-from wireworld.cli import main
-from wireworld.colours import Colours
-from wireworld.library import Xor
+from wirematrix import Entity, render_entity
+from wirematrix.cli import main
+from wirematrix.colours import Colours
+from wirematrix.library import Xor
 
-os.environ.pop('WIREWORLD_COLORS', None)
+os.environ.pop('WIREMATRIX_COLORS', None)
 USUAL = Colours()
 
 with subtest('From a text'):
@@ -31,7 +31,7 @@ with subtest('From a text'):
     ):
         throws_ok(lambda text=text: USUAL.changed(text), re.compile(message), message)
 
-with subtest('From the environment'), mock.patch.dict(os.environ, WIREWORLD_COLORS='head=red,tail=navy'):
+with subtest('From the environment'), mock.patch.dict(os.environ, WIREMATRIX_COLORS='head=red,tail=navy'):
     chosen = Colours.chosen('tail=lime')
     is_deeply_ok((chosen.head, chosen.tail), ((255, 0, 0), (0, 255, 0)), 'and the option is stronger')
 

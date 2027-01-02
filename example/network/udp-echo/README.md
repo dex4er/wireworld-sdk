@@ -3,7 +3,7 @@
 A circuit that answers real packets of UDP. It gives back whatever one sends to it:
 
 ```console
-$ docker exec -it wireworld-udp-echo socat - UDP4:10.7.0.2:7
+$ docker exec -it wirematrix-udp-echo socat - UDP4:10.7.0.2:7
 Hello WireWorld
 Hello WireWorld
 ```
@@ -50,14 +50,14 @@ The system of a computer keeps the headers to itself, and a program gets only th
 that is only a program. In another terminal:
 
 ```bash
-docker build -t wireworld-udp-echo .
-docker run -it --rm --name wireworld-udp-echo --cap-add NET_ADMIN --device /dev/net/tun wireworld-udp-echo
+docker build -t wirematrix-udp-echo .
+docker run -it --rm --name wirematrix-udp-echo --cap-add NET_ADMIN --device /dev/net/tun wirematrix-udp-echo
 ```
 
 In the container there is now a network 10.7.0.0/24, and everything that is sent there comes to the circuit. Send something from a third terminal:
 
 ```bash
-docker exec -it wireworld-udp-echo socat - UDP4:10.7.0.2:7
+docker exec -it wirematrix-udp-echo socat - UDP4:10.7.0.2:7
 ```
 
 Each line is a packet. Ctrl+D ends it with an empty one. The circuit does not know its own address, so 10.7.0.99 answers as well.
@@ -175,8 +175,8 @@ flowchart LR
 ```
 
 ```bash
-uv run wireworld run --open circuit.py
-uv run wireworld run --open circuit.py --client 192.168.1.20:5000 --data WireWrld
+uv run wirematrix run --open circuit.py
+uv run wirematrix run --open circuit.py --client 192.168.1.20:5000 --data WireWrld
 ```
 
 The script prints both packets. Its loops have room for 8 bytes of data.

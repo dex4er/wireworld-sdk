@@ -39,9 +39,9 @@ flowchart LR
 ```
 
 ```bash
-uv run wireworld run circuit.py
-uv run wireworld run circuit.py --step 5
-uv run wireworld run --open circuit.py --step 1000 --bits 15
+uv run wirematrix run circuit.py
+uv run wirematrix run circuit.py --step 5
+uv run wirematrix run --open circuit.py --step 1000 --bits 15
 ```
 
 `run` prints the results until they begin anew. There are only 4 bits, so 15 and 3 make 2:

@@ -88,7 +88,7 @@ In the picture the three long wires at the top go from the left to the right: `A
 right, and its sum goes to the third register.
 
 ```bash
-uv run wireworld run --open circuit.py
+uv run wirematrix run --open circuit.py
 ```
 
 The digits do not change all at once. The signal of the clock needs 192 generations from one register to the next one, and the light fills the bars in some hundreds more. So first `A` changes, then `B`, and
@@ -102,7 +102,7 @@ The plus and the equals sign are made of the same bars as the digits. They are a
 Other sums can be given, up to 11 of them. The digits go up to F, and the sum has to be a single digit as well:
 
 ```bash
-uv run wireworld run --open circuit.py --sums '4+5 7+8 A+3'
+uv run wirematrix run --open circuit.py --sums '4+5 7+8 A+3'
 ```
 
 The comments in `circuit.py` explain how it is built, the ones in `signs.py` tell about the signs, and the ones of `Deserializer` in the library how the bits get to their places. To add digits that you type, see [arithmetic](../../cpu/arithmetic).

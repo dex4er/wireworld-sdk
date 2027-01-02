@@ -1,7 +1,7 @@
 #C Dice
 #C ports: C=202,11
-#C source: https://github.com/dex4er/wireworld-sdk/tree/main/example/device/dice
-#C made with wireworld-sdk: https://github.com/dex4er/wireworld-sdk
+#C source: https://github.com/dex4er/wirematrix/tree/main/example/device/dice
+#C made with wirematrix: https://github.com/dex4er/wirematrix
 x = 207, y = 250, rule = WireWorld
 94.35C$93.C35.C$92.C37.C$91.C39.C$90.C41.C$89.C43.C66.3C$88.C45.C65.C$
 87.C47.C64.C$86.C49.C63.C$85.C51.C62.3C$84.C53.C$83.C2.22C31.C18.21C

@@ -36,8 +36,8 @@ import sys
 
 from Pyjo.GetOpt import GetOpt
 
-from wireworld import Circuit
-from wireworld.library import And, Cross, Lamp, Nor, Not
+from wirematrix import Circuit
+from wirematrix.library import And, Cross, Lamp, Nor, Not
 
 STEP = 6
 ANSWERS = {'Less': 'A < B', 'Equal': 'A = B', 'Greater': 'A > B'}

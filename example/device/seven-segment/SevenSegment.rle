@@ -1,6 +1,6 @@
 #C SevenSegment
-#C source: https://github.com/dex4er/wireworld-sdk/tree/main/example/device/seven-segment
-#C made with wireworld-sdk: https://github.com/dex4er/wireworld-sdk
+#C source: https://github.com/dex4er/wirematrix/tree/main/example/device/seven-segment
+#C made with wirematrix: https://github.com/dex4er/wirematrix
 x = 214, y = 256, rule = WireWorld
 68.C34.6C34.6C$67.C.C32.C6.C32.C6.C7.C$66.C2.C31.C7.C31.C7.C6.C.C$65.C
 3.C2.C.24C4.4C3.C2.C.24C4.4C3.C2.C.2C2.C.18C$64.C3.6C24.C7.C.6C24.C7.C
