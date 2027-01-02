@@ -37,6 +37,10 @@ flowchart LR
     e6@{ step: 2 }
 ```
 
+These are the same parts where they really are, with the ways of the wires:
+
+![The parts of Sign in their places, with the wires between them](Sign.svg)
+
 ```bash
 uv run wirematrix open circuit.py
 uv run wirematrix open circuit.py --first OPEN --second CLOSED

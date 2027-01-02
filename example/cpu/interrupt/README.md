@@ -100,6 +100,10 @@ flowchart LR
     class V pin
 ```
 
+These are the same parts where they really are, with the ways of the wires:
+
+![The parts of Interrupt in their places, with the wires between them](Interrupt.svg)
+
 ```bash
 uv run wirematrix open circuit.py
 ```

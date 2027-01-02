@@ -24,6 +24,7 @@ without Golly, and the format `verilog-wireworld`, whose files end with `.wirewo
 - `render.py`: files of elements and circuits, `image.py`: PNG and GIF, without a library for them, and `colours.py`: the colours there and in Golly.
 - `info.py`: the numbers of `wirematrix info`: sizes, neighbours of the cells, the distance of signals, ticks, elements and wires.
 - `mermaid.py`: circuits as flowcharts of Mermaid, from their connections alone.
+- `svg.py`: circuits as drawings in SVG, with the elements in their places and the ways of the wires.
 - `verilog.py`: shapes as chips in Verilog, cell by cell, and `verilog_model.py`: circuits as chips made of their elements.
 - `hardware.py`: what an element says about itself for the latter.
 - `project.py`: loads the scripts of a project, with elements and circuits.
@@ -689,11 +690,27 @@ and `json`: `Pyjo.GetOpt`, `Pyjo.File` (`path`, `tempdir`), `Pyjo.JSON`,
   GitHub had 12.4.1 in December 2026: it is in the script of `https://viewscreen.githubusercontent.com/markdown/mermaid`.
 - The flowcharts in the READMEs are copies of what `export` gives, and `t/readme.py` fails when they differ. After a change of a circuit or of
   `to_mermaid`, `UPDATE=1 uv run t/readme.py` writes them anew. It fills the blocks that are there, in the order of `EXAMPLES`, so a new
-  example needs an empty block of the type `mermaid` and an entry there. Of two circuits that differ only in the period one is enough, as the
+  example needs an empty block of the type `mermaid`, a link to `<Circuit>.svg` below it, and an entry there. Of two circuits that differ only in the period one is enough, as the
   flowcharts are the same.
 - The same test keeps `<Circuit>.rle`, to open in Golly without running anything, and `<Circuit>.model.v` in the directory of each example, for the circuits in `EXAMPLES`. The comment in the pattern has a link to
   the directory of the example on GitHub, so a move of an example needs `UPDATE=1`. It is not an `.mc`, as that one has no place for colours and comments. The chips of cells, `.wireworld.v`, are not kept, as some have more than 100000 lines.
 - The tests compare the text only. To see whether Mermaid takes it, draw it with `mmdc -i build/Dice.mmd -o build/Dice.png`. The one of Homebrew comes without its browser. The error tells the version, and `npx puppeteer browsers install chrome-headless-shell@<version>` gets it.
+
+## Drawings
+
+- `to_svg` needs the circuit compiled, unlike `to_mermaid`: `Circuit.paths` has the ways of the wires, `corner` the place of the shape in the coordinates of `at`, and `Label.place` where a label is. A `Part` keeps its `orientation`, as the
+  coordinates of a nested circuit have to be turned with it.
+- The names, labels and what is left out come from `Flowchart`, so an element is called the same in both.
+- All wires have the colour `wire` of `Colours`, the copper of the cells, and not one for each signal. The tapes are beige and the lamps yellow. Neither `--colors` nor `WIREMATRIX_COLORS` change the drawing.
+- The box of an element has empty corners through which wires go, so all the boxes are drawn before the wires. The names come last.
+- A label goes into its element when it fits there, and otherwise it stays where it is among the cells, as there is no wire. What is in a large element, as the title in the empty middle of a `Clock`, moves its name up or down (`_free`). The small
+  elements are first, as their labels leave these places then. `_free` also keeps a name away from the edge of another box that lies over most of the element, as the boxes of two elements may overlap where their cells do not.
+- The names of all the pins get smaller when two of them are close to each other (`smallest`), or they would be written over each other.
+- The names of nested circuits are written last, each at the first place along its frame where it covers no element and as few wires as possible (`Drawing.title`).
+- The widths of texts are estimated (`wide`), as nothing here knows the font of the viewer.
+- To look at one without a browser: `rsvg-convert build/Add.svg -w 1600 -o build/Add.png`.
+- In the READMEs of the examples each flowchart has the drawing of the same circuit below it: the flowchart is the logic, and the drawing is between it and the cells. `t/readme.py` keeps `<Circuit>.svg` for each README that shows it, and
+  `UPDATE=1` writes it anew, as the flowcharts. `example/device/inception` has a drawing for each of its circuits and a single flowchart, as only the places of their cells differ.
 
 ## Verilog
 

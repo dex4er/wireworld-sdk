@@ -20,7 +20,7 @@ TELLING = LAMPS | DATA
 # The colours of lamps, of data and of pins. The text has its own as well, or it would be white in a dark theme.
 COLOURS = {
     'lamp': 'fill:#ffe066,stroke:#b08800,color:#000',
-    'data': 'fill:#dafbe1,stroke:#4ac26b,color:#000',
+    'data': 'fill:#f3e6d3,stroke:#7a4616,color:#000',
     'pin': 'fill:#ddf4ff,stroke:#54aeff,color:#000',
 }
 

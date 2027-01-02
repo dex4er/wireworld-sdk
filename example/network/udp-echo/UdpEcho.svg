@@ -1,0 +1,168 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-26 -26 269 217" width="807" height="651">
+<title>UdpEcho</title>
+<style>
+text { font-family: Helvetica, Arial, sans-serif; fill: #222; text-anchor: middle; dominant-baseline: central }
+.element { fill: #f4f4f4; stroke: #444; stroke-width: .5 }
+.lamp { fill: #ffe066; stroke: #b08800; stroke-width: .5 }
+.data { fill: #f3e6d3; stroke: #7a4616; stroke-width: .5 }
+.frame { fill: none; stroke: #888; stroke-width: .5; stroke-dasharray: 3 2 }
+.wire { fill: none; stroke: #7a4616; stroke-linejoin: round; stroke-linecap: round }
+.end { fill: #7a4616 }
+.port { fill: #666 }
+.pin { fill: #0550ae; font-weight: bold }
+.label { paint-order: stroke; stroke: #fff; stroke-width: 1.2; stroke-linejoin: round }
+</style>
+<rect x="-26" y="-26" width="269" height="217" fill="#fff"/>
+<rect class="data" x="1" y="0" width="53" height="73"><title>BitSequence</title></rect>
+<rect class="element" x="1" y="84" width="53" height="73"><title>Clock</title></rect>
+<rect class="frame" x="69" y="30" width="125" height="108"></rect>
+<rect class="frame" x="83" y="30" width="61" height="51"></rect>
+<rect class="element" x="85" y="41" width="23" height="22"><title>Shift</title></rect>
+<rect class="element" x="107" y="48" width="7" height="5"><title>Xor</title></rect>
+<rect class="element" x="92" y="69" width="12" height="7"><title>FlipFlopRS</title></rect>
+<rect class="element" x="114" y="70" width="9" height="9"><title>And</title></rect>
+<rect class="element" x="115" y="46" width="22" height="23"><title>Shift-2</title></rect>
+<rect class="element" x="132" y="68" width="5" height="3"><title>Or</title></rect>
+<rect class="element" x="138" y="58" width="5" height="7"><title>Xor-2</title></rect>
+<polyline class="wire" points="83.5,68.5 87.5,64.5 87.5,62.5"><title>A &gt;&gt; Shift.A, 6 generations</title></polyline>
+<polyline class="wire" points="83.5,68.5 84.5,68.5 85.5,69.5 91.5,63.5 106.5,63.5 109.5,60.5 109.5,52.5"><title>A &gt;&gt; Xor.B, 34 generations</title></polyline>
+<polyline class="wire" points="87.5,41.5 97.5,31.5 111.5,45.5 110.5,46.5 109.5,46.5 108.5,47.5 109.5,48.5"><title>Shift.Y &gt;&gt; Xor.A, 28 generations</title></polyline>
+<polyline class="wire" points="93.5,80.5 91.5,78.5 92.5,77.5 93.5,77.5 94.5,76.5 93.5,75.5"><title>On &gt;&gt; FlipFlopRS.S, 6 generations</title></polyline>
+<polyline class="wire" points="101.5,80.5 99.5,78.5 100.5,77.5 101.5,77.5 102.5,76.5 102.5,75.5"><title>Off &gt;&gt; FlipFlopRS.R, 6 generations</title></polyline>
+<polyline class="wire" points="113.5,50.5 114.5,51.5 114.5,58.5 109.5,63.5 116.5,70.5"><title>Xor.Y &gt;&gt; And.A, 20 generations</title></polyline>
+<polyline class="wire" points="98.5,69.5 102.5,65.5 104.5,67.5 104.5,68.5 105.5,69.5 112.5,69.5 113.5,70.5 112.5,71.5 105.5,71.5 104.5,72.5 104.5,78.5 105.5,79.5 116.5,79.5 117.5,78.5"><title>FlipFlopRS.Q &gt;&gt; And.B, 44 generations</title></polyline>
+<polyline class="wire" points="122.5,72.5 123.5,71.5 123.5,70.5 122.5,69.5 118.5,69.5 115.5,66.5"><title>And.Y &gt;&gt; Shift-2.A, 10 generations</title></polyline>
+<polyline class="wire" points="122.5,72.5 123.5,72.5 124.5,73.5 131.5,73.5 134.5,70.5"><title>And.Y &gt;&gt; Or.B, 12 generations</title></polyline>
+<polyline class="wire" points="136.5,66.5 134.5,68.5"><title>Shift-2.Y &gt;&gt; Or.A, 2 generations</title></polyline>
+<polyline class="wire" points="108.5,42.5 109.5,41.5 112.5,41.5 113.5,42.5 113.5,46.5 114.5,47.5 116.5,45.5 120.5,45.5 121.5,44.5 120.5,43.5 116.5,43.5 115.5,42.5 116.5,41.5 122.5,41.5 123.5,42.5 123.5,45.5 124.5,46.5 125.5,45.5 125.5,42.5 126.5,41.5 131.5,41.5 143.5,53.5 143.5,59.5 142.5,60.5"><title>Shift.Y &gt;&gt; Xor-2.B, 85 generations</title></polyline>
+<circle class="end" cx="108.5" cy="42.5" r="1"/>
+<polyline class="wire" points="136.5,69.5 139.5,66.5 137.5,64.5 137.5,61.5 138.5,60.5"><title>Or.Y &gt;&gt; Xor-2.A, 9 generations</title></polyline>
+<polyline class="wire" points="140.5,64.5 143.5,67.5"><title>Xor-2.Y &gt;&gt; Y, 3 generations</title></polyline>
+<polygon class="end" points="134.5,69.5 133.3,67.5 135.7,67.5"/>
+<polygon class="end" points="134.5,69.5 135.7,71.5 133.3,71.5"/>
+<circle class="end" cx="136.5" cy="69.5" r="1"/>
+<polygon class="end" points="109.5,49.5 108.3,47.5 110.7,47.5"/>
+<polygon class="end" points="109.5,51.5 110.7,53.5 108.3,53.5"/>
+<circle class="end" cx="113.5" cy="50.5" r="1"/>
+<text x="110.5" y="50.5" font-size="3.64">=1</text>
+<polygon class="end" points="139.5,60.5 137.5,59.3 137.5,61.7"/>
+<polygon class="end" points="141.5,60.5 143.5,61.7 143.5,59.3"/>
+<circle class="end" cx="140.5" cy="64.5" r="1"/>
+<text x="140.5" y="61.5" font-size="3.64" transform="rotate(-90 140.5 61.5)">=1</text>
+<polygon class="end" points="116.5,71.5 115.3,69.5 117.7,69.5"/>
+<polygon class="end" points="117.5,77.5 118.7,79.5 116.3,79.5"/>
+<circle class="end" cx="122.5" cy="72.5" r="1"/>
+<text x="118.5" y="72.5" font-size="3.64">And</text>
+<text x="118.5" y="76.5" font-size="3.64">[&amp;]</text>
+<polygon class="end" points="93.5,74.5 94.7,76.5 92.3,76.5"/>
+<polygon class="end" points="102.5,74.5 103.7,76.5 101.3,76.5"/>
+<circle class="end" cx="98.5" cy="69.5" r="1"/>
+<text x="98" y="72.5" font-size="5.45">RS</text>
+<polygon class="end" points="87.5,61.5 88.7,63.5 86.3,63.5"/>
+<circle class="end" cx="87.5" cy="41.5" r="1"/>
+<text x="96.5" y="48.03" font-size="7.21">Shift</text>
+<text x="96.5" y="55.97" font-size="7.21">(32)</text>
+<polygon class="end" points="116.5,66.5 114.5,65.3 114.5,67.7"/>
+<circle class="end" cx="136.5" cy="66.5" r="1"/>
+<text x="126" y="53.72" font-size="6.88">Shift</text>
+<text x="126" y="61.28" font-size="6.88">(32)</text>
+<rect class="frame" x="145" y="35" width="49" height="39"></rect>
+<rect class="element" x="146" y="37" width="17" height="17"><title>Shift</title></rect>
+<rect class="element" x="164" y="43" width="5" height="7"><title>Xor</title></rect>
+<rect class="element" x="151" y="57" width="7" height="12"><title>FlipFlopRS</title></rect>
+<rect class="element" x="163" y="55" width="9" height="9"><title>And</title></rect>
+<rect class="element" x="177" y="57" width="17" height="17"><title>Shift-2</title></rect>
+<rect class="element" x="178" y="53" width="5" height="3"><title>Or</title></rect>
+<rect class="element" x="181" y="49" width="7" height="5"><title>Xor-2</title></rect>
+<polyline class="wire" points="145.5,63.5 146.5,62.5 145.5,61.5 152.5,54.5 160.5,54.5 161.5,53.5"><title>A &gt;&gt; Shift.A, 18 generations</title></polyline>
+<polyline class="wire" points="160.5,54.5 161.5,55.5 163.5,55.5 169.5,49.5 169.5,48.5 168.5,47.5"><title>A &gt;&gt; Xor.B, 28 generations</title></polyline>
+<circle class="end" cx="160.5" cy="54.5" r="1"/>
+<polyline class="wire" points="161.5,37.5 163.5,39.5 163.5,46.5 164.5,47.5"><title>Shift.Y &gt;&gt; Xor.A, 10 generations</title></polyline>
+<polyline class="wire" points="148.5,73.5 148.5,70.5 147.5,69.5 146.5,69.5 145.5,68.5 146.5,67.5 148.5,67.5 149.5,66.5 148.5,65.5 148.5,61.5 151.5,58.5"><title>On &gt;&gt; FlipFlopRS.S, 18 generations</title></polyline>
+<polyline class="wire" points="167.5,73.5 163.5,69.5 151.5,69.5 150.5,68.5 151.5,67.5"><title>Off &gt;&gt; FlipFlopRS.R, 18 generations</title></polyline>
+<polyline class="wire" points="166.5,43.5 167.5,42.5 168.5,42.5 172.5,46.5 172.5,57.5 171.5,58.5"><title>Xor.Y &gt;&gt; And.B, 18 generations</title></polyline>
+<polyline class="wire" points="157.5,63.5 158.5,62.5 158.5,58.5 159.5,57.5 160.5,58.5 160.5,65.5 161.5,66.5 162.5,65.5 162.5,58.5 163.5,57.5"><title>FlipFlopRS.Q &gt;&gt; And.A, 24 generations</title></polyline>
+<polyline class="wire" points="165.5,63.5 169.5,67.5 169.5,72.5 170.5,73.5 178.5,73.5"><title>And.Y &gt;&gt; Shift-2.A, 18 generations</title></polyline>
+<polyline class="wire" points="168.5,66.5 169.5,65.5 170.5,65.5 174.5,61.5 174.5,56.5 178.5,52.5 179.5,52.5 180.5,53.5"><title>And.Y &gt;&gt; Or.B, 20 generations</title></polyline>
+<circle class="end" cx="168.5" cy="66.5" r="1"/>
+<polyline class="wire" points="178.5,57.5 180.5,55.5"><title>Shift-2.Y &gt;&gt; Or.A, 2 generations</title></polyline>
+<polyline class="wire" points="163.5,39.5 164.5,38.5 166.5,40.5 167.5,39.5 167.5,38.5 168.5,37.5 169.5,38.5 173.5,38.5 174.5,39.5 174.5,51.5 175.5,52.5 176.5,51.5 176.5,39.5 177.5,38.5 178.5,39.5 178.5,43.5 179.5,44.5 180.5,43.5 180.5,39.5 181.5,38.5 182.5,38.5 183.5,39.5 183.5,49.5"><title>Shift.Y &gt;&gt; Xor-2.B, 65 generations</title></polyline>
+<circle class="end" cx="163.5" cy="39.5" r="1"/>
+<polyline class="wire" points="182.5,54.5 183.5,53.5"><title>Or.Y &gt;&gt; Xor-2.A, 1 generations</title></polyline>
+<polyline class="wire" points="187.5,51.5 188.5,51.5 193.5,56.5"><title>Xor-2.Y &gt;&gt; Y, 6 generations</title></polyline>
+<polygon class="end" points="180.5,54.5 181.7,56.5 179.3,56.5"/>
+<polygon class="end" points="180.5,54.5 179.3,52.5 181.7,52.5"/>
+<circle class="end" cx="182.5" cy="54.5" r="1"/>
+<polygon class="end" points="165.5,47.5 163.5,46.3 163.5,48.7"/>
+<polygon class="end" points="167.5,47.5 169.5,48.7 169.5,46.3"/>
+<circle class="end" cx="166.5" cy="43.5" r="1"/>
+<text x="166.5" y="46.5" font-size="3.64" transform="rotate(-90 166.5 46.5)">=1</text>
+<polygon class="end" points="183.5,52.5 184.7,54.5 182.3,54.5"/>
+<polygon class="end" points="183.5,50.5 182.3,48.5 184.7,48.5"/>
+<circle class="end" cx="187.5" cy="51.5" r="1"/>
+<text x="184.5" y="51.5" font-size="3.64">=1</text>
+<polygon class="end" points="164.5,57.5 162.5,56.3 162.5,58.7"/>
+<polygon class="end" points="170.5,58.5 172.5,59.7 172.5,57.3"/>
+<circle class="end" cx="165.5" cy="63.5" r="1"/>
+<text x="167.5" y="57.5" font-size="3.64">And</text>
+<text x="167.5" y="61.5" font-size="3.64">[&amp;]</text>
+<polygon class="end" points="152.5,58.5 150.5,57.3 150.5,59.7"/>
+<polygon class="end" points="152.5,67.5 150.5,66.3 150.5,68.7"/>
+<circle class="end" cx="157.5" cy="63.5" r="1"/>
+<text x="154.5" y="63" font-size="3.72">RS</text>
+<polygon class="end" points="161.5,52.5 162.7,54.5 160.3,54.5"/>
+<circle class="end" cx="161.5" cy="37.5" r="1"/>
+<text x="154.5" y="42.64" font-size="5.2">Shift</text>
+<text x="154.5" y="48.36" font-size="5.2">(16)</text>
+<polygon class="end" points="178.5,72.5 179.7,74.5 177.3,74.5"/>
+<circle class="end" cx="178.5" cy="57.5" r="1"/>
+<text x="185.5" y="62.64" font-size="5.2">Shift</text>
+<text x="185.5" y="68.36" font-size="5.2">(16)</text>
+<rect class="element" x="72" y="90" width="42" height="43"><title>Shift</title></rect>
+<rect class="element" x="117" y="105" width="23" height="22"><title>Shift-2</title></rect>
+<rect class="element" x="138" y="88" width="27" height="27"><title>Shift-3</title></rect>
+<rect class="element" x="173" y="87" width="17" height="17"><title>Shift-4</title></rect>
+<polyline class="wire" points="69.5,134.5 71.5,134.5 72.5,133.5 72.5,130.5"><title>Start &gt;&gt; Shift.A, 6 generations</title></polyline>
+<polyline class="wire" points="113.5,130.5 117.5,134.5 118.5,133.5 118.5,132.5 119.5,131.5 120.5,132.5 120.5,134.5 121.5,135.5 122.5,134.5 132.5,134.5 137.5,129.5 137.5,126.5"><title>Shift.Y &gt;&gt; Shift-2.A, 30 generations</title></polyline>
+<polyline class="wire" points="137.5,105.5 129.5,97.5 150.5,76.5 151.5,76.5 163.5,88.5"><title>Shift-2.Y &gt;&gt; Shift-3.A, 42 generations</title></polyline>
+<polyline class="wire" points="163.5,114.5 164.5,115.5 165.5,114.5 165.5,96.5 170.5,91.5 170.5,90.5 173.5,87.5 174.5,87.5"><title>Shift-3.Y &gt;&gt; Shift-4.A, 30 generations</title></polyline>
+<polyline class="wire" points="69.5,73.5 75.5,67.5 75.5,38.5 76.5,37.5 77.5,38.5 77.5,67.5 78.5,68.5 83.5,68.5"><title>A &gt;&gt; SwapAddresses.A, 72 generations</title></polyline>
+<polyline class="wire" points="113.5,130.5 114.5,129.5 114.5,105.5 115.5,104.5 120.5,104.5 121.5,103.5 120.5,102.5 115.5,102.5 114.5,101.5 114.5,95.5 101.5,82.5 95.5,82.5 93.5,80.5"><title>Shift.Y &gt;&gt; SwapAddresses.On, 66 generations</title></polyline>
+<polyline class="wire" points="129.5,97.5 128.5,96.5 119.5,96.5 102.5,79.5 101.5,80.5"><title>Shift-2.Y &gt;&gt; SwapAddresses.Off, 36 generations</title></polyline>
+<circle class="end" cx="129.5" cy="97.5" r="1"/>
+<polyline class="wire" points="143.5,67.5 146.5,64.5 145.5,63.5"><title>SwapAddresses.Y &gt;&gt; SwapPorts.A, 4 generations</title></polyline>
+<polyline class="wire" points="169.5,92.5 168.5,91.5 168.5,86.5 169.5,85.5 182.5,85.5 183.5,84.5 182.5,83.5 168.5,83.5 167.5,82.5 168.5,81.5 167.5,80.5 162.5,80.5 161.5,79.5 162.5,78.5 167.5,78.5 168.5,77.5 165.5,74.5 149.5,74.5 148.5,73.5"><title>Shift-3.Y &gt;&gt; SwapPorts.On, 96 generations</title></polyline>
+<circle class="end" cx="169.5" cy="92.5" r="1"/>
+<polyline class="wire" points="174.5,103.5 175.5,104.5 177.5,104.5 178.5,105.5 178.5,113.5 179.5,114.5 180.5,113.5 180.5,104.5 181.5,103.5 182.5,104.5 184.5,104.5 190.5,98.5 190.5,88.5 177.5,75.5 169.5,75.5 167.5,73.5"><title>Shift-4.Y &gt;&gt; SwapPorts.Off, 66 generations</title></polyline>
+<polyline class="wire" points="193.5,56.5"><title>SwapPorts.Y &gt;&gt; Y, 0 generations</title></polyline>
+<polygon class="end" points="174.5,88.5 173.3,86.5 175.7,86.5"/>
+<circle class="end" cx="174.5" cy="103.5" r="1"/>
+<text x="181.5" y="92.64" font-size="5.2">Shift</text>
+<text x="181.5" y="98.36" font-size="5.2">(16)</text>
+<polygon class="end" points="137.5,125.5 138.7,127.5 136.3,127.5"/>
+<circle class="end" cx="137.5" cy="105.5" r="1"/>
+<text x="128.5" y="112.03" font-size="7.21">Shift</text>
+<text x="128.5" y="119.97" font-size="7.21">(32)</text>
+<polygon class="end" points="163.5,89.5 162.3,87.5 164.7,87.5"/>
+<circle class="end" cx="163.5" cy="114.5" r="1"/>
+<text x="151.5" y="97.1" font-size="8">Shift</text>
+<text x="151.5" y="105.9" font-size="8">(48)</text>
+<polygon class="end" points="73.5,130.5 71.5,129.3 71.5,131.7"/>
+<circle class="end" cx="113.5" cy="130.5" r="1"/>
+<text x="93" y="107.1" font-size="8">Shift</text>
+<text x="93" y="115.9" font-size="8">(128)</text>
+<polyline class="wire" points="17.5,70.5 18.5,71.5 18.5,72.5 19.5,73.5 20.5,72.5 20.5,71.5 21.5,70.5 66.5,70.5 69.5,73.5"><title>BitSequence.Q &gt;&gt; Echo.A, 54 generations</title></polyline>
+<polyline class="wire" points="17.5,154.5 51.5,154.5 54.5,151.5 54.5,149.5 69.5,134.5"><title>Clock.Y &gt;&gt; Echo.Start, 54 generations</title></polyline>
+<polyline class="wire" points="193.5,56.5 216.5,56.5"><title>Echo.Y &gt;&gt; Reply, 23 generations</title></polyline>
+<circle class="end" cx="17.5" cy="70.5" r="1"/>
+<text x="27.5" y="36.5" font-size="8">PACKET</text>
+<circle class="end" cx="17.5" cy="154.5" r="1"/>
+<text x="27.5" y="116.1" font-size="8">Clock</text>
+<text x="27.5" y="124.9" font-size="8">(START)</text>
+<text x="116.5" y="24.5" font-size="6.94" class="label">ADDRESSES</text>
+<text x="168.5" y="24.5" font-size="6.94" class="label">PORTS</text>
+<text x="105.92" y="85" font-size="6" class="label">SwapAddresses</text>
+<text x="161.2" y="31" font-size="6" class="label">SwapPorts</text>
+<text x="76.26" y="26" font-size="6" class="label">Echo</text>
+<text x="228.44" y="56.5" font-size="6" class="pin">Reply</text>
+</svg>

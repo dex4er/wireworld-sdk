@@ -1,0 +1,174 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-4 -4 103 104" width="309" height="312">
+<title>Loop</title>
+<style>
+text { font-family: Helvetica, Arial, sans-serif; fill: #222; text-anchor: middle; dominant-baseline: central }
+.element { fill: #f4f4f4; stroke: #444; stroke-width: .5 }
+.lamp { fill: #ffe066; stroke: #b08800; stroke-width: .5 }
+.data { fill: #f3e6d3; stroke: #7a4616; stroke-width: .5 }
+.frame { fill: none; stroke: #888; stroke-width: .5; stroke-dasharray: 3 2 }
+.wire { fill: none; stroke: #7a4616; stroke-linejoin: round; stroke-linecap: round }
+.end { fill: #7a4616 }
+.port { fill: #666 }
+.pin { fill: #0550ae; font-weight: bold }
+.label { paint-order: stroke; stroke: #fff; stroke-width: 1.2; stroke-linejoin: round }
+</style>
+<rect x="-4" y="-4" width="103" height="104" fill="#fff"/>
+<rect class="element" x="51" y="19" width="3" height="5"><title>Or</title></rect>
+<rect class="element" x="53" y="10" width="5" height="5"><title>Nimply</title></rect>
+<rect class="element" x="47" y="2" width="6" height="6"><title>Shift</title></rect>
+<rect class="element" x="27" y="6" width="9" height="9"><title>Shift-2</title></rect>
+<rect class="element" x="17" y="5" width="9" height="9"><title>Shift-3</title></rect>
+<rect class="element" x="45" y="13" width="5" height="3"><title>Or-2</title></rect>
+<circle class="lamp" cx="66.5" cy="7" r="4.5"><title>Lamp</title></circle>
+<rect class="element" x="90" y="48" width="5" height="3"><title>Or-3</title></rect>
+<rect class="element" x="81" y="50" width="5" height="5"><title>Nimply-2</title></rect>
+<rect class="element" x="73" y="44" width="6" height="6"><title>Shift-4</title></rect>
+<rect class="element" x="77" y="24" width="9" height="9"><title>Shift-5</title></rect>
+<rect class="element" x="76" y="14" width="9" height="9"><title>Shift-6</title></rect>
+<rect class="element" x="84" y="42" width="3" height="5"><title>Or-4</title></rect>
+<circle class="lamp" cx="78" cy="63.5" r="4.5"><title>Lamp-2</title></circle>
+<rect class="element" x="52" y="71" width="3" height="5"><title>Or-5</title></rect>
+<rect class="element" x="48" y="80" width="5" height="5"><title>Nimply-3</title></rect>
+<rect class="element" x="53" y="87" width="6" height="6"><title>Shift-7</title></rect>
+<rect class="element" x="70" y="80" width="9" height="9"><title>Shift-8</title></rect>
+<rect class="element" x="80" y="81" width="9" height="9"><title>Shift-9</title></rect>
+<rect class="element" x="56" y="79" width="5" height="3"><title>Or-6</title></rect>
+<circle class="lamp" cx="39.5" cy="88" r="4.5"><title>Lamp-3</title></circle>
+<rect class="element" x="11" y="44" width="5" height="3"><title>Or-7</title></rect>
+<rect class="element" x="20" y="40" width="5" height="5"><title>Nimply-4</title></rect>
+<rect class="element" x="27" y="45" width="6" height="6"><title>Shift-10</title></rect>
+<rect class="element" x="20" y="62" width="9" height="9"><title>Shift-11</title></rect>
+<rect class="element" x="21" y="72" width="9" height="9"><title>Shift-12</title></rect>
+<rect class="element" x="19" y="48" width="3" height="5"><title>Or-8</title></rect>
+<circle class="lamp" cx="28" cy="31.5" r="4.5"><title>Lamp-4</title></circle>
+<polyline class="wire" points="52.5,19.5 52.5,18.5 56.5,14.5"><title>Or.Y &gt;&gt; Nimply.A, 5 generations</title></polyline>
+<polyline class="wire" points="49.5,14.5 50.5,13.5 50.5,12.5 51.5,11.5 52.5,11.5 53.5,12.5"><title>Or-2.Y &gt;&gt; Nimply.B, 5 generations</title></polyline>
+<polyline class="wire" points="56.5,10.5 54.5,8.5 50.5,8.5 49.5,7.5"><title>Nimply.Y &gt;&gt; Shift.A, 7 generations</title></polyline>
+<polyline class="wire" points="49.5,2.5 48.5,1.5 33.5,1.5 31.5,3.5 29.5,3.5 27.5,5.5 27.5,7.5"><title>Shift.Y &gt;&gt; Shift-2.A, 24 generations</title></polyline>
+<polyline class="wire" points="35.5,7.5 38.5,4.5 47.5,13.5"><title>Shift-2.Y &gt;&gt; Or-2.A, 12 generations</title></polyline>
+<polyline class="wire" points="35.5,7.5 36.5,8.5 36.5,13.5 34.5,15.5 20.5,15.5 18.5,13.5"><title>Shift-2.Y &gt;&gt; Shift-3.A, 24 generations</title></polyline>
+<polyline class="wire" points="18.5,5.5 13.5,10.5 13.5,11.5 20.5,18.5 20.5,19.5 21.5,20.5 22.5,19.5 22.5,18.5 23.5,17.5 45.5,17.5 47.5,15.5"><title>Shift-3.Y &gt;&gt; Or-2.B, 42 generations</title></polyline>
+<polyline class="wire" points="49.5,2.5 50.5,1.5 61.5,1.5 62.5,2.5"><title>Shift.Y &gt;&gt; Lamp.A, 13 generations</title></polyline>
+<polyline class="wire" points="90.5,49.5 89.5,49.5 85.5,53.5"><title>Or-3.Y &gt;&gt; Nimply-2.A, 5 generations</title></polyline>
+<polyline class="wire" points="85.5,46.5 84.5,47.5 83.5,47.5 82.5,48.5 82.5,49.5 83.5,50.5"><title>Or-4.Y &gt;&gt; Nimply-2.B, 5 generations</title></polyline>
+<polyline class="wire" points="81.5,53.5 79.5,51.5 79.5,47.5 78.5,46.5"><title>Nimply-2.Y &gt;&gt; Shift-4.A, 7 generations</title></polyline>
+<polyline class="wire" points="73.5,46.5 65.5,38.5 65.5,37.5 66.5,36.5 66.5,34.5 76.5,24.5 78.5,24.5"><title>Shift-4.Y &gt;&gt; Shift-5.A, 24 generations</title></polyline>
+<polyline class="wire" points="78.5,32.5 75.5,35.5 84.5,44.5"><title>Shift-5.Y &gt;&gt; Or-4.A, 12 generations</title></polyline>
+<polyline class="wire" points="78.5,32.5 79.5,33.5 84.5,33.5 86.5,31.5 86.5,17.5 84.5,15.5"><title>Shift-5.Y &gt;&gt; Shift-6.A, 24 generations</title></polyline>
+<polyline class="wire" points="76.5,15.5 81.5,10.5 82.5,10.5 88.5,16.5 88.5,33.5 87.5,34.5 86.5,34.5 85.5,35.5 86.5,36.5 87.5,36.5 88.5,37.5 88.5,42.5 86.5,44.5"><title>Shift-6.Y &gt;&gt; Or-4.B, 42 generations</title></polyline>
+<polyline class="wire" points="73.5,46.5 72.5,47.5 72.5,58.5 73.5,59.5"><title>Shift-4.Y &gt;&gt; Lamp-2.A, 13 generations</title></polyline>
+<polyline class="wire" points="53.5,75.5 49.5,79.5 49.5,80.5"><title>Or-5.Y &gt;&gt; Nimply-3.A, 5 generations</title></polyline>
+<polyline class="wire" points="56.5,80.5 55.5,79.5 54.5,80.5 54.5,81.5 53.5,82.5 52.5,82.5"><title>Or-6.Y &gt;&gt; Nimply-3.B, 5 generations</title></polyline>
+<polyline class="wire" points="49.5,84.5 51.5,86.5 53.5,84.5 56.5,87.5"><title>Nimply-3.Y &gt;&gt; Shift-7.A, 7 generations</title></polyline>
+<polyline class="wire" points="56.5,92.5 57.5,93.5 72.5,93.5 75.5,90.5 77.5,90.5 78.5,89.5 78.5,87.5"><title>Shift-7.Y &gt;&gt; Shift-8.A, 24 generations</title></polyline>
+<polyline class="wire" points="70.5,87.5 64.5,87.5 58.5,81.5"><title>Shift-8.Y &gt;&gt; Or-6.A, 12 generations</title></polyline>
+<polyline class="wire" points="70.5,87.5 68.5,85.5 68.5,82.5 76.5,74.5 80.5,74.5 87.5,81.5"><title>Shift-8.Y &gt;&gt; Shift-9.A, 24 generations</title></polyline>
+<polyline class="wire" points="87.5,89.5 89.5,87.5 89.5,80.5 78.5,69.5 77.5,70.5 77.5,71.5 76.5,72.5 75.5,71.5 75.5,70.5 74.5,69.5 68.5,69.5 58.5,79.5"><title>Shift-9.Y &gt;&gt; Or-6.B, 42 generations</title></polyline>
+<polyline class="wire" points="56.5,92.5 43.5,92.5"><title>Shift-7.Y &gt;&gt; Lamp-3.A, 13 generations</title></polyline>
+<polyline class="wire" points="15.5,45.5 19.5,41.5 20.5,41.5"><title>Or-7.Y &gt;&gt; Nimply-4.A, 5 generations</title></polyline>
+<polyline class="wire" points="20.5,48.5 19.5,47.5 20.5,46.5 21.5,46.5 22.5,45.5 22.5,44.5"><title>Or-8.Y &gt;&gt; Nimply-4.B, 5 generations</title></polyline>
+<polyline class="wire" points="24.5,41.5 26.5,43.5 24.5,45.5 27.5,48.5"><title>Nimply-4.Y &gt;&gt; Shift-10.A, 7 generations</title></polyline>
+<polyline class="wire" points="32.5,48.5 33.5,49.5 33.5,51.5 32.5,52.5 31.5,52.5 30.5,53.5 31.5,54.5 32.5,54.5 33.5,55.5 33.5,64.5 27.5,70.5"><title>Shift-10.Y &gt;&gt; Shift-11.A, 24 generations</title></polyline>
+<polyline class="wire" points="27.5,62.5 27.5,56.5 21.5,50.5"><title>Shift-11.Y &gt;&gt; Or-8.A, 12 generations</title></polyline>
+<polyline class="wire" points="27.5,62.5 25.5,60.5 22.5,60.5 14.5,68.5 14.5,72.5 21.5,79.5"><title>Shift-11.Y &gt;&gt; Shift-12.A, 24 generations</title></polyline>
+<polyline class="wire" points="29.5,79.5 26.5,82.5 26.5,83.5 25.5,84.5 24.5,83.5 24.5,82.5 23.5,81.5 20.5,81.5 11.5,72.5 11.5,58.5 19.5,50.5"><title>Shift-12.Y &gt;&gt; Or-8.B, 42 generations</title></polyline>
+<polyline class="wire" points="32.5,48.5 32.5,35.5"><title>Shift-10.Y &gt;&gt; Lamp-4.A, 13 generations</title></polyline>
+<polyline class="wire" points="50.5,1.5 65.5,16.5 78.5,3.5 92.5,17.5 92.5,43.5 91.5,44.5 89.5,44.5 88.5,45.5 89.5,46.5 91.5,46.5 92.5,47.5 92.5,48.5"><title>Shift.Y &gt;&gt; Or-3.B, 78 generations</title></polyline>
+<circle class="end" cx="50.5" cy="1.5" r="1"/>
+<polyline class="wire" points="65.5,38.5 53.5,26.5 51.5,26.5 50.5,25.5 51.5,24.5 54.5,24.5 55.5,23.5 53.5,21.5"><title>Shift-4.Y &gt;&gt; Or.A, 30 generations</title></polyline>
+<circle class="end" cx="65.5" cy="38.5" r="1"/>
+<polyline class="wire" points="72.5,47.5 55.5,64.5 56.5,65.5 57.5,65.5 58.5,66.5 57.5,67.5 55.5,67.5 54.5,68.5 55.5,69.5 55.5,72.5 54.5,73.5"><title>Shift-4.Y &gt;&gt; Or-5.B, 30 generations</title></polyline>
+<circle class="end" cx="72.5" cy="47.5" r="1"/>
+<polyline class="wire" points="73.5,92.5 74.5,92.5 75.5,93.5 86.5,93.5 92.5,87.5 92.5,78.5 91.5,77.5 89.5,77.5 88.5,76.5 89.5,75.5 92.5,75.5 93.5,74.5 92.5,73.5 92.5,50.5"><title>Shift-7.Y &gt;&gt; Or-3.A, 78 generations</title></polyline>
+<circle class="end" cx="73.5" cy="92.5" r="1"/>
+<polyline class="wire" points="56.5,92.5 54.5,94.5 34.5,94.5 33.5,93.5 33.5,91.5 32.5,90.5 31.5,91.5 31.5,93.5 30.5,94.5 1.5,65.5 1.5,58.5 13.5,46.5"><title>Shift-7.Y &gt;&gt; Or-7.B, 78 generations</title></polyline>
+<polyline class="wire" points="33.5,49.5 35.5,51.5 35.5,61.5 47.5,73.5 52.5,73.5"><title>Shift-10.Y &gt;&gt; Or-5.A, 30 generations</title></polyline>
+<circle class="end" cx="33.5" cy="49.5" r="1"/>
+<polyline class="wire" points="32.5,48.5 34.5,46.5 34.5,35.5 48.5,21.5 51.5,21.5"><title>Shift-10.Y &gt;&gt; Or.B, 30 generations</title></polyline>
+<polyline class="wire" points="32.5,2.5 31.5,1.5 14.5,1.5 11.5,4.5 11.5,42.5 13.5,44.5"><title>Shift.Y &gt;&gt; Or-7.A, 78 generations</title></polyline>
+<circle class="end" cx="32.5" cy="2.5" r="1"/>
+<polygon class="end" points="52.5,21.5 54.5,22.7 54.5,20.3"/>
+<polygon class="end" points="52.5,21.5 50.5,20.3 50.5,22.7"/>
+<circle class="end" cx="52.5" cy="19.5" r="1"/>
+<polygon class="end" points="47.5,14.5 46.3,12.5 48.7,12.5"/>
+<polygon class="end" points="47.5,14.5 48.7,16.5 46.3,16.5"/>
+<circle class="end" cx="49.5" cy="14.5" r="1"/>
+<polygon class="end" points="92.5,49.5 93.7,51.5 91.3,51.5"/>
+<polygon class="end" points="92.5,49.5 91.3,47.5 93.7,47.5"/>
+<circle class="end" cx="90.5" cy="49.5" r="1"/>
+<polygon class="end" points="85.5,44.5 83.5,43.3 83.5,45.7"/>
+<polygon class="end" points="85.5,44.5 87.5,45.7 87.5,43.3"/>
+<circle class="end" cx="85.5" cy="46.5" r="1"/>
+<polygon class="end" points="53.5,73.5 51.5,72.3 51.5,74.7"/>
+<polygon class="end" points="53.5,73.5 55.5,74.7 55.5,72.3"/>
+<circle class="end" cx="53.5" cy="75.5" r="1"/>
+<polygon class="end" points="58.5,80.5 59.7,82.5 57.3,82.5"/>
+<polygon class="end" points="58.5,80.5 57.3,78.5 59.7,78.5"/>
+<circle class="end" cx="56.5" cy="80.5" r="1"/>
+<polygon class="end" points="13.5,45.5 12.3,43.5 14.7,43.5"/>
+<polygon class="end" points="13.5,45.5 14.7,47.5 12.3,47.5"/>
+<circle class="end" cx="15.5" cy="45.5" r="1"/>
+<polygon class="end" points="20.5,50.5 22.5,51.7 22.5,49.3"/>
+<polygon class="end" points="20.5,50.5 18.5,49.3 18.5,51.7"/>
+<circle class="end" cx="20.5" cy="48.5" r="1"/>
+<polygon class="end" points="56.5,13.5 57.7,15.5 55.3,15.5"/>
+<polygon class="end" points="54.5,12.5 52.5,11.3 52.5,13.7"/>
+<circle class="end" cx="56.5" cy="10.5" r="1"/>
+<polygon class="end" points="84.5,53.5 86.5,54.7 86.5,52.3"/>
+<polygon class="end" points="83.5,51.5 82.3,49.5 84.7,49.5"/>
+<circle class="end" cx="81.5" cy="53.5" r="1"/>
+<polygon class="end" points="49.5,81.5 48.3,79.5 50.7,79.5"/>
+<polygon class="end" points="51.5,82.5 53.5,83.7 53.5,81.3"/>
+<circle class="end" cx="49.5" cy="84.5" r="1"/>
+<polygon class="end" points="21.5,41.5 19.5,40.3 19.5,42.7"/>
+<polygon class="end" points="22.5,43.5 23.7,45.5 21.3,45.5"/>
+<circle class="end" cx="24.5" cy="41.5" r="1"/>
+<polygon class="end" points="49.5,6.5 50.7,8.5 48.3,8.5"/>
+<circle class="end" cx="49.5" cy="2.5" r="1"/>
+<polygon class="end" points="77.5,46.5 79.5,47.7 79.5,45.3"/>
+<circle class="end" cx="73.5" cy="46.5" r="1"/>
+<polygon class="end" points="56.5,88.5 55.3,86.5 57.7,86.5"/>
+<circle class="end" cx="56.5" cy="92.5" r="1"/>
+<polygon class="end" points="28.5,48.5 26.5,47.3 26.5,49.7"/>
+<circle class="end" cx="32.5" cy="48.5" r="1"/>
+<polygon class="end" points="28.5,7.5 26.5,6.3 26.5,8.7"/>
+<circle class="end" cx="35.5" cy="7.5" r="1"/>
+<text x="31.5" y="10.5" font-size="2.52">Shift</text>
+<polygon class="end" points="18.5,12.5 19.7,14.5 17.3,14.5"/>
+<circle class="end" cx="18.5" cy="5.5" r="1"/>
+<text x="21.5" y="9.5" font-size="2.52">Shift</text>
+<polygon class="end" points="78.5,25.5 77.3,23.5 79.7,23.5"/>
+<circle class="end" cx="78.5" cy="32.5" r="1"/>
+<text x="81.5" y="28.5" font-size="2.52">Shift</text>
+<polygon class="end" points="83.5,15.5 85.5,16.7 85.5,14.3"/>
+<circle class="end" cx="76.5" cy="15.5" r="1"/>
+<text x="80.5" y="18.5" font-size="2.52">Shift</text>
+<polygon class="end" points="77.5,87.5 79.5,88.7 79.5,86.3"/>
+<circle class="end" cx="70.5" cy="87.5" r="1"/>
+<text x="74.5" y="84.5" font-size="2.52">Shift</text>
+<polygon class="end" points="87.5,82.5 86.3,80.5 88.7,80.5"/>
+<circle class="end" cx="87.5" cy="89.5" r="1"/>
+<text x="84.5" y="85.5" font-size="2.52">Shift</text>
+<polygon class="end" points="27.5,69.5 28.7,71.5 26.3,71.5"/>
+<circle class="end" cx="27.5" cy="62.5" r="1"/>
+<text x="24.5" y="66.5" font-size="2.52">Shift</text>
+<polygon class="end" points="22.5,79.5 20.5,78.3 20.5,80.7"/>
+<circle class="end" cx="29.5" cy="79.5" r="1"/>
+<text x="25.5" y="76.5" font-size="2.52">Shift</text>
+<polyline class="wire" points="62.5,2.5 70.5,2.5"><title>Lamp, A to Y</title></polyline>
+<polygon class="end" points="63.5,2.5 61.5,1.3 61.5,3.7"/>
+<circle class="end" cx="70.5" cy="2.5" r="1"/>
+<text x="66.5" y="7" font-size="8">1</text>
+<polyline class="wire" points="73.5,59.5 73.5,67.5"><title>Lamp-2, A to Y</title></polyline>
+<polygon class="end" points="73.5,60.5 72.3,58.5 74.7,58.5"/>
+<circle class="end" cx="73.5" cy="67.5" r="1"/>
+<text x="78" y="63.5" font-size="7.27">2</text>
+<polyline class="wire" points="43.5,92.5 35.5,92.5"><title>Lamp-3, A to Y</title></polyline>
+<polygon class="end" points="42.5,92.5 44.5,93.7 44.5,91.3"/>
+<circle class="end" cx="35.5" cy="92.5" r="1"/>
+<text x="39.5" y="88" font-size="8">3</text>
+<polyline class="wire" points="32.5,35.5 32.5,27.5"><title>Lamp-4, A to Y</title></polyline>
+<polygon class="end" points="32.5,34.5 33.7,36.5 31.3,36.5"/>
+<circle class="end" cx="32.5" cy="27.5" r="1"/>
+<text x="28" y="31.5" font-size="7.27">4</text>
+</svg>

@@ -159,11 +159,15 @@ flowchart LR
     e24@{ step: 1 }
     e25@{ step: 1 }
     e26@{ step: 1 }
-    classDef data fill:#dafbe1,stroke:#4ac26b,color:#000
+    classDef data fill:#f3e6d3,stroke:#7a4616,color:#000
     class BitSequence,BitSequence_2,BitSequence_3,BitSequence_4,BitSequence_5,BitSequence_6,BitSequence_7,BitSequence_8,BitSequence_9,BitSequence_10,BitSequence_11,BitSequence_12,BitSequence_13,BitSequence_14,BitSequence_15,BitSequence_16,BitSequence_17 data
     classDef pin fill:#ddf4ff,stroke:#54aeff,color:#000
     class And_2,Nand_2,Or_2,Nor_2,Xor_2,Xnor_2,Imply_2,Nimply_2,Not_2 pin
 ```
+
+These are the same parts where they really are, with the ways of the wires:
+
+![The parts of Bitwise in their places, with the wires between them](Bitwise.svg)
 
 ```bash
 uv run wirematrix open circuit.py

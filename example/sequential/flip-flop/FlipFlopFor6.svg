@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-12 -12 205 46" width="615" height="138">
+<title>FlipFlopFor6</title>
+<style>
+text { font-family: Helvetica, Arial, sans-serif; fill: #222; text-anchor: middle; dominant-baseline: central }
+.element { fill: #f4f4f4; stroke: #444; stroke-width: .5 }
+.lamp { fill: #ffe066; stroke: #b08800; stroke-width: .5 }
+.data { fill: #f3e6d3; stroke: #7a4616; stroke-width: .5 }
+.frame { fill: none; stroke: #888; stroke-width: .5; stroke-dasharray: 3 2 }
+.wire { fill: none; stroke: #7a4616; stroke-linejoin: round; stroke-linecap: round }
+.end { fill: #7a4616 }
+.port { fill: #666 }
+.pin { fill: #0550ae; font-weight: bold }
+.label { paint-order: stroke; stroke: #fff; stroke-width: 1.2; stroke-linejoin: round }
+</style>
+<rect x="-12" y="-12" width="205" height="46" fill="#fff"/>
+<rect class="element" x="120" y="6" width="7" height="12"><title>FlipFlopRS</title></rect>
+<polyline class="wire" points="0.5,16.5 120.5,16.5"><title>S &gt;&gt; FlipFlopRS.S, 120 generations</title></polyline>
+<polyline class="wire" points="0.5,7.5 120.5,7.5"><title>R &gt;&gt; FlipFlopRS.R, 120 generations</title></polyline>
+<polyline class="wire" points="126.5,11.5 180.5,11.5"><title>FlipFlopRS.Q &gt;&gt; Q, 54 generations</title></polyline>
+<polygon class="end" points="121.5,16.5 119.5,15.3 119.5,17.7"/>
+<polygon class="end" points="121.5,7.5 119.5,6.3 119.5,8.7"/>
+<circle class="end" cx="126.5" cy="11.5" r="1"/>
+<text x="123.5" y="12" font-size="3.72">RS</text>
+<text x="-4.72" y="16.5" font-size="6" class="pin">S</text>
+<text x="-4.72" y="7.5" font-size="6" class="pin">R</text>
+<text x="185.72" y="11.5" font-size="6" class="pin">Q</text>
+</svg>

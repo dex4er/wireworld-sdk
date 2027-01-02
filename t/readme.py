@@ -1,5 +1,5 @@
 """What is made of the examples and kept with them, compared with what the scripts make now: the flowcharts in the READMEs, and each circuit
-for Golly and as a chip. With UPDATE=1 all of them are written anew.
+for Golly and as a chip, and some as a drawing. With UPDATE=1 all of them are written anew.
 """
 
 import os
@@ -116,7 +116,9 @@ for example, scripts in EXAMPLES.items():
         for circuit in circuits:
             # The comment in .rle tells where it is from, as such a file goes around without the rest of the project.
             source = f'{HOME}/tree/main/example/{example}'
-            for suffix in ('rle', 'model.v'):
+            # The drawing is where a README shows it.
+            drawn = f'({circuit.name}.svg)' in (directory.child('README.md').slurp('UTF-8') or '')
+            for suffix in ('rle', 'model.v', *(['svg'] if drawn else [])):
                 file = directory.child(f'{circuit.name}.{suffix}')
                 if os.environ.get('UPDATE'):
                     render_entity(circuit, file, source=source)

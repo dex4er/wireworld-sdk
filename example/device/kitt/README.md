@@ -79,6 +79,10 @@ flowchart LR
     class Lamp,Lamp_2,Lamp_3,Lamp_4,Lamp_5,Lamp_6,Lamp_7,Lamp_8 lamp
 ```
 
+These are the same parts where they really are, with the ways of the wires:
+
+![The parts of Kitt in their places, with the wires between them](Kitt.svg)
+
 ```bash
 uv run circuit.py
 uv run wirematrix open circuit.py

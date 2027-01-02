@@ -1,0 +1,90 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-12 -12 195 177" width="585" height="531">
+<title>Multiplexer</title>
+<style>
+text { font-family: Helvetica, Arial, sans-serif; fill: #222; text-anchor: middle; dominant-baseline: central }
+.element { fill: #f4f4f4; stroke: #444; stroke-width: .5 }
+.lamp { fill: #ffe066; stroke: #b08800; stroke-width: .5 }
+.data { fill: #f3e6d3; stroke: #7a4616; stroke-width: .5 }
+.frame { fill: none; stroke: #888; stroke-width: .5; stroke-dasharray: 3 2 }
+.wire { fill: none; stroke: #7a4616; stroke-linejoin: round; stroke-linecap: round }
+.end { fill: #7a4616 }
+.port { fill: #666 }
+.pin { fill: #0550ae; font-weight: bold }
+.label { paint-order: stroke; stroke: #fff; stroke-width: 1.2; stroke-linejoin: round }
+</style>
+<rect x="-12" y="-12" width="195" height="177" fill="#fff"/>
+<rect class="data" x="24" y="46" width="29" height="17"><title>BitSequence</title></rect>
+<rect class="data" x="24" y="25" width="29" height="17"><title>BitSequence-2</title></rect>
+<rect class="data" x="24" y="107" width="29" height="17"><title>BitSequence-3</title></rect>
+<rect class="data" x="24" y="128" width="29" height="17"><title>BitSequence-4</title></rect>
+<rect class="data" x="0" y="69" width="53" height="33"><title>BitSequence-5</title></rect>
+<rect class="data" x="86" y="5" width="53" height="33"><title>BitSequence-6</title></rect>
+<rect class="element" x="90" y="52" width="17" height="12"><title>Multiplexer</title></rect>
+<rect class="element" x="90" y="107" width="17" height="12"><title>Multiplexer-2</title></rect>
+<rect class="element" x="122" y="78" width="17" height="12"><title>Multiplexer-3</title></rect>
+<circle class="lamp" cx="68.5" cy="65" r="4.5"><title>Lamp</title></circle>
+<circle class="lamp" cx="68.5" cy="44" r="4.5"><title>Lamp-2</title></circle>
+<circle class="lamp" cx="68.5" cy="126" r="4.5"><title>Lamp-3</title></circle>
+<circle class="lamp" cx="68.5" cy="147" r="4.5"><title>Lamp-4</title></circle>
+<circle class="lamp" cx="157.5" cy="93" r="7.5"><title>Lamp-5</title></circle>
+<polyline class="wire" points="44.5,60.5 64.5,60.5"><title>BitSequence.Q &gt;&gt; Lamp.A, 20 generations</title></polyline>
+<polyline class="wire" points="72.5,60.5 73.5,59.5 73.5,54.5 74.5,53.5 75.5,54.5 75.5,59.5 76.5,60.5 89.5,60.5 90.5,61.5"><title>Lamp.Y &gt;&gt; Multiplexer.A, 28 generations</title></polyline>
+<polyline class="wire" points="44.5,39.5 64.5,39.5"><title>BitSequence-2.Q &gt;&gt; Lamp-2.A, 20 generations</title></polyline>
+<polyline class="wire" points="72.5,39.5 75.5,39.5 76.5,40.5 76.5,50.5 80.5,54.5 90.5,54.5"><title>Lamp-2.Y &gt;&gt; Multiplexer.B, 28 generations</title></polyline>
+<polyline class="wire" points="44.5,121.5 64.5,121.5"><title>BitSequence-3.Q &gt;&gt; Lamp-3.A, 20 generations</title></polyline>
+<polyline class="wire" points="72.5,121.5 73.5,120.5 73.5,110.5 77.5,106.5 87.5,106.5 90.5,109.5"><title>Lamp-3.Y &gt;&gt; Multiplexer-2.A, 28 generations</title></polyline>
+<polyline class="wire" points="44.5,142.5 64.5,142.5"><title>BitSequence-4.Q &gt;&gt; Lamp-4.A, 20 generations</title></polyline>
+<polyline class="wire" points="72.5,142.5 73.5,141.5 72.5,140.5 70.5,140.5 69.5,139.5 69.5,137.5 90.5,116.5"><title>Lamp-4.Y &gt;&gt; Multiplexer-2.B, 28 generations</title></polyline>
+<polyline class="wire" points="36.5,99.5 56.5,99.5 92.5,63.5"><title>BitSequence-5.Q &gt;&gt; Multiplexer.S, 56 generations</title></polyline>
+<polyline class="wire" points="70.5,85.5 92.5,107.5"><title>BitSequence-5.Q &gt;&gt; Multiplexer-2.S, 56 generations</title></polyline>
+<circle class="end" cx="70.5" cy="85.5" r="1"/>
+<polyline class="wire" points="106.5,56.5 108.5,58.5 104.5,62.5 104.5,65.5 119.5,80.5 122.5,80.5"><title>Multiplexer.Y &gt;&gt; Multiplexer-3.A, 27 generations</title></polyline>
+<polyline class="wire" points="106.5,114.5 107.5,113.5 107.5,102.5 122.5,87.5"><title>Multiplexer-2.Y &gt;&gt; Multiplexer-3.B, 27 generations</title></polyline>
+<polyline class="wire" points="122.5,35.5 125.5,38.5 153.5,38.5 154.5,39.5 153.5,40.5 125.5,40.5 124.5,41.5 124.5,78.5"><title>BitSequence-6.Q &gt;&gt; Multiplexer-3.S, 99 generations</title></polyline>
+<polyline class="wire" points="138.5,85.5 150.5,85.5"><title>Multiplexer-3.Y &gt;&gt; Lamp-5.A, 12 generations</title></polyline>
+<polyline class="wire" points="164.5,85.5 170.5,85.5"><title>Lamp-5.Y &gt;&gt; Y, 6 generations</title></polyline>
+<polyline class="wire" points="64.5,60.5 72.5,60.5"><title>Lamp, A to Y</title></polyline>
+<polygon class="end" points="65.5,60.5 63.5,59.3 63.5,61.7"/>
+<circle class="end" cx="72.5" cy="60.5" r="1"/>
+<polyline class="wire" points="64.5,39.5 72.5,39.5"><title>Lamp-2, A to Y</title></polyline>
+<polygon class="end" points="65.5,39.5 63.5,38.3 63.5,40.7"/>
+<circle class="end" cx="72.5" cy="39.5" r="1"/>
+<polyline class="wire" points="64.5,121.5 72.5,121.5"><title>Lamp-3, A to Y</title></polyline>
+<polygon class="end" points="65.5,121.5 63.5,120.3 63.5,122.7"/>
+<circle class="end" cx="72.5" cy="121.5" r="1"/>
+<polyline class="wire" points="64.5,142.5 72.5,142.5"><title>Lamp-4, A to Y</title></polyline>
+<polygon class="end" points="65.5,142.5 63.5,141.3 63.5,143.7"/>
+<circle class="end" cx="72.5" cy="142.5" r="1"/>
+<polygon class="end" points="91.5,61.5 89.5,60.3 89.5,62.7"/>
+<polygon class="end" points="91.5,54.5 89.5,53.3 89.5,55.7"/>
+<polygon class="end" points="92.5,62.5 93.7,64.5 91.3,64.5"/>
+<circle class="end" cx="106.5" cy="56.5" r="1"/>
+<text x="98.5" y="58" font-size="6.98">MUX</text>
+<polygon class="end" points="91.5,109.5 89.5,108.3 89.5,110.7"/>
+<polygon class="end" points="91.5,116.5 89.5,115.3 89.5,117.7"/>
+<polygon class="end" points="92.5,108.5 91.3,106.5 93.7,106.5"/>
+<circle class="end" cx="106.5" cy="114.5" r="1"/>
+<text x="98.5" y="113" font-size="6.98">MUX</text>
+<polygon class="end" points="123.5,80.5 121.5,79.3 121.5,81.7"/>
+<polygon class="end" points="123.5,87.5 121.5,86.3 121.5,88.7"/>
+<polygon class="end" points="124.5,79.5 123.3,77.5 125.7,77.5"/>
+<circle class="end" cx="138.5" cy="85.5" r="1"/>
+<text x="130.5" y="84" font-size="6.98">MUX</text>
+<polyline class="wire" points="150.5,85.5 164.5,85.5"><title>Lamp-5, A to Y</title></polyline>
+<polygon class="end" points="151.5,85.5 149.5,84.3 149.5,86.7"/>
+<circle class="end" cx="164.5" cy="85.5" r="1"/>
+<text x="157.5" y="93" font-size="3.56" transform="rotate(-90 157.5 93)">0,1,2,3</text>
+<circle class="end" cx="44.5" cy="60.5" r="1"/>
+<text x="38.5" y="54.5" font-size="8">D0</text>
+<circle class="end" cx="44.5" cy="39.5" r="1"/>
+<text x="38.5" y="33.5" font-size="8">D1</text>
+<circle class="end" cx="44.5" cy="121.5" r="1"/>
+<text x="38.5" y="115.5" font-size="8">D2</text>
+<circle class="end" cx="44.5" cy="142.5" r="1"/>
+<text x="38.5" y="136.5" font-size="8">D3</text>
+<circle class="end" cx="36.5" cy="99.5" r="1"/>
+<text x="26.5" y="85.5" font-size="8">S0</text>
+<circle class="end" cx="122.5" cy="35.5" r="1"/>
+<text x="112.5" y="21.5" font-size="8">S1</text>
+<text x="175.72" y="85.5" font-size="6" class="pin">Y</text>
+</svg>

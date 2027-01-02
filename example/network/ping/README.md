@@ -163,11 +163,15 @@ flowchart LR
     e18@{ step: 6 }
     e19@{ step: 9 }
     e20@{ step: 2 }
-    classDef data fill:#dafbe1,stroke:#4ac26b,color:#000
+    classDef data fill:#f3e6d3,stroke:#7a4616,color:#000
     class BitSequence data
     classDef pin fill:#ddf4ff,stroke:#54aeff,color:#000
     class Reply pin
 ```
+
+These are the same parts where they really are, with the ways of the wires:
+
+![The parts of Ping in their places, with the wires between them](Ping.svg)
 
 ```bash
 uv run wirematrix open circuit.py

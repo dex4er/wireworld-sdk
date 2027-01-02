@@ -171,6 +171,12 @@ with subtest('export of a circuit'), tempdir() as directory:
     ok(directory.child('Xor.mmd').stat(), 'and one of an element, whatever shapes it has')
     for args in (['-g', '1'], ['--orientations'], ['--scale', '2']):
         is_ok(run('export', CIRCUIT, '-o', directory, '--format', 'mermaid', *args)[0], 1, f'no {args[0]} there')
+        is_ok(run('export', CIRCUIT, '-o', directory, '--format', 'svg', *args)[0], 1, 'and none in a drawing')
+    is_ok(run('export', CIRCUIT, 'Xor', '-o', directory, '--format', 'svg')[0], 0, 'svg')
+    like_ok(
+        directory.child('XorWires.svg').slurp('UTF-8'), r'^<svg .*\n<title>XorWires</title>\n', 'drawing of a circuit'
+    )
+    ok(directory.child('Xor.svg').stat(), 'and one of an element')
     is_ok(
         run('export', CIRCUIT, 'Xor', 'Lamp', '-o', directory, '--format', 'verilog-wireworld')[0],
         0,

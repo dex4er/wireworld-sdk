@@ -1,0 +1,127 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-12 -12 205 354" width="615" height="1062">
+<title>Interrupt</title>
+<style>
+text { font-family: Helvetica, Arial, sans-serif; fill: #222; text-anchor: middle; dominant-baseline: central }
+.element { fill: #f4f4f4; stroke: #444; stroke-width: .5 }
+.lamp { fill: #ffe066; stroke: #b08800; stroke-width: .5 }
+.data { fill: #f3e6d3; stroke: #7a4616; stroke-width: .5 }
+.frame { fill: none; stroke: #888; stroke-width: .5; stroke-dasharray: 3 2 }
+.wire { fill: none; stroke: #7a4616; stroke-linejoin: round; stroke-linecap: round }
+.end { fill: #7a4616 }
+.port { fill: #666 }
+.pin { fill: #0550ae; font-weight: bold }
+.label { paint-order: stroke; stroke: #fff; stroke-width: 1.2; stroke-linejoin: round }
+</style>
+<rect x="-12" y="-12" width="205" height="354" fill="#fff"/>
+<rect class="element" x="116" y="1" width="33" height="53"><title>Clock</title></rect>
+<rect class="element" x="35" y="55" width="24" height="19"><title>PriorityEncoder</title></rect>
+<rect class="element" x="0" y="108" width="181" height="222"><title>SevenSegment</title></rect>
+<rect class="lamp" x="79" y="232" width="15" height="39"></rect>
+<rect class="lamp" x="91" y="267" width="39" height="15"></rect>
+<rect class="lamp" x="79" y="279" width="15" height="39"></rect>
+<rect class="lamp" x="91" y="314" width="39" height="15"></rect>
+<rect class="lamp" x="90" y="220" width="39" height="15"></rect>
+<rect class="lamp" x="126" y="232" width="15" height="39"></rect>
+<rect class="lamp" x="126" y="279" width="15" height="39"></rect>
+<rect class="element" x="91" y="9" width="7" height="7"><title>FlipFlopT</title></rect>
+<circle class="lamp" cx="87" cy="27.5" r="7.5"><title>Lamp</title></circle>
+<rect class="element" x="80" y="9" width="9" height="9"><title>And</title></rect>
+<rect class="element" x="67" y="9" width="7" height="7"><title>FlipFlopT-2</title></rect>
+<circle class="lamp" cx="63" cy="27.5" r="7.5"><title>Lamp-2</title></circle>
+<rect class="element" x="56" y="9" width="9" height="9"><title>And-2</title></rect>
+<rect class="element" x="43" y="9" width="7" height="7"><title>FlipFlopT-3</title></rect>
+<circle class="lamp" cx="39" cy="27.5" r="7.5"><title>Lamp-3</title></circle>
+<rect class="element" x="32" y="9" width="9" height="9"><title>And-3</title></rect>
+<rect class="element" x="19" y="9" width="7" height="7"><title>FlipFlopT-4</title></rect>
+<circle class="lamp" cx="15" cy="27.5" r="7.5"><title>Lamp-4</title></circle>
+<circle class="lamp" cx="19" cy="77.5" r="7.5"><title>Lamp-5</title></circle>
+<polyline class="wire" points="118.5,17.5 102.5,1.5 94.5,9.5"><title>Clock.Y &gt;&gt; FlipFlopT.T, 24 generations</title></polyline>
+<polyline class="wire" points="94.5,15.5 94.5,20.5"><title>FlipFlopT.Q &gt;&gt; Lamp.A, 5 generations</title></polyline>
+<polyline class="wire" points="94.5,34.5 93.5,35.5 84.5,35.5 83.5,36.5 83.5,72.5 82.5,73.5 81.5,72.5 81.5,35.5 80.5,34.5 79.5,35.5 76.5,35.5 56.5,55.5"><title>Lamp.Y &gt;&gt; PriorityEncoder.D3, 111 generations</title></polyline>
+<polyline class="wire" points="101.5,2.5 100.5,1.5 93.5,1.5 86.5,8.5 86.5,9.5"><title>Clock.Y &gt;&gt; And.A, 33 generations</title></polyline>
+<circle class="end" cx="101.5" cy="2.5" r="1"/>
+<polyline class="wire" points="94.5,15.5 93.5,16.5 88.5,16.5 86.5,18.5 85.5,17.5"><title>FlipFlopT.Q &gt;&gt; And.B, 9 generations</title></polyline>
+<polyline class="wire" points="80.5,11.5 74.5,5.5 73.5,6.5 72.5,6.5 70.5,8.5 70.5,9.5"><title>And.Y &gt;&gt; FlipFlopT-2.T, 11 generations</title></polyline>
+<polyline class="wire" points="70.5,15.5 70.5,20.5"><title>FlipFlopT-2.Q &gt;&gt; Lamp-2.A, 5 generations</title></polyline>
+<polyline class="wire" points="70.5,34.5 69.5,35.5 68.5,35.5 67.5,36.5 68.5,37.5 69.5,37.5 70.5,38.5 63.5,45.5 51.5,45.5 50.5,46.5 51.5,47.5 59.5,47.5 60.5,48.5 59.5,49.5 56.5,49.5 55.5,50.5 55.5,53.5 54.5,54.5 53.5,53.5 53.5,50.5 52.5,49.5 51.5,49.5 49.5,51.5 48.5,50.5 48.5,46.5 47.5,45.5 45.5,47.5 43.5,47.5 42.5,48.5 43.5,49.5 45.5,49.5 46.5,50.5 45.5,51.5 43.5,51.5 42.5,52.5 43.5,53.5 49.5,53.5 50.5,54.5 50.5,55.5"><title>Lamp-2.Y &gt;&gt; PriorityEncoder.D2, 81 generations</title></polyline>
+<polyline class="wire" points="74.5,5.5 73.5,4.5 73.5,2.5 72.5,1.5 70.5,1.5 62.5,9.5"><title>And.Y &gt;&gt; And-2.A, 20 generations</title></polyline>
+<circle class="end" cx="74.5" cy="5.5" r="1"/>
+<polyline class="wire" points="70.5,15.5 69.5,16.5 64.5,16.5 62.5,18.5 61.5,17.5"><title>FlipFlopT-2.Q &gt;&gt; And-2.B, 9 generations</title></polyline>
+<polyline class="wire" points="56.5,11.5 50.5,5.5 49.5,6.5 48.5,6.5 46.5,8.5 46.5,9.5"><title>And-2.Y &gt;&gt; FlipFlopT-3.T, 11 generations</title></polyline>
+<polyline class="wire" points="46.5,15.5 46.5,20.5"><title>FlipFlopT-3.Q &gt;&gt; Lamp-3.A, 5 generations</title></polyline>
+<polyline class="wire" points="46.5,34.5 40.5,40.5 41.5,41.5 56.5,41.5 57.5,42.5 56.5,43.5 41.5,43.5 40.5,44.5 40.5,55.5"><title>Lamp-3.Y &gt;&gt; PriorityEncoder.D1, 51 generations</title></polyline>
+<polyline class="wire" points="50.5,5.5 49.5,4.5 49.5,2.5 48.5,1.5 46.5,1.5 38.5,9.5"><title>And-2.Y &gt;&gt; And-3.A, 20 generations</title></polyline>
+<circle class="end" cx="50.5" cy="5.5" r="1"/>
+<polyline class="wire" points="46.5,15.5 45.5,16.5 40.5,16.5 38.5,18.5 37.5,17.5"><title>FlipFlopT-3.Q &gt;&gt; And-3.B, 9 generations</title></polyline>
+<polyline class="wire" points="32.5,11.5 31.5,10.5 31.5,9.5 27.5,5.5 26.5,5.5 22.5,9.5"><title>And-3.Y &gt;&gt; FlipFlopT-4.T, 11 generations</title></polyline>
+<polyline class="wire" points="22.5,15.5 22.5,20.5"><title>FlipFlopT-4.Q &gt;&gt; Lamp-4.A, 5 generations</title></polyline>
+<polyline class="wire" points="22.5,34.5 19.5,37.5 37.5,55.5"><title>Lamp-4.Y &gt;&gt; PriorityEncoder.D0, 21 generations</title></polyline>
+<polyline class="wire" points="44.5,73.5 41.5,76.5 37.5,76.5 19.5,94.5 19.5,98.5 29.5,108.5"><title>PriorityEncoder.A0 &gt;&gt; SevenSegment.B1, 39 generations</title></polyline>
+<polyline class="wire" points="54.5,73.5 55.5,74.5 58.5,74.5 59.5,75.5 58.5,76.5 55.5,76.5 54.5,77.5 54.5,94.5 68.5,108.5"><title>PriorityEncoder.A1 &gt;&gt; SevenSegment.B2, 41 generations</title></polyline>
+<polyline class="wire" points="39.5,73.5 38.5,74.5 30.5,66.5 26.5,70.5"><title>PriorityEncoder.V &gt;&gt; Lamp-5.A, 13 generations</title></polyline>
+<polyline class="wire" points="26.5,84.5 19.5,91.5 9.5,81.5 0.5,81.5"><title>Lamp-5.Y &gt;&gt; V, 26 generations</title></polyline>
+<polygon class="end" points="94.5,10.5 93.3,8.5 95.7,8.5"/>
+<circle class="end" cx="94.5" cy="15.5" r="1"/>
+<text x="94.5" y="12.5" font-size="5.45">T</text>
+<polygon class="end" points="70.5,10.5 69.3,8.5 71.7,8.5"/>
+<circle class="end" cx="70.5" cy="15.5" r="1"/>
+<text x="70.5" y="12.5" font-size="5.45">T</text>
+<polygon class="end" points="46.5,10.5 45.3,8.5 47.7,8.5"/>
+<circle class="end" cx="46.5" cy="15.5" r="1"/>
+<text x="46.5" y="12.5" font-size="5.45">T</text>
+<polygon class="end" points="22.5,10.5 21.3,8.5 23.7,8.5"/>
+<circle class="end" cx="22.5" cy="15.5" r="1"/>
+<text x="22.5" y="12.5" font-size="5.45">T</text>
+<polygon class="end" points="86.5,10.5 85.3,8.5 87.7,8.5"/>
+<polygon class="end" points="85.5,16.5 86.7,18.5 84.3,18.5"/>
+<circle class="end" cx="80.5" cy="11.5" r="1"/>
+<text x="84.5" y="11.5" font-size="3.64">And</text>
+<text x="84.5" y="15.5" font-size="3.64">[&amp;]</text>
+<polygon class="end" points="62.5,10.5 61.3,8.5 63.7,8.5"/>
+<polygon class="end" points="61.5,16.5 62.7,18.5 60.3,18.5"/>
+<circle class="end" cx="56.5" cy="11.5" r="1"/>
+<text x="60.5" y="11.5" font-size="3.64">And</text>
+<text x="60.5" y="15.5" font-size="3.64">[&amp;]</text>
+<polygon class="end" points="38.5,10.5 37.3,8.5 39.7,8.5"/>
+<polygon class="end" points="37.5,16.5 38.7,18.5 36.3,18.5"/>
+<circle class="end" cx="32.5" cy="11.5" r="1"/>
+<text x="36.5" y="11.5" font-size="3.64">And</text>
+<text x="36.5" y="15.5" font-size="3.64">[&amp;]</text>
+<polyline class="wire" points="94.5,20.5 94.5,34.5"><title>Lamp, A to Y</title></polyline>
+<polygon class="end" points="94.5,21.5 93.3,19.5 95.7,19.5"/>
+<circle class="end" cx="94.5" cy="34.5" r="1"/>
+<text x="87" y="27.5" font-size="8">3</text>
+<polyline class="wire" points="70.5,20.5 70.5,34.5"><title>Lamp-2, A to Y</title></polyline>
+<polygon class="end" points="70.5,21.5 69.3,19.5 71.7,19.5"/>
+<circle class="end" cx="70.5" cy="34.5" r="1"/>
+<text x="63" y="27.5" font-size="8">2</text>
+<polyline class="wire" points="46.5,20.5 46.5,34.5"><title>Lamp-3, A to Y</title></polyline>
+<polygon class="end" points="46.5,21.5 45.3,19.5 47.7,19.5"/>
+<circle class="end" cx="46.5" cy="34.5" r="1"/>
+<text x="39" y="27.5" font-size="8">1</text>
+<polyline class="wire" points="22.5,20.5 22.5,34.5"><title>Lamp-4, A to Y</title></polyline>
+<polygon class="end" points="22.5,21.5 21.3,19.5 23.7,19.5"/>
+<circle class="end" cx="22.5" cy="34.5" r="1"/>
+<text x="15" y="27.5" font-size="8">0</text>
+<polyline class="wire" points="26.5,70.5 26.5,84.5"><title>Lamp-5, A to Y</title></polyline>
+<polygon class="end" points="26.5,71.5 25.3,69.5 27.7,69.5"/>
+<circle class="end" cx="26.5" cy="84.5" r="1"/>
+<text x="19" y="77.5" font-size="5.57">CALL</text>
+<polygon class="end" points="37.5,56.5 36.3,54.5 38.7,54.5"/>
+<polygon class="end" points="40.5,56.5 39.3,54.5 41.7,54.5"/>
+<polygon class="end" points="50.5,56.5 49.3,54.5 51.7,54.5"/>
+<polygon class="end" points="56.5,56.5 55.3,54.5 57.7,54.5"/>
+<circle class="end" cx="44.5" cy="73.5" r="1"/>
+<circle class="end" cx="54.5" cy="73.5" r="1"/>
+<circle class="end" cx="39.5" cy="73.5" r="1"/>
+<text x="47" y="61.84" font-size="4.83">Priority</text>
+<text x="47" y="67.16" font-size="4.83">Encoder</text>
+<circle class="end" cx="118.5" cy="17.5" r="1"/>
+<text x="132.5" y="27.5" font-size="8">Clock</text>
+<polygon class="end" points="29.5,109.5 28.3,107.5 30.7,107.5"/>
+<polygon class="end" points="68.5,109.5 67.3,107.5 69.7,107.5"/>
+<text x="29.5" y="112.5" font-size="4" class="port">B1</text>
+<text x="68.5" y="112.5" font-size="4" class="port">B2</text>
+<text x="90.5" y="164" font-size="8">SevenSegment</text>
+<text x="-4.72" y="81.5" font-size="6" class="pin">V</text>
+</svg>

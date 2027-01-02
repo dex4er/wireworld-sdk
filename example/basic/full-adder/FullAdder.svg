@@ -1,0 +1,89 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-34 -34 289 149" width="867" height="447">
+<title>FullAdder</title>
+<style>
+text { font-family: Helvetica, Arial, sans-serif; fill: #222; text-anchor: middle; dominant-baseline: central }
+.element { fill: #f4f4f4; stroke: #444; stroke-width: .5 }
+.lamp { fill: #ffe066; stroke: #b08800; stroke-width: .5 }
+.data { fill: #f3e6d3; stroke: #7a4616; stroke-width: .5 }
+.frame { fill: none; stroke: #888; stroke-width: .5; stroke-dasharray: 3 2 }
+.wire { fill: none; stroke: #7a4616; stroke-linejoin: round; stroke-linecap: round }
+.end { fill: #7a4616 }
+.port { fill: #666 }
+.pin { fill: #0550ae; font-weight: bold }
+.label { paint-order: stroke; stroke: #fff; stroke-width: 1.2; stroke-linejoin: round }
+</style>
+<rect x="-34" y="-34" width="289" height="149" fill="#fff"/>
+<rect class="element" x="35" y="28" width="59" height="46"><title>HalfAdder</title></rect>
+<rect class="element" x="108" y="0" width="59" height="46"><title>HalfAdder-2</title></rect>
+<rect class="element" x="181" y="46" width="5" height="3"><title>Or</title></rect>
+<circle class="lamp" cx="16.5" cy="52" r="4.5"><title>Alarm</title></circle>
+<circle class="lamp" cx="16.5" cy="52" r="3"><title>Alarm</title></circle>
+<circle class="lamp" cx="16.5" cy="76" r="4.5"><title>Alarm-2</title></circle>
+<circle class="lamp" cx="16.5" cy="76" r="3"><title>Alarm-2</title></circle>
+<circle class="lamp" cx="16.5" cy="28" r="4.5"><title>Alarm-3</title></circle>
+<circle class="lamp" cx="16.5" cy="28" r="3"><title>Alarm-3</title></circle>
+<circle class="lamp" cx="185.5" cy="17" r="4.5"><title>Alarm-4</title></circle>
+<circle class="lamp" cx="185.5" cy="17" r="3"><title>Alarm-4</title></circle>
+<circle class="lamp" cx="204.5" cy="51" r="4.5"><title>Alarm-5</title></circle>
+<circle class="lamp" cx="204.5" cy="51" r="3"><title>Alarm-5</title></circle>
+<polyline class="wire" points="0.5,48.5 12.5,48.5"><title>A &gt;&gt; Alarm.A, 12 generations</title></polyline>
+<polyline class="wire" points="20.5,48.5 35.5,48.5"><title>Alarm.Y &gt;&gt; HalfAdder.A, 15 generations</title></polyline>
+<polyline class="wire" points="0.5,72.5 12.5,72.5"><title>B &gt;&gt; Alarm-2.A, 12 generations</title></polyline>
+<polyline class="wire" points="20.5,72.5 35.5,72.5"><title>Alarm-2.Y &gt;&gt; HalfAdder.B, 15 generations</title></polyline>
+<polyline class="wire" points="0.5,24.5 12.5,24.5"><title>CarryIn &gt;&gt; Alarm-3.A, 12 generations</title></polyline>
+<polyline class="wire" points="20.5,24.5 25.5,19.5 25.5,16.5 26.5,15.5 27.5,16.5 27.5,19.5 28.5,20.5 108.5,20.5"><title>Alarm-3.Y &gt;&gt; HalfAdder-2.A, 94 generations</title></polyline>
+<polyline class="wire" points="93.5,41.5 99.5,35.5 108.5,44.5"><title>HalfAdder.Sum &gt;&gt; HalfAdder-2.B, 15 generations</title></polyline>
+<polyline class="wire" points="166.5,13.5 181.5,13.5"><title>HalfAdder-2.Sum &gt;&gt; Alarm-4.A, 15 generations</title></polyline>
+<polyline class="wire" points="189.5,13.5 220.5,13.5"><title>Alarm-4.Y &gt;&gt; Sum, 31 generations</title></polyline>
+<polyline class="wire" points="166.5,33.5 168.5,31.5 183.5,46.5"><title>HalfAdder-2.Carry &gt;&gt; Or.A, 17 generations</title></polyline>
+<polyline class="wire" points="93.5,61.5 94.5,60.5 94.5,57.5 95.5,56.5 96.5,57.5 96.5,60.5 97.5,61.5 170.5,61.5 183.5,48.5"><title>HalfAdder.Carry &gt;&gt; Or.B, 96 generations</title></polyline>
+<polyline class="wire" points="185.5,47.5 200.5,47.5"><title>Or.Y &gt;&gt; Alarm-5.A, 15 generations</title></polyline>
+<polyline class="wire" points="208.5,47.5 220.5,47.5"><title>Alarm-5.Y &gt;&gt; Carry, 12 generations</title></polyline>
+<polygon class="end" points="183.5,47.5 182.3,45.5 184.7,45.5"/>
+<polygon class="end" points="183.5,47.5 184.7,49.5 182.3,49.5"/>
+<circle class="end" cx="185.5" cy="47.5" r="1"/>
+<polyline class="wire" points="12.5,48.5 20.5,48.5"><title>Alarm, A to Y</title></polyline>
+<polygon class="end" points="13.5,48.5 11.5,47.3 11.5,49.7"/>
+<circle class="end" cx="20.5" cy="48.5" r="1"/>
+<polyline class="wire" points="12.5,72.5 20.5,72.5"><title>Alarm-2, A to Y</title></polyline>
+<polygon class="end" points="13.5,72.5 11.5,71.3 11.5,73.7"/>
+<circle class="end" cx="20.5" cy="72.5" r="1"/>
+<polyline class="wire" points="12.5,24.5 20.5,24.5"><title>Alarm-3, A to Y</title></polyline>
+<polygon class="end" points="13.5,24.5 11.5,23.3 11.5,25.7"/>
+<circle class="end" cx="20.5" cy="24.5" r="1"/>
+<polyline class="wire" points="181.5,13.5 189.5,13.5"><title>Alarm-4, A to Y</title></polyline>
+<polygon class="end" points="182.5,13.5 180.5,12.3 180.5,14.7"/>
+<circle class="end" cx="189.5" cy="13.5" r="1"/>
+<polyline class="wire" points="200.5,47.5 208.5,47.5"><title>Alarm-5, A to Y</title></polyline>
+<polygon class="end" points="201.5,47.5 199.5,46.3 199.5,48.7"/>
+<circle class="end" cx="208.5" cy="47.5" r="1"/>
+<polygon class="end" points="36.5,48.5 34.5,47.3 34.5,49.7"/>
+<polygon class="end" points="36.5,72.5 34.5,71.3 34.5,73.7"/>
+<circle class="end" cx="93.5" cy="41.5" r="1"/>
+<circle class="end" cx="93.5" cy="61.5" r="1"/>
+<text x="38.98" y="48.5" font-size="4" class="port">A</text>
+<text x="38.98" y="72.5" font-size="4" class="port">B</text>
+<text x="87.78" y="41.5" font-size="4" class="port">Sum</text>
+<text x="85.54" y="61.5" font-size="4" class="port">Carry</text>
+<text x="64.5" y="42.2" font-size="8">HALF</text>
+<text x="64.5" y="51" font-size="8">ADDER</text>
+<text x="64.5" y="59.8" font-size="8">1</text>
+<polygon class="end" points="109.5,20.5 107.5,19.3 107.5,21.7"/>
+<polygon class="end" points="109.5,44.5 107.5,43.3 107.5,45.7"/>
+<circle class="end" cx="166.5" cy="13.5" r="1"/>
+<circle class="end" cx="166.5" cy="33.5" r="1"/>
+<text x="111.98" y="20.5" font-size="4" class="port">A</text>
+<text x="111.98" y="44.5" font-size="4" class="port">B</text>
+<text x="160.78" y="13.5" font-size="4" class="port">Sum</text>
+<text x="158.54" y="33.5" font-size="4" class="port">Carry</text>
+<text x="137.5" y="14.2" font-size="8">HALF</text>
+<text x="137.5" y="23" font-size="8">ADDER</text>
+<text x="137.5" y="31.8" font-size="8">2</text>
+<text x="5.5" y="20.5" font-size="6.94" class="label">CIN</text>
+<text x="188.5" y="43.5" font-size="6.94" class="label">OR</text>
+<text x="-15.34" y="24.5" font-size="6" class="pin">CarryIn</text>
+<text x="-4.72" y="48.5" font-size="6" class="pin">A</text>
+<text x="-4.72" y="72.5" font-size="6" class="pin">B</text>
+<text x="229.08" y="13.5" font-size="6" class="pin">Sum</text>
+<text x="232.44" y="47.5" font-size="6" class="pin">Carry</text>
+</svg>

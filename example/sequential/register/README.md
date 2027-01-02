@@ -73,6 +73,10 @@ flowchart LR
     class C,D3,Q3,D2,Q2,D1,Q1,D0,Q0 pin
 ```
 
+These are the same parts where they really are, with the ways of the wires:
+
+![The parts of Register in their places, with the wires between them](Register.svg)
+
 ```bash
 uv run circuit.py
 uv run circuit.py --data 2718281828 --clock '..#...#'

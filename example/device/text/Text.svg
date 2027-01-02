@@ -1,0 +1,99 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-4 -4 220 674" width="660" height="2022">
+<title>Text</title>
+<style>
+text { font-family: Helvetica, Arial, sans-serif; fill: #222; text-anchor: middle; dominant-baseline: central }
+.element { fill: #f4f4f4; stroke: #444; stroke-width: .5 }
+.lamp { fill: #ffe066; stroke: #b08800; stroke-width: .5 }
+.data { fill: #f3e6d3; stroke: #7a4616; stroke-width: .5 }
+.frame { fill: none; stroke: #888; stroke-width: .5; stroke-dasharray: 3 2 }
+.wire { fill: none; stroke: #7a4616; stroke-linejoin: round; stroke-linecap: round }
+.end { fill: #7a4616 }
+.port { fill: #666 }
+.pin { fill: #0550ae; font-weight: bold }
+.label { paint-order: stroke; stroke: #fff; stroke-width: 1.2; stroke-linejoin: round }
+</style>
+<rect x="-4" y="-4" width="220" height="674" fill="#fff"/>
+<rect class="element" x="0" y="19" width="53" height="65"><title>Clock</title></rect>
+<rect class="element" x="57" y="41" width="155" height="625"><title>CharacterDisplay</title></rect>
+<rect class="lamp" x="86" y="634" width="31" height="31"></rect>
+<rect class="lamp" x="86" y="596" width="31" height="31"></rect>
+<rect class="lamp" x="86" y="558" width="31" height="31"></rect>
+<rect class="lamp" x="86" y="520" width="31" height="31"></rect>
+<rect class="lamp" x="86" y="482" width="31" height="31"></rect>
+<rect class="lamp" x="124" y="634" width="31" height="31"></rect>
+<rect class="lamp" x="124" y="558" width="31" height="31"></rect>
+<rect class="lamp" x="124" y="482" width="31" height="31"></rect>
+<rect class="lamp" x="124" y="520" width="31" height="31"></rect>
+<rect class="lamp" x="124" y="596" width="31" height="31"></rect>
+<rect class="lamp" x="162" y="482" width="31" height="31"></rect>
+<rect class="lamp" x="162" y="520" width="31" height="31"></rect>
+<rect class="lamp" x="162" y="558" width="31" height="31"></rect>
+<rect class="lamp" x="162" y="596" width="31" height="31"></rect>
+<rect class="lamp" x="162" y="634" width="31" height="31"></rect>
+<rect class="element" x="64" y="18" width="7" height="7"><title>FlipFlopT</title></rect>
+<rect class="element" x="68" y="7" width="9" height="9"><title>And</title></rect>
+<rect class="element" x="103" y="18" width="7" height="7"><title>FlipFlopT-2</title></rect>
+<rect class="element" x="107" y="7" width="9" height="9"><title>And-2</title></rect>
+<rect class="element" x="142" y="18" width="7" height="7"><title>FlipFlopT-3</title></rect>
+<rect class="element" x="146" y="7" width="9" height="9"><title>And-3</title></rect>
+<rect class="element" x="181" y="18" width="7" height="7"><title>FlipFlopT-4</title></rect>
+<polyline class="wire" points="20.5,81.5 50.5,81.5 53.5,78.5 53.5,29.5 65.5,17.5 66.5,17.5 67.5,18.5"><title>Clock.Y &gt;&gt; FlipFlopT.T, 96 generations</title></polyline>
+<polyline class="wire" points="67.5,24.5 66.5,25.5 65.5,25.5 64.5,24.5 64.5,23.5 63.5,22.5 62.5,23.5 62.5,24.5 61.5,25.5 60.5,25.5 57.5,28.5 58.5,29.5 96.5,29.5 97.5,30.5 96.5,31.5 95.5,31.5 94.5,32.5 94.5,71.5 93.5,72.5 92.5,71.5 92.5,32.5 91.5,31.5 57.5,31.5 56.5,32.5 57.5,33.5 57.5,34.5 64.5,41.5"><title>FlipFlopT.Q &gt;&gt; CharacterDisplay.B1, 180 generations</title></polyline>
+<polyline class="wire" points="65.5,17.5 63.5,15.5 62.5,15.5 61.5,14.5 62.5,13.5 63.5,13.5 64.5,12.5 64.5,11.5 69.5,6.5 70.5,7.5"><title>Clock.Y &gt;&gt; And.A, 108 generations</title></polyline>
+<circle class="end" cx="65.5" cy="17.5" r="1"/>
+<polyline class="wire" points="67.5,24.5 68.5,25.5 69.5,25.5 71.5,23.5 71.5,15.5"><title>FlipFlopT.Q &gt;&gt; And.B, 12 generations</title></polyline>
+<polyline class="wire" points="76.5,9.5 97.5,9.5 102.5,14.5 104.5,14.5 106.5,16.5 106.5,18.5"><title>And.Y &gt;&gt; FlipFlopT-2.T, 32 generations</title></polyline>
+<polyline class="wire" points="106.5,24.5 96.5,34.5 98.5,36.5 98.5,73.5 97.5,74.5 88.5,74.5 87.5,75.5 88.5,76.5 97.5,76.5 98.5,77.5 98.5,79.5 99.5,80.5 100.5,79.5 100.5,36.5 101.5,35.5 102.5,35.5 103.5,36.5 103.5,41.5"><title>FlipFlopT-2.Q &gt;&gt; CharacterDisplay.B2, 126 generations</title></polyline>
+<polyline class="wire" points="101.5,13.5 102.5,12.5 102.5,7.5 104.5,5.5 104.5,2.5 105.5,1.5 106.5,2.5 106.5,5.5 107.5,6.5 108.5,6.5 109.5,7.5"><title>And.Y &gt;&gt; And-2.A, 44 generations</title></polyline>
+<circle class="end" cx="101.5" cy="13.5" r="1"/>
+<polyline class="wire" points="106.5,24.5 107.5,25.5 108.5,25.5 110.5,23.5 110.5,15.5"><title>FlipFlopT-2.Q &gt;&gt; And-2.B, 12 generations</title></polyline>
+<polyline class="wire" points="115.5,9.5 136.5,9.5 141.5,14.5 143.5,14.5 145.5,16.5 145.5,18.5"><title>And-2.Y &gt;&gt; FlipFlopT-3.T, 32 generations</title></polyline>
+<polyline class="wire" points="145.5,24.5 144.5,25.5 136.5,25.5 135.5,26.5 136.5,27.5 159.5,27.5 160.5,28.5 159.5,29.5 135.5,29.5 134.5,30.5 135.5,31.5 135.5,34.5 142.5,41.5"><title>FlipFlopT-3.Q &gt;&gt; CharacterDisplay.B4, 72 generations</title></polyline>
+<polyline class="wire" points="140.5,13.5 141.5,12.5 141.5,7.5 143.5,5.5 143.5,2.5 144.5,1.5 145.5,2.5 145.5,5.5 146.5,6.5 147.5,6.5 148.5,7.5"><title>And-2.Y &gt;&gt; And-3.A, 44 generations</title></polyline>
+<circle class="end" cx="140.5" cy="13.5" r="1"/>
+<polyline class="wire" points="145.5,24.5 146.5,25.5 147.5,25.5 149.5,23.5 149.5,15.5"><title>FlipFlopT-3.Q &gt;&gt; And-3.B, 12 generations</title></polyline>
+<polyline class="wire" points="154.5,9.5 155.5,10.5 155.5,11.5 156.5,12.5 157.5,11.5 157.5,10.5 158.5,9.5 175.5,9.5 184.5,18.5"><title>And-3.Y &gt;&gt; FlipFlopT-4.T, 32 generations</title></polyline>
+<polyline class="wire" points="184.5,24.5 183.5,25.5 182.5,25.5 174.5,33.5 174.5,34.5 181.5,41.5"><title>FlipFlopT-4.Q &gt;&gt; CharacterDisplay.B8, 18 generations</title></polyline>
+<polygon class="end" points="67.5,19.5 66.3,17.5 68.7,17.5"/>
+<circle class="end" cx="67.5" cy="24.5" r="1"/>
+<text x="67.5" y="21.5" font-size="5.45">T</text>
+<polygon class="end" points="106.5,19.5 105.3,17.5 107.7,17.5"/>
+<circle class="end" cx="106.5" cy="24.5" r="1"/>
+<text x="106.5" y="21.5" font-size="5.45">T</text>
+<polygon class="end" points="145.5,19.5 144.3,17.5 146.7,17.5"/>
+<circle class="end" cx="145.5" cy="24.5" r="1"/>
+<text x="145.5" y="21.5" font-size="5.45">T</text>
+<polygon class="end" points="184.5,19.5 183.3,17.5 185.7,17.5"/>
+<circle class="end" cx="184.5" cy="24.5" r="1"/>
+<text x="184.5" y="21.5" font-size="5.45">T</text>
+<polygon class="end" points="70.5,8.5 69.3,6.5 71.7,6.5"/>
+<polygon class="end" points="71.5,14.5 72.7,16.5 70.3,16.5"/>
+<circle class="end" cx="76.5" cy="9.5" r="1"/>
+<text x="72.5" y="9.5" font-size="3.64">And</text>
+<text x="72.5" y="13.5" font-size="3.64">[&amp;]</text>
+<polygon class="end" points="109.5,8.5 108.3,6.5 110.7,6.5"/>
+<polygon class="end" points="110.5,14.5 111.7,16.5 109.3,16.5"/>
+<circle class="end" cx="115.5" cy="9.5" r="1"/>
+<text x="111.5" y="9.5" font-size="3.64">And</text>
+<text x="111.5" y="13.5" font-size="3.64">[&amp;]</text>
+<polygon class="end" points="148.5,8.5 147.3,6.5 149.7,6.5"/>
+<polygon class="end" points="149.5,14.5 150.7,16.5 148.3,16.5"/>
+<circle class="end" cx="154.5" cy="9.5" r="1"/>
+<text x="150.5" y="9.5" font-size="3.64">And</text>
+<text x="150.5" y="13.5" font-size="3.64">[&amp;]</text>
+<circle class="end" cx="20.5" cy="81.5" r="1"/>
+<text x="26.5" y="51.5" font-size="8">Clock</text>
+<polygon class="end" points="64.5,42.5 63.3,40.5 65.7,40.5"/>
+<polygon class="end" points="103.5,42.5 102.3,40.5 104.7,40.5"/>
+<polygon class="end" points="142.5,42.5 141.3,40.5 143.7,40.5"/>
+<polygon class="end" points="181.5,42.5 180.3,40.5 182.7,40.5"/>
+<text x="64.5" y="45.5" font-size="4" class="port">B1</text>
+<text x="103.5" y="45.5" font-size="4" class="port">B2</text>
+<text x="142.5" y="45.5" font-size="4" class="port">B4</text>
+<text x="181.5" y="45.5" font-size="4" class="port">B8</text>
+<text x="134.5" y="261.5" font-size="8">CharacterDisplay</text>
+<text x="74.5" y="21.5" font-size="6.94" class="label">1</text>
+<text x="101.5" y="21.5" font-size="6.94" class="label">2</text>
+<text x="140.5" y="21.5" font-size="6.94" class="label">4</text>
+<text x="188.5" y="16.5" font-size="6.94" class="label">8</text>
+</svg>

@@ -1,0 +1,109 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-4 -4 256 49" width="768" height="147">
+<title>Kitt</title>
+<style>
+text { font-family: Helvetica, Arial, sans-serif; fill: #222; text-anchor: middle; dominant-baseline: central }
+.element { fill: #f4f4f4; stroke: #444; stroke-width: .5 }
+.lamp { fill: #ffe066; stroke: #b08800; stroke-width: .5 }
+.data { fill: #f3e6d3; stroke: #7a4616; stroke-width: .5 }
+.frame { fill: none; stroke: #888; stroke-width: .5; stroke-dasharray: 3 2 }
+.wire { fill: none; stroke: #7a4616; stroke-linejoin: round; stroke-linecap: round }
+.end { fill: #7a4616 }
+.port { fill: #666 }
+.pin { fill: #0550ae; font-weight: bold }
+.label { paint-order: stroke; stroke: #fff; stroke-width: 1.2; stroke-linejoin: round }
+</style>
+<rect x="-4" y="-4" width="256" height="49" fill="#fff"/>
+<rect class="element" x="0" y="0" width="248" height="33"><title>Loop</title></rect>
+<rect class="element" x="30" y="27" width="5" height="3"><title>Or</title></rect>
+<rect class="element" x="60" y="27" width="5" height="3"><title>Or-2</title></rect>
+<rect class="element" x="90" y="27" width="5" height="3"><title>Or-3</title></rect>
+<rect class="element" x="120" y="27" width="5" height="3"><title>Or-4</title></rect>
+<rect class="element" x="150" y="27" width="5" height="3"><title>Or-5</title></rect>
+<rect class="element" x="180" y="27" width="5" height="3"><title>Or-6</title></rect>
+<circle class="lamp" cx="18" cy="16.5" r="10.5"><title>Lamp</title></circle>
+<circle class="lamp" cx="48" cy="16.5" r="10.5"><title>Lamp-2</title></circle>
+<circle class="lamp" cx="78" cy="16.5" r="10.5"><title>Lamp-3</title></circle>
+<circle class="lamp" cx="108" cy="16.5" r="10.5"><title>Lamp-4</title></circle>
+<circle class="lamp" cx="138" cy="16.5" r="10.5"><title>Lamp-5</title></circle>
+<circle class="lamp" cx="168" cy="16.5" r="10.5"><title>Lamp-6</title></circle>
+<circle class="lamp" cx="198" cy="16.5" r="10.5"><title>Lamp-7</title></circle>
+<circle class="lamp" cx="230" cy="16.5" r="10.5"><title>Lamp-8</title></circle>
+<polyline class="wire" points="32.5,2.5 32.5,27.5"><title>Loop.There2 &gt;&gt; Or.A, 25 generations</title></polyline>
+<polyline class="wire" points="32.5,30.5 32.5,29.5"><title>Loop.Back2 &gt;&gt; Or.B, 1 generations</title></polyline>
+<polyline class="wire" points="62.5,2.5 62.5,27.5"><title>Loop.There3 &gt;&gt; Or-2.A, 25 generations</title></polyline>
+<polyline class="wire" points="62.5,30.5 62.5,29.5"><title>Loop.Back3 &gt;&gt; Or-2.B, 1 generations</title></polyline>
+<polyline class="wire" points="92.5,2.5 92.5,27.5"><title>Loop.There4 &gt;&gt; Or-3.A, 25 generations</title></polyline>
+<polyline class="wire" points="92.5,30.5 92.5,29.5"><title>Loop.Back4 &gt;&gt; Or-3.B, 1 generations</title></polyline>
+<polyline class="wire" points="122.5,2.5 122.5,27.5"><title>Loop.There5 &gt;&gt; Or-4.A, 25 generations</title></polyline>
+<polyline class="wire" points="122.5,30.5 122.5,29.5"><title>Loop.Back5 &gt;&gt; Or-4.B, 1 generations</title></polyline>
+<polyline class="wire" points="152.5,2.5 152.5,27.5"><title>Loop.There6 &gt;&gt; Or-5.A, 25 generations</title></polyline>
+<polyline class="wire" points="152.5,30.5 152.5,29.5"><title>Loop.Back6 &gt;&gt; Or-5.B, 1 generations</title></polyline>
+<polyline class="wire" points="182.5,2.5 182.5,27.5"><title>Loop.There7 &gt;&gt; Or-6.A, 25 generations</title></polyline>
+<polyline class="wire" points="182.5,30.5 182.5,29.5"><title>Loop.Back7 &gt;&gt; Or-6.B, 1 generations</title></polyline>
+<polyline class="wire" points="2.5,19.5 3.5,20.5 3.5,24.5 6.5,27.5 7.5,26.5"><title>Loop.End1 &gt;&gt; Lamp.A, 9 generations</title></polyline>
+<polyline class="wire" points="34.5,28.5 35.5,28.5 37.5,26.5"><title>Or.Y &gt;&gt; Lamp-2.A, 3 generations</title></polyline>
+<polyline class="wire" points="64.5,28.5 65.5,28.5 67.5,26.5"><title>Or-2.Y &gt;&gt; Lamp-3.A, 3 generations</title></polyline>
+<polyline class="wire" points="94.5,28.5 95.5,28.5 97.5,26.5"><title>Or-3.Y &gt;&gt; Lamp-4.A, 3 generations</title></polyline>
+<polyline class="wire" points="124.5,28.5 125.5,28.5 127.5,26.5"><title>Or-4.Y &gt;&gt; Lamp-5.A, 3 generations</title></polyline>
+<polyline class="wire" points="154.5,28.5 155.5,28.5 157.5,26.5"><title>Or-5.Y &gt;&gt; Lamp-6.A, 3 generations</title></polyline>
+<polyline class="wire" points="184.5,28.5 185.5,28.5 187.5,26.5"><title>Or-6.Y &gt;&gt; Lamp-7.A, 3 generations</title></polyline>
+<polyline class="wire" points="245.5,16.5 242.5,19.5 242.5,26.5 241.5,27.5 240.5,26.5"><title>Loop.End8 &gt;&gt; Lamp-8.A, 12 generations</title></polyline>
+<polygon class="end" points="32.5,28.5 31.3,26.5 33.7,26.5"/>
+<polygon class="end" points="32.5,28.5 33.7,30.5 31.3,30.5"/>
+<circle class="end" cx="34.5" cy="28.5" r="1"/>
+<polygon class="end" points="62.5,28.5 61.3,26.5 63.7,26.5"/>
+<polygon class="end" points="62.5,28.5 63.7,30.5 61.3,30.5"/>
+<circle class="end" cx="64.5" cy="28.5" r="1"/>
+<polygon class="end" points="92.5,28.5 91.3,26.5 93.7,26.5"/>
+<polygon class="end" points="92.5,28.5 93.7,30.5 91.3,30.5"/>
+<circle class="end" cx="94.5" cy="28.5" r="1"/>
+<polygon class="end" points="122.5,28.5 121.3,26.5 123.7,26.5"/>
+<polygon class="end" points="122.5,28.5 123.7,30.5 121.3,30.5"/>
+<circle class="end" cx="124.5" cy="28.5" r="1"/>
+<polygon class="end" points="152.5,28.5 151.3,26.5 153.7,26.5"/>
+<polygon class="end" points="152.5,28.5 153.7,30.5 151.3,30.5"/>
+<circle class="end" cx="154.5" cy="28.5" r="1"/>
+<polygon class="end" points="182.5,28.5 181.3,26.5 183.7,26.5"/>
+<polygon class="end" points="182.5,28.5 183.7,30.5 181.3,30.5"/>
+<circle class="end" cx="184.5" cy="28.5" r="1"/>
+<polyline class="wire" points="7.5,26.5 7.5,6.5"><title>Lamp, A to Y</title></polyline>
+<polygon class="end" points="7.5,25.5 8.7,27.5 6.3,27.5"/>
+<circle class="end" cx="7.5" cy="6.5" r="1"/>
+<polyline class="wire" points="37.5,26.5 37.5,6.5"><title>Lamp-2, A to Y</title></polyline>
+<polygon class="end" points="37.5,25.5 38.7,27.5 36.3,27.5"/>
+<circle class="end" cx="37.5" cy="6.5" r="1"/>
+<polyline class="wire" points="67.5,26.5 67.5,6.5"><title>Lamp-3, A to Y</title></polyline>
+<polygon class="end" points="67.5,25.5 68.7,27.5 66.3,27.5"/>
+<circle class="end" cx="67.5" cy="6.5" r="1"/>
+<polyline class="wire" points="97.5,26.5 97.5,6.5"><title>Lamp-4, A to Y</title></polyline>
+<polygon class="end" points="97.5,25.5 98.7,27.5 96.3,27.5"/>
+<circle class="end" cx="97.5" cy="6.5" r="1"/>
+<polyline class="wire" points="127.5,26.5 127.5,6.5"><title>Lamp-5, A to Y</title></polyline>
+<polygon class="end" points="127.5,25.5 128.7,27.5 126.3,27.5"/>
+<circle class="end" cx="127.5" cy="6.5" r="1"/>
+<polyline class="wire" points="157.5,26.5 157.5,6.5"><title>Lamp-6, A to Y</title></polyline>
+<polygon class="end" points="157.5,25.5 158.7,27.5 156.3,27.5"/>
+<circle class="end" cx="157.5" cy="6.5" r="1"/>
+<polyline class="wire" points="187.5,26.5 187.5,6.5"><title>Lamp-7, A to Y</title></polyline>
+<polygon class="end" points="187.5,25.5 188.7,27.5 186.3,27.5"/>
+<circle class="end" cx="187.5" cy="6.5" r="1"/>
+<polyline class="wire" points="240.5,26.5 240.5,6.5"><title>Lamp-8, A to Y</title></polyline>
+<polygon class="end" points="240.5,25.5 241.7,27.5 239.3,27.5"/>
+<circle class="end" cx="240.5" cy="6.5" r="1"/>
+<circle class="end" cx="2.5" cy="19.5" r="1"/>
+<circle class="end" cx="32.5" cy="2.5" r="1"/>
+<circle class="end" cx="62.5" cy="2.5" r="1"/>
+<circle class="end" cx="92.5" cy="2.5" r="1"/>
+<circle class="end" cx="122.5" cy="2.5" r="1"/>
+<circle class="end" cx="152.5" cy="2.5" r="1"/>
+<circle class="end" cx="182.5" cy="2.5" r="1"/>
+<circle class="end" cx="245.5" cy="16.5" r="1"/>
+<circle class="end" cx="32.5" cy="30.5" r="1"/>
+<circle class="end" cx="62.5" cy="30.5" r="1"/>
+<circle class="end" cx="92.5" cy="30.5" r="1"/>
+<circle class="end" cx="122.5" cy="30.5" r="1"/>
+<circle class="end" cx="152.5" cy="30.5" r="1"/>
+<circle class="end" cx="182.5" cy="30.5" r="1"/>
+<text x="124" y="3" font-size="4.55">Loop</text>
+<text x="124.5" y="37.5" font-size="6.94" class="label">KITT 2000</text>
+</svg>

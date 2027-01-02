@@ -1,0 +1,123 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-4 -4 885 674" width="2655" height="2022">
+<title>Sign</title>
+<style>
+text { font-family: Helvetica, Arial, sans-serif; fill: #222; text-anchor: middle; dominant-baseline: central }
+.element { fill: #f4f4f4; stroke: #444; stroke-width: .5 }
+.lamp { fill: #ffe066; stroke: #b08800; stroke-width: .5 }
+.data { fill: #f3e6d3; stroke: #7a4616; stroke-width: .5 }
+.frame { fill: none; stroke: #888; stroke-width: .5; stroke-dasharray: 3 2 }
+.wire { fill: none; stroke: #7a4616; stroke-linejoin: round; stroke-linecap: round }
+.end { fill: #7a4616 }
+.port { fill: #666 }
+.pin { fill: #0550ae; font-weight: bold }
+.label { paint-order: stroke; stroke: #fff; stroke-width: 1.2; stroke-linejoin: round }
+</style>
+<rect x="-4" y="-4" width="885" height="674" fill="#fff"/>
+<rect class="element" x="0" y="1" width="101" height="65"><title>Clock</title></rect>
+<rect class="element" x="110" y="11" width="7" height="7"><title>FlipFlopT</title></rect>
+<rect class="element" x="80" y="41" width="157" height="625"><title>CharacterDisplay</title></rect>
+<rect class="lamp" x="111" y="634" width="31" height="31"></rect>
+<rect class="lamp" x="111" y="596" width="31" height="31"></rect>
+<rect class="lamp" x="111" y="558" width="31" height="31"></rect>
+<rect class="lamp" x="111" y="520" width="31" height="31"></rect>
+<rect class="lamp" x="111" y="482" width="31" height="31"></rect>
+<rect class="lamp" x="149" y="634" width="31" height="31"></rect>
+<rect class="lamp" x="149" y="558" width="31" height="31"></rect>
+<rect class="lamp" x="149" y="482" width="31" height="31"></rect>
+<rect class="lamp" x="149" y="520" width="31" height="31"></rect>
+<rect class="lamp" x="149" y="596" width="31" height="31"></rect>
+<rect class="lamp" x="187" y="482" width="31" height="31"></rect>
+<rect class="lamp" x="187" y="520" width="31" height="31"></rect>
+<rect class="lamp" x="187" y="558" width="31" height="31"></rect>
+<rect class="lamp" x="187" y="596" width="31" height="31"></rect>
+<rect class="lamp" x="187" y="634" width="31" height="31"></rect>
+<rect class="element" x="240" y="41" width="157" height="625"><title>CharacterDisplay-2</title></rect>
+<rect class="lamp" x="271" y="634" width="31" height="31"></rect>
+<rect class="lamp" x="271" y="596" width="31" height="31"></rect>
+<rect class="lamp" x="271" y="558" width="31" height="31"></rect>
+<rect class="lamp" x="271" y="520" width="31" height="31"></rect>
+<rect class="lamp" x="271" y="482" width="31" height="31"></rect>
+<rect class="lamp" x="309" y="634" width="31" height="31"></rect>
+<rect class="lamp" x="309" y="558" width="31" height="31"></rect>
+<rect class="lamp" x="309" y="482" width="31" height="31"></rect>
+<rect class="lamp" x="309" y="520" width="31" height="31"></rect>
+<rect class="lamp" x="309" y="596" width="31" height="31"></rect>
+<rect class="lamp" x="347" y="482" width="31" height="31"></rect>
+<rect class="lamp" x="347" y="520" width="31" height="31"></rect>
+<rect class="lamp" x="347" y="558" width="31" height="31"></rect>
+<rect class="lamp" x="347" y="596" width="31" height="31"></rect>
+<rect class="lamp" x="347" y="634" width="31" height="31"></rect>
+<rect class="element" x="400" y="41" width="157" height="625"><title>CharacterDisplay-3</title></rect>
+<rect class="lamp" x="431" y="634" width="31" height="31"></rect>
+<rect class="lamp" x="431" y="596" width="31" height="31"></rect>
+<rect class="lamp" x="431" y="558" width="31" height="31"></rect>
+<rect class="lamp" x="431" y="520" width="31" height="31"></rect>
+<rect class="lamp" x="431" y="482" width="31" height="31"></rect>
+<rect class="lamp" x="469" y="634" width="31" height="31"></rect>
+<rect class="lamp" x="469" y="558" width="31" height="31"></rect>
+<rect class="lamp" x="469" y="482" width="31" height="31"></rect>
+<rect class="lamp" x="469" y="520" width="31" height="31"></rect>
+<rect class="lamp" x="469" y="596" width="31" height="31"></rect>
+<rect class="lamp" x="507" y="482" width="31" height="31"></rect>
+<rect class="lamp" x="507" y="520" width="31" height="31"></rect>
+<rect class="lamp" x="507" y="558" width="31" height="31"></rect>
+<rect class="lamp" x="507" y="596" width="31" height="31"></rect>
+<rect class="lamp" x="507" y="634" width="31" height="31"></rect>
+<rect class="element" x="560" y="41" width="157" height="625"><title>CharacterDisplay-4</title></rect>
+<rect class="lamp" x="591" y="634" width="31" height="31"></rect>
+<rect class="lamp" x="591" y="596" width="31" height="31"></rect>
+<rect class="lamp" x="591" y="558" width="31" height="31"></rect>
+<rect class="lamp" x="591" y="520" width="31" height="31"></rect>
+<rect class="lamp" x="591" y="482" width="31" height="31"></rect>
+<rect class="lamp" x="629" y="634" width="31" height="31"></rect>
+<rect class="lamp" x="629" y="558" width="31" height="31"></rect>
+<rect class="lamp" x="629" y="482" width="31" height="31"></rect>
+<rect class="lamp" x="629" y="520" width="31" height="31"></rect>
+<rect class="lamp" x="629" y="596" width="31" height="31"></rect>
+<rect class="lamp" x="667" y="482" width="31" height="31"></rect>
+<rect class="lamp" x="667" y="520" width="31" height="31"></rect>
+<rect class="lamp" x="667" y="558" width="31" height="31"></rect>
+<rect class="lamp" x="667" y="596" width="31" height="31"></rect>
+<rect class="lamp" x="667" y="634" width="31" height="31"></rect>
+<rect class="element" x="720" y="41" width="157" height="625"><title>CharacterDisplay-5</title></rect>
+<rect class="lamp" x="751" y="634" width="31" height="31"></rect>
+<rect class="lamp" x="751" y="596" width="31" height="31"></rect>
+<rect class="lamp" x="751" y="558" width="31" height="31"></rect>
+<rect class="lamp" x="751" y="520" width="31" height="31"></rect>
+<rect class="lamp" x="751" y="482" width="31" height="31"></rect>
+<rect class="lamp" x="789" y="634" width="31" height="31"></rect>
+<rect class="lamp" x="789" y="558" width="31" height="31"></rect>
+<rect class="lamp" x="789" y="482" width="31" height="31"></rect>
+<rect class="lamp" x="789" y="520" width="31" height="31"></rect>
+<rect class="lamp" x="789" y="596" width="31" height="31"></rect>
+<rect class="lamp" x="827" y="482" width="31" height="31"></rect>
+<rect class="lamp" x="827" y="520" width="31" height="31"></rect>
+<rect class="lamp" x="827" y="558" width="31" height="31"></rect>
+<rect class="lamp" x="827" y="596" width="31" height="31"></rect>
+<rect class="lamp" x="827" y="634" width="31" height="31"></rect>
+<polyline class="wire" points="68.5,63.5 69.5,64.5 69.5,66.5 70.5,67.5 71.5,66.5 71.5,63.5 72.5,62.5 73.5,63.5 98.5,63.5 133.5,28.5 115.5,10.5 114.5,10.5 113.5,11.5"><title>Clock.Y &gt;&gt; FlipFlopT.T, 90 generations</title></polyline>
+<polyline class="wire" points="113.5,17.5 112.5,18.5 108.5,14.5 108.5,13.5 120.5,1.5 166.5,1.5 168.5,3.5 172.5,3.5 206.5,37.5 206.5,41.5"><title>FlipFlopT.Q &gt;&gt; CharacterDisplay.B1, 108 generations</title></polyline>
+<polyline class="wire" points="167.5,2.5 168.5,1.5 326.5,1.5 366.5,41.5"><title>FlipFlopT.Q &gt;&gt; CharacterDisplay-2.B1, 264 generations</title></polyline>
+<circle class="end" cx="167.5" cy="2.5" r="1"/>
+<polyline class="wire" points="327.5,2.5 328.5,1.5 486.5,1.5 488.5,3.5 490.5,3.5 526.5,39.5 526.5,41.5"><title>FlipFlopT.Q &gt;&gt; CharacterDisplay-3.B1, 426 generations</title></polyline>
+<circle class="end" cx="327.5" cy="2.5" r="1"/>
+<polyline class="wire" points="487.5,2.5 488.5,1.5 646.5,1.5 648.5,3.5 652.5,3.5 686.5,37.5 686.5,41.5"><title>FlipFlopT.Q &gt;&gt; CharacterDisplay-4.B1, 588 generations</title></polyline>
+<circle class="end" cx="487.5" cy="2.5" r="1"/>
+<polyline class="wire" points="647.5,2.5 648.5,1.5 806.5,1.5 846.5,41.5"><title>FlipFlopT.Q &gt;&gt; CharacterDisplay-5.B1, 744 generations</title></polyline>
+<circle class="end" cx="647.5" cy="2.5" r="1"/>
+<polygon class="end" points="113.5,12.5 112.3,10.5 114.7,10.5"/>
+<circle class="end" cx="113.5" cy="17.5" r="1"/>
+<text x="113.5" y="14.5" font-size="5.45">T</text>
+<circle class="end" cx="68.5" cy="63.5" r="1"/>
+<text x="50.5" y="33.5" font-size="8">Clock</text>
+<polygon class="end" points="206.5,42.5 205.3,40.5 207.7,40.5"/>
+<text x="158.5" y="261.5" font-size="8">CharacterDisplay</text>
+<polygon class="end" points="366.5,42.5 365.3,40.5 367.7,40.5"/>
+<text x="318.5" y="261.5" font-size="8">CharacterDisplay</text>
+<polygon class="end" points="526.5,42.5 525.3,40.5 527.7,40.5"/>
+<text x="478.5" y="261.5" font-size="8">CharacterDisplay</text>
+<polygon class="end" points="686.5,42.5 685.3,40.5 687.7,40.5"/>
+<text x="638.5" y="261.5" font-size="8">CharacterDisplay</text>
+<polygon class="end" points="846.5,42.5 845.3,40.5 847.7,40.5"/>
+<text x="798.5" y="261.5" font-size="8">CharacterDisplay</text>
+</svg>

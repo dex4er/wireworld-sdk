@@ -192,6 +192,10 @@ flowchart LR
     class Lamp,Lamp_2,Lamp_3,Lamp_4,Lamp_5 lamp
 ```
 
+These are the same parts where they really are, with the ways of the wires:
+
+![The parts of Row in their places, with the wires between them](Row.svg)
+
 ## A loop
 
 ```bash
@@ -201,6 +205,10 @@ uv run wirematrix open loop.py
 
 It is the smallest clock of WireWorld, with four generations for a round, and so 312 outside. The ways between its cells are not equally
 long, and it works all the same. The comments in the script tell why.
+
+Each cell is made of the same gates as in the row, and only the places are others:
+
+![The parts of Loop in their places, with the wires between them](Loop.svg)
 
 ## A junction
 
@@ -243,6 +251,8 @@ Y = (A xor B) or (B xor C)
 
 And there is one more new thing: with three neighbours the wires get in the way of each other, so this is the first step with a
 `Cross`.
+
+![The parts of Junction in their places, with the wires between them](Junction.svg)
 
 ## A gate
 
@@ -319,3 +329,7 @@ circuits, which [tiles.py](tiles.py) has ready in three kinds:
 
 They are put together as the blocks of a chip. Only the distances differ, and a `Shift` on each wire makes up for them, so that every piece of news is there
 in time.
+
+Each frame is a cell, and the boxes between them are these `Shift`:
+
+![The parts of Inverter in their places, with the wires between them](Inverter.svg)

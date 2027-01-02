@@ -101,11 +101,15 @@ flowchart LR
     e7@{ step: 1 }
     e8@{ step: 1 }
     e9@{ step: 1 }
-    classDef data fill:#dafbe1,stroke:#4ac26b,color:#000
+    classDef data fill:#f3e6d3,stroke:#7a4616,color:#000
     class BitSequence,BitSequence_2,BitSequence_3,BitSequence_4,BitSequence_5,BitSequence_6 data
     classDef pin fill:#ddf4ff,stroke:#54aeff,color:#000
     class Sum,Difference,Reverse pin
 ```
+
+These are the same parts where they really are, with the ways of the wires:
+
+![The parts of Arithmetic in their places, with the wires between them](Arithmetic.svg)
 
 ```bash
 uv run wirematrix open circuit.py

@@ -56,6 +56,10 @@ flowchart LR
     e14@{ step: 7 }
 ```
 
+These are the same parts where they really are, with the ways of the wires:
+
+![The parts of SevenSegment in their places, with the wires between them](SevenSegment.svg)
+
 ```bash
 uv run wirematrix open circuit.py
 ```

@@ -1,0 +1,114 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-4 -4 223 287" width="669" height="861">
+<title>DecadeCounter</title>
+<style>
+text { font-family: Helvetica, Arial, sans-serif; fill: #222; text-anchor: middle; dominant-baseline: central }
+.element { fill: #f4f4f4; stroke: #444; stroke-width: .5 }
+.lamp { fill: #ffe066; stroke: #b08800; stroke-width: .5 }
+.data { fill: #f3e6d3; stroke: #7a4616; stroke-width: .5 }
+.frame { fill: none; stroke: #888; stroke-width: .5; stroke-dasharray: 3 2 }
+.wire { fill: none; stroke: #7a4616; stroke-linejoin: round; stroke-linecap: round }
+.end { fill: #7a4616 }
+.port { fill: #666 }
+.pin { fill: #0550ae; font-weight: bold }
+.label { paint-order: stroke; stroke: #fff; stroke-width: 1.2; stroke-linejoin: round }
+</style>
+<rect x="-4" y="-4" width="223" height="287" fill="#fff"/>
+<rect class="element" x="0" y="35" width="53" height="33"><title>Clock</title></rect>
+<rect class="element" x="59" y="30" width="7" height="7"><title>FlipFlopT</title></rect>
+<rect class="element" x="63" y="16" width="9" height="9"><title>And</title></rect>
+<rect class="element" x="80" y="11" width="13" height="16"><title>CrossAnd</title></rect>
+<rect class="element" x="103" y="24" width="5" height="5"><title>Nimply</title></rect>
+<rect class="element" x="110" y="33" width="7" height="7"><title>FlipFlopT-2</title></rect>
+<rect class="element" x="120" y="17" width="9" height="9"><title>And-2</title></rect>
+<rect class="element" x="134" y="39" width="7" height="7"><title>FlipFlopT-3</title></rect>
+<rect class="element" x="139" y="23" width="9" height="9"><title>And-3</title></rect>
+<rect class="element" x="156" y="26" width="22" height="22"><title>FlipFlopJK</title></rect>
+<rect class="element" x="34" y="57" width="181" height="222"><title>SevenSegment</title></rect>
+<rect class="lamp" x="113" y="181" width="15" height="39"></rect>
+<rect class="lamp" x="125" y="216" width="39" height="15"></rect>
+<rect class="lamp" x="113" y="228" width="15" height="39"></rect>
+<rect class="lamp" x="125" y="263" width="39" height="15"></rect>
+<rect class="lamp" x="124" y="169" width="39" height="15"></rect>
+<rect class="lamp" x="160" y="181" width="15" height="39"></rect>
+<rect class="lamp" x="160" y="228" width="15" height="39"></rect>
+<polyline class="wire" points="36.5,65.5 50.5,65.5 69.5,46.5 71.5,46.5 75.5,42.5 75.5,40.5 64.5,29.5 63.5,29.5 62.5,30.5"><title>Clock.Y &gt;&gt; FlipFlopT.T, 54 generations</title></polyline>
+<polyline class="wire" points="62.5,36.5 61.5,37.5 57.5,33.5 57.5,32.5 63.5,26.5 64.5,26.5 65.5,27.5 67.5,27.5 68.5,28.5 68.5,30.5 69.5,31.5 70.5,30.5 70.5,28.5 71.5,27.5 79.5,35.5 78.5,36.5 76.5,36.5 75.5,37.5 76.5,38.5 78.5,38.5 79.5,39.5 79.5,42.5 80.5,43.5 94.5,43.5 95.5,44.5 94.5,45.5 80.5,45.5 79.5,46.5 79.5,47.5 78.5,48.5 76.5,48.5 75.5,49.5 75.5,101.5 74.5,102.5 73.5,101.5 73.5,49.5 72.5,48.5 70.5,48.5 63.5,55.5 63.5,57.5"><title>FlipFlopT.Q &gt;&gt; SevenSegment.B1, 198 generations</title></polyline>
+<polyline class="wire" points="68.5,47.5 67.5,46.5 63.5,46.5 50.5,33.5 50.5,29.5 64.5,15.5 65.5,16.5"><title>Clock.Y &gt;&gt; And.A, 69 generations</title></polyline>
+<circle class="end" cx="68.5" cy="47.5" r="1"/>
+<polyline class="wire" points="64.5,26.5 66.5,24.5"><title>FlipFlopT.Q &gt;&gt; And.B, 15 generations</title></polyline>
+<circle class="end" cx="64.5" cy="26.5" r="1"/>
+<polyline class="wire" points="71.5,18.5 72.5,19.5 72.5,25.5 88.5,41.5 93.5,41.5 106.5,28.5"><title>And.Y &gt;&gt; Nimply.A, 41 generations</title></polyline>
+<polyline class="wire" points="72.5,19.5 75.5,16.5 80.5,16.5"><title>And.Y &gt;&gt; CrossAnd.B, 9 generations</title></polyline>
+<circle class="end" cx="72.5" cy="19.5" r="1"/>
+<polyline class="wire" points="90.5,26.5 91.5,27.5 92.5,26.5 103.5,26.5"><title>CrossAnd.Z &gt;&gt; Nimply.B, 13 generations</title></polyline>
+<polyline class="wire" points="106.5,24.5 107.5,23.5 111.5,27.5 112.5,27.5 114.5,29.5 115.5,29.5 116.5,30.5 115.5,31.5 114.5,31.5 113.5,32.5 113.5,33.5"><title>Nimply.Y &gt;&gt; FlipFlopT-2.T, 14 generations</title></polyline>
+<polyline class="wire" points="113.5,39.5 102.5,50.5 102.5,53.5 103.5,54.5 120.5,54.5 121.5,53.5 121.5,37.5 122.5,36.5 123.5,37.5 123.5,53.5 124.5,54.5 135.5,54.5 136.5,55.5 135.5,56.5 103.5,56.5 102.5,57.5"><title>FlipFlopT-2.Q &gt;&gt; SevenSegment.B2, 114 generations</title></polyline>
+<polyline class="wire" points="110.5,26.5 120.5,16.5 121.5,16.5 122.5,17.5"><title>Nimply.Y &gt;&gt; And-2.A, 16 generations</title></polyline>
+<circle class="end" cx="110.5" cy="26.5" r="1"/>
+<polyline class="wire" points="113.5,39.5 114.5,40.5 115.5,40.5 123.5,32.5 122.5,31.5 121.5,31.5 120.5,30.5 121.5,29.5 123.5,29.5 124.5,28.5 123.5,27.5 123.5,25.5"><title>FlipFlopT-2.Q &gt;&gt; And-2.B, 20 generations</title></polyline>
+<polyline class="wire" points="128.5,19.5 137.5,28.5 136.5,29.5 134.5,29.5 133.5,30.5 134.5,31.5 136.5,31.5 137.5,32.5 137.5,39.5"><title>And-2.Y &gt;&gt; FlipFlopT-3.T, 24 generations</title></polyline>
+<polyline class="wire" points="137.5,45.5 133.5,49.5 134.5,50.5 140.5,50.5 142.5,52.5 172.5,52.5 173.5,53.5 172.5,54.5 142.5,54.5 141.5,55.5 141.5,57.5"><title>FlipFlopT-3.Q &gt;&gt; SevenSegment.B4, 78 generations</title></polyline>
+<polyline class="wire" points="135.5,26.5 139.5,22.5 140.5,22.5 141.5,23.5"><title>And-2.Y &gt;&gt; And-3.A, 13 generations</title></polyline>
+<circle class="end" cx="135.5" cy="26.5" r="1"/>
+<polyline class="wire" points="137.5,45.5 138.5,46.5 139.5,46.5 143.5,42.5 144.5,42.5 145.5,41.5 144.5,40.5 143.5,40.5 142.5,39.5 142.5,31.5"><title>FlipFlopT-3.Q &gt;&gt; And-3.B, 19 generations</title></polyline>
+<polyline class="wire" points="147.5,25.5 159.5,13.5 171.5,25.5 171.5,26.5"><title>And-3.Y &gt;&gt; FlipFlopJK.J, 25 generations</title></polyline>
+<polyline class="wire" points="171.5,47.5 171.5,48.5 173.5,50.5 175.5,50.5 180.5,55.5 180.5,57.5"><title>FlipFlopJK.Q &gt;&gt; SevenSegment.B8, 12 generations</title></polyline>
+<polyline class="wire" points="92.5,24.5 94.5,22.5 94.5,20.5 96.5,18.5 95.5,17.5 94.5,17.5 93.5,16.5 94.5,15.5 94.5,12.5 95.5,11.5 160.5,11.5 175.5,26.5"><title>CrossAnd.Y &gt;&gt; FlipFlopJK.K, 94 generations</title></polyline>
+<polyline class="wire" points="172.5,49.5 179.5,42.5 181.5,42.5 182.5,41.5 181.5,40.5 178.5,40.5 177.5,39.5 178.5,38.5 178.5,26.5 153.5,1.5 100.5,1.5 90.5,11.5"><title>FlipFlopJK.Q &gt;&gt; CrossAnd.A, 118 generations</title></polyline>
+<circle class="end" cx="172.5" cy="49.5" r="1"/>
+<polygon class="end" points="106.5,27.5 107.7,29.5 105.3,29.5"/>
+<polygon class="end" points="104.5,26.5 102.5,25.3 102.5,27.7"/>
+<circle class="end" cx="106.5" cy="24.5" r="1"/>
+<polygon class="end" points="62.5,31.5 61.3,29.5 63.7,29.5"/>
+<circle class="end" cx="62.5" cy="36.5" r="1"/>
+<text x="62.5" y="33.5" font-size="5.45">T</text>
+<polygon class="end" points="113.5,34.5 112.3,32.5 114.7,32.5"/>
+<circle class="end" cx="113.5" cy="39.5" r="1"/>
+<text x="113.5" y="36.5" font-size="5.45">T</text>
+<polygon class="end" points="137.5,40.5 136.3,38.5 138.7,38.5"/>
+<circle class="end" cx="137.5" cy="45.5" r="1"/>
+<text x="137.5" y="42.5" font-size="5.45">T</text>
+<polygon class="end" points="65.5,17.5 64.3,15.5 66.7,15.5"/>
+<polygon class="end" points="66.5,23.5 67.7,25.5 65.3,25.5"/>
+<circle class="end" cx="71.5" cy="18.5" r="1"/>
+<text x="67.5" y="18.5" font-size="3.64">And</text>
+<text x="67.5" y="22.5" font-size="3.64">[&amp;]</text>
+<polygon class="end" points="122.5,18.5 121.3,16.5 123.7,16.5"/>
+<polygon class="end" points="123.5,24.5 124.7,26.5 122.3,26.5"/>
+<circle class="end" cx="128.5" cy="19.5" r="1"/>
+<text x="124.5" y="19.5" font-size="3.64">And</text>
+<text x="124.5" y="23.5" font-size="3.64">[&amp;]</text>
+<polygon class="end" points="141.5,24.5 140.3,22.5 142.7,22.5"/>
+<polygon class="end" points="142.5,30.5 143.7,32.5 141.3,32.5"/>
+<circle class="end" cx="147.5" cy="25.5" r="1"/>
+<text x="143.5" y="25.5" font-size="3.64">And</text>
+<text x="143.5" y="29.5" font-size="3.64">[&amp;]</text>
+<polyline class="wire" points="90.5,11.5 90.5,26.5"><title>CrossAnd, A to Z</title></polyline>
+<polygon class="end" points="90.5,12.5 89.3,10.5 91.7,10.5"/>
+<polygon class="end" points="81.5,16.5 79.5,15.3 79.5,17.7"/>
+<circle class="end" cx="92.5" cy="24.5" r="1"/>
+<circle class="end" cx="90.5" cy="26.5" r="1"/>
+<text x="86.5" y="15.6" font-size="6.18">And</text>
+<text x="86.5" y="22.4" font-size="6.18">[&amp;]</text>
+<polygon class="end" points="171.5,27.5 170.3,25.5 172.7,25.5"/>
+<polygon class="end" points="175.5,27.5 174.3,25.5 176.7,25.5"/>
+<circle class="end" cx="171.5" cy="47.5" r="1"/>
+<text x="171.5" y="30.5" font-size="4" class="port">J</text>
+<text x="175.5" y="30.5" font-size="4" class="port">K</text>
+<text x="167" y="34.67" font-size="4.24">FlipFlop</text>
+<text x="167" y="39.33" font-size="4.24">JK (8)</text>
+<circle class="end" cx="36.5" cy="65.5" r="1"/>
+<text x="26.5" y="51.5" font-size="8">Clock</text>
+<polygon class="end" points="63.5,58.5 62.3,56.5 64.7,56.5"/>
+<polygon class="end" points="102.5,58.5 101.3,56.5 103.7,56.5"/>
+<polygon class="end" points="141.5,58.5 140.3,56.5 142.7,56.5"/>
+<polygon class="end" points="180.5,58.5 179.3,56.5 181.7,56.5"/>
+<text x="63.5" y="61.5" font-size="4" class="port">B1</text>
+<text x="102.5" y="61.5" font-size="4" class="port">B2</text>
+<text x="141.5" y="61.5" font-size="4" class="port">B4</text>
+<text x="180.5" y="61.5" font-size="4" class="port">B8</text>
+<text x="124.5" y="113" font-size="8">SevenSegment</text>
+<text x="66.5" y="38.5" font-size="6.94" class="label">1</text>
+<text x="109.5" y="31.5" font-size="6.94" class="label">2</text>
+<text x="133.5" y="37.5" font-size="6.94" class="label">4</text>
+</svg>

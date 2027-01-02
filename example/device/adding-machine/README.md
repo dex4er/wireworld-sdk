@@ -59,11 +59,15 @@ flowchart LR
     e15@{ step: 1 }
     e16@{ step: 2 }
     e17@{ step: 1 }
-    classDef data fill:#dafbe1,stroke:#4ac26b,color:#000
+    classDef data fill:#f3e6d3,stroke:#7a4616,color:#000
     class BitSequence,BitSequence_2 data
     classDef pin fill:#ddf4ff,stroke:#54aeff,color:#000
     class Q pin
 ```
+
+These are the same parts where they really are, with the ways of the wires:
+
+![The parts of AddingMachine in their places, with the wires between them](AddingMachine.svg)
 
 ```bash
 uv run circuit.py

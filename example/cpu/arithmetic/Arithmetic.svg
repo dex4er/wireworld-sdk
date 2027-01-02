@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-43 -43 223 201" width="669" height="603">
+<title>Arithmetic</title>
+<style>
+text { font-family: Helvetica, Arial, sans-serif; fill: #222; text-anchor: middle; dominant-baseline: central }
+.element { fill: #f4f4f4; stroke: #444; stroke-width: .5 }
+.lamp { fill: #ffe066; stroke: #b08800; stroke-width: .5 }
+.data { fill: #f3e6d3; stroke: #7a4616; stroke-width: .5 }
+.frame { fill: none; stroke: #888; stroke-width: .5; stroke-dasharray: 3 2 }
+.wire { fill: none; stroke: #7a4616; stroke-linejoin: round; stroke-linecap: round }
+.end { fill: #7a4616 }
+.port { fill: #666 }
+.pin { fill: #0550ae; font-weight: bold }
+.label { paint-order: stroke; stroke: #fff; stroke-width: 1.2; stroke-linejoin: round }
+</style>
+<rect x="-43" y="-43" width="223" height="201" fill="#fff"/>
+<rect class="data" x="6" y="0" width="14" height="13"><title>BitSequence</title></rect>
+<rect class="data" x="6" y="16" width="14" height="13"><title>BitSequence-2</title></rect>
+<rect class="element" x="46" y="4" width="25" height="21"><title>SerialAdder</title></rect>
+<rect class="data" x="6" y="40" width="14" height="13"><title>BitSequence-3</title></rect>
+<rect class="data" x="6" y="56" width="14" height="13"><title>BitSequence-4</title></rect>
+<rect class="element" x="46" y="52" width="19" height="23"><title>SerialSubtractor</title></rect>
+<rect class="data" x="6" y="80" width="14" height="13"><title>BitSequence-5</title></rect>
+<rect class="data" x="6" y="96" width="14" height="13"><title>BitSequence-6</title></rect>
+<rect class="element" x="46" y="92" width="19" height="23"><title>SerialSubtractor-2</title></rect>
+<polyline class="wire" points="13.5,10.5 20.5,17.5 21.5,16.5 21.5,15.5 22.5,14.5 23.5,15.5 23.5,17.5 24.5,18.5 25.5,17.5 46.5,17.5"><title>BitSequence.Q &gt;&gt; SerialAdder.A, 36 generations</title></polyline>
+<polyline class="wire" points="13.5,26.5 14.5,27.5 14.5,28.5 15.5,29.5 16.5,28.5 16.5,26.5 17.5,25.5 18.5,26.5 42.5,26.5 46.5,22.5"><title>BitSequence-2.Q &gt;&gt; SerialAdder.B, 36 generations</title></polyline>
+<polyline class="wire" points="70.5,9.5 136.5,9.5"><title>SerialAdder.S &gt;&gt; Sum, 66 generations</title></polyline>
+<polyline class="wire" points="13.5,50.5 14.5,51.5 14.5,52.5 15.5,53.5 16.5,52.5 16.5,50.5 17.5,49.5 18.5,50.5 42.5,50.5 46.5,54.5"><title>BitSequence-3.Q &gt;&gt; SerialSubtractor.A, 36 generations</title></polyline>
+<polyline class="wire" points="13.5,66.5 17.5,66.5 28.5,55.5 28.5,54.5 29.5,53.5 30.5,54.5 30.5,56.5 31.5,57.5 32.5,56.5 46.5,56.5"><title>BitSequence-4.Q &gt;&gt; SerialSubtractor.B, 36 generations</title></polyline>
+<polyline class="wire" points="64.5,54.5 136.5,54.5"><title>SerialSubtractor.D &gt;&gt; Difference, 72 generations</title></polyline>
+<polyline class="wire" points="13.5,90.5 14.5,91.5 14.5,92.5 15.5,93.5 16.5,92.5 16.5,90.5 17.5,89.5 18.5,90.5 42.5,90.5 46.5,94.5"><title>BitSequence-5.Q &gt;&gt; SerialSubtractor-2.A, 36 generations</title></polyline>
+<polyline class="wire" points="13.5,106.5 17.5,106.5 28.5,95.5 28.5,94.5 29.5,93.5 30.5,94.5 30.5,96.5 31.5,97.5 32.5,96.5 46.5,96.5"><title>BitSequence-6.Q &gt;&gt; SerialSubtractor-2.B, 36 generations</title></polyline>
+<polyline class="wire" points="64.5,94.5 136.5,94.5"><title>SerialSubtractor-2.D &gt;&gt; Reverse, 72 generations</title></polyline>
+<circle class="end" cx="13.5" cy="10.5" r="1"/>
+<text x="13" y="6.5" font-size="8">A</text>
+<circle class="end" cx="13.5" cy="26.5" r="1"/>
+<text x="13" y="22.5" font-size="8">B</text>
+<circle class="end" cx="13.5" cy="50.5" r="1"/>
+<text x="13" y="46.5" font-size="8">A</text>
+<circle class="end" cx="13.5" cy="66.5" r="1"/>
+<text x="13" y="62.5" font-size="8">B</text>
+<circle class="end" cx="13.5" cy="90.5" r="1"/>
+<text x="13" y="86.5" font-size="8">B</text>
+<circle class="end" cx="13.5" cy="106.5" r="1"/>
+<text x="13" y="102.5" font-size="8">A</text>
+<polygon class="end" points="47.5,54.5 45.5,53.3 45.5,55.7"/>
+<polygon class="end" points="47.5,56.5 45.5,55.3 45.5,57.7"/>
+<circle class="end" cx="64.5" cy="54.5" r="1"/>
+<text x="55.5" y="59.41" font-size="3.72" transform="rotate(-90 55.5 63.5)">Serial</text>
+<text x="55.5" y="63.5" font-size="3.72" transform="rotate(-90 55.5 63.5)">Subtractor</text>
+<text x="55.5" y="67.59" font-size="3.72" transform="rotate(-90 55.5 63.5)">(SUB)</text>
+<polygon class="end" points="47.5,94.5 45.5,93.3 45.5,95.7"/>
+<polygon class="end" points="47.5,96.5 45.5,95.3 45.5,97.7"/>
+<circle class="end" cx="64.5" cy="94.5" r="1"/>
+<text x="55.5" y="99.41" font-size="3.72" transform="rotate(-90 55.5 103.5)">Serial</text>
+<text x="55.5" y="103.5" font-size="3.72" transform="rotate(-90 55.5 103.5)">Subtractor</text>
+<text x="55.5" y="107.59" font-size="3.72" transform="rotate(-90 55.5 103.5)">(SUB)</text>
+<polygon class="end" points="47.5,17.5 45.5,16.3 45.5,18.7"/>
+<polygon class="end" points="47.5,22.5 45.5,21.3 45.5,23.7"/>
+<circle class="end" cx="70.5" cy="9.5" r="1"/>
+<text x="49.98" y="17.5" font-size="4" class="port">A</text>
+<text x="49.98" y="22.5" font-size="4" class="port">B</text>
+<text x="58.5" y="10.28" font-size="3.84">Serial</text>
+<text x="58.5" y="14.5" font-size="3.84">Adder</text>
+<text x="58.5" y="18.72" font-size="3.84">(ADD)</text>
+<text x="145.08" y="9.5" font-size="6" class="pin">Sum</text>
+<text x="156.84" y="54.5" font-size="6" class="pin">Difference</text>
+<text x="151.8" y="94.5" font-size="6" class="pin">Reverse</text>
+</svg>

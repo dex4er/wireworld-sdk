@@ -1,0 +1,198 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-12 -12 228 276" width="684" height="828">
+<title>Dice</title>
+<style>
+text { font-family: Helvetica, Arial, sans-serif; fill: #222; text-anchor: middle; dominant-baseline: central }
+.element { fill: #f4f4f4; stroke: #444; stroke-width: .5 }
+.lamp { fill: #ffe066; stroke: #b08800; stroke-width: .5 }
+.data { fill: #f3e6d3; stroke: #7a4616; stroke-width: .5 }
+.frame { fill: none; stroke: #888; stroke-width: .5; stroke-dasharray: 3 2 }
+.wire { fill: none; stroke: #7a4616; stroke-linejoin: round; stroke-linecap: round }
+.end { fill: #7a4616 }
+.port { fill: #666 }
+.pin { fill: #0550ae; font-weight: bold }
+.label { paint-order: stroke; stroke: #fff; stroke-width: 1.2; stroke-linejoin: round }
+</style>
+<rect x="-12" y="-12" width="228" height="276" fill="#fff"/>
+<rect class="frame" x="0" y="117" width="202" height="135"></rect>
+<rect class="frame" x="0" y="121" width="123" height="131"></rect>
+<rect class="element" x="0" y="121" width="94" height="94"><title>Clock</title></rect>
+<rect class="element" x="62" y="245" width="7" height="5"><title>Xor</title></rect>
+<rect class="element" x="34" y="241" width="7" height="8"><title>Not</title></rect>
+<rect class="element" x="106" y="229" width="9" height="9"><title>And</title></rect>
+<rect class="element" x="34" y="225" width="9" height="15"><title>FlipFlopD</title></rect>
+<rect class="element" x="52" y="225" width="9" height="15"><title>FlipFlopD-2</title></rect>
+<rect class="element" x="70" y="225" width="9" height="15"><title>FlipFlopD-3</title></rect>
+<rect class="element" x="88" y="225" width="9" height="15"><title>FlipFlopD-4</title></rect>
+<polyline class="wire" points="62.5,247.5 58.5,243.5 57.5,244.5 57.5,246.5 56.5,247.5 55.5,246.5 55.5,244.5 54.5,243.5 40.5,243.5"><title>Xor.Y &gt;&gt; Not.A, 26 generations</title></polyline>
+<polyline class="wire" points="34.5,242.5 33.5,242.5 32.5,241.5 32.5,239.5 33.5,238.5 34.5,238.5"><title>Not.Y &gt;&gt; FlipFlopD.D, 6 generations</title></polyline>
+<polyline class="wire" points="93.5,213.5 94.5,214.5 93.5,215.5 44.5,215.5 32.5,227.5 32.5,228.5 34.5,230.5"><title>Clock.Y &gt;&gt; FlipFlopD.C, 66 generations</title></polyline>
+<polyline class="wire" points="42.5,230.5 43.5,229.5 44.5,230.5 44.5,232.5 50.5,238.5 52.5,238.5"><title>FlipFlopD.Q &gt;&gt; FlipFlopD-2.D, 12 generations</title></polyline>
+<polyline class="wire" points="62.5,215.5 50.5,227.5 50.5,228.5 52.5,230.5"><title>Clock.Y &gt;&gt; FlipFlopD-2.C, 48 generations</title></polyline>
+<circle class="end" cx="62.5" cy="215.5" r="1"/>
+<polyline class="wire" points="60.5,230.5 61.5,229.5 62.5,230.5 62.5,232.5 68.5,238.5 70.5,238.5"><title>FlipFlopD-2.Q &gt;&gt; FlipFlopD-3.D, 12 generations</title></polyline>
+<polyline class="wire" points="80.5,215.5 68.5,227.5 68.5,228.5 70.5,230.5"><title>Clock.Y &gt;&gt; FlipFlopD-3.C, 30 generations</title></polyline>
+<circle class="end" cx="80.5" cy="215.5" r="1"/>
+<polyline class="wire" points="78.5,230.5 79.5,229.5 81.5,231.5 81.5,233.5 86.5,238.5 88.5,238.5"><title>FlipFlopD-3.Q &gt;&gt; FlipFlopD-4.D, 12 generations</title></polyline>
+<polyline class="wire" points="93.5,215.5 91.5,217.5 90.5,217.5 83.5,224.5 83.5,225.5 88.5,230.5"><title>Clock.Y &gt;&gt; FlipFlopD-4.C, 18 generations</title></polyline>
+<circle class="end" cx="93.5" cy="215.5" r="1"/>
+<polyline class="wire" points="94.5,214.5 94.5,215.5 95.5,216.5 96.5,215.5 96.5,211.5 97.5,210.5 98.5,211.5 98.5,216.5 99.5,217.5 100.5,216.5 107.5,216.5 108.5,217.5 108.5,229.5"><title>Clock.Y &gt;&gt; And.A, 37 generations</title></polyline>
+<circle class="end" cx="94.5" cy="214.5" r="1"/>
+<polyline class="wire" points="96.5,230.5 106.5,240.5 109.5,237.5"><title>FlipFlopD-4.Q &gt;&gt; And.B, 13 generations</title></polyline>
+<polyline class="wire" points="114.5,231.5 116.5,229.5 122.5,235.5"><title>And.Y &gt;&gt; T, 8 generations</title></polyline>
+<polyline class="wire" points="78.5,230.5 79.5,231.5 79.5,235.5 74.5,240.5 71.5,240.5 66.5,245.5"><title>FlipFlopD-3.Q &gt;&gt; Xor.A, 18 generations</title></polyline>
+<polyline class="wire" points="99.5,233.5 82.5,250.5 67.5,250.5 66.5,249.5"><title>FlipFlopD-4.Q &gt;&gt; Xor.B, 36 generations</title></polyline>
+<circle class="end" cx="99.5" cy="233.5" r="1"/>
+<polygon class="end" points="66.5,246.5 65.3,244.5 67.7,244.5"/>
+<polygon class="end" points="66.5,248.5 67.7,250.5 65.3,250.5"/>
+<circle class="end" cx="62.5" cy="247.5" r="1"/>
+<text x="65.5" y="247.5" font-size="3.64">=1</text>
+<polygon class="end" points="39.5,243.5 41.5,244.7 41.5,242.3"/>
+<circle class="end" cx="34.5" cy="242.5" r="1"/>
+<text x="37.5" y="245" font-size="4.23">1\</text>
+<polygon class="end" points="108.5,230.5 107.3,228.5 109.7,228.5"/>
+<polygon class="end" points="109.5,236.5 110.7,238.5 108.3,238.5"/>
+<circle class="end" cx="114.5" cy="231.5" r="1"/>
+<text x="110.5" y="231.5" font-size="3.64">And</text>
+<text x="110.5" y="235.5" font-size="3.64">[&amp;]</text>
+<polygon class="end" points="35.5,238.5 33.5,237.3 33.5,239.7"/>
+<polygon class="end" points="35.5,230.5 33.5,229.3 33.5,231.7"/>
+<circle class="end" cx="42.5" cy="230.5" r="1"/>
+<text x="38.5" y="232.5" font-size="8">D</text>
+<polygon class="end" points="53.5,238.5 51.5,237.3 51.5,239.7"/>
+<polygon class="end" points="53.5,230.5 51.5,229.3 51.5,231.7"/>
+<circle class="end" cx="60.5" cy="230.5" r="1"/>
+<text x="56.5" y="232.5" font-size="8">D</text>
+<polygon class="end" points="71.5,238.5 69.5,237.3 69.5,239.7"/>
+<polygon class="end" points="71.5,230.5 69.5,229.3 69.5,231.7"/>
+<circle class="end" cx="78.5" cy="230.5" r="1"/>
+<text x="74.5" y="232.5" font-size="8">D</text>
+<polygon class="end" points="89.5,238.5 87.5,237.3 87.5,239.7"/>
+<polygon class="end" points="89.5,230.5 87.5,229.3 87.5,231.7"/>
+<circle class="end" cx="96.5" cy="230.5" r="1"/>
+<text x="92.5" y="232.5" font-size="8">D</text>
+<circle class="end" cx="93.5" cy="213.5" r="1"/>
+<text x="47" y="192.5" font-size="8">Clock</text>
+<text x="45.5" y="167.5" font-size="6.94" class="label">DICE</text>
+<rect class="frame" x="104" y="121" width="98" height="83"></rect>
+<rect class="element" x="173" y="159" width="9" height="15"><title>FlipFlopD</title></rect>
+<rect class="element" x="149" y="159" width="9" height="15"><title>FlipFlopD-2</title></rect>
+<rect class="element" x="125" y="159" width="9" height="15"><title>FlipFlopD-3</title></rect>
+<rect class="element" x="145" y="185" width="7" height="8"><title>Not</title></rect>
+<rect class="element" x="177" y="185" width="15" height="12"><title>Cross</title></rect>
+<rect class="element" x="143" y="157" width="8" height="7"><title>Not-2</title></rect>
+<rect class="element" x="117" y="135" width="17" height="7"><title>Nand</title></rect>
+<rect class="element" x="155" y="135" width="9" height="9"><title>And</title></rect>
+<polyline class="wire" points="173.5,168.5 161.5,156.5 160.5,157.5 160.5,159.5 159.5,160.5 157.5,160.5"><title>FlipFlopD.Q &gt;&gt; FlipFlopD-2.D, 18 generations</title></polyline>
+<polyline class="wire" points="149.5,168.5 147.5,168.5 146.5,169.5 146.5,170.5 145.5,171.5 144.5,170.5 144.5,169.5 143.5,168.5 141.5,168.5 133.5,160.5"><title>FlipFlopD-2.Q &gt;&gt; FlipFlopD-3.D, 18 generations</title></polyline>
+<polyline class="wire" points="125.5,168.5 124.5,169.5 124.5,171.5 140.5,187.5 145.5,187.5"><title>FlipFlopD-3.Q &gt;&gt; Not.A, 24 generations</title></polyline>
+<polyline class="wire" points="151.5,186.5 160.5,177.5 180.5,197.5 181.5,196.5"><title>Not.Y &gt;&gt; Cross.A, 30 generations</title></polyline>
+<polyline class="wire" points="199.5,203.5 198.5,202.5 197.5,202.5 196.5,201.5 197.5,200.5 199.5,200.5 200.5,199.5 198.5,197.5 193.5,197.5 192.5,198.5 192.5,202.5 191.5,203.5 189.5,201.5 185.5,201.5 184.5,200.5 185.5,199.5 189.5,199.5 190.5,198.5 189.5,197.5 188.5,197.5 187.5,196.5"><title>T &gt;&gt; Cross.B, 36 generations</title></polyline>
+<polyline class="wire" points="187.5,185.5 187.5,166.5 181.5,160.5"><title>Cross.Y &gt;&gt; FlipFlopD.D, 25 generations</title></polyline>
+<polyline class="wire" points="181.5,185.5 182.5,184.5 182.5,179.5 181.5,178.5 177.5,178.5 176.5,177.5 177.5,176.5 181.5,176.5 182.5,175.5 182.5,169.5 181.5,168.5"><title>Cross.Z &gt;&gt; FlipFlopD.C, 25 generations</title></polyline>
+<polyline class="wire" points="181.5,185.5 164.5,168.5 162.5,170.5 161.5,169.5 161.5,168.5 160.5,167.5 159.5,168.5 157.5,168.5"><title>Cross.Z &gt;&gt; FlipFlopD-2.C, 25 generations</title></polyline>
+<polyline class="wire" points="180.5,184.5 179.5,184.5 178.5,185.5 167.5,174.5 165.5,176.5 164.5,175.5 164.5,174.5 163.5,173.5 162.5,174.5 139.5,174.5 133.5,168.5"><title>Cross.Z &gt;&gt; FlipFlopD-3.C, 49 generations</title></polyline>
+<circle class="end" cx="180.5" cy="184.5" r="1"/>
+<polyline class="wire" points="149.5,168.5 147.5,166.5 146.5,166.5 145.5,165.5 145.5,163.5"><title>FlipFlopD-2.Q &gt;&gt; Not-2.A, 6 generations</title></polyline>
+<polyline class="wire" points="125.5,168.5 110.5,153.5 111.5,152.5 114.5,152.5 122.5,144.5 122.5,141.5"><title>FlipFlopD-3.Q &gt;&gt; Nand.A, 30 generations</title></polyline>
+<polyline class="wire" points="144.5,157.5 143.5,156.5 142.5,157.5 142.5,163.5 141.5,164.5 140.5,163.5 140.5,157.5 139.5,156.5 129.5,156.5 128.5,155.5 128.5,141.5"><title>Not-2.Y &gt;&gt; Nand.B, 42 generations</title></polyline>
+<polyline class="wire" points="144.5,157.5 144.5,156.5 145.5,155.5 140.5,150.5 156.5,134.5 157.5,135.5"><title>Not-2.Y &gt;&gt; And.A, 24 generations</title></polyline>
+<polyline class="wire" points="171.5,166.5 171.5,165.5 172.5,164.5 157.5,149.5 152.5,149.5 151.5,148.5 152.5,147.5 158.5,147.5 159.5,146.5 158.5,145.5 158.5,143.5"><title>FlipFlopD.Q &gt;&gt; And.B, 36 generations</title></polyline>
+<circle class="end" cx="171.5" cy="166.5" r="1"/>
+<polyline class="wire" points="110.5,153.5 105.5,148.5 105.5,121.5"><title>FlipFlopD-3.Q &gt;&gt; A, 47 generations</title></polyline>
+<circle class="end" cx="110.5" cy="153.5" r="1"/>
+<polyline class="wire" points="125.5,135.5 125.5,121.5"><title>Nand.Y &gt;&gt; B, 14 generations</title></polyline>
+<polyline class="wire" points="163.5,137.5 170.5,130.5 161.5,121.5"><title>And.Y &gt;&gt; D, 16 generations</title></polyline>
+<polyline class="wire" points="172.5,164.5 172.5,163.5 173.5,162.5 173.5,121.5"><title>FlipFlopD.Q &gt;&gt; C, 47 generations</title></polyline>
+<circle class="end" cx="172.5" cy="164.5" r="1"/>
+<polygon class="end" points="146.5,187.5 144.5,186.3 144.5,188.7"/>
+<circle class="end" cx="151.5" cy="186.5" r="1"/>
+<text x="148.5" y="189" font-size="4.23">1\</text>
+<polygon class="end" points="145.5,162.5 146.7,164.5 144.3,164.5"/>
+<circle class="end" cx="144.5" cy="157.5" r="1"/>
+<text x="147" y="160.5" font-size="5">1\</text>
+<polygon class="end" points="157.5,136.5 156.3,134.5 158.7,134.5"/>
+<polygon class="end" points="158.5,142.5 159.7,144.5 157.3,144.5"/>
+<circle class="end" cx="163.5" cy="137.5" r="1"/>
+<text x="159.5" y="137.5" font-size="3.64">And</text>
+<text x="159.5" y="141.5" font-size="3.64">[&amp;]</text>
+<polygon class="end" points="122.5,140.5 123.7,142.5 121.3,142.5"/>
+<polygon class="end" points="128.5,140.5 129.7,142.5 127.3,142.5"/>
+<circle class="end" cx="125.5" cy="135.5" r="1"/>
+<text x="125.5" y="138.5" font-size="5.45">Nand</text>
+<polygon class="end" points="180.5,160.5 182.5,161.7 182.5,159.3"/>
+<polygon class="end" points="180.5,168.5 182.5,169.7 182.5,167.3"/>
+<circle class="end" cx="173.5" cy="168.5" r="1"/>
+<text x="177.5" y="166.5" font-size="8">D</text>
+<polygon class="end" points="156.5,160.5 158.5,161.7 158.5,159.3"/>
+<polygon class="end" points="156.5,168.5 158.5,169.7 158.5,167.3"/>
+<circle class="end" cx="149.5" cy="168.5" r="1"/>
+<text x="153.5" y="166.5" font-size="8">D</text>
+<polygon class="end" points="132.5,160.5 134.5,161.7 134.5,159.3"/>
+<polygon class="end" points="132.5,168.5 134.5,169.7 134.5,167.3"/>
+<circle class="end" cx="125.5" cy="168.5" r="1"/>
+<text x="129.5" y="166.5" font-size="8">D</text>
+<polyline class="wire" points="181.5,196.5 187.5,185.5"><title>Cross, A to Y</title></polyline>
+<polyline class="wire" points="187.5,196.5 181.5,185.5"><title>Cross, B to Z</title></polyline>
+<polygon class="end" points="181.5,195.5 182.7,197.5 180.3,197.5"/>
+<polygon class="end" points="187.5,195.5 188.7,197.5 186.3,197.5"/>
+<circle class="end" cx="187.5" cy="185.5" r="1"/>
+<circle class="end" cx="181.5" cy="185.5" r="1"/>
+<polyline class="wire" points="122.5,235.5 167.5,235.5 199.5,203.5"><title>Generator.T &gt;&gt; Die.T, 77 generations</title></polyline>
+<polyline class="wire" points="105.5,121.5 105.5,117.5"><title>Die.A &gt;&gt; A, 4 generations</title></polyline>
+<polyline class="wire" points="125.5,121.5 125.5,117.5"><title>Die.B &gt;&gt; B, 4 generations</title></polyline>
+<polyline class="wire" points="161.5,121.5 161.5,117.5"><title>Die.D &gt;&gt; D, 4 generations</title></polyline>
+<polyline class="wire" points="173.5,121.5 173.5,117.5"><title>Die.C &gt;&gt; C, 4 generations</title></polyline>
+<rect class="element" x="131" y="31" width="12" height="15"><title>Cross</title></rect>
+<circle class="lamp" cx="169.5" cy="23" r="10.5"><title>Lamp</title></circle>
+<circle class="lamp" cx="133.5" cy="59" r="10.5"><title>Lamp-2</title></circle>
+<circle class="lamp" cx="169.5" cy="95" r="10.5"><title>Lamp-3</title></circle>
+<circle class="lamp" cx="169.5" cy="59" r="10.5"><title>Lamp-4</title></circle>
+<circle class="lamp" cx="97.5" cy="59" r="10.5"><title>Lamp-5</title></circle>
+<circle class="lamp" cx="97.5" cy="23" r="10.5"><title>Lamp-6</title></circle>
+<circle class="lamp" cx="97.5" cy="95" r="10.5"><title>Lamp-7</title></circle>
+<polyline class="wire" points="105.5,117.5 109.5,113.5 109.5,62.5 123.5,48.5"><title>Logic.A &gt;&gt; Lamp-2.A, 69 generations</title></polyline>
+<polyline class="wire" points="125.5,117.5 158.5,84.5 159.5,84.5"><title>Logic.B &gt;&gt; Lamp-3.A, 34 generations</title></polyline>
+<polyline class="wire" points="161.5,117.5 171.5,107.5 175.5,107.5 190.5,92.5 169.5,71.5 163.5,71.5 150.5,58.5 150.5,57.5 159.5,48.5"><title>Logic.D &gt;&gt; Lamp-4.A, 79 generations</title></polyline>
+<polyline class="wire" points="173.5,117.5 192.5,98.5 192.5,58.5 169.5,35.5 163.5,35.5 150.5,22.5 150.5,21.5 159.5,12.5"><title>Logic.C &gt;&gt; Lamp.A, 111 generations</title></polyline>
+<polyline class="wire" points="157.5,50.5 142.5,35.5"><title>Logic.D &gt;&gt; Cross.A, 92 generations</title></polyline>
+<circle class="end" cx="157.5" cy="50.5" r="1"/>
+<polyline class="wire" points="158.5,84.5 144.5,70.5 142.5,70.5 141.5,69.5 142.5,68.5 144.5,68.5 145.5,67.5 145.5,44.5 142.5,41.5"><title>Logic.B &gt;&gt; Cross.B, 80 generations</title></polyline>
+<circle class="end" cx="158.5" cy="84.5" r="1"/>
+<polyline class="wire" points="131.5,41.5 114.5,41.5 107.5,48.5"><title>Cross.Y &gt;&gt; Lamp-5.A, 24 generations</title></polyline>
+<polyline class="wire" points="131.5,35.5 108.5,12.5 107.5,12.5"><title>Cross.Z &gt;&gt; Lamp-6.A, 24 generations</title></polyline>
+<polyline class="wire" points="150.5,22.5 129.5,1.5 95.5,1.5 50.5,46.5 50.5,47.5 87.5,84.5"><title>Logic.C &gt;&gt; Lamp-7.A, 239 generations</title></polyline>
+<circle class="end" cx="150.5" cy="22.5" r="1"/>
+<polyline class="wire" points="175.5,41.5 175.5,40.5 203.5,12.5"><title>Logic.C &gt;&gt; C, 105 generations</title></polyline>
+<circle class="end" cx="175.5" cy="41.5" r="1"/>
+<polyline class="wire" points="142.5,35.5 131.5,41.5"><title>Cross, A to Y</title></polyline>
+<polyline class="wire" points="142.5,41.5 131.5,35.5"><title>Cross, B to Z</title></polyline>
+<polygon class="end" points="141.5,35.5 143.5,36.7 143.5,34.3"/>
+<polygon class="end" points="141.5,41.5 143.5,42.7 143.5,40.3"/>
+<circle class="end" cx="131.5" cy="41.5" r="1"/>
+<circle class="end" cx="131.5" cy="35.5" r="1"/>
+<polyline class="wire" points="159.5,12.5 179.5,12.5"><title>Lamp, A to Y</title></polyline>
+<polygon class="end" points="160.5,12.5 158.5,11.3 158.5,13.7"/>
+<circle class="end" cx="179.5" cy="12.5" r="1"/>
+<polyline class="wire" points="123.5,48.5 143.5,48.5"><title>Lamp-2, A to Y</title></polyline>
+<polygon class="end" points="124.5,48.5 122.5,47.3 122.5,49.7"/>
+<circle class="end" cx="143.5" cy="48.5" r="1"/>
+<polyline class="wire" points="159.5,84.5 179.5,84.5"><title>Lamp-3, A to Y</title></polyline>
+<polygon class="end" points="160.5,84.5 158.5,83.3 158.5,85.7"/>
+<circle class="end" cx="179.5" cy="84.5" r="1"/>
+<polyline class="wire" points="159.5,48.5 179.5,48.5"><title>Lamp-4, A to Y</title></polyline>
+<polygon class="end" points="160.5,48.5 158.5,47.3 158.5,49.7"/>
+<circle class="end" cx="179.5" cy="48.5" r="1"/>
+<polyline class="wire" points="107.5,48.5 87.5,48.5"><title>Lamp-5, A to Y</title></polyline>
+<polygon class="end" points="106.5,48.5 108.5,49.7 108.5,47.3"/>
+<circle class="end" cx="87.5" cy="48.5" r="1"/>
+<polyline class="wire" points="107.5,12.5 87.5,12.5"><title>Lamp-6, A to Y</title></polyline>
+<polygon class="end" points="106.5,12.5 108.5,13.7 108.5,11.3"/>
+<circle class="end" cx="87.5" cy="12.5" r="1"/>
+<polyline class="wire" points="87.5,84.5 107.5,84.5"><title>Lamp-7, A to Y</title></polyline>
+<polygon class="end" points="88.5,84.5 86.5,83.3 86.5,85.7"/>
+<circle class="end" cx="107.5" cy="84.5" r="1"/>
+<text x="15.66" y="256" font-size="6" class="label">Generator</text>
+<text x="109.58" y="208" font-size="6" class="label">Die</text>
+<text x="8.94" y="113" font-size="6" class="label">Logic</text>
+<text x="208.72" y="12.5" font-size="6" class="pin">C</text>
+</svg>

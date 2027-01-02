@@ -1,0 +1,140 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-17 -17 308 227" width="924" height="681">
+<title>Mov</title>
+<style>
+text { font-family: Helvetica, Arial, sans-serif; fill: #222; text-anchor: middle; dominant-baseline: central }
+.element { fill: #f4f4f4; stroke: #444; stroke-width: .5 }
+.lamp { fill: #ffe066; stroke: #b08800; stroke-width: .5 }
+.data { fill: #f3e6d3; stroke: #7a4616; stroke-width: .5 }
+.frame { fill: none; stroke: #888; stroke-width: .5; stroke-dasharray: 3 2 }
+.wire { fill: none; stroke: #7a4616; stroke-linejoin: round; stroke-linecap: round }
+.end { fill: #7a4616 }
+.port { fill: #666 }
+.pin { fill: #0550ae; font-weight: bold }
+.label { paint-order: stroke; stroke: #fff; stroke-width: 1.2; stroke-linejoin: round }
+</style>
+<rect x="-17" y="-17" width="308" height="227" fill="#fff"/>
+<rect class="data" x="10" y="0" width="53" height="33"><title>BitSequence</title></rect>
+<rect class="data" x="10" y="32" width="53" height="33"><title>BitSequence-2</title></rect>
+<rect class="data" x="10" y="64" width="53" height="33"><title>BitSequence-3</title></rect>
+<rect class="data" x="10" y="96" width="53" height="33"><title>BitSequence-4</title></rect>
+<rect class="data" x="10" y="128" width="53" height="33"><title>BitSequence-5</title></rect>
+<rect class="data" x="10" y="160" width="53" height="33"><title>BitSequence-6</title></rect>
+<rect class="element" x="72" y="89" width="74" height="46"><title>Register</title></rect>
+<rect class="element" x="174" y="49" width="74" height="46"><title>Register-2</title></rect>
+<circle class="lamp" cx="157.5" cy="68" r="7.5"><title>Lamp</title></circle>
+<circle class="lamp" cx="157.5" cy="92" r="7.5"><title>Lamp-2</title></circle>
+<circle class="lamp" cx="157.5" cy="116" r="7.5"><title>Lamp-3</title></circle>
+<circle class="lamp" cx="157.5" cy="140" r="7.5"><title>Lamp-4</title></circle>
+<circle class="lamp" cx="255.5" cy="46" r="7.5"><title>Lamp-5</title></circle>
+<circle class="lamp" cx="255.5" cy="70" r="7.5"><title>Lamp-6</title></circle>
+<circle class="lamp" cx="255.5" cy="94" r="7.5"><title>Lamp-7</title></circle>
+<circle class="lamp" cx="255.5" cy="118" r="7.5"><title>Lamp-8</title></circle>
+<polyline class="wire" points="46.5,62.5 60.5,62.5 63.5,65.5 63.5,68.5 64.5,69.5 72.5,69.5 73.5,70.5 72.5,71.5 63.5,71.5 62.5,72.5 63.5,73.5 63.5,94.5 72.5,103.5"><title>BitSequence-2.Q &gt;&gt; Register.W, 72 generations</title></polyline>
+<polyline class="wire" points="46.5,94.5 60.5,94.5 63.5,97.5 63.5,99.5 64.5,100.5 66.5,100.5 67.5,101.5 66.5,102.5 64.5,102.5 63.5,103.5 64.5,104.5 70.5,104.5 71.5,105.5 70.5,106.5 64.5,106.5 63.5,107.5 65.5,109.5 65.5,114.5 66.5,115.5 68.5,113.5 73.5,113.5 74.5,112.5 73.5,111.5 68.5,111.5 67.5,110.5 67.5,109.5 68.5,108.5 72.5,108.5"><title>BitSequence-3.Q &gt;&gt; Register.D3, 72 generations</title></polyline>
+<polyline class="wire" points="46.5,126.5 63.5,126.5 65.5,124.5 84.5,124.5 85.5,123.5 84.5,122.5 64.5,122.5 63.5,121.5 64.5,120.5 64.5,118.5 65.5,117.5 72.5,117.5"><title>BitSequence-4.Q &gt;&gt; Register.D2, 72 generations</title></polyline>
+<polyline class="wire" points="46.5,158.5 62.5,158.5 63.5,157.5 63.5,150.5 64.5,149.5 65.5,150.5 65.5,158.5 66.5,159.5 67.5,158.5 71.5,158.5 72.5,157.5 72.5,146.5 62.5,136.5 72.5,126.5"><title>BitSequence-5.Q &gt;&gt; Register.D1, 72 generations</title></polyline>
+<polyline class="wire" points="46.5,190.5 60.5,190.5 95.5,155.5 72.5,132.5"><title>BitSequence-6.Q &gt;&gt; Register.D0, 72 generations</title></polyline>
+<polyline class="wire" points="145.5,96.5 146.5,95.5 146.5,64.5 150.5,60.5"><title>Register.Q3 &gt;&gt; Lamp.A, 36 generations</title></polyline>
+<polyline class="wire" points="145.5,105.5 148.5,102.5 148.5,86.5 150.5,84.5"><title>Register.Q2 &gt;&gt; Lamp-2.A, 21 generations</title></polyline>
+<polyline class="wire" points="145.5,114.5 146.5,113.5 146.5,112.5 150.5,108.5"><title>Register.Q1 &gt;&gt; Lamp-3.A, 6 generations</title></polyline>
+<polyline class="wire" points="145.5,133.5 148.5,130.5 150.5,132.5"><title>Register.Q0 &gt;&gt; Lamp-4.A, 5 generations</title></polyline>
+<polyline class="wire" points="164.5,60.5 165.5,59.5 166.5,60.5 166.5,64.5 170.5,68.5 174.5,68.5"><title>Lamp.Y &gt;&gt; Register-2.D3, 14 generations</title></polyline>
+<polyline class="wire" points="164.5,84.5 165.5,83.5 164.5,82.5 157.5,82.5 156.5,81.5 157.5,80.5 164.5,80.5 165.5,79.5 165.5,78.5 166.5,77.5 174.5,77.5"><title>Lamp-2.Y &gt;&gt; Register-2.D2, 29 generations</title></polyline>
+<polyline class="wire" points="164.5,108.5 165.5,109.5 165.5,115.5 166.5,116.5 167.5,115.5 167.5,108.5 168.5,107.5 169.5,108.5 173.5,108.5 174.5,107.5 174.5,95.5 170.5,91.5 170.5,90.5 174.5,86.5"><title>Lamp-3.Y &gt;&gt; Register-2.D1, 44 generations</title></polyline>
+<polyline class="wire" points="164.5,132.5 165.5,132.5 177.5,120.5 179.5,120.5 180.5,119.5 179.5,118.5 177.5,118.5 176.5,117.5 176.5,94.5 174.5,92.5"><title>Lamp-4.Y &gt;&gt; Register-2.D0, 45 generations</title></polyline>
+<polyline class="wire" points="46.5,30.5 74.5,30.5 75.5,31.5 75.5,72.5 76.5,73.5 77.5,72.5 77.5,31.5 78.5,30.5 141.5,30.5 174.5,63.5"><title>BitSequence.Q &gt;&gt; Register-2.W, 210 generations</title></polyline>
+<polyline class="wire" points="247.5,56.5 248.5,55.5 240.5,47.5 240.5,46.5 248.5,38.5"><title>Register-2.Q3 &gt;&gt; Lamp-5.A, 18 generations</title></polyline>
+<polyline class="wire" points="247.5,65.5 248.5,64.5 247.5,63.5 248.5,62.5"><title>Register-2.Q2 &gt;&gt; Lamp-6.A, 3 generations</title></polyline>
+<polyline class="wire" points="247.5,74.5 242.5,79.5 242.5,80.5 248.5,86.5"><title>Register-2.Q1 &gt;&gt; Lamp-7.A, 12 generations</title></polyline>
+<polyline class="wire" points="247.5,93.5 239.5,101.5 248.5,110.5"><title>Register-2.Q0 &gt;&gt; Lamp-8.A, 17 generations</title></polyline>
+<polyline class="wire" points="262.5,38.5 273.5,38.5"><title>Lamp-5.Y &gt;&gt; Q3, 11 generations</title></polyline>
+<polyline class="wire" points="262.5,62.5 273.5,62.5"><title>Lamp-6.Y &gt;&gt; Q2, 11 generations</title></polyline>
+<polyline class="wire" points="262.5,86.5 273.5,86.5"><title>Lamp-7.Y &gt;&gt; Q1, 11 generations</title></polyline>
+<polyline class="wire" points="262.5,110.5 273.5,110.5"><title>Lamp-8.Y &gt;&gt; Q0, 11 generations</title></polyline>
+<polyline class="wire" points="150.5,60.5 164.5,60.5"><title>Lamp, A to Y</title></polyline>
+<polygon class="end" points="151.5,60.5 149.5,59.3 149.5,61.7"/>
+<circle class="end" cx="164.5" cy="60.5" r="1"/>
+<text x="157.5" y="68" font-size="8">A3</text>
+<polyline class="wire" points="150.5,84.5 164.5,84.5"><title>Lamp-2, A to Y</title></polyline>
+<polygon class="end" points="151.5,84.5 149.5,83.3 149.5,85.7"/>
+<circle class="end" cx="164.5" cy="84.5" r="1"/>
+<text x="157.5" y="92" font-size="8">A2</text>
+<polyline class="wire" points="150.5,108.5 164.5,108.5"><title>Lamp-3, A to Y</title></polyline>
+<polygon class="end" points="151.5,108.5 149.5,107.3 149.5,109.7"/>
+<circle class="end" cx="164.5" cy="108.5" r="1"/>
+<text x="157.5" y="116" font-size="8">A1</text>
+<polyline class="wire" points="150.5,132.5 164.5,132.5"><title>Lamp-4, A to Y</title></polyline>
+<polygon class="end" points="151.5,132.5 149.5,131.3 149.5,133.7"/>
+<circle class="end" cx="164.5" cy="132.5" r="1"/>
+<text x="157.5" y="140" font-size="8">A0</text>
+<polyline class="wire" points="248.5,38.5 262.5,38.5"><title>Lamp-5, A to Y</title></polyline>
+<polygon class="end" points="249.5,38.5 247.5,37.3 247.5,39.7"/>
+<circle class="end" cx="262.5" cy="38.5" r="1"/>
+<text x="255.5" y="46" font-size="8">B3</text>
+<polyline class="wire" points="248.5,62.5 262.5,62.5"><title>Lamp-6, A to Y</title></polyline>
+<polygon class="end" points="249.5,62.5 247.5,61.3 247.5,63.7"/>
+<circle class="end" cx="262.5" cy="62.5" r="1"/>
+<text x="255.5" y="70" font-size="8">B2</text>
+<polyline class="wire" points="248.5,86.5 262.5,86.5"><title>Lamp-7, A to Y</title></polyline>
+<polygon class="end" points="249.5,86.5 247.5,85.3 247.5,87.7"/>
+<circle class="end" cx="262.5" cy="86.5" r="1"/>
+<text x="255.5" y="94" font-size="8">B1</text>
+<polyline class="wire" points="248.5,110.5 262.5,110.5"><title>Lamp-8, A to Y</title></polyline>
+<polygon class="end" points="249.5,110.5 247.5,109.3 247.5,111.7"/>
+<circle class="end" cx="262.5" cy="110.5" r="1"/>
+<text x="255.5" y="118" font-size="8">B0</text>
+<circle class="end" cx="46.5" cy="30.5" r="1"/>
+<text x="36.5" y="16" font-size="8">WB</text>
+<circle class="end" cx="46.5" cy="62.5" r="1"/>
+<text x="36.5" y="48.5" font-size="8">WA</text>
+<circle class="end" cx="46.5" cy="94.5" r="1"/>
+<text x="36.5" y="80.5" font-size="8">D3</text>
+<circle class="end" cx="46.5" cy="126.5" r="1"/>
+<text x="36.5" y="112.5" font-size="8">D2</text>
+<circle class="end" cx="46.5" cy="158.5" r="1"/>
+<text x="36.5" y="144.5" font-size="8">D1</text>
+<circle class="end" cx="46.5" cy="190.5" r="1"/>
+<text x="36.5" y="177" font-size="8">D0</text>
+<polygon class="end" points="73.5,103.5 71.5,102.3 71.5,104.7"/>
+<polygon class="end" points="73.5,132.5 71.5,131.3 71.5,133.7"/>
+<polygon class="end" points="73.5,126.5 71.5,125.3 71.5,127.7"/>
+<polygon class="end" points="73.5,117.5 71.5,116.3 71.5,118.7"/>
+<polygon class="end" points="73.5,108.5 71.5,107.3 71.5,109.7"/>
+<circle class="end" cx="145.5" cy="133.5" r="1"/>
+<circle class="end" cx="145.5" cy="114.5" r="1"/>
+<circle class="end" cx="145.5" cy="105.5" r="1"/>
+<circle class="end" cx="145.5" cy="96.5" r="1"/>
+<text x="75.98" y="103.5" font-size="4" class="port">W</text>
+<text x="77.46" y="132.5" font-size="4" class="port">D0</text>
+<text x="77.46" y="126.5" font-size="4" class="port">D1</text>
+<text x="77.46" y="117.5" font-size="4" class="port">D2</text>
+<text x="77.46" y="108.5" font-size="4" class="port">D3</text>
+<text x="140.54" y="133.5" font-size="4" class="port">Q0</text>
+<text x="140.54" y="114.5" font-size="4" class="port">Q1</text>
+<text x="140.54" y="105.5" font-size="4" class="port">Q2</text>
+<text x="140.54" y="96.5" font-size="4" class="port">Q3</text>
+<text x="109" y="112" font-size="8">Register (A)</text>
+<polygon class="end" points="175.5,63.5 173.5,62.3 173.5,64.7"/>
+<polygon class="end" points="175.5,92.5 173.5,91.3 173.5,93.7"/>
+<polygon class="end" points="175.5,86.5 173.5,85.3 173.5,87.7"/>
+<polygon class="end" points="175.5,77.5 173.5,76.3 173.5,78.7"/>
+<polygon class="end" points="175.5,68.5 173.5,67.3 173.5,69.7"/>
+<circle class="end" cx="247.5" cy="93.5" r="1"/>
+<circle class="end" cx="247.5" cy="74.5" r="1"/>
+<circle class="end" cx="247.5" cy="65.5" r="1"/>
+<circle class="end" cx="247.5" cy="56.5" r="1"/>
+<text x="177.98" y="63.5" font-size="4" class="port">W</text>
+<text x="179.46" y="92.5" font-size="4" class="port">D0</text>
+<text x="179.46" y="86.5" font-size="4" class="port">D1</text>
+<text x="179.46" y="77.5" font-size="4" class="port">D2</text>
+<text x="179.46" y="68.5" font-size="4" class="port">D3</text>
+<text x="242.54" y="93.5" font-size="4" class="port">Q0</text>
+<text x="242.54" y="74.5" font-size="4" class="port">Q1</text>
+<text x="242.54" y="65.5" font-size="4" class="port">Q2</text>
+<text x="242.54" y="56.5" font-size="4" class="port">Q3</text>
+<text x="211" y="72" font-size="8">Register (B)</text>
+<text x="280.94" y="38.5" font-size="6" class="pin">Q3</text>
+<text x="280.94" y="62.5" font-size="6" class="pin">Q2</text>
+<text x="280.94" y="86.5" font-size="6" class="pin">Q1</text>
+<text x="280.94" y="110.5" font-size="6" class="pin">Q0</text>
+</svg>

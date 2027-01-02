@@ -70,11 +70,15 @@ flowchart LR
     e15@{ step: 4 }
     classDef lamp fill:#ffe066,stroke:#b08800,color:#000
     class Lamp,Lamp_2,Lamp_3,Lamp_4,Lamp_5 lamp
-    classDef data fill:#dafbe1,stroke:#4ac26b,color:#000
+    classDef data fill:#f3e6d3,stroke:#7a4616,color:#000
     class BitSequence,BitSequence_2,BitSequence_3,BitSequence_4,BitSequence_5,BitSequence_6 data
     classDef pin fill:#ddf4ff,stroke:#54aeff,color:#000
     class Y pin
 ```
+
+These are the same parts where they really are, with the ways of the wires:
+
+![The parts of Multiplexer in their places, with the wires between them](Multiplexer.svg)
 
 ```bash
 uv run wirematrix open circuit.py
@@ -128,6 +132,10 @@ flowchart LR
     classDef pin fill:#ddf4ff,stroke:#54aeff,color:#000
     class A,S,B,Y pin
 ```
+
+And this is where its parts are:
+
+![The parts of Textbook in their places, with the wires between them](Textbook.svg)
 
 With four inputs each And has to know both bits of the number. `four_inputs.py` has this one, and the tree of three multiplexers for comparison:
 
@@ -212,6 +220,10 @@ flowchart LR
     classDef pin fill:#ddf4ff,stroke:#54aeff,color:#000
     class D1,D3,S0,S1,D2,D0,Y pin
 ```
+
+And this is where its parts are:
+
+![The parts of Gates in their places, with the wires between them](Gates.svg)
 
 ```bash
 uv run wirematrix open textbook.py -a 1 -b 0 -s 0

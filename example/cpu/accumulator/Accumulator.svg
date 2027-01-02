@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-12 -12 95 64" width="285" height="192">
+<title>Accumulator</title>
+<style>
+text { font-family: Helvetica, Arial, sans-serif; fill: #222; text-anchor: middle; dominant-baseline: central }
+.element { fill: #f4f4f4; stroke: #444; stroke-width: .5 }
+.lamp { fill: #ffe066; stroke: #b08800; stroke-width: .5 }
+.data { fill: #f3e6d3; stroke: #7a4616; stroke-width: .5 }
+.frame { fill: none; stroke: #888; stroke-width: .5; stroke-dasharray: 3 2 }
+.wire { fill: none; stroke: #7a4616; stroke-linejoin: round; stroke-linecap: round }
+.end { fill: #7a4616 }
+.port { fill: #666 }
+.pin { fill: #0550ae; font-weight: bold }
+.label { paint-order: stroke; stroke: #fff; stroke-width: 1.2; stroke-linejoin: round }
+</style>
+<rect x="-12" y="-12" width="95" height="64" fill="#fff"/>
+<rect class="element" x="18" y="18" width="37" height="15"><title>Memory</title></rect>
+<rect class="data" x="0" y="15" width="17" height="17"><title>BitSequence</title></rect>
+<rect class="data" x="53" y="0" width="17" height="17"><title>BitSequence-2</title></rect>
+<rect class="element" x="21" y="0" width="25" height="21"><title>SerialAdder</title></rect>
+<polyline class="wire" points="2.5,23.5 2.5,29.5 6.5,33.5 6.5,35.5 7.5,36.5 8.5,35.5 8.5,33.5 9.5,32.5 15.5,32.5 17.5,30.5 17.5,17.5 21.5,13.5"><title>BitSequence.Q &gt;&gt; SerialAdder.A, 42 generations</title></polyline>
+<polyline class="wire" points="23.5,23.5 22.5,22.5 21.5,22.5 20.5,21.5 20.5,19.5 21.5,18.5"><title>Memory.Tap &gt;&gt; SerialAdder.B, 6 generations</title></polyline>
+<polyline class="wire" points="45.5,5.5 46.5,5.5 48.5,7.5 49.5,7.5 50.5,8.5 49.5,9.5 48.5,9.5 47.5,10.5 55.5,18.5 54.5,19.5"><title>SerialAdder.S &gt;&gt; Memory.D, 17 generations</title></polyline>
+<polyline class="wire" points="67.5,8.5 69.5,10.5 68.5,11.5 67.5,11.5 66.5,12.5 67.5,13.5 67.5,16.5 66.5,17.5 58.5,17.5 57.5,18.5 58.5,19.5 66.5,19.5 67.5,20.5 66.5,21.5 54.5,21.5 53.5,22.5 55.5,24.5 55.5,25.5 56.5,26.5 57.5,25.5 57.5,24.5 58.5,23.5 59.5,24.5 59.5,25.5 60.5,26.5 61.5,25.5 61.5,24.5 62.5,23.5 63.5,24.5 63.5,25.5 64.5,26.5 65.5,25.5 65.5,24.5 66.5,23.5 67.5,24.5 67.5,26.5 65.5,28.5 65.5,31.5 64.5,32.5 63.5,31.5 63.5,28.5 62.5,27.5 61.5,28.5 61.5,31.5 60.5,32.5 59.5,31.5 59.5,28.5 58.5,27.5 57.5,28.5 57.5,31.5 56.5,32.5 55.5,31.5 55.5,28.5 54.5,27.5"><title>BitSequence-2.Q &gt;&gt; Memory.W, 96 generations</title></polyline>
+<polyline class="wire" points="41.5,31.5 41.5,39.5"><title>Memory.Q &gt;&gt; Q, 8 generations</title></polyline>
+<circle class="end" cx="2.5" cy="23.5" r="1"/>
+<text x="8.5" y="23.5" font-size="8">+3</text>
+<circle class="end" cx="67.5" cy="8.5" r="1"/>
+<text x="61.5" y="8.5" font-size="4.19">WRITE</text>
+<polygon class="end" points="22.5,13.5 20.5,12.3 20.5,14.7"/>
+<polygon class="end" points="22.5,18.5 20.5,17.3 20.5,19.7"/>
+<circle class="end" cx="45.5" cy="5.5" r="1"/>
+<text x="24.98" y="13.5" font-size="4" class="port">A</text>
+<text x="24.98" y="18.5" font-size="4" class="port">B</text>
+<text x="33.5" y="6.89" font-size="3.84">Serial</text>
+<text x="33.5" y="11.11" font-size="3.84">Adder</text>
+<polygon class="end" points="53.5,19.5 55.5,20.7 55.5,18.3"/>
+<polygon class="end" points="53.5,27.5 55.5,28.7 55.5,26.3"/>
+<circle class="end" cx="41.5" cy="31.5" r="1"/>
+<circle class="end" cx="23.5" cy="23.5" r="1"/>
+<text x="36.5" y="24.25" font-size="5">Memory</text>
+<text x="36.5" y="29.75" font-size="5">(RESULT)</text>
+<text x="41.5" y="45.5" font-size="6" class="pin">Q</text>
+</svg>

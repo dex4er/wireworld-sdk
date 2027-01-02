@@ -19,6 +19,7 @@ wirematrix - run and check elements and circuits, and exchange them with Golly
       wirematrix export circuit.py --format gif --until 200 --step 2
       wirematrix export circuit.py --colors head=yellow,tail=#b08000
       wirematrix export circuit.py --format mermaid
+      wirematrix export circuit.py --format svg
       wirematrix export circuit.py --format verilog-wireworld
       wirematrix export circuit.py --format verilog-model
       wirematrix import gate.rle
@@ -88,11 +89,12 @@ wirematrix - run and check elements and circuits, and exchange them with Golly
           --format <name>   Format of the files: rle or mc for Golly, png for a picture,
                             gif for an animation, text for the diagram alone, as .txt,
                             mermaid for a flowchart of the elements and of what is
-                            connected to what, as .mmd, verilog-wireworld for a chip
-                            with the cells as its parts and with an output for each
-                            lamp, as .wireworld.v, verilog-model for one with gates
-                            and flip-flops in place of the cells, as .model.v,
-                            defaults to rle
+                            connected to what, as .mmd, svg for a drawing with the
+                            elements in their places and the ways of the wires,
+                            verilog-wireworld for a chip with the cells as its parts
+                            and with an output for each lamp, as .wireworld.v,
+                            verilog-model for one with gates and flip-flops in place
+                            of the cells, as .model.v, defaults to rle
       -g, --generations <number>   Run the pattern first, defaults to 0
           --leads <number>   Cells of wire added to each port, defaults to 4 for
                              circuits and to 0 for elements
@@ -281,7 +283,7 @@ def export(argv: list[str]) -> int:
         raise UsageError
     if opts.colors and opts.format not in ('rle', 'png', 'gif'):
         raise ValueError(f'{opts.format} has no colors, only rle, png and gif have them')
-    schemes = {'mermaid': 'a flowchart', 'verilog-model': 'a model'}
+    schemes = {'mermaid': 'a flowchart', 'svg': 'a drawing', 'verilog-model': 'a model'}
     if opts.format in schemes:
         what = schemes[opts.format]
         if opts.generations or opts.until is not None or opts.step != 1 or opts.scale or opts.leads is not None:

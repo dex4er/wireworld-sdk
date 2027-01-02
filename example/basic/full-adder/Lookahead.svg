@@ -1,0 +1,220 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-34 -34 657 429" width="1971" height="1287">
+<title>Lookahead</title>
+<style>
+text { font-family: Helvetica, Arial, sans-serif; fill: #222; text-anchor: middle; dominant-baseline: central }
+.element { fill: #f4f4f4; stroke: #444; stroke-width: .5 }
+.lamp { fill: #ffe066; stroke: #b08800; stroke-width: .5 }
+.data { fill: #f3e6d3; stroke: #7a4616; stroke-width: .5 }
+.frame { fill: none; stroke: #888; stroke-width: .5; stroke-dasharray: 3 2 }
+.wire { fill: none; stroke: #7a4616; stroke-linejoin: round; stroke-linecap: round }
+.end { fill: #7a4616 }
+.port { fill: #666 }
+.pin { fill: #0550ae; font-weight: bold }
+.label { paint-order: stroke; stroke: #fff; stroke-width: 1.2; stroke-linejoin: round }
+</style>
+<rect x="-34" y="-34" width="657" height="429" fill="#fff"/>
+<circle class="lamp" cx="20.5" cy="19.5" r="8.5"><title>Alarm</title></circle>
+<circle class="lamp" cx="20.5" cy="19.5" r="7"><title>Alarm</title></circle>
+<rect class="element" x="43" y="47" width="177" height="106"><title>LookAhead</title></rect>
+<rect class="element" x="234" y="1" width="149" height="102"><title>PairSums</title></rect>
+<circle class="lamp" cx="20.5" cy="60.5" r="8.5"><title>Alarm-2</title></circle>
+<circle class="lamp" cx="20.5" cy="60.5" r="7"><title>Alarm-2</title></circle>
+<circle class="lamp" cx="20.5" cy="101.5" r="8.5"><title>Alarm-3</title></circle>
+<circle class="lamp" cx="20.5" cy="101.5" r="7"><title>Alarm-3</title></circle>
+<circle class="lamp" cx="20.5" cy="142.5" r="8.5"><title>Alarm-4</title></circle>
+<circle class="lamp" cx="20.5" cy="142.5" r="7"><title>Alarm-4</title></circle>
+<circle class="lamp" cx="20.5" cy="183.5" r="8.5"><title>Alarm-5</title></circle>
+<circle class="lamp" cx="20.5" cy="183.5" r="7"><title>Alarm-5</title></circle>
+<circle class="lamp" cx="405.5" cy="26.5" r="8.5"><title>Alarm-6</title></circle>
+<circle class="lamp" cx="405.5" cy="26.5" r="7"><title>Alarm-6</title></circle>
+<circle class="lamp" cx="405.5" cy="72.5" r="8.5"><title>Alarm-7</title></circle>
+<circle class="lamp" cx="405.5" cy="72.5" r="7"><title>Alarm-7</title></circle>
+<rect class="element" x="43" y="211" width="177" height="106"><title>LookAhead-2</title></rect>
+<rect class="element" x="397" y="152" width="149" height="102"><title>PairSums-2</title></rect>
+<circle class="lamp" cx="20.5" cy="224.5" r="8.5"><title>Alarm-8</title></circle>
+<circle class="lamp" cx="20.5" cy="224.5" r="7"><title>Alarm-8</title></circle>
+<circle class="lamp" cx="20.5" cy="265.5" r="8.5"><title>Alarm-9</title></circle>
+<circle class="lamp" cx="20.5" cy="265.5" r="7"><title>Alarm-9</title></circle>
+<circle class="lamp" cx="20.5" cy="306.5" r="8.5"><title>Alarm-10</title></circle>
+<circle class="lamp" cx="20.5" cy="306.5" r="7"><title>Alarm-10</title></circle>
+<circle class="lamp" cx="20.5" cy="347.5" r="8.5"><title>Alarm-11</title></circle>
+<circle class="lamp" cx="20.5" cy="347.5" r="7"><title>Alarm-11</title></circle>
+<circle class="lamp" cx="568.5" cy="177.5" r="8.5"><title>Alarm-12</title></circle>
+<circle class="lamp" cx="568.5" cy="177.5" r="7"><title>Alarm-12</title></circle>
+<circle class="lamp" cx="568.5" cy="223.5" r="8.5"><title>Alarm-13</title></circle>
+<circle class="lamp" cx="568.5" cy="223.5" r="7"><title>Alarm-13</title></circle>
+<circle class="lamp" cx="568.5" cy="264.5" r="8.5"><title>Alarm-14</title></circle>
+<circle class="lamp" cx="568.5" cy="264.5" r="7"><title>Alarm-14</title></circle>
+<polyline class="wire" points="0.5,7.5 12.5,7.5"><title>CarryIn &gt;&gt; Alarm.A, 12 generations</title></polyline>
+<polyline class="wire" points="0.5,48.5 12.5,48.5"><title>A0 &gt;&gt; Alarm-2.A, 12 generations</title></polyline>
+<polyline class="wire" points="0.5,89.5 12.5,89.5"><title>B0 &gt;&gt; Alarm-3.A, 12 generations</title></polyline>
+<polyline class="wire" points="0.5,130.5 12.5,130.5"><title>A1 &gt;&gt; Alarm-4.A, 12 generations</title></polyline>
+<polyline class="wire" points="0.5,171.5 12.5,171.5"><title>B1 &gt;&gt; Alarm-5.A, 12 generations</title></polyline>
+<polyline class="wire" points="28.5,48.5 29.5,49.5 27.5,51.5 27.5,52.5 42.5,67.5 43.5,67.5"><title>Alarm-2.Y &gt;&gt; LookAhead.A0, 20 generations</title></polyline>
+<polyline class="wire" points="28.5,89.5 29.5,88.5 29.5,86.5 30.5,85.5 31.5,86.5 31.5,89.5 32.5,90.5 33.5,89.5 41.5,89.5 43.5,91.5"><title>Alarm-3.Y &gt;&gt; LookAhead.B0, 20 generations</title></polyline>
+<polyline class="wire" points="28.5,130.5 29.5,129.5 29.5,124.5 32.5,121.5 37.5,121.5 43.5,127.5"><title>Alarm-4.Y &gt;&gt; LookAhead.A1, 20 generations</title></polyline>
+<polyline class="wire" points="28.5,171.5 29.5,170.5 29.5,165.5 43.5,151.5"><title>Alarm-5.Y &gt;&gt; LookAhead.B1, 20 generations</title></polyline>
+<polyline class="wire" points="28.5,7.5 29.5,8.5 29.5,26.5 30.5,27.5 31.5,26.5 31.5,8.5 32.5,7.5 196.5,7.5 234.5,45.5"><title>Alarm.Y &gt;&gt; PairSums.CarryIn, 242 generations</title></polyline>
+<polyline class="wire" points="219.5,60.5 221.5,58.5 228.5,58.5 229.5,57.5 228.5,56.5 220.5,56.5 219.5,55.5 220.5,54.5 220.5,49.5 221.5,48.5 231.5,48.5 234.5,51.5"><title>LookAhead.P0 &gt;&gt; PairSums.P0, 40 generations</title></polyline>
+<polyline class="wire" points="219.5,67.5 220.5,68.5 219.5,69.5 217.5,69.5 216.5,70.5 217.5,71.5 219.5,71.5 220.5,72.5 220.5,76.5 221.5,77.5 222.5,76.5 222.5,67.5 223.5,66.5 224.5,67.5 230.5,67.5 234.5,71.5"><title>LookAhead.G0 &gt;&gt; PairSums.G0, 36 generations</title></polyline>
+<polyline class="wire" points="219.5,82.5 220.5,83.5 220.5,84.5 221.5,85.5 222.5,84.5 222.5,83.5 224.5,81.5 222.5,79.5 223.5,78.5 224.5,78.5 225.5,77.5 224.5,76.5 224.5,73.5 226.5,71.5 226.5,70.5 227.5,69.5 230.5,72.5 229.5,73.5 228.5,73.5 227.5,74.5 228.5,75.5 228.5,76.5 229.5,77.5 234.5,77.5"><title>LookAhead.P1 &gt;&gt; PairSums.P1, 34 generations</title></polyline>
+<polyline class="wire" points="219.5,97.5 222.5,94.5 222.5,87.5 223.5,86.5 224.5,87.5 224.5,94.5 225.5,95.5 234.5,95.5"><title>LookAhead.P &gt;&gt; PairSums.P, 29 generations</title></polyline>
+<polyline class="wire" points="219.5,130.5 220.5,129.5 220.5,114.5 234.5,100.5"><title>LookAhead.G &gt;&gt; PairSums.G, 30 generations</title></polyline>
+<polyline class="wire" points="382.5,14.5 397.5,14.5"><title>PairSums.S0 &gt;&gt; Alarm-6.A, 15 generations</title></polyline>
+<polyline class="wire" points="413.5,14.5 588.5,14.5"><title>Alarm-6.Y &gt;&gt; S0, 175 generations</title></polyline>
+<polyline class="wire" points="382.5,60.5 397.5,60.5"><title>PairSums.S1 &gt;&gt; Alarm-7.A, 15 generations</title></polyline>
+<polyline class="wire" points="413.5,60.5 588.5,60.5"><title>Alarm-7.Y &gt;&gt; S1, 175 generations</title></polyline>
+<polyline class="wire" points="0.5,212.5 12.5,212.5"><title>A2 &gt;&gt; Alarm-8.A, 12 generations</title></polyline>
+<polyline class="wire" points="0.5,253.5 12.5,253.5"><title>B2 &gt;&gt; Alarm-9.A, 12 generations</title></polyline>
+<polyline class="wire" points="0.5,294.5 12.5,294.5"><title>A3 &gt;&gt; Alarm-10.A, 12 generations</title></polyline>
+<polyline class="wire" points="0.5,335.5 12.5,335.5"><title>B3 &gt;&gt; Alarm-11.A, 12 generations</title></polyline>
+<polyline class="wire" points="28.5,212.5 29.5,213.5 27.5,215.5 27.5,216.5 42.5,231.5 43.5,231.5"><title>Alarm-8.Y &gt;&gt; LookAhead-2.A0, 20 generations</title></polyline>
+<polyline class="wire" points="28.5,253.5 29.5,252.5 29.5,250.5 30.5,249.5 31.5,250.5 31.5,253.5 32.5,254.5 33.5,253.5 41.5,253.5 43.5,255.5"><title>Alarm-9.Y &gt;&gt; LookAhead-2.B0, 20 generations</title></polyline>
+<polyline class="wire" points="28.5,294.5 29.5,293.5 29.5,288.5 32.5,285.5 37.5,285.5 43.5,291.5"><title>Alarm-10.Y &gt;&gt; LookAhead-2.A1, 20 generations</title></polyline>
+<polyline class="wire" points="28.5,335.5 29.5,334.5 29.5,329.5 43.5,315.5"><title>Alarm-11.Y &gt;&gt; LookAhead-2.B1, 20 generations</title></polyline>
+<polyline class="wire" points="382.5,90.5 383.5,91.5 383.5,182.5 397.5,196.5"><title>PairSums.Carry &gt;&gt; PairSums-2.CarryIn, 106 generations</title></polyline>
+<polyline class="wire" points="219.5,224.5 223.5,220.5 235.5,220.5 236.5,219.5 235.5,218.5 222.5,218.5 221.5,217.5 222.5,216.5 222.5,125.5 223.5,124.5 319.5,124.5 397.5,202.5"><title>LookAhead-2.P0 &gt;&gt; PairSums-2.P0, 299 generations</title></polyline>
+<polyline class="wire" points="219.5,231.5 228.5,222.5 237.5,222.5 238.5,221.5 238.5,163.5 239.5,162.5 240.5,163.5 240.5,222.5 241.5,223.5 242.5,222.5 397.5,222.5"><title>LookAhead-2.G0 &gt;&gt; PairSums-2.G0, 295 generations</title></polyline>
+<polyline class="wire" points="219.5,246.5 237.5,228.5 238.5,229.5 238.5,243.5 239.5,244.5 241.5,242.5 256.5,242.5 257.5,241.5 256.5,240.5 241.5,240.5 240.5,239.5 241.5,238.5 256.5,238.5 257.5,237.5 256.5,236.5 241.5,236.5 240.5,235.5 241.5,234.5 254.5,234.5 255.5,233.5 254.5,232.5 241.5,232.5 240.5,231.5 240.5,228.5 241.5,227.5 242.5,228.5 397.5,228.5"><title>LookAhead-2.P1 &gt;&gt; PairSums-2.P1, 293 generations</title></polyline>
+<polyline class="wire" points="219.5,261.5 234.5,246.5 235.5,247.5 235.5,251.5 234.5,252.5 231.5,252.5 230.5,253.5 231.5,254.5 234.5,254.5 235.5,255.5 235.5,262.5 234.5,263.5 208.5,263.5 207.5,264.5 208.5,265.5 234.5,265.5 235.5,266.5 235.5,273.5 236.5,274.5 237.5,273.5 237.5,247.5 238.5,246.5 397.5,246.5"><title>LookAhead-2.P &gt;&gt; PairSums-2.P, 288 generations</title></polyline>
+<polyline class="wire" points="219.5,294.5 262.5,251.5 263.5,252.5 263.5,307.5 264.5,308.5 265.5,307.5 265.5,251.5 266.5,250.5 267.5,251.5 397.5,251.5"><title>LookAhead-2.G &gt;&gt; PairSums-2.G, 289 generations</title></polyline>
+<polyline class="wire" points="545.5,165.5 560.5,165.5"><title>PairSums-2.S0 &gt;&gt; Alarm-12.A, 15 generations</title></polyline>
+<polyline class="wire" points="576.5,165.5 588.5,165.5"><title>Alarm-12.Y &gt;&gt; S2, 12 generations</title></polyline>
+<polyline class="wire" points="545.5,211.5 560.5,211.5"><title>PairSums-2.S1 &gt;&gt; Alarm-13.A, 15 generations</title></polyline>
+<polyline class="wire" points="576.5,211.5 588.5,211.5"><title>Alarm-13.Y &gt;&gt; S3, 12 generations</title></polyline>
+<polyline class="wire" points="545.5,241.5 547.5,239.5 560.5,252.5"><title>PairSums-2.Carry &gt;&gt; Alarm-14.A, 15 generations</title></polyline>
+<polyline class="wire" points="576.5,252.5 588.5,252.5"><title>Alarm-14.Y &gt;&gt; Carry, 12 generations</title></polyline>
+<polyline class="wire" points="12.5,7.5 28.5,7.5"><title>Alarm, A to Y</title></polyline>
+<polygon class="end" points="13.5,7.5 11.5,6.3 11.5,8.7"/>
+<circle class="end" cx="28.5" cy="7.5" r="1"/>
+<polyline class="wire" points="12.5,48.5 28.5,48.5"><title>Alarm-2, A to Y</title></polyline>
+<polygon class="end" points="13.5,48.5 11.5,47.3 11.5,49.7"/>
+<circle class="end" cx="28.5" cy="48.5" r="1"/>
+<polyline class="wire" points="12.5,89.5 28.5,89.5"><title>Alarm-3, A to Y</title></polyline>
+<polygon class="end" points="13.5,89.5 11.5,88.3 11.5,90.7"/>
+<circle class="end" cx="28.5" cy="89.5" r="1"/>
+<polyline class="wire" points="12.5,130.5 28.5,130.5"><title>Alarm-4, A to Y</title></polyline>
+<polygon class="end" points="13.5,130.5 11.5,129.3 11.5,131.7"/>
+<circle class="end" cx="28.5" cy="130.5" r="1"/>
+<polyline class="wire" points="12.5,171.5 28.5,171.5"><title>Alarm-5, A to Y</title></polyline>
+<polygon class="end" points="13.5,171.5 11.5,170.3 11.5,172.7"/>
+<circle class="end" cx="28.5" cy="171.5" r="1"/>
+<polyline class="wire" points="397.5,14.5 413.5,14.5"><title>Alarm-6, A to Y</title></polyline>
+<polygon class="end" points="398.5,14.5 396.5,13.3 396.5,15.7"/>
+<circle class="end" cx="413.5" cy="14.5" r="1"/>
+<polyline class="wire" points="397.5,60.5 413.5,60.5"><title>Alarm-7, A to Y</title></polyline>
+<polygon class="end" points="398.5,60.5 396.5,59.3 396.5,61.7"/>
+<circle class="end" cx="413.5" cy="60.5" r="1"/>
+<polyline class="wire" points="12.5,212.5 28.5,212.5"><title>Alarm-8, A to Y</title></polyline>
+<polygon class="end" points="13.5,212.5 11.5,211.3 11.5,213.7"/>
+<circle class="end" cx="28.5" cy="212.5" r="1"/>
+<polyline class="wire" points="12.5,253.5 28.5,253.5"><title>Alarm-9, A to Y</title></polyline>
+<polygon class="end" points="13.5,253.5 11.5,252.3 11.5,254.7"/>
+<circle class="end" cx="28.5" cy="253.5" r="1"/>
+<polyline class="wire" points="12.5,294.5 28.5,294.5"><title>Alarm-10, A to Y</title></polyline>
+<polygon class="end" points="13.5,294.5 11.5,293.3 11.5,295.7"/>
+<circle class="end" cx="28.5" cy="294.5" r="1"/>
+<polyline class="wire" points="12.5,335.5 28.5,335.5"><title>Alarm-11, A to Y</title></polyline>
+<polygon class="end" points="13.5,335.5 11.5,334.3 11.5,336.7"/>
+<circle class="end" cx="28.5" cy="335.5" r="1"/>
+<polyline class="wire" points="560.5,165.5 576.5,165.5"><title>Alarm-12, A to Y</title></polyline>
+<polygon class="end" points="561.5,165.5 559.5,164.3 559.5,166.7"/>
+<circle class="end" cx="576.5" cy="165.5" r="1"/>
+<polyline class="wire" points="560.5,211.5 576.5,211.5"><title>Alarm-13, A to Y</title></polyline>
+<polygon class="end" points="561.5,211.5 559.5,210.3 559.5,212.7"/>
+<circle class="end" cx="576.5" cy="211.5" r="1"/>
+<polyline class="wire" points="560.5,252.5 576.5,252.5"><title>Alarm-14, A to Y</title></polyline>
+<polygon class="end" points="561.5,252.5 559.5,251.3 559.5,253.7"/>
+<circle class="end" cx="576.5" cy="252.5" r="1"/>
+<polygon class="end" points="235.5,45.5 233.5,44.3 233.5,46.7"/>
+<polygon class="end" points="235.5,51.5 233.5,50.3 233.5,52.7"/>
+<polygon class="end" points="235.5,71.5 233.5,70.3 233.5,72.7"/>
+<polygon class="end" points="235.5,77.5 233.5,76.3 233.5,78.7"/>
+<polygon class="end" points="235.5,95.5 233.5,94.3 233.5,96.7"/>
+<polygon class="end" points="235.5,100.5 233.5,99.3 233.5,101.7"/>
+<circle class="end" cx="382.5" cy="14.5" r="1"/>
+<circle class="end" cx="382.5" cy="60.5" r="1"/>
+<circle class="end" cx="382.5" cy="90.5" r="1"/>
+<text x="245.06" y="45.5" font-size="4" class="port">CarryIn</text>
+<text x="239.46" y="51.5" font-size="4" class="port">P0</text>
+<text x="239.46" y="71.5" font-size="4" class="port">G0</text>
+<text x="239.46" y="77.5" font-size="4" class="port">P1</text>
+<text x="237.98" y="95.5" font-size="4" class="port">P</text>
+<text x="237.98" y="100.5" font-size="4" class="port">G</text>
+<text x="377.54" y="14.5" font-size="4" class="port">S0</text>
+<text x="377.54" y="60.5" font-size="4" class="port">S1</text>
+<text x="374.54" y="90.5" font-size="4" class="port">Carry</text>
+<text x="308.5" y="52" font-size="8">PairSums</text>
+<polygon class="end" points="398.5,196.5 396.5,195.3 396.5,197.7"/>
+<polygon class="end" points="398.5,202.5 396.5,201.3 396.5,203.7"/>
+<polygon class="end" points="398.5,222.5 396.5,221.3 396.5,223.7"/>
+<polygon class="end" points="398.5,228.5 396.5,227.3 396.5,229.7"/>
+<polygon class="end" points="398.5,246.5 396.5,245.3 396.5,247.7"/>
+<polygon class="end" points="398.5,251.5 396.5,250.3 396.5,252.7"/>
+<circle class="end" cx="545.5" cy="165.5" r="1"/>
+<circle class="end" cx="545.5" cy="211.5" r="1"/>
+<circle class="end" cx="545.5" cy="241.5" r="1"/>
+<text x="408.06" y="196.5" font-size="4" class="port">CarryIn</text>
+<text x="402.46" y="202.5" font-size="4" class="port">P0</text>
+<text x="402.46" y="222.5" font-size="4" class="port">G0</text>
+<text x="402.46" y="228.5" font-size="4" class="port">P1</text>
+<text x="400.98" y="246.5" font-size="4" class="port">P</text>
+<text x="400.98" y="251.5" font-size="4" class="port">G</text>
+<text x="540.54" y="165.5" font-size="4" class="port">S0</text>
+<text x="540.54" y="211.5" font-size="4" class="port">S1</text>
+<text x="537.54" y="241.5" font-size="4" class="port">Carry</text>
+<text x="471.5" y="203" font-size="8">PairSums</text>
+<polygon class="end" points="44.5,67.5 42.5,66.3 42.5,68.7"/>
+<polygon class="end" points="44.5,91.5 42.5,90.3 42.5,92.7"/>
+<polygon class="end" points="44.5,127.5 42.5,126.3 42.5,128.7"/>
+<polygon class="end" points="44.5,151.5 42.5,150.3 42.5,152.7"/>
+<circle class="end" cx="219.5" cy="60.5" r="1"/>
+<circle class="end" cx="219.5" cy="67.5" r="1"/>
+<circle class="end" cx="219.5" cy="82.5" r="1"/>
+<circle class="end" cx="219.5" cy="97.5" r="1"/>
+<circle class="end" cx="219.5" cy="130.5" r="1"/>
+<text x="48.46" y="67.5" font-size="4" class="port">A0</text>
+<text x="48.46" y="91.5" font-size="4" class="port">B0</text>
+<text x="48.46" y="127.5" font-size="4" class="port">A1</text>
+<text x="48.46" y="151.5" font-size="4" class="port">B1</text>
+<text x="214.54" y="60.5" font-size="4" class="port">P0</text>
+<text x="214.54" y="67.5" font-size="4" class="port">G0</text>
+<text x="214.54" y="82.5" font-size="4" class="port">P1</text>
+<text x="216.02" y="97.5" font-size="4" class="port">P</text>
+<text x="216.02" y="130.5" font-size="4" class="port">G</text>
+<text x="131.5" y="100" font-size="8">LookAhead</text>
+<polygon class="end" points="44.5,231.5 42.5,230.3 42.5,232.7"/>
+<polygon class="end" points="44.5,255.5 42.5,254.3 42.5,256.7"/>
+<polygon class="end" points="44.5,291.5 42.5,290.3 42.5,292.7"/>
+<polygon class="end" points="44.5,315.5 42.5,314.3 42.5,316.7"/>
+<circle class="end" cx="219.5" cy="224.5" r="1"/>
+<circle class="end" cx="219.5" cy="231.5" r="1"/>
+<circle class="end" cx="219.5" cy="246.5" r="1"/>
+<circle class="end" cx="219.5" cy="261.5" r="1"/>
+<circle class="end" cx="219.5" cy="294.5" r="1"/>
+<text x="48.46" y="231.5" font-size="4" class="port">A0</text>
+<text x="48.46" y="255.5" font-size="4" class="port">B0</text>
+<text x="48.46" y="291.5" font-size="4" class="port">A1</text>
+<text x="48.46" y="315.5" font-size="4" class="port">B1</text>
+<text x="214.54" y="224.5" font-size="4" class="port">P0</text>
+<text x="214.54" y="231.5" font-size="4" class="port">G0</text>
+<text x="214.54" y="246.5" font-size="4" class="port">P1</text>
+<text x="216.02" y="261.5" font-size="4" class="port">P</text>
+<text x="216.02" y="294.5" font-size="4" class="port">G</text>
+<text x="131.5" y="264" font-size="8">LookAhead</text>
+<text x="5.5" y="3.5" font-size="6.94" class="label">CIN</text>
+<text x="-15.34" y="7.5" font-size="6" class="pin">CarryIn</text>
+<text x="-6.94" y="48.5" font-size="6" class="pin">A0</text>
+<text x="-6.94" y="89.5" font-size="6" class="pin">B0</text>
+<text x="-6.94" y="130.5" font-size="6" class="pin">A1</text>
+<text x="-6.94" y="171.5" font-size="6" class="pin">B1</text>
+<text x="-6.94" y="212.5" font-size="6" class="pin">A2</text>
+<text x="-6.94" y="253.5" font-size="6" class="pin">B2</text>
+<text x="-6.94" y="294.5" font-size="6" class="pin">A3</text>
+<text x="-6.94" y="335.5" font-size="6" class="pin">B3</text>
+<text x="595.94" y="14.5" font-size="6" class="pin">S0</text>
+<text x="595.94" y="60.5" font-size="6" class="pin">S1</text>
+<text x="595.94" y="165.5" font-size="6" class="pin">S2</text>
+<text x="595.94" y="211.5" font-size="6" class="pin">S3</text>
+<text x="600.44" y="252.5" font-size="6" class="pin">Carry</text>
+</svg>

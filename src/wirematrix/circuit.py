@@ -107,6 +107,7 @@ class Part(Placed):
     ports: dict[str, Endpoint] = field(default_factory=dict[str, Endpoint])
     # The element before any logic(), as a simulation starts with the state that is in the cells.
     fresh: Entity | None = None
+    orientation: str = 'r0'
 
     @property
     def registered(self) -> bool:
@@ -126,6 +127,17 @@ class Part(Placed):
             return self.__dict__['ports'][name]
         except KeyError:
             raise AttributeError(f'no such port: {name}') from None
+
+
+@dataclass(eq=False)
+class Label:
+    """A text, where it is written, and what it is about."""
+
+    text: str
+    at: Point | Part | Endpoint
+    about: Part | Endpoint | None
+    # The top left corner, known once the circuit is compiled.
+    place: Point | None = None
 
 
 class Ways:
@@ -168,9 +180,10 @@ class Circuit:
         # The pins and the elements without a place of their own.
         self._loose: list[Endpoint] = []
         self._loose_parts: list[Part] = []
-        self._labels: list[tuple[str, Point | Part | Endpoint]] = []
-        # The ones that are about something, with what it is.
-        self.labels: list[tuple[str, Part | Endpoint]] = []
+        self.written: list[Label] = []
+        # The ways of the wires and the top left corner of the shape, in the coordinates of at, once it is compiled.
+        self.paths: dict[Connection, list[Point]] = {}
+        self.corner: Point = (0, 0)
         self._names: dict[Part, str] = {}
         self._starts: dict[Part, int] = {}
         self._drivers: dict[Endpoint, Connection] = {}
@@ -190,7 +203,12 @@ class Circuit:
     @property
     def texts(self) -> list[str]:
         """The texts of all the labels."""
-        return [text for text, _ in self._labels]
+        return [label.text for label in self.written]
+
+    @property
+    def labels(self) -> list[tuple[str, Part | Endpoint]]:
+        """The ones that are about something, with what it is."""
+        return [(label.text, label.about) for label in self.written if label.about]
 
     @property
     def visible(self) -> dict[Part, str]:
@@ -249,7 +267,8 @@ class Circuit:
         shape = shapes[0]
         same = sum(part.entity.element.name == entity.element.name for part in self.parts)
         name = entity.element.name + (f'-{same + 1}' if same else '')
-        part = Part(name, entity, shapes, shape, fresh=entity.copy() if isinstance(entity, Entity) else None)
+        fresh = entity.copy() if isinstance(entity, Entity) else None
+        part = Part(name, entity, shapes, shape, fresh=fresh, orientation=orientation)
         for port in shape.ports.values():
             source = port.name in shape.outputs
             part.ports[port.name] = Endpoint(self, f'{name}.{port.name}', None, source)
@@ -305,10 +324,7 @@ class Circuit:
                 if not known:
                     raise CircuitError(f'{what.name} is of a different circuit')
         self.changed()
-        self._labels.append((text, at))
-        about = of or (at if isinstance(at, Part | Endpoint) else None)
-        if about:
-            self.labels.append((text, about))
+        self.written.append(Label(text, at, of or (at if isinstance(at, Part | Endpoint) else None)))
 
     def name_light(self, part: Part, name: str) -> None:
         """A name for what one can look at, as a label that is not written."""
@@ -538,9 +554,10 @@ class Circuit:
                 layout = Layout()
                 for part in self.parts:
                     layout.place(part.variant, *part.at)
-                for text, at in self._labels:
-                    if isinstance(at, tuple):
-                        self._write(layout, write(text), at)
+                for label in self.written:
+                    if isinstance(label.at, tuple):
+                        self._write(layout, write(label.text), label.at)
+                        label.place = label.at
             except CollisionError as error:
                 first = first or error
                 continue
@@ -656,6 +673,7 @@ class Circuit:
         grown = zip(layout.bounds(), bounds, widen(1), strict=True)
         x0, y0, x1, y1 = (now if free != was else was for now, was, free in grown)
         reserved = {(x, y) for x, y in layout.reserved if x0 <= x <= x1 and y0 <= y <= y1}
+        self.paths, self.corner = paths, (x0, y0)
 
         def move(point: Point) -> Point:
             return (point[0] - x0, point[1] - y0)
@@ -728,10 +746,11 @@ class Circuit:
             ys = range(at[1] - LABEL_SPACING, at[1] + bottom + LABEL_SPACING + 1)
             taken.update(product(xs, ys))
 
-        for text, at in self._labels:
-            if isinstance(at, tuple):
-                take(write(text), at)
-        for text, at in self._labels:
+        for label in self.written:
+            if isinstance(label.at, tuple):
+                take(write(label.text), label.at)
+        for label in self.written:
+            text, at = label.text, label.at
             if isinstance(at, tuple):
                 continue
             x, y = at.at
@@ -749,6 +768,7 @@ class Circuit:
                 raise CircuitError(f'no room for the label {text!r} of {at.name}, give it a place')
             self._write(layout, cells, place)
             take(cells, place)
+            label.place = place
 
     def _nets(self, paths: dict[Connection, list[Point]]) -> dict[Endpoint, Net]:
         shared: dict[Endpoint, list[list[Point]]] = {}

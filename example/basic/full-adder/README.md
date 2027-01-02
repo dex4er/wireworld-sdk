@@ -71,6 +71,10 @@ flowchart LR
     class CarryIn,A,B,Sum,Carry pin
 ```
 
+These are the same parts where they really are, with the ways of the wires:
+
+![The parts of FullAdder in their places, with the wires between them](FullAdder.svg)
+
 And these are four of them in a row:
 
 ```mermaid
@@ -177,6 +181,10 @@ flowchart LR
     classDef pin fill:#ddf4ff,stroke:#54aeff,color:#000
     class CarryIn,A0,B0,S0,A1,B1,S1,A2,B2,S2,A3,B3,S3,Carry pin
 ```
+
+And this is where its parts are:
+
+![The parts of Adder in their places, with the wires between them](Adder.svg)
 
 ```bash
 uv run circuit.py
@@ -317,6 +325,10 @@ flowchart LR
     classDef pin fill:#ddf4ff,stroke:#54aeff,color:#000
     class CarryIn,A,B,Sum,Carry pin
 ```
+
+And this is where its parts are:
+
+![The parts of NorFullAdder in their places, with the wires between them](NorFullAdder.svg)
 
 `compare.py` puts both adders side by side, in the same rhythm:
 
@@ -496,6 +508,10 @@ flowchart LR
     classDef pin fill:#ddf4ff,stroke:#54aeff,color:#000
     class CarryIn,A0,B0,A1,B1,S0,S1,A2,B2,A3,B3,S2,S3,Carry pin
 ```
+
+And this is where its parts are:
+
+![The parts of Lookahead in their places, with the wires between them](Lookahead.svg)
 
 `Ripple` is the same without lookahead: a half adder for each digit finds its `P` and `G`, and `DigitSum` does the rest. `compare_carry.py` puts them
 side by side, together with the four full adders of `four_bits.py` and with the `Adder` of the library, which is the flat one. The last columns tell after how many generations each output comes:

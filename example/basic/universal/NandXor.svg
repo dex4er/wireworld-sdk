@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-12 -12 117 76" width="351" height="228">
+<title>NandXor</title>
+<style>
+text { font-family: Helvetica, Arial, sans-serif; fill: #222; text-anchor: middle; dominant-baseline: central }
+.element { fill: #f4f4f4; stroke: #444; stroke-width: .5 }
+.lamp { fill: #ffe066; stroke: #b08800; stroke-width: .5 }
+.data { fill: #f3e6d3; stroke: #7a4616; stroke-width: .5 }
+.frame { fill: none; stroke: #888; stroke-width: .5; stroke-dasharray: 3 2 }
+.wire { fill: none; stroke: #7a4616; stroke-linejoin: round; stroke-linecap: round }
+.end { fill: #7a4616 }
+.port { fill: #666 }
+.pin { fill: #0550ae; font-weight: bold }
+.label { paint-order: stroke; stroke: #fff; stroke-width: 1.2; stroke-linejoin: round }
+</style>
+<rect x="-12" y="-12" width="117" height="76" fill="#fff"/>
+<circle class="lamp" cx="16.5" cy="11" r="4.5"><title>Alarm</title></circle>
+<circle class="lamp" cx="16.5" cy="11" r="3"><title>Alarm</title></circle>
+<circle class="lamp" cx="16.5" cy="35" r="4.5"><title>Alarm-2</title></circle>
+<circle class="lamp" cx="16.5" cy="35" r="3"><title>Alarm-2</title></circle>
+<rect class="element" x="35" y="13" width="6" height="13"><title>Nand</title></rect>
+<rect class="element" x="55" y="7" width="6" height="13"><title>Nand-2</title></rect>
+<rect class="element" x="55" y="34" width="6" height="13"><title>Nand-3</title></rect>
+<rect class="element" x="75" y="20" width="6" height="13"><title>Nand-4</title></rect>
+<polyline class="wire" points="0.5,7.5 12.5,7.5"><title>A &gt;&gt; Alarm.A, 12 generations</title></polyline>
+<polyline class="wire" points="0.5,31.5 12.5,31.5"><title>B &gt;&gt; Alarm-2.A, 12 generations</title></polyline>
+<polyline class="wire" points="20.5,7.5 26.5,7.5 27.5,8.5 27.5,9.5 34.5,16.5 35.5,16.5"><title>Alarm.Y &gt;&gt; Nand.A, 16 generations</title></polyline>
+<polyline class="wire" points="20.5,31.5 21.5,30.5 21.5,29.5 31.5,19.5 32.5,19.5 35.5,22.5"><title>Alarm-2.Y &gt;&gt; Nand.B, 16 generations</title></polyline>
+<polyline class="wire" points="26.5,7.5 27.5,6.5 51.5,6.5 52.5,7.5 52.5,8.5 54.5,10.5 55.5,10.5"><title>Alarm.Y &gt;&gt; Nand-2.A, 36 generations</title></polyline>
+<circle class="end" cx="26.5" cy="7.5" r="1"/>
+<polyline class="wire" points="40.5,19.5 49.5,10.5 55.5,16.5"><title>Nand.Y &gt;&gt; Nand-2.B, 15 generations</title></polyline>
+<polyline class="wire" points="40.5,19.5 41.5,20.5 41.5,24.5 54.5,37.5 55.5,37.5"><title>Nand.Y &gt;&gt; Nand-3.A, 19 generations</title></polyline>
+<polyline class="wire" points="20.5,31.5 21.5,31.5 33.5,43.5 34.5,42.5 34.5,40.5 35.5,39.5 36.5,40.5 36.5,43.5 37.5,44.5 38.5,43.5 55.5,43.5"><title>Alarm-2.Y &gt;&gt; Nand-3.B, 40 generations</title></polyline>
+<polyline class="wire" points="60.5,13.5 61.5,12.5 61.5,10.5 62.5,9.5 63.5,10.5 63.5,12.5 64.5,13.5 65.5,13.5 75.5,23.5"><title>Nand-2.Y &gt;&gt; Nand-4.A, 19 generations</title></polyline>
+<polyline class="wire" points="60.5,40.5 73.5,27.5 75.5,29.5"><title>Nand-3.Y &gt;&gt; Nand-4.B, 15 generations</title></polyline>
+<polyline class="wire" points="80.5,26.5 92.5,26.5"><title>Nand-4.Y &gt;&gt; Y, 12 generations</title></polyline>
+<polygon class="end" points="36.5,16.5 34.5,15.3 34.5,17.7"/>
+<polygon class="end" points="36.5,22.5 34.5,21.3 34.5,23.7"/>
+<circle class="end" cx="40.5" cy="19.5" r="1"/>
+<text x="38" y="19.5" font-size="4.55" transform="rotate(-90 38 19.5)">Nand</text>
+<polygon class="end" points="56.5,10.5 54.5,9.3 54.5,11.7"/>
+<polygon class="end" points="56.5,16.5 54.5,15.3 54.5,17.7"/>
+<circle class="end" cx="60.5" cy="13.5" r="1"/>
+<text x="58" y="13.5" font-size="4.55" transform="rotate(-90 58 13.5)">Nand</text>
+<polygon class="end" points="56.5,37.5 54.5,36.3 54.5,38.7"/>
+<polygon class="end" points="56.5,43.5 54.5,42.3 54.5,44.7"/>
+<circle class="end" cx="60.5" cy="40.5" r="1"/>
+<text x="58" y="40.5" font-size="4.55" transform="rotate(-90 58 40.5)">Nand</text>
+<polygon class="end" points="76.5,23.5 74.5,22.3 74.5,24.7"/>
+<polygon class="end" points="76.5,29.5 74.5,28.3 74.5,30.7"/>
+<circle class="end" cx="80.5" cy="26.5" r="1"/>
+<text x="78" y="26.5" font-size="4.55" transform="rotate(-90 78 26.5)">Nand</text>
+<polyline class="wire" points="12.5,7.5 20.5,7.5"><title>Alarm, A to Y</title></polyline>
+<polygon class="end" points="13.5,7.5 11.5,6.3 11.5,8.7"/>
+<circle class="end" cx="20.5" cy="7.5" r="1"/>
+<polyline class="wire" points="12.5,31.5 20.5,31.5"><title>Alarm-2, A to Y</title></polyline>
+<polygon class="end" points="13.5,31.5 11.5,30.3 11.5,32.7"/>
+<circle class="end" cx="20.5" cy="31.5" r="1"/>
+<text x="-4.72" y="7.5" font-size="6" class="pin">A</text>
+<text x="-4.72" y="31.5" font-size="6" class="pin">B</text>
+<text x="97.72" y="26.5" font-size="6" class="pin">Y</text>
+</svg>

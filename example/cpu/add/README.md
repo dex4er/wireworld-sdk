@@ -168,11 +168,15 @@ flowchart LR
     e44@{ step: 3 }
     classDef lamp fill:#ffe066,stroke:#b08800,color:#000
     class Lamp,Lamp_2,Lamp_3,Lamp_4,Lamp_5,Lamp_6,Lamp_7,Lamp_8 lamp
-    classDef data fill:#dafbe1,stroke:#4ac26b,color:#000
+    classDef data fill:#f3e6d3,stroke:#7a4616,color:#000
     class BitSequence,BitSequence_2,BitSequence_3,BitSequence_4,BitSequence_5,BitSequence_6,BitSequence_7 data
     classDef pin fill:#ddf4ff,stroke:#54aeff,color:#000
     class Q3,Q2,Q1,Q0 pin
 ```
+
+And this is where everything is, with the ways of the wires. The two that come back from B over the top are for the higher bits, and the two below for the lower ones:
+
+![The tapes and the clock at the left, the register A, the adder and the register B from left to right, and wires from B back to the adder around all of it](Add.svg)
 
 ```bash
 uv run circuit.py

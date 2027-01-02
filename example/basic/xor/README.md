@@ -42,6 +42,10 @@ flowchart LR
     class A,B,Y pin
 ```
 
+These are the same parts where they really are, with the ways of the wires:
+
+![The parts of XorWires in their places, with the wires between them](XorWires.svg)
+
 ```bash
 uv run xor_gate.py
 uv run circuit.py

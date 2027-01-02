@@ -25,6 +25,20 @@ ORIENTATIONS: dict[str, Callable[[Point], Point]] = {
 }
 
 
+def oriented(orientation: str, width: int, height: int) -> Callable[[Point], Point]:
+    """Where each cell of a diagram of this size goes in an orientation, with the top left corner at (0, 0) again."""
+    turn = ORIENTATIONS[orientation]
+    corners = [turn((0, 0)), turn((width - 1, height - 1))]
+    x0 = min(x for x, _ in corners)
+    y0 = min(y for _, y in corners)
+
+    def move(point: Point) -> Point:
+        x, y = turn(point)
+        return (x - x0, y - y0)
+
+    return move
+
+
 # The types of the ports in the class of an element: both are bool, and the names tell the direction.
 Input = Annotated[bool, 'input']
 Output = Annotated[bool, 'output']
@@ -122,13 +136,7 @@ class Variant:
     def oriented(self, orientation: str) -> Variant:
         """Rotate clockwise by the number of degrees, after a horizontal flip for "m"."""
         turn = ORIENTATIONS[orientation]
-        corners = [turn((0, 0)), turn((self.width - 1, self.height - 1))]
-        x0 = min(x for x, _ in corners)
-        y0 = min(y for _, y in corners)
-
-        def move(point: Point) -> Point:
-            x, y = turn(point)
-            return (x - x0, y - y0)
+        move = oriented(orientation, self.width, self.height)
 
         def ports(before: dict[str, Port]) -> dict[str, Port]:
             return {n: Port(n, move(p.at), turn(p.facing)) for n, p in before.items()}

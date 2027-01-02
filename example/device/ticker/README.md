@@ -37,9 +37,13 @@ flowchart LR
     e4@{ step: 4 }
     e5@{ step: 5 }
     e6@{ step: 6 }
-    classDef data fill:#dafbe1,stroke:#4ac26b,color:#000
+    classDef data fill:#f3e6d3,stroke:#7a4616,color:#000
     class BitSequence data
 ```
+
+These are the same parts where they really are, with the ways of the wires:
+
+![The parts of Ticker in their places, with the wires between them](Ticker.svg)
 
 ```bash
 uv run wirematrix open circuit.py

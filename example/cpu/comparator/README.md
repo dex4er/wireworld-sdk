@@ -70,11 +70,15 @@ flowchart LR
     e15@{ step: 3 }
     classDef lamp fill:#ffe066,stroke:#b08800,color:#000
     class Lamp,Lamp_2,Lamp_3 lamp
-    classDef data fill:#dafbe1,stroke:#4ac26b,color:#000
+    classDef data fill:#f3e6d3,stroke:#7a4616,color:#000
     class BitSequence,BitSequence_2 data
     classDef pin fill:#ddf4ff,stroke:#54aeff,color:#000
     class Greater,Less,Equal pin
 ```
+
+These are the same parts where they really are, with the ways of the wires:
+
+![The parts of Comparator in their places, with the wires between them](Comparator.svg)
 
 ```bash
 uv run wirematrix open circuit.py
@@ -155,6 +159,10 @@ flowchart LR
     classDef pin fill:#ddf4ff,stroke:#54aeff,color:#000
     class A,B,Less,Equal,Greater pin
 ```
+
+And this is where its parts are:
+
+![The parts of OneBit in their places, with the wires between them](OneBit.svg)
 
 For more bits, `four_bits.py` makes a chain, from the lowest bit to the highest one. Each link gets the answer for the bits below it, `G` for "greater" and `E` for "equal". It lets
 it through when its own bits are the same, and makes a new one when they differ:
@@ -241,6 +249,10 @@ flowchart LR
     class A0,B0,A1,B1,A2,B2,A3,B3,Greater,Less,Equal pin
 ```
 
+And this is where its parts are:
+
+![The parts of FourBits in their places, with the wires between them](FourBits.svg)
+
 This is one link:
 
 ```mermaid
@@ -286,6 +298,10 @@ flowchart LR
     classDef pin fill:#ddf4ff,stroke:#54aeff,color:#000
     class A,B,G,E,Greater,Equal pin
 ```
+
+And this is where its parts are:
+
+![The parts of Link in their places, with the wires between them](Link.svg)
 
 ```bash
 uv run wirematrix open one_bit.py -a 1 -b 0

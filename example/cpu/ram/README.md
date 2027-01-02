@@ -119,11 +119,15 @@ flowchart LR
     e27@{ step: 7 }
     classDef lamp fill:#ffe066,stroke:#b08800,color:#000
     class Lamp,Lamp_2 lamp
-    classDef data fill:#dafbe1,stroke:#4ac26b,color:#000
+    classDef data fill:#f3e6d3,stroke:#7a4616,color:#000
     class BitSequence,BitSequence_2,BitSequence_3,BitSequence_4 data
     classDef pin fill:#ddf4ff,stroke:#54aeff,color:#000
     class Q pin
 ```
+
+These are the same parts where they really are, with the ways of the wires:
+
+![The parts of Ram in their places, with the wires between them](Ram.svg)
 
 ```bash
 uv run wirematrix open circuit.py

@@ -78,11 +78,15 @@ flowchart LR
     e19@{ step: 3 }
     e20@{ step: 3 }
     e21@{ step: 3 }
-    classDef data fill:#dafbe1,stroke:#4ac26b,color:#000
+    classDef data fill:#f3e6d3,stroke:#7a4616,color:#000
     class BitSequence,BitSequence_2 data
     classDef pin fill:#ddf4ff,stroke:#54aeff,color:#000
     class S pin
 ```
+
+These are the same parts where they really are, with the ways of the wires:
+
+![The parts of Addition in their places, with the wires between them](Addition.svg)
 
 In the picture the three long wires at the top go from the left to the right: `A`, then `B`, and the clock below them. At each register the number crosses the wire of the clock and goes down together with its signal. The adder is at the
 right, and its sum goes to the third register.

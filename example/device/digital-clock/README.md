@@ -224,6 +224,10 @@ flowchart LR
     e73@{ step: 3 }
 ```
 
+These are the same parts where they really are, with the ways of the wires:
+
+![The parts of DigitalClock in their places, with the wires between them](DigitalClock.svg)
+
 In the picture the folded loop at the top is the clock. Its signal goes all the way to the right, to the counter of the minutes. From there a carry goes to the left, from counter to counter, each of which stands right above its digits. Under the counters there are the
 displays, with the memory that knows which bars make a digit.
 

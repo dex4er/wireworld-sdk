@@ -90,6 +90,10 @@ flowchart LR
     e19@{ step: 5 }
 ```
 
+These are the same parts where they really are, with the ways of the wires:
+
+![The parts of DecadeCounter in their places, with the wires between them](DecadeCounter.svg)
+
 In the picture the long wire at the very top brings the bit of 8 back to the gates at the left. The one below it is the way to `K`. Both go over the whole counter, and so no wires cross.
 
 ```bash
@@ -134,6 +138,10 @@ flowchart LR
     e9@{ step: 2 }
     e10@{ step: 2 }
 ```
+
+And this is where its parts are:
+
+![The parts of DecadeWithReset in their places, with the wires between them](DecadeWithReset.svg)
 
 ```bash
 uv run wirematrix open reset.py

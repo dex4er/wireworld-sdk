@@ -1,0 +1,137 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-34 -34 369 136" width="1107" height="408">
+<title>NorFullAdder</title>
+<style>
+text { font-family: Helvetica, Arial, sans-serif; fill: #222; text-anchor: middle; dominant-baseline: central }
+.element { fill: #f4f4f4; stroke: #444; stroke-width: .5 }
+.lamp { fill: #ffe066; stroke: #b08800; stroke-width: .5 }
+.data { fill: #f3e6d3; stroke: #7a4616; stroke-width: .5 }
+.frame { fill: none; stroke: #888; stroke-width: .5; stroke-dasharray: 3 2 }
+.wire { fill: none; stroke: #7a4616; stroke-linejoin: round; stroke-linecap: round }
+.end { fill: #7a4616 }
+.port { fill: #666 }
+.pin { fill: #0550ae; font-weight: bold }
+.label { paint-order: stroke; stroke: #fff; stroke-width: 1.2; stroke-linejoin: round }
+</style>
+<rect x="-34" y="-34" width="369" height="136" fill="#fff"/>
+<rect class="frame" x="35" y="23" width="108" height="40"></rect>
+<rect class="element" x="47" y="34" width="10" height="9"><title>Nor</title></rect>
+<rect class="element" x="71" y="31" width="10" height="9"><title>Nor-2</title></rect>
+<rect class="element" x="71" y="54" width="10" height="9"><title>Nor-3</title></rect>
+<rect class="element" x="95" y="39" width="12" height="15"><title>Cross</title></rect>
+<rect class="element" x="121" y="35" width="10" height="9"><title>Nor-4</title></rect>
+<polyline class="wire" points="35.5,35.5 37.5,35.5 38.5,36.5 38.5,42.5 39.5,43.5 40.5,42.5 40.5,36.5 41.5,35.5 47.5,35.5"><title>A &gt;&gt; Nor.A, 24 generations</title></polyline>
+<polyline class="wire" points="35.5,59.5 39.5,55.5 35.5,51.5 42.5,44.5 42.5,40.5 43.5,39.5 47.5,39.5"><title>B &gt;&gt; Nor.B, 24 generations</title></polyline>
+<polyline class="wire" points="35.5,35.5 39.5,31.5 39.5,25.5 40.5,24.5 41.5,25.5 41.5,31.5 42.5,32.5 71.5,32.5"><title>A &gt;&gt; Nor-2.A, 48 generations</title></polyline>
+<polyline class="wire" points="56.5,36.5 71.5,36.5"><title>Nor.Y &gt;&gt; Nor-2.B, 15 generations</title></polyline>
+<polyline class="wire" points="56.5,36.5 57.5,37.5 57.5,43.5 69.5,55.5 71.5,55.5"><title>Nor.Y &gt;&gt; Nor-3.A, 21 generations</title></polyline>
+<polyline class="wire" points="35.5,59.5 36.5,59.5 37.5,60.5 38.5,59.5 40.5,59.5 41.5,58.5 41.5,49.5 42.5,48.5 43.5,49.5 43.5,58.5 44.5,59.5 71.5,59.5"><title>B &gt;&gt; Nor-3.B, 54 generations</title></polyline>
+<polyline class="wire" points="57.5,36.5 64.5,43.5 65.5,42.5 65.5,39.5 66.5,38.5 67.5,39.5 67.5,42.5 68.5,43.5 95.5,43.5"><title>Nor.Y &gt;&gt; Cross.A, 45 generations</title></polyline>
+<circle class="end" cx="57.5" cy="36.5" r="1"/>
+<polyline class="wire" points="80.5,56.5 91.5,45.5 95.5,49.5"><title>Nor-3.Y &gt;&gt; Cross.B, 15 generations</title></polyline>
+<polyline class="wire" points="80.5,33.5 81.5,34.5 81.5,39.5 82.5,40.5 83.5,39.5 83.5,34.5 84.5,33.5 118.5,33.5 121.5,36.5"><title>Nor-2.Y &gt;&gt; Nor-4.A, 51 generations</title></polyline>
+<polyline class="wire" points="106.5,43.5 110.5,39.5 110.5,37.5 111.5,36.5 112.5,37.5 112.5,39.5 113.5,40.5 121.5,40.5"><title>Cross.Z &gt;&gt; Nor-4.B, 19 generations</title></polyline>
+<polyline class="wire" points="130.5,37.5 142.5,37.5"><title>Nor-4.Y &gt;&gt; Same, 12 generations</title></polyline>
+<polyline class="wire" points="106.5,49.5 142.5,49.5"><title>Cross.Y &gt;&gt; Neither, 36 generations</title></polyline>
+<polygon class="end" points="48.5,35.5 46.5,34.3 46.5,36.7"/>
+<polygon class="end" points="48.5,39.5 46.5,38.3 46.5,40.7"/>
+<circle class="end" cx="56.5" cy="36.5" r="1"/>
+<text x="52" y="38.5" font-size="4.57">Nor</text>
+<polygon class="end" points="72.5,32.5 70.5,31.3 70.5,33.7"/>
+<polygon class="end" points="72.5,36.5 70.5,35.3 70.5,37.7"/>
+<circle class="end" cx="80.5" cy="33.5" r="1"/>
+<text x="76" y="35.5" font-size="4.57">Nor</text>
+<polygon class="end" points="72.5,55.5 70.5,54.3 70.5,56.7"/>
+<polygon class="end" points="72.5,59.5 70.5,58.3 70.5,60.7"/>
+<circle class="end" cx="80.5" cy="56.5" r="1"/>
+<text x="76" y="58.5" font-size="4.57">Nor</text>
+<polygon class="end" points="122.5,36.5 120.5,35.3 120.5,37.7"/>
+<polygon class="end" points="122.5,40.5 120.5,39.3 120.5,41.7"/>
+<circle class="end" cx="130.5" cy="37.5" r="1"/>
+<text x="126" y="39.5" font-size="4.57">Nor</text>
+<polyline class="wire" points="95.5,43.5 106.5,49.5"><title>Cross, A to Y</title></polyline>
+<polyline class="wire" points="95.5,49.5 106.5,43.5"><title>Cross, B to Z</title></polyline>
+<polygon class="end" points="96.5,43.5 94.5,42.3 94.5,44.7"/>
+<polygon class="end" points="96.5,49.5 94.5,48.3 94.5,50.7"/>
+<circle class="end" cx="106.5" cy="49.5" r="1"/>
+<circle class="end" cx="106.5" cy="43.5" r="1"/>
+<rect class="frame" x="157" y="0" width="108" height="40"></rect>
+<rect class="element" x="169" y="11" width="10" height="9"><title>Nor</title></rect>
+<rect class="element" x="193" y="8" width="10" height="9"><title>Nor-2</title></rect>
+<rect class="element" x="193" y="31" width="10" height="9"><title>Nor-3</title></rect>
+<rect class="element" x="217" y="16" width="12" height="15"><title>Cross</title></rect>
+<rect class="element" x="243" y="12" width="10" height="9"><title>Nor-4</title></rect>
+<polyline class="wire" points="157.5,12.5 159.5,12.5 160.5,13.5 160.5,19.5 161.5,20.5 162.5,19.5 162.5,13.5 163.5,12.5 169.5,12.5"><title>A &gt;&gt; Nor.A, 24 generations</title></polyline>
+<polyline class="wire" points="157.5,36.5 161.5,32.5 157.5,28.5 164.5,21.5 164.5,17.5 165.5,16.5 169.5,16.5"><title>B &gt;&gt; Nor.B, 24 generations</title></polyline>
+<polyline class="wire" points="157.5,12.5 161.5,8.5 161.5,2.5 162.5,1.5 163.5,2.5 163.5,8.5 164.5,9.5 193.5,9.5"><title>A &gt;&gt; Nor-2.A, 48 generations</title></polyline>
+<polyline class="wire" points="178.5,13.5 193.5,13.5"><title>Nor.Y &gt;&gt; Nor-2.B, 15 generations</title></polyline>
+<polyline class="wire" points="178.5,13.5 179.5,14.5 179.5,20.5 191.5,32.5 193.5,32.5"><title>Nor.Y &gt;&gt; Nor-3.A, 21 generations</title></polyline>
+<polyline class="wire" points="157.5,36.5 158.5,36.5 159.5,37.5 160.5,36.5 162.5,36.5 163.5,35.5 163.5,26.5 164.5,25.5 165.5,26.5 165.5,35.5 166.5,36.5 193.5,36.5"><title>B &gt;&gt; Nor-3.B, 54 generations</title></polyline>
+<polyline class="wire" points="179.5,13.5 186.5,20.5 187.5,19.5 187.5,16.5 188.5,15.5 189.5,16.5 189.5,19.5 190.5,20.5 217.5,20.5"><title>Nor.Y &gt;&gt; Cross.A, 45 generations</title></polyline>
+<circle class="end" cx="179.5" cy="13.5" r="1"/>
+<polyline class="wire" points="202.5,33.5 213.5,22.5 217.5,26.5"><title>Nor-3.Y &gt;&gt; Cross.B, 15 generations</title></polyline>
+<polyline class="wire" points="202.5,10.5 203.5,11.5 203.5,16.5 204.5,17.5 205.5,16.5 205.5,11.5 206.5,10.5 240.5,10.5 243.5,13.5"><title>Nor-2.Y &gt;&gt; Nor-4.A, 51 generations</title></polyline>
+<polyline class="wire" points="228.5,20.5 232.5,16.5 232.5,14.5 233.5,13.5 234.5,14.5 234.5,16.5 235.5,17.5 243.5,17.5"><title>Cross.Z &gt;&gt; Nor-4.B, 19 generations</title></polyline>
+<polyline class="wire" points="252.5,14.5 264.5,14.5"><title>Nor-4.Y &gt;&gt; Same, 12 generations</title></polyline>
+<polyline class="wire" points="228.5,26.5 264.5,26.5"><title>Cross.Y &gt;&gt; Neither, 36 generations</title></polyline>
+<polygon class="end" points="170.5,12.5 168.5,11.3 168.5,13.7"/>
+<polygon class="end" points="170.5,16.5 168.5,15.3 168.5,17.7"/>
+<circle class="end" cx="178.5" cy="13.5" r="1"/>
+<text x="174" y="15.5" font-size="4.57">Nor</text>
+<polygon class="end" points="194.5,9.5 192.5,8.3 192.5,10.7"/>
+<polygon class="end" points="194.5,13.5 192.5,12.3 192.5,14.7"/>
+<circle class="end" cx="202.5" cy="10.5" r="1"/>
+<text x="198" y="12.5" font-size="4.57">Nor</text>
+<polygon class="end" points="194.5,32.5 192.5,31.3 192.5,33.7"/>
+<polygon class="end" points="194.5,36.5 192.5,35.3 192.5,37.7"/>
+<circle class="end" cx="202.5" cy="33.5" r="1"/>
+<text x="198" y="35.5" font-size="4.57">Nor</text>
+<polygon class="end" points="244.5,13.5 242.5,12.3 242.5,14.7"/>
+<polygon class="end" points="244.5,17.5 242.5,16.3 242.5,18.7"/>
+<circle class="end" cx="252.5" cy="14.5" r="1"/>
+<text x="248" y="16.5" font-size="4.57">Nor</text>
+<polyline class="wire" points="217.5,20.5 228.5,26.5"><title>Cross, A to Y</title></polyline>
+<polyline class="wire" points="217.5,26.5 228.5,20.5"><title>Cross, B to Z</title></polyline>
+<polygon class="end" points="218.5,20.5 216.5,19.3 216.5,21.7"/>
+<polygon class="end" points="218.5,26.5 216.5,25.3 216.5,27.7"/>
+<circle class="end" cx="228.5" cy="26.5" r="1"/>
+<circle class="end" cx="228.5" cy="20.5" r="1"/>
+<circle class="lamp" cx="16.5" cy="39" r="4.5"><title>Alarm</title></circle>
+<circle class="lamp" cx="16.5" cy="39" r="3"><title>Alarm</title></circle>
+<circle class="lamp" cx="16.5" cy="63" r="4.5"><title>Alarm-2</title></circle>
+<circle class="lamp" cx="16.5" cy="63" r="3"><title>Alarm-2</title></circle>
+<circle class="lamp" cx="16.5" cy="15" r="4.5"><title>Alarm-3</title></circle>
+<circle class="lamp" cx="16.5" cy="15" r="3"><title>Alarm-3</title></circle>
+<rect class="element" x="279" y="34" width="10" height="9"><title>Nor</title></rect>
+<polyline class="wire" points="0.5,35.5 12.5,35.5"><title>A &gt;&gt; Alarm.A, 12 generations</title></polyline>
+<polyline class="wire" points="20.5,35.5 22.5,33.5 23.5,34.5 23.5,35.5 24.5,36.5 25.5,35.5 35.5,35.5"><title>Alarm.Y &gt;&gt; First.A, 16 generations</title></polyline>
+<polyline class="wire" points="0.5,59.5 12.5,59.5"><title>B &gt;&gt; Alarm-2.A, 12 generations</title></polyline>
+<polyline class="wire" points="20.5,59.5 22.5,57.5 23.5,58.5 23.5,59.5 24.5,60.5 25.5,59.5 35.5,59.5"><title>Alarm-2.Y &gt;&gt; First.B, 16 generations</title></polyline>
+<polyline class="wire" points="0.5,11.5 12.5,11.5"><title>CarryIn &gt;&gt; Alarm-3.A, 12 generations</title></polyline>
+<polyline class="wire" points="20.5,11.5 21.5,12.5 21.5,23.5 22.5,24.5 23.5,23.5 23.5,11.5 24.5,10.5 25.5,11.5 156.5,11.5 157.5,12.5"><title>Alarm-3.Y &gt;&gt; Second.A, 160 generations</title></polyline>
+<polyline class="wire" points="142.5,37.5 150.5,29.5 157.5,36.5"><title>First.Same &gt;&gt; Second.B, 15 generations</title></polyline>
+<polyline class="wire" points="264.5,14.5 300.5,14.5"><title>Second.Same &gt;&gt; Sum, 36 generations</title></polyline>
+<polyline class="wire" points="264.5,26.5 267.5,23.5 268.5,24.5 268.5,28.5 275.5,35.5 279.5,35.5"><title>Second.Neither &gt;&gt; Nor.A, 19 generations</title></polyline>
+<polyline class="wire" points="142.5,49.5 143.5,50.5 143.5,63.5 144.5,64.5 145.5,63.5 145.5,50.5 146.5,49.5 269.5,49.5 279.5,39.5"><title>First.Neither &gt;&gt; Nor.B, 163 generations</title></polyline>
+<polyline class="wire" points="288.5,36.5 300.5,36.5"><title>Nor.Y &gt;&gt; Carry, 12 generations</title></polyline>
+<polyline class="wire" points="12.5,35.5 20.5,35.5"><title>Alarm, A to Y</title></polyline>
+<polygon class="end" points="13.5,35.5 11.5,34.3 11.5,36.7"/>
+<circle class="end" cx="20.5" cy="35.5" r="1"/>
+<polyline class="wire" points="12.5,59.5 20.5,59.5"><title>Alarm-2, A to Y</title></polyline>
+<polygon class="end" points="13.5,59.5 11.5,58.3 11.5,60.7"/>
+<circle class="end" cx="20.5" cy="59.5" r="1"/>
+<polyline class="wire" points="12.5,11.5 20.5,11.5"><title>Alarm-3, A to Y</title></polyline>
+<polygon class="end" points="13.5,11.5 11.5,10.3 11.5,12.7"/>
+<circle class="end" cx="20.5" cy="11.5" r="1"/>
+<polygon class="end" points="280.5,35.5 278.5,34.3 278.5,36.7"/>
+<polygon class="end" points="280.5,39.5 278.5,38.3 278.5,40.7"/>
+<circle class="end" cx="288.5" cy="36.5" r="1"/>
+<text x="284" y="38.5" font-size="4.57">Nor</text>
+<text x="5.5" y="7.5" font-size="6.94" class="label">CIN</text>
+<text x="43.94" y="19" font-size="6" class="label">First</text>
+<text x="167.62" y="-4" font-size="6" class="label">Second</text>
+<text x="-15.34" y="11.5" font-size="6" class="pin">CarryIn</text>
+<text x="-4.72" y="35.5" font-size="6" class="pin">A</text>
+<text x="-4.72" y="59.5" font-size="6" class="pin">B</text>
+<text x="309.08" y="14.5" font-size="6" class="pin">Sum</text>
+<text x="312.44" y="36.5" font-size="6" class="pin">Carry</text>
+</svg>

@@ -118,11 +118,15 @@ flowchart LR
     e27@{ step: 6 }
     classDef lamp fill:#ffe066,stroke:#b08800,color:#000
     class Lamp,Lamp_2,Lamp_3,Lamp_4,Lamp_5,Lamp_6,Lamp_7,Lamp_8 lamp
-    classDef data fill:#dafbe1,stroke:#4ac26b,color:#000
+    classDef data fill:#f3e6d3,stroke:#7a4616,color:#000
     class BitSequence,BitSequence_2,BitSequence_3,BitSequence_4,BitSequence_5,BitSequence_6,BitSequence_7,BitSequence_8 data
     classDef pin fill:#ddf4ff,stroke:#54aeff,color:#000
     class Y1,Y0,Y2,Y3 pin
 ```
+
+These are the same parts where they really are, with the ways of the wires:
+
+![The parts of OneWire in their places, with the wires between them](OneWire.svg)
 
 ```bash
 uv run wirematrix open circuit.py

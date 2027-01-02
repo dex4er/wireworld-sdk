@@ -1,0 +1,139 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-4 -4 1197 612" width="3591" height="1836">
+<title>Ticker</title>
+<style>
+text { font-family: Helvetica, Arial, sans-serif; fill: #222; text-anchor: middle; dominant-baseline: central }
+.element { fill: #f4f4f4; stroke: #444; stroke-width: .5 }
+.lamp { fill: #ffe066; stroke: #b08800; stroke-width: .5 }
+.data { fill: #f3e6d3; stroke: #7a4616; stroke-width: .5 }
+.frame { fill: none; stroke: #888; stroke-width: .5; stroke-dasharray: 3 2 }
+.wire { fill: none; stroke: #7a4616; stroke-linejoin: round; stroke-linecap: round }
+.end { fill: #7a4616 }
+.port { fill: #666 }
+.pin { fill: #0550ae; font-weight: bold }
+.label { paint-order: stroke; stroke: #fff; stroke-width: 1.2; stroke-linejoin: round }
+</style>
+<rect x="-4" y="-4" width="1197" height="612" fill="#fff"/>
+<rect class="data" x="992" y="35" width="197" height="129"><title>BitSequence</title></rect>
+<rect class="element" x="800" y="0" width="161" height="604"><title>TickerDisplay</title></rect>
+<rect class="lamp" x="833" y="572" width="31" height="31"></rect>
+<rect class="lamp" x="833" y="534" width="31" height="31"></rect>
+<rect class="lamp" x="833" y="496" width="31" height="31"></rect>
+<rect class="lamp" x="833" y="458" width="31" height="31"></rect>
+<rect class="lamp" x="833" y="420" width="31" height="31"></rect>
+<rect class="lamp" x="871" y="572" width="31" height="31"></rect>
+<rect class="lamp" x="871" y="496" width="31" height="31"></rect>
+<rect class="lamp" x="871" y="420" width="31" height="31"></rect>
+<rect class="lamp" x="871" y="458" width="31" height="31"></rect>
+<rect class="lamp" x="871" y="534" width="31" height="31"></rect>
+<rect class="lamp" x="909" y="420" width="31" height="31"></rect>
+<rect class="lamp" x="909" y="458" width="31" height="31"></rect>
+<rect class="lamp" x="909" y="496" width="31" height="31"></rect>
+<rect class="lamp" x="909" y="534" width="31" height="31"></rect>
+<rect class="lamp" x="909" y="572" width="31" height="31"></rect>
+<rect class="element" x="640" y="0" width="161" height="604"><title>TickerDisplay-2</title></rect>
+<rect class="lamp" x="673" y="572" width="31" height="31"></rect>
+<rect class="lamp" x="673" y="534" width="31" height="31"></rect>
+<rect class="lamp" x="673" y="496" width="31" height="31"></rect>
+<rect class="lamp" x="673" y="458" width="31" height="31"></rect>
+<rect class="lamp" x="673" y="420" width="31" height="31"></rect>
+<rect class="lamp" x="711" y="572" width="31" height="31"></rect>
+<rect class="lamp" x="711" y="496" width="31" height="31"></rect>
+<rect class="lamp" x="711" y="420" width="31" height="31"></rect>
+<rect class="lamp" x="711" y="458" width="31" height="31"></rect>
+<rect class="lamp" x="711" y="534" width="31" height="31"></rect>
+<rect class="lamp" x="749" y="420" width="31" height="31"></rect>
+<rect class="lamp" x="749" y="458" width="31" height="31"></rect>
+<rect class="lamp" x="749" y="496" width="31" height="31"></rect>
+<rect class="lamp" x="749" y="534" width="31" height="31"></rect>
+<rect class="lamp" x="749" y="572" width="31" height="31"></rect>
+<rect class="element" x="480" y="0" width="161" height="604"><title>TickerDisplay-3</title></rect>
+<rect class="lamp" x="513" y="572" width="31" height="31"></rect>
+<rect class="lamp" x="513" y="534" width="31" height="31"></rect>
+<rect class="lamp" x="513" y="496" width="31" height="31"></rect>
+<rect class="lamp" x="513" y="458" width="31" height="31"></rect>
+<rect class="lamp" x="513" y="420" width="31" height="31"></rect>
+<rect class="lamp" x="551" y="572" width="31" height="31"></rect>
+<rect class="lamp" x="551" y="496" width="31" height="31"></rect>
+<rect class="lamp" x="551" y="420" width="31" height="31"></rect>
+<rect class="lamp" x="551" y="458" width="31" height="31"></rect>
+<rect class="lamp" x="551" y="534" width="31" height="31"></rect>
+<rect class="lamp" x="589" y="420" width="31" height="31"></rect>
+<rect class="lamp" x="589" y="458" width="31" height="31"></rect>
+<rect class="lamp" x="589" y="496" width="31" height="31"></rect>
+<rect class="lamp" x="589" y="534" width="31" height="31"></rect>
+<rect class="lamp" x="589" y="572" width="31" height="31"></rect>
+<rect class="element" x="320" y="0" width="161" height="604"><title>TickerDisplay-4</title></rect>
+<rect class="lamp" x="353" y="572" width="31" height="31"></rect>
+<rect class="lamp" x="353" y="534" width="31" height="31"></rect>
+<rect class="lamp" x="353" y="496" width="31" height="31"></rect>
+<rect class="lamp" x="353" y="458" width="31" height="31"></rect>
+<rect class="lamp" x="353" y="420" width="31" height="31"></rect>
+<rect class="lamp" x="391" y="572" width="31" height="31"></rect>
+<rect class="lamp" x="391" y="496" width="31" height="31"></rect>
+<rect class="lamp" x="391" y="420" width="31" height="31"></rect>
+<rect class="lamp" x="391" y="458" width="31" height="31"></rect>
+<rect class="lamp" x="391" y="534" width="31" height="31"></rect>
+<rect class="lamp" x="429" y="420" width="31" height="31"></rect>
+<rect class="lamp" x="429" y="458" width="31" height="31"></rect>
+<rect class="lamp" x="429" y="496" width="31" height="31"></rect>
+<rect class="lamp" x="429" y="534" width="31" height="31"></rect>
+<rect class="lamp" x="429" y="572" width="31" height="31"></rect>
+<rect class="element" x="160" y="0" width="161" height="604"><title>TickerDisplay-5</title></rect>
+<rect class="lamp" x="193" y="572" width="31" height="31"></rect>
+<rect class="lamp" x="193" y="534" width="31" height="31"></rect>
+<rect class="lamp" x="193" y="496" width="31" height="31"></rect>
+<rect class="lamp" x="193" y="458" width="31" height="31"></rect>
+<rect class="lamp" x="193" y="420" width="31" height="31"></rect>
+<rect class="lamp" x="231" y="572" width="31" height="31"></rect>
+<rect class="lamp" x="231" y="496" width="31" height="31"></rect>
+<rect class="lamp" x="231" y="420" width="31" height="31"></rect>
+<rect class="lamp" x="231" y="458" width="31" height="31"></rect>
+<rect class="lamp" x="231" y="534" width="31" height="31"></rect>
+<rect class="lamp" x="269" y="420" width="31" height="31"></rect>
+<rect class="lamp" x="269" y="458" width="31" height="31"></rect>
+<rect class="lamp" x="269" y="496" width="31" height="31"></rect>
+<rect class="lamp" x="269" y="534" width="31" height="31"></rect>
+<rect class="lamp" x="269" y="572" width="31" height="31"></rect>
+<rect class="element" x="0" y="0" width="161" height="604"><title>TickerDisplay-6</title></rect>
+<rect class="lamp" x="33" y="572" width="31" height="31"></rect>
+<rect class="lamp" x="33" y="534" width="31" height="31"></rect>
+<rect class="lamp" x="33" y="496" width="31" height="31"></rect>
+<rect class="lamp" x="33" y="458" width="31" height="31"></rect>
+<rect class="lamp" x="33" y="420" width="31" height="31"></rect>
+<rect class="lamp" x="71" y="572" width="31" height="31"></rect>
+<rect class="lamp" x="71" y="496" width="31" height="31"></rect>
+<rect class="lamp" x="71" y="420" width="31" height="31"></rect>
+<rect class="lamp" x="71" y="458" width="31" height="31"></rect>
+<rect class="lamp" x="71" y="534" width="31" height="31"></rect>
+<rect class="lamp" x="109" y="420" width="31" height="31"></rect>
+<rect class="lamp" x="109" y="458" width="31" height="31"></rect>
+<rect class="lamp" x="109" y="496" width="31" height="31"></rect>
+<rect class="lamp" x="109" y="534" width="31" height="31"></rect>
+<rect class="lamp" x="109" y="572" width="31" height="31"></rect>
+<polyline class="wire" points="800.5,37.5"><title>TickerDisplay.Y &gt;&gt; TickerDisplay-2.A, 0 generations</title></polyline>
+<polyline class="wire" points="640.5,37.5"><title>TickerDisplay-2.Y &gt;&gt; TickerDisplay-3.A, 0 generations</title></polyline>
+<polyline class="wire" points="480.5,37.5"><title>TickerDisplay-3.Y &gt;&gt; TickerDisplay-4.A, 0 generations</title></polyline>
+<polyline class="wire" points="320.5,37.5"><title>TickerDisplay-4.Y &gt;&gt; TickerDisplay-5.A, 0 generations</title></polyline>
+<polyline class="wire" points="160.5,37.5"><title>TickerDisplay-5.Y &gt;&gt; TickerDisplay-6.A, 0 generations</title></polyline>
+<polyline class="wire" points="1056.5,37.5 960.5,37.5"><title>BitSequence.Q &gt;&gt; TickerDisplay.A, 96 generations</title></polyline>
+<circle class="end" cx="1056.5" cy="37.5" r="1"/>
+<text x="1090.5" y="99.5" font-size="8">TEXT</text>
+<polygon class="end" points="959.5,37.5 961.5,38.7 961.5,36.3"/>
+<circle class="end" cx="800.5" cy="37.5" r="1"/>
+<text x="880.5" y="210" font-size="8">TickerDisplay</text>
+<polygon class="end" points="799.5,37.5 801.5,38.7 801.5,36.3"/>
+<circle class="end" cx="640.5" cy="37.5" r="1"/>
+<text x="720.5" y="210" font-size="8">TickerDisplay</text>
+<polygon class="end" points="639.5,37.5 641.5,38.7 641.5,36.3"/>
+<circle class="end" cx="480.5" cy="37.5" r="1"/>
+<text x="560.5" y="210" font-size="8">TickerDisplay</text>
+<polygon class="end" points="479.5,37.5 481.5,38.7 481.5,36.3"/>
+<circle class="end" cx="320.5" cy="37.5" r="1"/>
+<text x="400.5" y="210" font-size="8">TickerDisplay</text>
+<polygon class="end" points="319.5,37.5 321.5,38.7 321.5,36.3"/>
+<circle class="end" cx="160.5" cy="37.5" r="1"/>
+<text x="240.5" y="210" font-size="8">TickerDisplay</text>
+<polygon class="end" points="159.5,37.5 161.5,38.7 161.5,36.3"/>
+<circle class="end" cx="0.5" cy="37.5" r="1"/>
+<text x="80.5" y="210" font-size="8">TickerDisplay</text>
+</svg>

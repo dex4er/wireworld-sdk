@@ -15,6 +15,7 @@ from .grid import CONDUCTOR, HEAD, TAIL, Grid
 from .image import to_gif, to_png
 from .mermaid import to_mermaid
 from .stream import alone
+from .svg import to_svg
 from .verilog import to_verilog
 from .verilog_model import to_verilog_model
 
@@ -26,6 +27,7 @@ FORMATS = {
     'gif': 'gif',
     'text': 'txt',
     'mermaid': 'mmd',
+    'svg': 'svg',
     'verilog-wireworld': 'wireworld.v',
     'verilog-model': 'model.v',
 }
@@ -134,7 +136,8 @@ def render_entity(
     step of them. Without until it ends when each output could get its first signal. The scale is the size of a
     cell of a .gif or .png, in pixels. A .txt file has the diagram, as in a Shape: with the
     electrons on the wires, but neither leads nor the signals of the inputs. A .mmd file is a flowchart of Mermaid,
-    with the elements and what is connected to what, so all the rest has no meaning there. A .v file is Verilog, for a
+    with the elements and what is connected to what, and a .svg file a drawing, with the elements in their places and the ways of the wires, so all
+    the rest has no meaning there. A .v file is Verilog, for a
     chip whose inputs and outputs are the ones of the circuit and its lights. It is made of the cells in a .wireworld.v file, and of the
     elements, without their cells and wires, in a .model.v file.
 
@@ -143,6 +146,9 @@ def render_entity(
     """
     if target is not None and path(target).extname == 'mmd':
         return path(target).spew(to_mermaid(entity), 'UTF-8')
+    if target is not None and path(target).extname == 'svg':
+        circuit = entity if isinstance(entity, Circuit) else alone(entity.instance)
+        return path(target).spew(to_svg(circuit), 'UTF-8')
     if target is not None and str(target).endswith('.model.v'):
         circuit = entity if isinstance(entity, Circuit) else alone(entity.instance)
         return path(target).spew(to_verilog_model(circuit), 'UTF-8')

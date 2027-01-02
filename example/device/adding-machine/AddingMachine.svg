@@ -1,0 +1,100 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-12 -12 221 347" width="663" height="1041">
+<title>AddingMachine</title>
+<style>
+text { font-family: Helvetica, Arial, sans-serif; fill: #222; text-anchor: middle; dominant-baseline: central }
+.element { fill: #f4f4f4; stroke: #444; stroke-width: .5 }
+.lamp { fill: #ffe066; stroke: #b08800; stroke-width: .5 }
+.data { fill: #f3e6d3; stroke: #7a4616; stroke-width: .5 }
+.frame { fill: none; stroke: #888; stroke-width: .5; stroke-dasharray: 3 2 }
+.wire { fill: none; stroke: #7a4616; stroke-linejoin: round; stroke-linecap: round }
+.end { fill: #7a4616 }
+.port { fill: #666 }
+.pin { fill: #0550ae; font-weight: bold }
+.label { paint-order: stroke; stroke: #fff; stroke-width: 1.2; stroke-linejoin: round }
+</style>
+<rect x="-12" y="-12" width="221" height="347" fill="#fff"/>
+<rect class="element" x="123" y="35" width="37" height="15"><title>Memory</title></rect>
+<rect class="data" x="105" y="32" width="17" height="17"><title>BitSequence</title></rect>
+<rect class="data" x="164" y="11" width="33" height="53"><title>BitSequence-2</title></rect>
+<rect class="element" x="126" y="17" width="25" height="21"><title>SerialAdder</title></rect>
+<rect class="element" x="2" y="101" width="181" height="222"><title>SevenSegment</title></rect>
+<rect class="lamp" x="81" y="225" width="15" height="39"></rect>
+<rect class="lamp" x="93" y="260" width="39" height="15"></rect>
+<rect class="lamp" x="81" y="272" width="15" height="39"></rect>
+<rect class="lamp" x="93" y="307" width="39" height="15"></rect>
+<rect class="lamp" x="92" y="213" width="39" height="15"></rect>
+<rect class="lamp" x="128" y="225" width="15" height="39"></rect>
+<rect class="lamp" x="128" y="272" width="15" height="39"></rect>
+<rect class="element" x="17" y="81" width="9" height="15"><title>FlipFlopD</title></rect>
+<rect class="element" x="56" y="81" width="9" height="15"><title>FlipFlopD-2</title></rect>
+<rect class="element" x="95" y="81" width="9" height="15"><title>FlipFlopD-3</title></rect>
+<rect class="element" x="134" y="81" width="9" height="15"><title>FlipFlopD-4</title></rect>
+<polyline class="wire" points="107.5,40.5 106.5,41.5 101.5,36.5 107.5,30.5 109.5,30.5 110.5,29.5 110.5,27.5 111.5,26.5 112.5,27.5 112.5,30.5 113.5,31.5 114.5,30.5 126.5,30.5"><title>BitSequence.Q &gt;&gt; SerialAdder.A, 36 generations</title></polyline>
+<polyline class="wire" points="128.5,40.5 127.5,39.5 126.5,39.5 125.5,38.5 125.5,36.5 126.5,35.5"><title>Memory.Tap &gt;&gt; SerialAdder.B, 6 generations</title></polyline>
+<polyline class="wire" points="150.5,22.5 153.5,22.5 160.5,29.5 160.5,35.5 159.5,36.5"><title>SerialAdder.S &gt;&gt; Memory.D, 17 generations</title></polyline>
+<polyline class="wire" points="194.5,27.5 194.5,13.5 182.5,1.5 174.5,1.5 161.5,14.5 155.5,14.5 154.5,15.5 155.5,16.5 162.5,16.5 163.5,17.5 162.5,18.5 162.5,41.5 159.5,44.5"><title>BitSequence-2.Q &gt;&gt; Memory.W, 90 generations</title></polyline>
+<polyline class="wire" points="146.5,48.5 145.5,49.5 132.5,49.5 131.5,50.5 132.5,51.5 145.5,51.5 146.5,52.5 146.5,90.5 142.5,94.5"><title>Memory.Q &gt;&gt; FlipFlopD-4.D, 72 generations</title></polyline>
+<polyline class="wire" points="163.5,12.5 162.5,11.5 123.5,11.5 98.5,36.5 98.5,37.5 110.5,49.5 112.5,49.5 143.5,80.5 143.5,85.5 142.5,86.5"><title>BitSequence-2.Q &gt;&gt; FlipFlopD-4.C, 162 generations</title></polyline>
+<circle class="end" cx="163.5" cy="12.5" r="1"/>
+<polyline class="wire" points="134.5,86.5 132.5,86.5 131.5,85.5 131.5,83.5 130.5,82.5 129.5,83.5 129.5,86.5 128.5,87.5 127.5,86.5 111.5,86.5 103.5,94.5"><title>FlipFlopD-4.Q &gt;&gt; FlipFlopD-3.D, 36 generations</title></polyline>
+<polyline class="wire" points="98.5,36.5 78.5,56.5 80.5,58.5 80.5,68.5 81.5,69.5 82.5,68.5 82.5,58.5 83.5,57.5 103.5,57.5 104.5,58.5 104.5,85.5 103.5,86.5"><title>BitSequence-2.Q &gt;&gt; FlipFlopD-3.C, 204 generations</title></polyline>
+<circle class="end" cx="98.5" cy="36.5" r="1"/>
+<polyline class="wire" points="95.5,86.5 93.5,86.5 92.5,85.5 92.5,83.5 91.5,82.5 90.5,83.5 90.5,86.5 89.5,87.5 88.5,86.5 72.5,86.5 64.5,94.5"><title>FlipFlopD-3.Q &gt;&gt; FlipFlopD-2.D, 36 generations</title></polyline>
+<polyline class="wire" points="78.5,56.5 76.5,58.5 65.5,58.5 64.5,59.5 65.5,60.5 76.5,60.5 77.5,61.5 77.5,69.5 76.5,70.5 44.5,70.5 43.5,71.5 44.5,72.5 76.5,72.5 77.5,73.5 64.5,86.5"><title>BitSequence-2.Q &gt;&gt; FlipFlopD-2.C, 246 generations</title></polyline>
+<circle class="end" cx="78.5" cy="56.5" r="1"/>
+<polyline class="wire" points="56.5,86.5 54.5,86.5 53.5,85.5 53.5,83.5 52.5,82.5 51.5,83.5 51.5,86.5 50.5,87.5 49.5,86.5 33.5,86.5 25.5,94.5"><title>FlipFlopD-2.Q &gt;&gt; FlipFlopD.D, 36 generations</title></polyline>
+<polyline class="wire" points="122.5,12.5 121.5,11.5 100.5,11.5 41.5,70.5 41.5,75.5 30.5,86.5 29.5,85.5 29.5,35.5 28.5,34.5 27.5,35.5 27.5,85.5 26.5,86.5 25.5,86.5"><title>BitSequence-2.Q &gt;&gt; FlipFlopD.C, 288 generations</title></polyline>
+<circle class="end" cx="122.5" cy="12.5" r="1"/>
+<polyline class="wire" points="17.5,86.5 9.5,78.5 0.5,87.5"><title>FlipFlopD.Q &gt;&gt; Q, 17 generations</title></polyline>
+<polyline class="wire" points="134.5,86.5 131.5,89.5 139.5,97.5 138.5,98.5 134.5,98.5 133.5,97.5 133.5,94.5 132.5,93.5 131.5,94.5 131.5,97.5 129.5,99.5 130.5,100.5 138.5,100.5 139.5,101.5 138.5,102.5 130.5,102.5 129.5,103.5 130.5,104.5 138.5,104.5 140.5,106.5 142.5,104.5 145.5,104.5 146.5,103.5 145.5,102.5 142.5,102.5 141.5,101.5 141.5,97.5 142.5,96.5 147.5,96.5 149.5,98.5 182.5,98.5 183.5,99.5 182.5,100.5 149.5,100.5 148.5,101.5"><title>FlipFlopD-4.Q &gt;&gt; SevenSegment.B8, 150 generations</title></polyline>
+<polyline class="wire" points="95.5,86.5 92.5,89.5 100.5,97.5 99.5,98.5 95.5,98.5 94.5,97.5 94.5,94.5 93.5,93.5 92.5,94.5 92.5,97.5 90.5,99.5 91.5,100.5 99.5,100.5 100.5,101.5 99.5,102.5 91.5,102.5 90.5,103.5 91.5,104.5 99.5,104.5 101.5,106.5 103.5,104.5 106.5,104.5 107.5,103.5 106.5,102.5 103.5,102.5 102.5,101.5 102.5,97.5 103.5,96.5 108.5,96.5 110.5,98.5 122.5,98.5 123.5,99.5 122.5,100.5 110.5,100.5 109.5,101.5"><title>FlipFlopD-3.Q &gt;&gt; SevenSegment.B4, 108 generations</title></polyline>
+<polyline class="wire" points="56.5,86.5 53.5,89.5 61.5,97.5 61.5,120.5 62.5,121.5 63.5,120.5 63.5,97.5 64.5,96.5 65.5,96.5 70.5,101.5"><title>FlipFlopD-2.Q &gt;&gt; SevenSegment.B2, 66 generations</title></polyline>
+<polyline class="wire" points="17.5,86.5 14.5,89.5 22.5,97.5 22.5,99.5 23.5,100.5 24.5,99.5 24.5,97.5 25.5,96.5 26.5,96.5 31.5,101.5"><title>FlipFlopD.Q &gt;&gt; SevenSegment.B1, 24 generations</title></polyline>
+<polygon class="end" points="24.5,94.5 26.5,95.7 26.5,93.3"/>
+<polygon class="end" points="24.5,86.5 26.5,87.7 26.5,85.3"/>
+<circle class="end" cx="17.5" cy="86.5" r="1"/>
+<text x="21.5" y="88.5" font-size="8">D</text>
+<polygon class="end" points="63.5,94.5 65.5,95.7 65.5,93.3"/>
+<polygon class="end" points="63.5,86.5 65.5,87.7 65.5,85.3"/>
+<circle class="end" cx="56.5" cy="86.5" r="1"/>
+<text x="60.5" y="88.5" font-size="8">D</text>
+<polygon class="end" points="102.5,94.5 104.5,95.7 104.5,93.3"/>
+<polygon class="end" points="102.5,86.5 104.5,87.7 104.5,85.3"/>
+<circle class="end" cx="95.5" cy="86.5" r="1"/>
+<text x="99.5" y="88.5" font-size="8">D</text>
+<polygon class="end" points="141.5,94.5 143.5,95.7 143.5,93.3"/>
+<polygon class="end" points="141.5,86.5 143.5,87.7 143.5,85.3"/>
+<circle class="end" cx="134.5" cy="86.5" r="1"/>
+<text x="138.5" y="88.5" font-size="8">D</text>
+<circle class="end" cx="107.5" cy="40.5" r="1"/>
+<text x="113.5" y="40.5" font-size="8">+3</text>
+<polygon class="end" points="127.5,30.5 125.5,29.3 125.5,31.7"/>
+<polygon class="end" points="127.5,35.5 125.5,34.3 125.5,36.7"/>
+<circle class="end" cx="150.5" cy="22.5" r="1"/>
+<text x="129.98" y="30.5" font-size="4" class="port">A</text>
+<text x="129.98" y="35.5" font-size="4" class="port">B</text>
+<text x="138.5" y="23.89" font-size="3.84">Serial</text>
+<text x="138.5" y="28.11" font-size="3.84">Adder</text>
+<polygon class="end" points="158.5,36.5 160.5,37.7 160.5,35.3"/>
+<polygon class="end" points="158.5,44.5 160.5,45.7 160.5,43.3"/>
+<circle class="end" cx="146.5" cy="48.5" r="1"/>
+<circle class="end" cx="128.5" cy="40.5" r="1"/>
+<text x="141.5" y="41.25" font-size="5">Memory</text>
+<text x="141.5" y="46.75" font-size="5">(SUM)</text>
+<circle class="end" cx="194.5" cy="27.5" r="1"/>
+<text x="180.5" y="37.5" font-size="8">WRITE</text>
+<polygon class="end" points="31.5,102.5 30.3,100.5 32.7,100.5"/>
+<polygon class="end" points="70.5,102.5 69.3,100.5 71.7,100.5"/>
+<polygon class="end" points="109.5,102.5 108.3,100.5 110.7,100.5"/>
+<polygon class="end" points="148.5,102.5 147.3,100.5 149.7,100.5"/>
+<text x="31.5" y="105.5" font-size="4" class="port">B1</text>
+<text x="70.5" y="105.5" font-size="4" class="port">B2</text>
+<text x="109.5" y="105.5" font-size="4" class="port">B4</text>
+<text x="148.5" y="105.5" font-size="4" class="port">B8</text>
+<text x="92.5" y="157" font-size="8">SevenSegment</text>
+<text x="18.5" y="80.5" font-size="6.94" class="label">1</text>
+<text x="56.5" y="80.5" font-size="6.94" class="label">2</text>
+<text x="95.5" y="80.5" font-size="6.94" class="label">4</text>
+<text x="134.5" y="80.5" font-size="6.94" class="label">8</text>
+<text x="-4.72" y="87.5" font-size="6" class="pin">Q</text>
+</svg>

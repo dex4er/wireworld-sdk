@@ -1,0 +1,72 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-26 -26 157 96" width="471" height="288">
+<title>HalfAdder</title>
+<style>
+text { font-family: Helvetica, Arial, sans-serif; fill: #222; text-anchor: middle; dominant-baseline: central }
+.element { fill: #f4f4f4; stroke: #444; stroke-width: .5 }
+.lamp { fill: #ffe066; stroke: #b08800; stroke-width: .5 }
+.data { fill: #f3e6d3; stroke: #7a4616; stroke-width: .5 }
+.frame { fill: none; stroke: #888; stroke-width: .5; stroke-dasharray: 3 2 }
+.wire { fill: none; stroke: #7a4616; stroke-linejoin: round; stroke-linecap: round }
+.end { fill: #7a4616 }
+.port { fill: #666 }
+.pin { fill: #0550ae; font-weight: bold }
+.label { paint-order: stroke; stroke: #fff; stroke-width: 1.2; stroke-linejoin: round }
+</style>
+<rect x="-26" y="-26" width="157" height="96" fill="#fff"/>
+<rect class="element" x="35" y="12" width="12" height="15"><title>Cross</title></rect>
+<rect class="element" x="61" y="9" width="7" height="5"><title>Xor</title></rect>
+<rect class="element" x="61" y="28" width="9" height="9"><title>And</title></rect>
+<circle class="lamp" cx="16.5" cy="11" r="4.5"><title>Alarm</title></circle>
+<circle class="lamp" cx="16.5" cy="11" r="3"><title>Alarm</title></circle>
+<circle class="lamp" cx="16.5" cy="35" r="4.5"><title>Alarm-2</title></circle>
+<circle class="lamp" cx="16.5" cy="35" r="3"><title>Alarm-2</title></circle>
+<circle class="lamp" cx="86.5" cy="15" r="4.5"><title>Alarm-3</title></circle>
+<circle class="lamp" cx="86.5" cy="15" r="3"><title>Alarm-3</title></circle>
+<circle class="lamp" cx="88.5" cy="39" r="4.5"><title>Alarm-4</title></circle>
+<circle class="lamp" cx="88.5" cy="39" r="3"><title>Alarm-4</title></circle>
+<polyline class="wire" points="0.5,7.5 12.5,7.5"><title>A &gt;&gt; Alarm.A, 12 generations</title></polyline>
+<polyline class="wire" points="0.5,31.5 12.5,31.5"><title>B &gt;&gt; Alarm-2.A, 12 generations</title></polyline>
+<polyline class="wire" points="20.5,7.5 61.5,7.5 63.5,9.5"><title>Alarm.Y &gt;&gt; Xor.A, 43 generations</title></polyline>
+<polyline class="wire" points="26.5,7.5 35.5,16.5"><title>Alarm.Y &gt;&gt; Cross.A, 15 generations</title></polyline>
+<circle class="end" cx="26.5" cy="7.5" r="1"/>
+<polyline class="wire" points="20.5,31.5 32.5,19.5 35.5,22.5"><title>Alarm-2.Y &gt;&gt; Cross.B, 15 generations</title></polyline>
+<polyline class="wire" points="30.5,21.5 31.5,21.5 47.5,37.5 63.5,37.5 64.5,36.5"><title>Alarm-2.Y &gt;&gt; And.B, 44 generations</title></polyline>
+<circle class="end" cx="30.5" cy="21.5" r="1"/>
+<polyline class="wire" points="46.5,16.5 60.5,16.5 63.5,13.5"><title>Cross.Z &gt;&gt; Xor.B, 17 generations</title></polyline>
+<polyline class="wire" points="46.5,22.5 48.5,20.5 49.5,21.5 49.5,22.5 50.5,23.5 51.5,22.5 57.5,22.5 63.5,28.5"><title>Cross.Y &gt;&gt; And.A, 18 generations</title></polyline>
+<polyline class="wire" points="67.5,11.5 82.5,11.5"><title>Xor.Y &gt;&gt; Alarm-3.A, 15 generations</title></polyline>
+<polyline class="wire" points="90.5,11.5 104.5,11.5"><title>Alarm-3.Y &gt;&gt; Sum, 14 generations</title></polyline>
+<polyline class="wire" points="69.5,30.5 74.5,25.5 84.5,35.5"><title>And.Y &gt;&gt; Alarm-4.A, 15 generations</title></polyline>
+<polyline class="wire" points="92.5,35.5 104.5,35.5"><title>Alarm-4.Y &gt;&gt; Carry, 12 generations</title></polyline>
+<polygon class="end" points="63.5,10.5 62.3,8.5 64.7,8.5"/>
+<polygon class="end" points="63.5,12.5 64.7,14.5 62.3,14.5"/>
+<circle class="end" cx="67.5" cy="11.5" r="1"/>
+<text x="64.5" y="11.5" font-size="3.64">=1</text>
+<polygon class="end" points="63.5,29.5 62.3,27.5 64.7,27.5"/>
+<polygon class="end" points="64.5,35.5 65.7,37.5 63.3,37.5"/>
+<circle class="end" cx="69.5" cy="30.5" r="1"/>
+<text x="65.5" y="30.5" font-size="3.64">And</text>
+<text x="65.5" y="34.5" font-size="3.64">[&amp;]</text>
+<polyline class="wire" points="12.5,7.5 20.5,7.5"><title>Alarm, A to Y</title></polyline>
+<polygon class="end" points="13.5,7.5 11.5,6.3 11.5,8.7"/>
+<circle class="end" cx="20.5" cy="7.5" r="1"/>
+<polyline class="wire" points="12.5,31.5 20.5,31.5"><title>Alarm-2, A to Y</title></polyline>
+<polygon class="end" points="13.5,31.5 11.5,30.3 11.5,32.7"/>
+<circle class="end" cx="20.5" cy="31.5" r="1"/>
+<polyline class="wire" points="82.5,11.5 90.5,11.5"><title>Alarm-3, A to Y</title></polyline>
+<polygon class="end" points="83.5,11.5 81.5,10.3 81.5,12.7"/>
+<circle class="end" cx="90.5" cy="11.5" r="1"/>
+<polyline class="wire" points="84.5,35.5 92.5,35.5"><title>Alarm-4, A to Y</title></polyline>
+<polygon class="end" points="85.5,35.5 83.5,34.3 83.5,36.7"/>
+<circle class="end" cx="92.5" cy="35.5" r="1"/>
+<polyline class="wire" points="35.5,16.5 46.5,22.5"><title>Cross, A to Y</title></polyline>
+<polyline class="wire" points="35.5,22.5 46.5,16.5"><title>Cross, B to Z</title></polyline>
+<polygon class="end" points="36.5,16.5 34.5,15.3 34.5,17.7"/>
+<polygon class="end" points="36.5,22.5 34.5,21.3 34.5,23.7"/>
+<circle class="end" cx="46.5" cy="22.5" r="1"/>
+<circle class="end" cx="46.5" cy="16.5" r="1"/>
+<text x="-4.72" y="7.5" font-size="6" class="pin">A</text>
+<text x="-4.72" y="31.5" font-size="6" class="pin">B</text>
+<text x="113.08" y="11.5" font-size="6" class="pin">Sum</text>
+<text x="116.44" y="35.5" font-size="6" class="pin">Carry</text>
+</svg>

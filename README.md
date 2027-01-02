@@ -357,7 +357,7 @@ with the clock that it has inside.
 ### Files
 
 `render_entity` writes the format of the suffix: `.rle` and `.mc` for Golly, `.png` for a picture, `.gif` for an animation,
-`.txt` for the diagram alone, as in a `Shape`, `.mmd` for a flowchart, and `.wireworld.v` and `.model.v` for a chip.
+`.txt` for the diagram alone, as in a `Shape`, `.mmd` for a flowchart, `.svg` for a plan, and `.wireworld.v` and `.model.v` for a chip.
 
 ```python
 render_entity(circuit, "xor.rle", source="https://example.com/my-circuits")
@@ -375,7 +375,7 @@ An `.mc` file has no place for colors, so such a pattern has the ones of Golly. 
 block of code of the type `mermaid`. It shows the elements and what is connected to what, as a schematic of an electronic circuit does.
 Wires and crossings are only arrows there, and a circuit in another one is a frame. A `Lamp` is a circle with only its label inside, and an
 `Alarm` a double one, a `Clock` an hourglass, and a `Delay` has the shape of one. A `BitSequence` is a parallelogram with its label, as data are in the flowchart of a
-program. Lamps are yellow, these data green, and the inputs and outputs of the circuit light blue.
+program. Lamps are yellow, these data beige, and the inputs and outputs of the circuit light blue.
 
 The gates have their symbols of IEC 60617-12 in square brackets, with a backslash for a negated output: `And [&]`, `Or [≥1]`, `Xor [=1]`,
 `Not [1\]`, `Nand [&\]`, `Nor [≥1\]` and `Xnor [=1\]`. A label of an element or a pin is in round ones, as `FlipFlopT (4)`. One that says the name as
@@ -427,6 +427,14 @@ flowchart LR
     e13@{ step: 4 }
     e14@{ step: 5 }
 ```
+
+`.svg` is between the flowchart, which has only the logic, and the cells: a drawing of the same elements where they really are, with the ways that the wires take between them. It grows as large as you like without getting coarse. Here one sees the loops that make a wire as long as another one, and how
+far a signal has to go. This is [example/cpu/add](example/cpu/add):
+
+![The tapes, the registers, the adder and the lamps as boxes and circles, and all the wires between them](example/cpu/add/Add.svg)
+
+A signal comes out at a dot and goes into an element at a triangle. Another dot on a wire is a place where it parts. Wires never cross, only within a `Cross`, which has no name, as one sees both ways in it. Displays have their bars or pixels. In a browser,
+point at a wire to see what it connects and how many generations it takes.
 
 Two formats are for a chip, in Verilog. Both can be run in a simulator, as [Icarus Verilog](https://steveicarus.github.io/iverilog/), or made into a chip or the contents of
 an FPGA, and both have the same inputs, outputs and lights:
@@ -734,13 +742,14 @@ uv run wirematrix info circuit.py
 uv run wirematrix info --json circuit.py
 
 # Write files into build: rle and mc for Golly, png, gif, text, which is the diagram alone, mermaid, a flowchart,
-# verilog-wireworld, a chip made of cells, or verilog-model, one made of gates and flip-flops
+# svg, a plan of the elements and wires, verilog-wireworld, a chip made of cells, or verilog-model, one made of gates and flip-flops
 uv run wirematrix export Xor --orientations
 uv run wirematrix export circuit.py --colors head=yellow,tail=#b08000
 uv run wirematrix export Xor --format text
 uv run wirematrix export circuit.py --format png --generations 12
 uv run wirematrix export circuit.py --format gif --generations 12 --until 60 --step 2 --scale 4
 uv run wirematrix export circuit.py --format mermaid
+uv run wirematrix export circuit.py --format svg
 uv run wirematrix export circuit.py --format verilog-wireworld
 uv run wirematrix export circuit.py --format verilog-model
 ```

@@ -53,6 +53,10 @@ flowchart LR
     class A,B,Y pin
 ```
 
+These are the same parts where they really are, with the ways of the wires:
+
+![The parts of NandXor in their places, with the wires between them](NandXor.svg)
+
 ```bash
 uv run nand.py
 uv run wirematrix open nand.py NandXor

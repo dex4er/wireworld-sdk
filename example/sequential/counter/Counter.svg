@@ -1,0 +1,182 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-17 -17 321 105" width="963" height="315">
+<title>Counter</title>
+<style>
+text { font-family: Helvetica, Arial, sans-serif; fill: #222; text-anchor: middle; dominant-baseline: central }
+.element { fill: #f4f4f4; stroke: #444; stroke-width: .5 }
+.lamp { fill: #ffe066; stroke: #b08800; stroke-width: .5 }
+.data { fill: #f3e6d3; stroke: #7a4616; stroke-width: .5 }
+.frame { fill: none; stroke: #888; stroke-width: .5; stroke-dasharray: 3 2 }
+.wire { fill: none; stroke: #7a4616; stroke-linejoin: round; stroke-linecap: round }
+.end { fill: #7a4616 }
+.port { fill: #666 }
+.pin { fill: #0550ae; font-weight: bold }
+.label { paint-order: stroke; stroke: #fff; stroke-width: 1.2; stroke-linejoin: round }
+</style>
+<rect x="-17" y="-17" width="321" height="105" fill="#fff"/>
+<rect class="element" x="217" y="1" width="70" height="70"><title>Clock</title></rect>
+<rect class="element" x="208" y="7" width="7" height="7"><title>FlipFlopT</title></rect>
+<rect class="element" x="198" y="4" width="9" height="9"><title>And</title></rect>
+<circle class="lamp" cx="201" cy="29.5" r="10.5"><title>Lamp</title></circle>
+<rect class="element" x="181" y="7" width="7" height="7"><title>FlipFlopT-2</title></rect>
+<rect class="element" x="171" y="4" width="9" height="9"><title>And-2</title></rect>
+<circle class="lamp" cx="174" cy="29.5" r="10.5"><title>Lamp-2</title></circle>
+<rect class="element" x="154" y="7" width="7" height="7"><title>FlipFlopT-3</title></rect>
+<rect class="element" x="144" y="4" width="9" height="9"><title>And-3</title></rect>
+<circle class="lamp" cx="147" cy="29.5" r="10.5"><title>Lamp-3</title></circle>
+<rect class="element" x="127" y="7" width="7" height="7"><title>FlipFlopT-4</title></rect>
+<rect class="element" x="117" y="4" width="9" height="9"><title>And-4</title></rect>
+<circle class="lamp" cx="120" cy="29.5" r="10.5"><title>Lamp-4</title></circle>
+<rect class="element" x="100" y="7" width="7" height="7"><title>FlipFlopT-5</title></rect>
+<rect class="element" x="90" y="4" width="9" height="9"><title>And-5</title></rect>
+<circle class="lamp" cx="93" cy="29.5" r="10.5"><title>Lamp-5</title></circle>
+<rect class="element" x="73" y="7" width="7" height="7"><title>FlipFlopT-6</title></rect>
+<rect class="element" x="63" y="4" width="9" height="9"><title>And-6</title></rect>
+<circle class="lamp" cx="66" cy="29.5" r="10.5"><title>Lamp-6</title></circle>
+<rect class="element" x="46" y="7" width="7" height="7"><title>FlipFlopT-7</title></rect>
+<rect class="element" x="36" y="4" width="9" height="9"><title>And-7</title></rect>
+<circle class="lamp" cx="39" cy="29.5" r="10.5"><title>Lamp-7</title></circle>
+<rect class="element" x="19" y="7" width="7" height="7"><title>FlipFlopT-8</title></rect>
+<circle class="lamp" cx="12" cy="29.5" r="10.5"><title>Lamp-8</title></circle>
+<polyline class="wire" points="217.5,2.5 216.5,2.5 211.5,7.5"><title>Clock.Y &gt;&gt; FlipFlopT.T, 6 generations</title></polyline>
+<polyline class="wire" points="216.5,2.5 215.5,1.5 206.5,1.5 204.5,3.5 204.5,4.5"><title>Clock.Y &gt;&gt; And.A, 14 generations</title></polyline>
+<circle class="end" cx="216.5" cy="2.5" r="1"/>
+<polyline class="wire" points="211.5,13.5 210.5,14.5 205.5,14.5 203.5,12.5"><title>FlipFlopT.Q &gt;&gt; And.B, 8 generations</title></polyline>
+<polyline class="wire" points="211.5,13.5 211.5,14.5 212.5,15.5 211.5,16.5 211.5,19.5"><title>FlipFlopT.Q &gt;&gt; Lamp.A, 6 generations</title></polyline>
+<polyline class="wire" points="211.5,39.5 211.5,70.5"><title>Lamp.Y &gt;&gt; Q0, 31 generations</title></polyline>
+<polyline class="wire" points="198.5,6.5 196.5,6.5 195.5,7.5 195.5,9.5 194.5,10.5 193.5,9.5 193.5,7.5 192.5,6.5 185.5,6.5 184.5,7.5"><title>And.Y &gt;&gt; FlipFlopT-2.T, 18 generations</title></polyline>
+<polyline class="wire" points="198.5,6.5 197.5,5.5 197.5,2.5 196.5,1.5 195.5,2.5 195.5,3.5 194.5,4.5 193.5,3.5 193.5,2.5 192.5,1.5 180.5,1.5 177.5,4.5"><title>And.Y &gt;&gt; And-2.A, 26 generations</title></polyline>
+<polyline class="wire" points="184.5,13.5 183.5,14.5 178.5,14.5 176.5,12.5"><title>FlipFlopT-2.Q &gt;&gt; And-2.B, 8 generations</title></polyline>
+<polyline class="wire" points="184.5,13.5 184.5,14.5 185.5,15.5 184.5,16.5 184.5,19.5"><title>FlipFlopT-2.Q &gt;&gt; Lamp-2.A, 6 generations</title></polyline>
+<polyline class="wire" points="184.5,39.5 184.5,70.5"><title>Lamp-2.Y &gt;&gt; Q1, 31 generations</title></polyline>
+<polyline class="wire" points="171.5,6.5 169.5,6.5 168.5,7.5 168.5,9.5 167.5,10.5 166.5,9.5 166.5,7.5 165.5,6.5 158.5,6.5 157.5,7.5"><title>And-2.Y &gt;&gt; FlipFlopT-3.T, 18 generations</title></polyline>
+<polyline class="wire" points="171.5,6.5 170.5,5.5 170.5,2.5 169.5,1.5 168.5,2.5 168.5,3.5 167.5,4.5 166.5,3.5 166.5,2.5 165.5,1.5 153.5,1.5 150.5,4.5"><title>And-2.Y &gt;&gt; And-3.A, 26 generations</title></polyline>
+<polyline class="wire" points="157.5,13.5 156.5,14.5 151.5,14.5 149.5,12.5"><title>FlipFlopT-3.Q &gt;&gt; And-3.B, 8 generations</title></polyline>
+<polyline class="wire" points="157.5,13.5 157.5,14.5 158.5,15.5 157.5,16.5 157.5,19.5"><title>FlipFlopT-3.Q &gt;&gt; Lamp-3.A, 6 generations</title></polyline>
+<polyline class="wire" points="157.5,39.5 157.5,70.5"><title>Lamp-3.Y &gt;&gt; Q2, 31 generations</title></polyline>
+<polyline class="wire" points="144.5,6.5 142.5,6.5 141.5,7.5 141.5,9.5 140.5,10.5 139.5,9.5 139.5,7.5 138.5,6.5 131.5,6.5 130.5,7.5"><title>And-3.Y &gt;&gt; FlipFlopT-4.T, 18 generations</title></polyline>
+<polyline class="wire" points="144.5,6.5 143.5,5.5 143.5,2.5 142.5,1.5 141.5,2.5 141.5,3.5 140.5,4.5 139.5,3.5 139.5,2.5 138.5,1.5 126.5,1.5 123.5,4.5"><title>And-3.Y &gt;&gt; And-4.A, 26 generations</title></polyline>
+<polyline class="wire" points="130.5,13.5 129.5,14.5 124.5,14.5 122.5,12.5"><title>FlipFlopT-4.Q &gt;&gt; And-4.B, 8 generations</title></polyline>
+<polyline class="wire" points="130.5,13.5 130.5,14.5 131.5,15.5 130.5,16.5 130.5,19.5"><title>FlipFlopT-4.Q &gt;&gt; Lamp-4.A, 6 generations</title></polyline>
+<polyline class="wire" points="130.5,39.5 130.5,70.5"><title>Lamp-4.Y &gt;&gt; Q3, 31 generations</title></polyline>
+<polyline class="wire" points="117.5,6.5 115.5,6.5 114.5,7.5 114.5,9.5 113.5,10.5 112.5,9.5 112.5,7.5 111.5,6.5 104.5,6.5 103.5,7.5"><title>And-4.Y &gt;&gt; FlipFlopT-5.T, 18 generations</title></polyline>
+<polyline class="wire" points="117.5,6.5 116.5,5.5 116.5,2.5 115.5,1.5 114.5,2.5 114.5,3.5 113.5,4.5 112.5,3.5 112.5,2.5 111.5,1.5 99.5,1.5 96.5,4.5"><title>And-4.Y &gt;&gt; And-5.A, 26 generations</title></polyline>
+<polyline class="wire" points="103.5,13.5 102.5,14.5 97.5,14.5 95.5,12.5"><title>FlipFlopT-5.Q &gt;&gt; And-5.B, 8 generations</title></polyline>
+<polyline class="wire" points="103.5,13.5 103.5,14.5 104.5,15.5 103.5,16.5 103.5,19.5"><title>FlipFlopT-5.Q &gt;&gt; Lamp-5.A, 6 generations</title></polyline>
+<polyline class="wire" points="103.5,39.5 103.5,70.5"><title>Lamp-5.Y &gt;&gt; Q4, 31 generations</title></polyline>
+<polyline class="wire" points="90.5,6.5 88.5,6.5 87.5,7.5 87.5,9.5 86.5,10.5 85.5,9.5 85.5,7.5 84.5,6.5 77.5,6.5 76.5,7.5"><title>And-5.Y &gt;&gt; FlipFlopT-6.T, 18 generations</title></polyline>
+<polyline class="wire" points="90.5,6.5 89.5,5.5 89.5,2.5 88.5,1.5 87.5,2.5 87.5,3.5 86.5,4.5 85.5,3.5 85.5,2.5 84.5,1.5 72.5,1.5 69.5,4.5"><title>And-5.Y &gt;&gt; And-6.A, 26 generations</title></polyline>
+<polyline class="wire" points="76.5,13.5 75.5,14.5 70.5,14.5 68.5,12.5"><title>FlipFlopT-6.Q &gt;&gt; And-6.B, 8 generations</title></polyline>
+<polyline class="wire" points="76.5,13.5 76.5,14.5 77.5,15.5 76.5,16.5 76.5,19.5"><title>FlipFlopT-6.Q &gt;&gt; Lamp-6.A, 6 generations</title></polyline>
+<polyline class="wire" points="76.5,39.5 76.5,70.5"><title>Lamp-6.Y &gt;&gt; Q5, 31 generations</title></polyline>
+<polyline class="wire" points="63.5,6.5 61.5,6.5 60.5,7.5 60.5,9.5 59.5,10.5 58.5,9.5 58.5,7.5 57.5,6.5 50.5,6.5 49.5,7.5"><title>And-6.Y &gt;&gt; FlipFlopT-7.T, 18 generations</title></polyline>
+<polyline class="wire" points="63.5,6.5 62.5,5.5 62.5,2.5 61.5,1.5 60.5,2.5 60.5,3.5 59.5,4.5 58.5,3.5 58.5,2.5 57.5,1.5 45.5,1.5 42.5,4.5"><title>And-6.Y &gt;&gt; And-7.A, 26 generations</title></polyline>
+<polyline class="wire" points="49.5,13.5 48.5,14.5 43.5,14.5 41.5,12.5"><title>FlipFlopT-7.Q &gt;&gt; And-7.B, 8 generations</title></polyline>
+<polyline class="wire" points="49.5,13.5 49.5,14.5 50.5,15.5 49.5,16.5 49.5,19.5"><title>FlipFlopT-7.Q &gt;&gt; Lamp-7.A, 6 generations</title></polyline>
+<polyline class="wire" points="49.5,39.5 49.5,70.5"><title>Lamp-7.Y &gt;&gt; Q6, 31 generations</title></polyline>
+<polyline class="wire" points="36.5,6.5 35.5,7.5 35.5,9.5 34.5,10.5 33.5,9.5 33.5,7.5 32.5,6.5 23.5,6.5 22.5,7.5"><title>And-7.Y &gt;&gt; FlipFlopT-8.T, 18 generations</title></polyline>
+<polyline class="wire" points="22.5,13.5 22.5,19.5"><title>FlipFlopT-8.Q &gt;&gt; Lamp-8.A, 6 generations</title></polyline>
+<polyline class="wire" points="22.5,39.5 22.5,70.5"><title>Lamp-8.Y &gt;&gt; Q7, 31 generations</title></polyline>
+<polygon class="end" points="211.5,8.5 210.3,6.5 212.7,6.5"/>
+<circle class="end" cx="211.5" cy="13.5" r="1"/>
+<text x="211.5" y="10.5" font-size="5.45">T</text>
+<polygon class="end" points="184.5,8.5 183.3,6.5 185.7,6.5"/>
+<circle class="end" cx="184.5" cy="13.5" r="1"/>
+<text x="184.5" y="10.5" font-size="5.45">T</text>
+<polygon class="end" points="157.5,8.5 156.3,6.5 158.7,6.5"/>
+<circle class="end" cx="157.5" cy="13.5" r="1"/>
+<text x="157.5" y="10.5" font-size="5.45">T</text>
+<polygon class="end" points="130.5,8.5 129.3,6.5 131.7,6.5"/>
+<circle class="end" cx="130.5" cy="13.5" r="1"/>
+<text x="130.5" y="10.5" font-size="5.45">T</text>
+<polygon class="end" points="103.5,8.5 102.3,6.5 104.7,6.5"/>
+<circle class="end" cx="103.5" cy="13.5" r="1"/>
+<text x="103.5" y="10.5" font-size="5.45">T</text>
+<polygon class="end" points="76.5,8.5 75.3,6.5 77.7,6.5"/>
+<circle class="end" cx="76.5" cy="13.5" r="1"/>
+<text x="76.5" y="10.5" font-size="5.45">T</text>
+<polygon class="end" points="49.5,8.5 48.3,6.5 50.7,6.5"/>
+<circle class="end" cx="49.5" cy="13.5" r="1"/>
+<text x="49.5" y="10.5" font-size="5.45">T</text>
+<polygon class="end" points="22.5,8.5 21.3,6.5 23.7,6.5"/>
+<circle class="end" cx="22.5" cy="13.5" r="1"/>
+<text x="22.5" y="10.5" font-size="5.45">T</text>
+<polygon class="end" points="204.5,5.5 203.3,3.5 205.7,3.5"/>
+<polygon class="end" points="203.5,11.5 204.7,13.5 202.3,13.5"/>
+<circle class="end" cx="198.5" cy="6.5" r="1"/>
+<text x="202.5" y="6.5" font-size="3.64">And</text>
+<text x="202.5" y="10.5" font-size="3.64">[&amp;]</text>
+<polygon class="end" points="177.5,5.5 176.3,3.5 178.7,3.5"/>
+<polygon class="end" points="176.5,11.5 177.7,13.5 175.3,13.5"/>
+<circle class="end" cx="171.5" cy="6.5" r="1"/>
+<text x="175.5" y="6.5" font-size="3.64">And</text>
+<text x="175.5" y="10.5" font-size="3.64">[&amp;]</text>
+<polygon class="end" points="150.5,5.5 149.3,3.5 151.7,3.5"/>
+<polygon class="end" points="149.5,11.5 150.7,13.5 148.3,13.5"/>
+<circle class="end" cx="144.5" cy="6.5" r="1"/>
+<text x="148.5" y="6.5" font-size="3.64">And</text>
+<text x="148.5" y="10.5" font-size="3.64">[&amp;]</text>
+<polygon class="end" points="123.5,5.5 122.3,3.5 124.7,3.5"/>
+<polygon class="end" points="122.5,11.5 123.7,13.5 121.3,13.5"/>
+<circle class="end" cx="117.5" cy="6.5" r="1"/>
+<text x="121.5" y="6.5" font-size="3.64">And</text>
+<text x="121.5" y="10.5" font-size="3.64">[&amp;]</text>
+<polygon class="end" points="96.5,5.5 95.3,3.5 97.7,3.5"/>
+<polygon class="end" points="95.5,11.5 96.7,13.5 94.3,13.5"/>
+<circle class="end" cx="90.5" cy="6.5" r="1"/>
+<text x="94.5" y="6.5" font-size="3.64">And</text>
+<text x="94.5" y="10.5" font-size="3.64">[&amp;]</text>
+<polygon class="end" points="69.5,5.5 68.3,3.5 70.7,3.5"/>
+<polygon class="end" points="68.5,11.5 69.7,13.5 67.3,13.5"/>
+<circle class="end" cx="63.5" cy="6.5" r="1"/>
+<text x="67.5" y="6.5" font-size="3.64">And</text>
+<text x="67.5" y="10.5" font-size="3.64">[&amp;]</text>
+<polygon class="end" points="42.5,5.5 41.3,3.5 43.7,3.5"/>
+<polygon class="end" points="41.5,11.5 42.7,13.5 40.3,13.5"/>
+<circle class="end" cx="36.5" cy="6.5" r="1"/>
+<text x="40.5" y="6.5" font-size="3.64">And</text>
+<text x="40.5" y="10.5" font-size="3.64">[&amp;]</text>
+<polyline class="wire" points="211.5,19.5 211.5,39.5"><title>Lamp, A to Y</title></polyline>
+<polygon class="end" points="211.5,20.5 210.3,18.5 212.7,18.5"/>
+<circle class="end" cx="211.5" cy="39.5" r="1"/>
+<text x="201" y="29.5" font-size="8">1</text>
+<polyline class="wire" points="184.5,19.5 184.5,39.5"><title>Lamp-2, A to Y</title></polyline>
+<polygon class="end" points="184.5,20.5 183.3,18.5 185.7,18.5"/>
+<circle class="end" cx="184.5" cy="39.5" r="1"/>
+<text x="174" y="29.5" font-size="8">2</text>
+<polyline class="wire" points="157.5,19.5 157.5,39.5"><title>Lamp-3, A to Y</title></polyline>
+<polygon class="end" points="157.5,20.5 156.3,18.5 158.7,18.5"/>
+<circle class="end" cx="157.5" cy="39.5" r="1"/>
+<text x="147" y="29.5" font-size="8">4</text>
+<polyline class="wire" points="130.5,19.5 130.5,39.5"><title>Lamp-4, A to Y</title></polyline>
+<polygon class="end" points="130.5,20.5 129.3,18.5 131.7,18.5"/>
+<circle class="end" cx="130.5" cy="39.5" r="1"/>
+<text x="120" y="29.5" font-size="8">8</text>
+<polyline class="wire" points="103.5,19.5 103.5,39.5"><title>Lamp-5, A to Y</title></polyline>
+<polygon class="end" points="103.5,20.5 102.3,18.5 104.7,18.5"/>
+<circle class="end" cx="103.5" cy="39.5" r="1"/>
+<text x="93" y="29.5" font-size="8">16</text>
+<polyline class="wire" points="76.5,19.5 76.5,39.5"><title>Lamp-6, A to Y</title></polyline>
+<polygon class="end" points="76.5,20.5 75.3,18.5 77.7,18.5"/>
+<circle class="end" cx="76.5" cy="39.5" r="1"/>
+<text x="66" y="29.5" font-size="8">32</text>
+<polyline class="wire" points="49.5,19.5 49.5,39.5"><title>Lamp-7, A to Y</title></polyline>
+<polygon class="end" points="49.5,20.5 48.3,18.5 50.7,18.5"/>
+<circle class="end" cx="49.5" cy="39.5" r="1"/>
+<text x="39" y="29.5" font-size="8">64</text>
+<polyline class="wire" points="22.5,19.5 22.5,39.5"><title>Lamp-8, A to Y</title></polyline>
+<polygon class="end" points="22.5,20.5 21.3,18.5 23.7,18.5"/>
+<circle class="end" cx="22.5" cy="39.5" r="1"/>
+<text x="12" y="29.5" font-size="8">128</text>
+<circle class="end" cx="217.5" cy="2.5" r="1"/>
+<text x="252" y="54.5" font-size="8">Clock</text>
+<text x="247.5" y="29.5" font-size="6.94" class="label">8-BIT</text>
+<text x="251.5" y="35.5" font-size="6.94" class="label">COUNTER</text>
+<text x="211.5" y="76.5" font-size="6" class="pin">Q0</text>
+<text x="184.5" y="76.5" font-size="6" class="pin">Q1</text>
+<text x="157.5" y="76.5" font-size="6" class="pin">Q2</text>
+<text x="130.5" y="76.5" font-size="6" class="pin">Q3</text>
+<text x="103.5" y="76.5" font-size="6" class="pin">Q4</text>
+<text x="76.5" y="76.5" font-size="6" class="pin">Q5</text>
+<text x="49.5" y="76.5" font-size="6" class="pin">Q6</text>
+<text x="22.5" y="76.5" font-size="6" class="pin">Q7</text>
+</svg>

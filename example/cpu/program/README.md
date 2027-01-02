@@ -174,6 +174,10 @@ flowchart LR
     class Q3,Q2,Q1,Q0 pin
 ```
 
+These are the same parts where they really are, with the ways of the wires:
+
+![The parts of Program in their places, with the wires between them](Program.svg)
+
 ```bash
 uv run circuit.py
 uv run wirematrix open circuit.py

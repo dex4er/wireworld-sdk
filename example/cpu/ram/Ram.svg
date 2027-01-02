@@ -1,0 +1,178 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-12 -12 275 144" width="825" height="432">
+<title>Ram</title>
+<style>
+text { font-family: Helvetica, Arial, sans-serif; fill: #222; text-anchor: middle; dominant-baseline: central }
+.element { fill: #f4f4f4; stroke: #444; stroke-width: .5 }
+.lamp { fill: #ffe066; stroke: #b08800; stroke-width: .5 }
+.data { fill: #f3e6d3; stroke: #7a4616; stroke-width: .5 }
+.frame { fill: none; stroke: #888; stroke-width: .5; stroke-dasharray: 3 2 }
+.wire { fill: none; stroke: #7a4616; stroke-linejoin: round; stroke-linecap: round }
+.end { fill: #7a4616 }
+.port { fill: #666 }
+.pin { fill: #0550ae; font-weight: bold }
+.label { paint-order: stroke; stroke: #fff; stroke-width: 1.2; stroke-linejoin: round }
+</style>
+<rect x="-12" y="-12" width="275" height="144" fill="#fff"/>
+<rect class="frame" x="70" y="16" width="147" height="104"></rect>
+<rect class="element" x="74" y="36" width="12" height="15"><title>Cross</title></rect>
+<rect class="element" x="89" y="40" width="29" height="22"><title>Decoder</title></rect>
+<rect class="element" x="150" y="45" width="18" height="15"><title>Memory</title></rect>
+<rect class="element" x="150" y="65" width="18" height="15"><title>Memory-2</title></rect>
+<rect class="element" x="150" y="85" width="18" height="15"><title>Memory-3</title></rect>
+<rect class="element" x="150" y="105" width="18" height="15"><title>Memory-4</title></rect>
+<rect class="element" x="128" y="103" width="12" height="15"><title>Cross-2</title></rect>
+<rect class="element" x="128" y="84" width="12" height="15"><title>Cross-3</title></rect>
+<rect class="element" x="128" y="65" width="12" height="15"><title>Cross-4</title></rect>
+<rect class="element" x="120" y="16" width="17" height="17"><title>Delay</title></rect>
+<rect class="element" x="132" y="31" width="17" height="17"><title>Delay-2</title></rect>
+<rect class="element" x="175" y="35" width="7" height="11"><title>Demultiplexer</title></rect>
+<rect class="element" x="171" y="49" width="17" height="12"><title>Multiplexer</title></rect>
+<rect class="element" x="187" y="54" width="17" height="12"><title>Multiplexer-2</title></rect>
+<rect class="element" x="200" y="69" width="17" height="12"><title>Multiplexer-3</title></rect>
+<polyline class="wire" points="70.5,36.5 74.5,40.5"><title>A1 &gt;&gt; Cross.A, 4 generations</title></polyline>
+<polyline class="wire" points="70.5,46.5 74.5,46.5"><title>A0 &gt;&gt; Cross.B, 4 generations</title></polyline>
+<polyline class="wire" points="85.5,46.5 88.5,43.5 89.5,43.5"><title>Cross.Y &gt;&gt; Decoder.A1, 4 generations</title></polyline>
+<polyline class="wire" points="85.5,40.5 88.5,40.5 89.5,41.5"><title>Cross.Z &gt;&gt; Decoder.A0, 4 generations</title></polyline>
+<polyline class="wire" points="70.5,55.5 73.5,52.5 89.5,52.5"><title>W &gt;&gt; Decoder.E, 19 generations</title></polyline>
+<polyline class="wire" points="70.5,109.5 79.5,118.5 90.5,118.5 91.5,117.5 91.5,91.5 92.5,90.5 93.5,91.5 93.5,117.5 94.5,118.5 150.5,118.5"><title>D &gt;&gt; Memory-4.D, 132 generations</title></polyline>
+<polyline class="wire" points="70.5,109.5 97.5,82.5 98.5,83.5 98.5,89.5 99.5,90.5 108.5,90.5 109.5,91.5 108.5,92.5 98.5,92.5 97.5,93.5 98.5,94.5 98.5,112.5 99.5,113.5 128.5,113.5"><title>D &gt;&gt; Cross-2.A, 106 generations</title></polyline>
+<polyline class="wire" points="117.5,60.5 118.5,61.5 100.5,79.5 128.5,107.5"><title>Decoder.Y3 &gt;&gt; Cross-2.B, 47 generations</title></polyline>
+<polyline class="wire" points="139.5,113.5 140.5,112.5 140.5,109.5 143.5,106.5 146.5,106.5 147.5,107.5 147.5,108.5 149.5,110.5 150.5,110.5"><title>Cross-2.Z &gt;&gt; Memory-4.W, 15 generations</title></polyline>
+<polyline class="wire" points="139.5,107.5 142.5,104.5 152.5,104.5 153.5,103.5 152.5,102.5 141.5,102.5 140.5,101.5 141.5,100.5 141.5,98.5 142.5,97.5 149.5,97.5 150.5,98.5"><title>Cross-2.Y &gt;&gt; Memory-3.D, 39 generations</title></polyline>
+<polyline class="wire" points="140.5,106.5 133.5,99.5 131.5,99.5 127.5,95.5 128.5,94.5"><title>Cross-2.Y &gt;&gt; Cross-3.A, 15 generations</title></polyline>
+<circle class="end" cx="140.5" cy="106.5" r="1"/>
+<polyline class="wire" points="117.5,58.5 118.5,58.5 121.5,61.5 111.5,71.5 112.5,72.5 125.5,72.5 126.5,73.5 125.5,74.5 112.5,74.5 111.5,75.5 111.5,87.5 112.5,88.5 128.5,88.5"><title>Decoder.Y2 &gt;&gt; Cross-3.B, 73 generations</title></polyline>
+<polyline class="wire" points="139.5,94.5 144.5,89.5 144.5,88.5 145.5,87.5 146.5,88.5 146.5,89.5 147.5,90.5 150.5,90.5"><title>Cross-3.Z &gt;&gt; Memory-3.W, 13 generations</title></polyline>
+<polyline class="wire" points="139.5,88.5 141.5,86.5 141.5,85.5 142.5,84.5 151.5,84.5 152.5,83.5 151.5,82.5 141.5,82.5 140.5,81.5 141.5,80.5 141.5,79.5 142.5,78.5 150.5,78.5"><title>Cross-3.Y &gt;&gt; Memory-2.D, 37 generations</title></polyline>
+<polyline class="wire" points="140.5,87.5 133.5,80.5 131.5,80.5 127.5,76.5 128.5,75.5"><title>Cross-3.Y &gt;&gt; Cross-4.A, 15 generations</title></polyline>
+<circle class="end" cx="140.5" cy="87.5" r="1"/>
+<polyline class="wire" points="117.5,55.5 123.5,55.5 125.5,57.5 126.5,56.5 126.5,53.5 127.5,52.5 128.5,53.5 128.5,56.5 129.5,57.5 146.5,57.5 147.5,58.5 146.5,59.5 141.5,59.5 140.5,60.5 140.5,65.5 139.5,66.5 137.5,64.5 132.5,64.5 131.5,63.5 132.5,62.5 137.5,62.5 138.5,61.5 138.5,60.5 137.5,59.5 130.5,59.5 129.5,60.5 129.5,65.5 128.5,66.5 127.5,65.5 127.5,60.5 126.5,59.5 124.5,59.5 123.5,60.5 124.5,61.5 122.5,63.5 128.5,69.5"><title>Decoder.Y1 &gt;&gt; Cross-4.B, 99 generations</title></polyline>
+<polyline class="wire" points="139.5,75.5 147.5,67.5 150.5,70.5"><title>Cross-4.Z &gt;&gt; Memory-2.W, 11 generations</title></polyline>
+<polyline class="wire" points="139.5,69.5 150.5,58.5"><title>Cross-4.Y &gt;&gt; Memory.D, 11 generations</title></polyline>
+<polyline class="wire" points="117.5,51.5 119.5,49.5 119.5,46.5 118.5,45.5 115.5,45.5 114.5,44.5 115.5,43.5 118.5,43.5 119.5,42.5 118.5,41.5 111.5,41.5 110.5,40.5 111.5,39.5 118.5,39.5 120.5,37.5 121.5,38.5 121.5,41.5 122.5,42.5 125.5,42.5 126.5,43.5 125.5,44.5 122.5,44.5 121.5,45.5 122.5,46.5 129.5,46.5 130.5,47.5 129.5,48.5 122.5,48.5 121.5,49.5 121.5,50.5 122.5,51.5 123.5,50.5 129.5,50.5 130.5,51.5 130.5,54.5 131.5,55.5 132.5,54.5 132.5,51.5 133.5,50.5 134.5,51.5 134.5,54.5 135.5,55.5 136.5,54.5 136.5,51.5 137.5,50.5 146.5,50.5 147.5,51.5 146.5,52.5 142.5,52.5 141.5,53.5 142.5,54.5 146.5,54.5 148.5,56.5 149.5,55.5 149.5,51.5 150.5,50.5"><title>Decoder.Y0 &gt;&gt; Memory.W, 124 generations</title></polyline>
+<polyline class="wire" points="163.5,46.5 165.5,44.5 168.5,47.5 168.5,48.5 171.5,51.5"><title>Memory.Q &gt;&gt; Multiplexer.A, 9 generations</title></polyline>
+<polyline class="wire" points="163.5,66.5 163.5,65.5 170.5,58.5 171.5,58.5"><title>Memory-2.Q &gt;&gt; Multiplexer.B, 9 generations</title></polyline>
+<polyline class="wire" points="70.5,36.5 75.5,31.5 120.5,31.5"><title>A1 &gt;&gt; Delay.A, 50 generations</title></polyline>
+<polyline class="wire" points="85.5,40.5 92.5,33.5 119.5,33.5 132.5,46.5"><title>Cross.Z &gt;&gt; Delay-2.A, 47 generations</title></polyline>
+<polyline class="wire" points="136.5,31.5 137.5,30.5 137.5,27.5 147.5,17.5 151.5,17.5 175.5,41.5"><title>Delay.Y &gt;&gt; Demultiplexer.A, 42 generations</title></polyline>
+<polyline class="wire" points="148.5,46.5 162.5,32.5 163.5,32.5 177.5,46.5 178.5,45.5"><title>Delay-2.Y &gt;&gt; Demultiplexer.S, 30 generations</title></polyline>
+<polyline class="wire" points="151.5,43.5 152.5,43.5 153.5,44.5 160.5,37.5 161.5,38.5 161.5,40.5 162.5,41.5 163.5,40.5 163.5,38.5 164.5,37.5 165.5,37.5 173.5,45.5 173.5,49.5"><title>Delay-2.Y &gt;&gt; Multiplexer.S, 33 generations</title></polyline>
+<circle class="end" cx="151.5" cy="43.5" r="1"/>
+<polyline class="wire" points="187.5,56.5"><title>Multiplexer.Y &gt;&gt; Multiplexer-2.A, 0 generations</title></polyline>
+<polyline class="wire" points="163.5,86.5 168.5,81.5 167.5,80.5 163.5,80.5 162.5,79.5 163.5,78.5 167.5,78.5 168.5,77.5 168.5,64.5 169.5,63.5 187.5,63.5"><title>Memory-3.Q &gt;&gt; Multiplexer-2.B, 49 generations</title></polyline>
+<polyline class="wire" points="181.5,41.5 189.5,49.5 189.5,54.5"><title>Demultiplexer.Y &gt;&gt; Multiplexer-2.S, 13 generations</title></polyline>
+<polyline class="wire" points="203.5,61.5 204.5,62.5 204.5,63.5 198.5,69.5 200.5,71.5"><title>Multiplexer-2.Y &gt;&gt; Multiplexer-3.A, 10 generations</title></polyline>
+<polyline class="wire" points="163.5,106.5 191.5,78.5 192.5,79.5 192.5,110.5 193.5,111.5 194.5,110.5 194.5,79.5 195.5,78.5 200.5,78.5"><title>Memory-4.Q &gt;&gt; Multiplexer-3.B, 99 generations</title></polyline>
+<polyline class="wire" points="181.5,37.5 185.5,37.5 206.5,58.5 206.5,64.5 202.5,68.5 202.5,69.5"><title>Demultiplexer.Z &gt;&gt; Multiplexer-3.S, 36 generations</title></polyline>
+<polyline class="wire" points="216.5,76.5"><title>Multiplexer-3.Y &gt;&gt; Q, 0 generations</title></polyline>
+<polygon class="end" points="176.5,41.5 174.5,40.3 174.5,42.7"/>
+<polygon class="end" points="178.5,44.5 179.7,46.5 177.3,46.5"/>
+<circle class="end" cx="181.5" cy="41.5" r="1"/>
+<circle class="end" cx="181.5" cy="37.5" r="1"/>
+<text x="178.5" y="40.5" font-size="3.21" transform="rotate(-90 178.5 40.5)">DMUX</text>
+<polyline class="wire" points="74.5,40.5 85.5,46.5"><title>Cross, A to Y</title></polyline>
+<polyline class="wire" points="74.5,46.5 85.5,40.5"><title>Cross, B to Z</title></polyline>
+<polygon class="end" points="75.5,40.5 73.5,39.3 73.5,41.7"/>
+<polygon class="end" points="75.5,46.5 73.5,45.3 73.5,47.7"/>
+<circle class="end" cx="85.5" cy="46.5" r="1"/>
+<circle class="end" cx="85.5" cy="40.5" r="1"/>
+<polyline class="wire" points="128.5,113.5 139.5,107.5"><title>Cross-2, A to Y</title></polyline>
+<polyline class="wire" points="128.5,107.5 139.5,113.5"><title>Cross-2, B to Z</title></polyline>
+<polygon class="end" points="129.5,113.5 127.5,112.3 127.5,114.7"/>
+<polygon class="end" points="129.5,107.5 127.5,106.3 127.5,108.7"/>
+<circle class="end" cx="139.5" cy="107.5" r="1"/>
+<circle class="end" cx="139.5" cy="113.5" r="1"/>
+<polyline class="wire" points="128.5,94.5 139.5,88.5"><title>Cross-3, A to Y</title></polyline>
+<polyline class="wire" points="128.5,88.5 139.5,94.5"><title>Cross-3, B to Z</title></polyline>
+<polygon class="end" points="129.5,94.5 127.5,93.3 127.5,95.7"/>
+<polygon class="end" points="129.5,88.5 127.5,87.3 127.5,89.7"/>
+<circle class="end" cx="139.5" cy="88.5" r="1"/>
+<circle class="end" cx="139.5" cy="94.5" r="1"/>
+<polyline class="wire" points="128.5,75.5 139.5,69.5"><title>Cross-4, A to Y</title></polyline>
+<polyline class="wire" points="128.5,69.5 139.5,75.5"><title>Cross-4, B to Z</title></polyline>
+<polygon class="end" points="129.5,75.5 127.5,74.3 127.5,76.7"/>
+<polygon class="end" points="129.5,69.5 127.5,68.3 127.5,70.7"/>
+<circle class="end" cx="139.5" cy="69.5" r="1"/>
+<circle class="end" cx="139.5" cy="75.5" r="1"/>
+<polygon class="end" points="172.5,51.5 170.5,50.3 170.5,52.7"/>
+<polygon class="end" points="172.5,58.5 170.5,57.3 170.5,59.7"/>
+<polygon class="end" points="173.5,50.5 172.3,48.5 174.7,48.5"/>
+<circle class="end" cx="187.5" cy="56.5" r="1"/>
+<text x="179.5" y="55" font-size="6.98">MUX</text>
+<polygon class="end" points="188.5,56.5 186.5,55.3 186.5,57.7"/>
+<polygon class="end" points="188.5,63.5 186.5,62.3 186.5,64.7"/>
+<polygon class="end" points="189.5,55.5 188.3,53.5 190.7,53.5"/>
+<circle class="end" cx="203.5" cy="61.5" r="1"/>
+<text x="195.5" y="60" font-size="6.98">MUX</text>
+<polygon class="end" points="201.5,71.5 199.5,70.3 199.5,72.7"/>
+<polygon class="end" points="201.5,78.5 199.5,77.3 199.5,79.7"/>
+<polygon class="end" points="202.5,70.5 201.3,68.5 203.7,68.5"/>
+<circle class="end" cx="216.5" cy="76.5" r="1"/>
+<text x="208.5" y="75" font-size="6.98">MUX</text>
+<polygon class="end" points="151.5,58.5 149.5,57.3 149.5,59.7"/>
+<polygon class="end" points="151.5,50.5 149.5,49.3 149.5,51.7"/>
+<circle class="end" cx="163.5" cy="46.5" r="1"/>
+<text x="159" y="49.94" font-size="4.66">Memory</text>
+<text x="159" y="55.06" font-size="4.66">(0)</text>
+<polygon class="end" points="151.5,78.5 149.5,77.3 149.5,79.7"/>
+<polygon class="end" points="151.5,70.5 149.5,69.3 149.5,71.7"/>
+<circle class="end" cx="163.5" cy="66.5" r="1"/>
+<text x="159" y="69.94" font-size="4.66">Memory</text>
+<text x="159" y="75.06" font-size="4.66">(1)</text>
+<polygon class="end" points="151.5,98.5 149.5,97.3 149.5,99.7"/>
+<polygon class="end" points="151.5,90.5 149.5,89.3 149.5,91.7"/>
+<circle class="end" cx="163.5" cy="86.5" r="1"/>
+<text x="159" y="89.94" font-size="4.66">Memory</text>
+<text x="159" y="95.06" font-size="4.66">(2)</text>
+<polygon class="end" points="151.5,118.5 149.5,117.3 149.5,119.7"/>
+<polygon class="end" points="151.5,110.5 149.5,109.3 149.5,111.7"/>
+<circle class="end" cx="163.5" cy="106.5" r="1"/>
+<text x="159" y="109.94" font-size="4.66">Memory</text>
+<text x="159" y="115.06" font-size="4.66">(3)</text>
+<polygon class="end" points="121.5,31.5 119.5,30.3 119.5,32.7"/>
+<circle class="end" cx="136.5" cy="31.5" r="1"/>
+<text x="128.5" y="24.5" font-size="5.2">Delay</text>
+<polygon class="end" points="133.5,46.5 131.5,45.3 131.5,47.7"/>
+<circle class="end" cx="148.5" cy="46.5" r="1"/>
+<text x="140.5" y="39.5" font-size="5.2">Delay</text>
+<polygon class="end" points="90.5,41.5 88.5,40.3 88.5,42.7"/>
+<polygon class="end" points="90.5,43.5 88.5,42.3 88.5,44.7"/>
+<polygon class="end" points="90.5,52.5 88.5,51.3 88.5,53.7"/>
+<circle class="end" cx="117.5" cy="51.5" r="1"/>
+<circle class="end" cx="117.5" cy="55.5" r="1"/>
+<circle class="end" cx="117.5" cy="58.5" r="1"/>
+<circle class="end" cx="117.5" cy="60.5" r="1"/>
+<text x="103.5" y="47.31" font-size="6.71">Decoder</text>
+<text x="103.5" y="54.69" font-size="6.71">[X/Y]</text>
+<rect class="data" x="0" y="0" width="29" height="17"><title>BitSequence</title></rect>
+<rect class="data" x="0" y="26" width="29" height="17"><title>BitSequence-2</title></rect>
+<rect class="data" x="0" y="52" width="29" height="17"><title>BitSequence-3</title></rect>
+<rect class="data" x="0" y="95" width="29" height="17"><title>BitSequence-4</title></rect>
+<circle class="lamp" cx="47.5" cy="74" r="7.5"><title>Lamp</title></circle>
+<circle class="lamp" cx="237.5" cy="84" r="7.5"><title>Lamp-2</title></circle>
+<polyline class="wire" points="20.5,14.5 21.5,15.5 21.5,17.5 22.5,18.5 23.5,17.5 23.5,15.5 24.5,14.5 48.5,14.5 70.5,36.5"><title>BitSequence.Q &gt;&gt; Cells.A1, 54 generations</title></polyline>
+<polyline class="wire" points="20.5,40.5 21.5,41.5 21.5,43.5 22.5,44.5 23.5,43.5 23.5,41.5 24.5,40.5 64.5,40.5 70.5,46.5"><title>BitSequence-2.Q &gt;&gt; Cells.A0, 54 generations</title></polyline>
+<polyline class="wire" points="20.5,109.5 21.5,110.5 21.5,112.5 22.5,113.5 23.5,112.5 23.5,110.5 24.5,109.5 70.5,109.5"><title>BitSequence-4.Q &gt;&gt; Cells.D, 54 generations</title></polyline>
+<polyline class="wire" points="20.5,66.5 40.5,66.5"><title>BitSequence-3.Q &gt;&gt; Lamp.A, 20 generations</title></polyline>
+<polyline class="wire" points="54.5,66.5 66.5,54.5 66.5,52.5 67.5,51.5 68.5,52.5 68.5,54.5 69.5,55.5 70.5,55.5"><title>Lamp.Y &gt;&gt; Cells.W, 20 generations</title></polyline>
+<polyline class="wire" points="216.5,76.5 230.5,76.5"><title>Cells.Q &gt;&gt; Lamp-2.A, 14 generations</title></polyline>
+<polyline class="wire" points="244.5,76.5 250.5,76.5"><title>Lamp-2.Y &gt;&gt; Q, 6 generations</title></polyline>
+<polyline class="wire" points="40.5,66.5 54.5,66.5"><title>Lamp, A to Y</title></polyline>
+<polygon class="end" points="41.5,66.5 39.5,65.3 39.5,67.7"/>
+<circle class="end" cx="54.5" cy="66.5" r="1"/>
+<text x="47.5" y="74" font-size="3.65">WRITE</text>
+<polyline class="wire" points="230.5,76.5 244.5,76.5"><title>Lamp-2, A to Y</title></polyline>
+<polygon class="end" points="231.5,76.5 229.5,75.3 229.5,77.7"/>
+<circle class="end" cx="244.5" cy="76.5" r="1"/>
+<text x="237.5" y="84" font-size="4.56">READ</text>
+<circle class="end" cx="20.5" cy="14.5" r="1"/>
+<text x="14.5" y="8.5" font-size="8">A1</text>
+<circle class="end" cx="20.5" cy="40.5" r="1"/>
+<text x="14.5" y="34.5" font-size="8">A0</text>
+<circle class="end" cx="20.5" cy="66.5" r="1"/>
+<text x="14.5" y="60.5" font-size="8">W</text>
+<circle class="end" cx="20.5" cy="109.5" r="1"/>
+<text x="14.5" y="103.5" font-size="8">D</text>
+<text x="78.94" y="12" font-size="6" class="label">Cells</text>
+<text x="255.72" y="76.5" font-size="6" class="pin">Q</text>
+</svg>

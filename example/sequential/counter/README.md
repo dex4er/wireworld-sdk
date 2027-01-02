@@ -139,6 +139,10 @@ flowchart LR
     class Q0,Q1,Q2,Q3,Q4,Q5,Q6,Q7 pin
 ```
 
+These are the same parts where they really are, with the ways of the wires:
+
+![The parts of Counter in their places, with the wires between them](Counter.svg)
+
 ```bash
 uv run circuit.py
 uv run circuit.py 99 100 101

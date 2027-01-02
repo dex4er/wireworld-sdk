@@ -62,6 +62,10 @@ flowchart LR
     class A,B,Sum,Carry pin
 ```
 
+These are the same parts where they really are, with the ways of the wires:
+
+![The parts of HalfAdder in their places, with the wires between them](HalfAdder.svg)
+
 ```bash
 uv run circuit.py
 uv run circuit.py HalfAdder

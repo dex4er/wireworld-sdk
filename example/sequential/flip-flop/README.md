@@ -37,6 +37,10 @@ flowchart LR
     class S,R,Q pin
 ```
 
+These are the same parts where they really are, with the ways of the wires:
+
+![The parts of FlipFlopFor6 in their places, with the wires between them](FlipFlopFor6.svg)
+
 ```bash
 uv run circuit.py
 uv run circuit.py -s '.#....#' -r '....#'

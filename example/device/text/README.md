@@ -56,6 +56,10 @@ flowchart LR
     e14@{ step: 7 }
 ```
 
+These are the same parts where they really are, with the ways of the wires:
+
+![The parts of Text in their places, with the wires between them](Text.svg)
+
 ```bash
 uv run wirematrix open circuit.py
 uv run wirematrix open circuit.py --text "3.14159265358979"

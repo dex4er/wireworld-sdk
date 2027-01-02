@@ -1,0 +1,187 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-12 -12 661 401" width="1983" height="1203">
+<title>Addition</title>
+<style>
+text { font-family: Helvetica, Arial, sans-serif; fill: #222; text-anchor: middle; dominant-baseline: central }
+.element { fill: #f4f4f4; stroke: #444; stroke-width: .5 }
+.lamp { fill: #ffe066; stroke: #b08800; stroke-width: .5 }
+.data { fill: #f3e6d3; stroke: #7a4616; stroke-width: .5 }
+.frame { fill: none; stroke: #888; stroke-width: .5; stroke-dasharray: 3 2 }
+.wire { fill: none; stroke: #7a4616; stroke-linejoin: round; stroke-linecap: round }
+.end { fill: #7a4616 }
+.port { fill: #666 }
+.pin { fill: #0550ae; font-weight: bold }
+.label { paint-order: stroke; stroke: #fff; stroke-width: 1.2; stroke-linejoin: round }
+</style>
+<rect x="-12" y="-12" width="661" height="401" fill="#fff"/>
+<rect class="data" x="4" y="1" width="45" height="29"><title>BitSequence</title></rect>
+<rect class="data" x="196" y="28" width="45" height="29"><title>BitSequence-2</title></rect>
+<rect class="element" x="0" y="42" width="53" height="69"><title>Clock</title></rect>
+<rect class="element" x="486" y="11" width="25" height="21"><title>SerialAdder</title></rect>
+<rect class="element" x="156" y="63" width="12" height="15"><title>Cross</title></rect>
+<rect class="element" x="86" y="93" width="65" height="36"><title>Deserializer</title></rect>
+<rect class="element" x="46" y="155" width="181" height="222"><title>SevenSegment</title></rect>
+<rect class="lamp" x="125" y="279" width="15" height="39"></rect>
+<rect class="lamp" x="137" y="314" width="39" height="15"></rect>
+<rect class="lamp" x="125" y="326" width="15" height="39"></rect>
+<rect class="lamp" x="137" y="361" width="39" height="15"></rect>
+<rect class="lamp" x="136" y="267" width="39" height="15"></rect>
+<rect class="lamp" x="172" y="279" width="15" height="39"></rect>
+<rect class="lamp" x="172" y="326" width="15" height="39"></rect>
+<rect class="element" x="348" y="63" width="12" height="15"><title>Cross-2</title></rect>
+<rect class="element" x="278" y="93" width="65" height="36"><title>Deserializer-2</title></rect>
+<rect class="element" x="238" y="155" width="181" height="222"><title>SevenSegment-2</title></rect>
+<rect class="lamp" x="317" y="279" width="15" height="39"></rect>
+<rect class="lamp" x="329" y="314" width="39" height="15"></rect>
+<rect class="lamp" x="317" y="326" width="15" height="39"></rect>
+<rect class="lamp" x="329" y="361" width="39" height="15"></rect>
+<rect class="lamp" x="328" y="267" width="39" height="15"></rect>
+<rect class="lamp" x="364" y="279" width="15" height="39"></rect>
+<rect class="lamp" x="364" y="326" width="15" height="39"></rect>
+<rect class="element" x="540" y="63" width="12" height="15"><title>Cross-3</title></rect>
+<rect class="element" x="470" y="93" width="65" height="36"><title>Deserializer-3</title></rect>
+<rect class="element" x="430" y="155" width="181" height="222"><title>SevenSegment-3</title></rect>
+<rect class="lamp" x="509" y="279" width="15" height="39"></rect>
+<rect class="lamp" x="521" y="314" width="39" height="15"></rect>
+<rect class="lamp" x="509" y="326" width="15" height="39"></rect>
+<rect class="lamp" x="521" y="361" width="39" height="15"></rect>
+<rect class="lamp" x="520" y="267" width="39" height="15"></rect>
+<rect class="lamp" x="556" y="279" width="15" height="39"></rect>
+<rect class="lamp" x="556" y="326" width="15" height="39"></rect>
+<rect class="element" x="198" y="289" width="68" height="80"><title>Plus</title></rect>
+<rect class="lamp" x="210" y="324" width="55" height="15"></rect>
+<rect class="lamp" x="230" y="297" width="15" height="25"></rect>
+<rect class="lamp" x="230" y="341" width="15" height="25"></rect>
+<rect class="element" x="393" y="312" width="69" height="41"><title>Equals</title></rect>
+<rect class="lamp" x="406" y="313" width="55" height="15"></rect>
+<rect class="lamp" x="406" y="337" width="55" height="15"></rect>
+<polyline class="wire" points="46.5,23.5 68.5,1.5 91.5,24.5 92.5,23.5 92.5,21.5 93.5,20.5 94.5,21.5 94.5,23.5 95.5,24.5 486.5,24.5"><title>BitSequence.Q &gt;&gt; SerialAdder.A, 444 generations</title></polyline>
+<polyline class="wire" points="238.5,50.5 259.5,29.5 260.5,30.5 260.5,64.5 261.5,65.5 263.5,63.5 297.5,63.5 298.5,62.5 297.5,61.5 263.5,61.5 262.5,60.5 263.5,59.5 293.5,59.5 294.5,58.5 293.5,57.5 263.5,57.5 262.5,56.5 262.5,30.5 263.5,29.5 486.5,29.5"><title>BitSequence-2.Q &gt;&gt; SerialAdder.B, 444 generations</title></polyline>
+<polyline class="wire" points="47.5,22.5 48.5,22.5 93.5,67.5 94.5,66.5 94.5,52.5 95.5,51.5 96.5,52.5 96.5,66.5 97.5,67.5 156.5,67.5"><title>BitSequence.Q &gt;&gt; Cross.A, 138 generations</title></polyline>
+<circle class="end" cx="47.5" cy="22.5" r="1"/>
+<polyline class="wire" points="18.5,108.5 50.5,108.5 85.5,73.5 156.5,73.5"><title>Clock.Y &gt;&gt; Cross.B, 138 generations</title></polyline>
+<polyline class="wire" points="167.5,73.5 168.5,74.5 168.5,101.5 167.5,102.5 166.5,101.5 166.5,94.5 165.5,93.5 164.5,94.5 164.5,102.5 163.5,103.5 162.5,102.5 150.5,102.5"><title>Cross.Y &gt;&gt; Deserializer.D, 61 generations</title></polyline>
+<polyline class="wire" points="167.5,67.5 170.5,70.5 170.5,99.5 171.5,100.5 172.5,100.5 173.5,101.5 172.5,102.5 170.5,102.5 169.5,103.5 170.5,104.5 170.5,105.5 151.5,124.5 150.5,124.5"><title>Cross.Z &gt;&gt; Deserializer.C, 61 generations</title></polyline>
+<polyline class="wire" points="91.5,128.5 75.5,144.5 76.5,145.5 78.5,145.5 79.5,146.5 78.5,147.5 75.5,147.5 74.5,148.5 75.5,149.5 75.5,155.5"><title>Deserializer.Q0 &gt;&gt; SevenSegment.B1, 32 generations</title></polyline>
+<polyline class="wire" points="105.5,128.5 104.5,129.5 101.5,129.5 96.5,134.5 96.5,137.5 114.5,155.5"><title>Deserializer.Q1 &gt;&gt; SevenSegment.B2, 30 generations</title></polyline>
+<polyline class="wire" points="123.5,128.5 124.5,127.5 125.5,127.5 133.5,135.5 151.5,135.5 153.5,137.5 153.5,155.5"><title>Deserializer.Q2 &gt;&gt; SevenSegment.B4, 48 generations</title></polyline>
+<polyline class="wire" points="141.5,128.5 146.5,133.5 158.5,121.5 173.5,121.5 192.5,140.5 192.5,155.5"><title>Deserializer.Q3 &gt;&gt; SevenSegment.B8, 66 generations</title></polyline>
+<polyline class="wire" points="239.5,49.5 240.5,49.5 258.5,67.5 299.5,67.5 300.5,66.5 300.5,56.5 299.5,55.5 265.5,55.5 264.5,54.5 265.5,53.5 299.5,53.5 300.5,52.5 299.5,51.5 265.5,51.5 264.5,50.5 266.5,48.5 266.5,40.5 267.5,39.5 268.5,40.5 268.5,48.5 269.5,49.5 299.5,49.5 300.5,48.5 300.5,32.5 301.5,31.5 302.5,32.5 302.5,66.5 303.5,67.5 348.5,67.5"><title>BitSequence-2.Q &gt;&gt; Cross-2.A, 330 generations</title></polyline>
+<circle class="end" cx="239.5" cy="49.5" r="1"/>
+<polyline class="wire" points="167.5,67.5 168.5,66.5 214.5,66.5 221.5,73.5 348.5,73.5"><title>Cross.Z &gt;&gt; Cross-2.B, 181 generations</title></polyline>
+<polyline class="wire" points="359.5,73.5 360.5,74.5 360.5,101.5 359.5,102.5 358.5,101.5 358.5,94.5 357.5,93.5 356.5,94.5 356.5,102.5 355.5,103.5 354.5,102.5 342.5,102.5"><title>Cross-2.Y &gt;&gt; Deserializer-2.D, 61 generations</title></polyline>
+<polyline class="wire" points="359.5,67.5 362.5,70.5 362.5,99.5 363.5,100.5 364.5,100.5 365.5,101.5 364.5,102.5 362.5,102.5 361.5,103.5 362.5,104.5 362.5,105.5 343.5,124.5 342.5,124.5"><title>Cross-2.Z &gt;&gt; Deserializer-2.C, 61 generations</title></polyline>
+<polyline class="wire" points="283.5,128.5 267.5,144.5 268.5,145.5 270.5,145.5 271.5,146.5 270.5,147.5 267.5,147.5 266.5,148.5 267.5,149.5 267.5,155.5"><title>Deserializer-2.Q0 &gt;&gt; SevenSegment-2.B1, 32 generations</title></polyline>
+<polyline class="wire" points="297.5,128.5 296.5,129.5 293.5,129.5 288.5,134.5 288.5,137.5 306.5,155.5"><title>Deserializer-2.Q1 &gt;&gt; SevenSegment-2.B2, 30 generations</title></polyline>
+<polyline class="wire" points="315.5,128.5 316.5,127.5 317.5,127.5 325.5,135.5 343.5,135.5 345.5,137.5 345.5,155.5"><title>Deserializer-2.Q2 &gt;&gt; SevenSegment-2.B4, 48 generations</title></polyline>
+<polyline class="wire" points="333.5,128.5 338.5,133.5 350.5,121.5 365.5,121.5 384.5,140.5 384.5,155.5"><title>Deserializer-2.Q3 &gt;&gt; SevenSegment-2.B8, 66 generations</title></polyline>
+<polyline class="wire" points="510.5,16.5 512.5,18.5 512.5,39.5 540.5,67.5"><title>SerialAdder.S &gt;&gt; Cross-3.A, 51 generations</title></polyline>
+<polyline class="wire" points="359.5,67.5 361.5,65.5 361.5,60.5 362.5,59.5 363.5,60.5 363.5,65.5 364.5,66.5 533.5,66.5 540.5,73.5"><title>Cross-2.Z &gt;&gt; Cross-3.B, 191 generations</title></polyline>
+<polyline class="wire" points="551.5,73.5 552.5,74.5 552.5,101.5 551.5,102.5 550.5,101.5 550.5,93.5 549.5,92.5 548.5,93.5 548.5,102.5 547.5,103.5 546.5,102.5 534.5,102.5"><title>Cross-3.Y &gt;&gt; Deserializer-3.D, 63 generations</title></polyline>
+<polyline class="wire" points="551.5,67.5 554.5,70.5 554.5,99.5 555.5,100.5 557.5,100.5 558.5,101.5 557.5,102.5 554.5,102.5 553.5,103.5 554.5,104.5 554.5,105.5 535.5,124.5 534.5,124.5"><title>Cross-3.Z &gt;&gt; Deserializer-3.C, 63 generations</title></polyline>
+<polyline class="wire" points="475.5,128.5 459.5,144.5 460.5,145.5 462.5,145.5 463.5,146.5 462.5,147.5 459.5,147.5 458.5,148.5 459.5,149.5 459.5,155.5"><title>Deserializer-3.Q0 &gt;&gt; SevenSegment-3.B1, 32 generations</title></polyline>
+<polyline class="wire" points="489.5,128.5 488.5,129.5 485.5,129.5 480.5,134.5 480.5,137.5 498.5,155.5"><title>Deserializer-3.Q1 &gt;&gt; SevenSegment-3.B2, 30 generations</title></polyline>
+<polyline class="wire" points="507.5,128.5 508.5,127.5 509.5,127.5 517.5,135.5 535.5,135.5 537.5,137.5 537.5,155.5"><title>Deserializer-3.Q2 &gt;&gt; SevenSegment-3.B4, 48 generations</title></polyline>
+<polyline class="wire" points="525.5,128.5 530.5,133.5 542.5,121.5 557.5,121.5 576.5,140.5 576.5,155.5"><title>Deserializer-3.Q3 &gt;&gt; SevenSegment-3.B8, 66 generations</title></polyline>
+<polyline class="wire" points="510.5,16.5 511.5,15.5 635.5,15.5 636.5,16.5"><title>SerialAdder.S &gt;&gt; S, 126 generations</title></polyline>
+<polyline class="wire" points="156.5,67.5 167.5,73.5"><title>Cross, A to Y</title></polyline>
+<polyline class="wire" points="156.5,73.5 167.5,67.5"><title>Cross, B to Z</title></polyline>
+<polygon class="end" points="157.5,67.5 155.5,66.3 155.5,68.7"/>
+<polygon class="end" points="157.5,73.5 155.5,72.3 155.5,74.7"/>
+<circle class="end" cx="167.5" cy="73.5" r="1"/>
+<circle class="end" cx="167.5" cy="67.5" r="1"/>
+<polyline class="wire" points="348.5,67.5 359.5,73.5"><title>Cross-2, A to Y</title></polyline>
+<polyline class="wire" points="348.5,73.5 359.5,67.5"><title>Cross-2, B to Z</title></polyline>
+<polygon class="end" points="349.5,67.5 347.5,66.3 347.5,68.7"/>
+<polygon class="end" points="349.5,73.5 347.5,72.3 347.5,74.7"/>
+<circle class="end" cx="359.5" cy="73.5" r="1"/>
+<circle class="end" cx="359.5" cy="67.5" r="1"/>
+<polyline class="wire" points="540.5,67.5 551.5,73.5"><title>Cross-3, A to Y</title></polyline>
+<polyline class="wire" points="540.5,73.5 551.5,67.5"><title>Cross-3, B to Z</title></polyline>
+<polygon class="end" points="541.5,67.5 539.5,66.3 539.5,68.7"/>
+<polygon class="end" points="541.5,73.5 539.5,72.3 539.5,74.7"/>
+<circle class="end" cx="551.5" cy="73.5" r="1"/>
+<circle class="end" cx="551.5" cy="67.5" r="1"/>
+<polygon class="end" points="487.5,24.5 485.5,23.3 485.5,25.7"/>
+<polygon class="end" points="487.5,29.5 485.5,28.3 485.5,30.7"/>
+<circle class="end" cx="510.5" cy="16.5" r="1"/>
+<text x="489.98" y="24.5" font-size="4" class="port">A</text>
+<text x="489.98" y="29.5" font-size="4" class="port">B</text>
+<text x="498.5" y="17.28" font-size="3.84">Serial</text>
+<text x="498.5" y="21.5" font-size="3.84">Adder</text>
+<text x="498.5" y="25.72" font-size="3.84">(+)</text>
+<circle class="end" cx="46.5" cy="23.5" r="1"/>
+<text x="26.5" y="15.5" font-size="8">A</text>
+<circle class="end" cx="238.5" cy="50.5" r="1"/>
+<text x="218.5" y="42.5" font-size="8">B</text>
+<polygon class="end" points="149.5,102.5 151.5,103.7 151.5,101.3"/>
+<polygon class="end" points="149.5,124.5 151.5,125.7 151.5,123.3"/>
+<circle class="end" cx="91.5" cy="128.5" r="1"/>
+<circle class="end" cx="105.5" cy="128.5" r="1"/>
+<circle class="end" cx="123.5" cy="128.5" r="1"/>
+<circle class="end" cx="141.5" cy="128.5" r="1"/>
+<text x="147.02" y="102.5" font-size="4" class="port">D</text>
+<text x="147.02" y="124.5" font-size="4" class="port">C</text>
+<text x="91.5" y="124.5" font-size="4" class="port">Q0</text>
+<text x="105.5" y="124.5" font-size="4" class="port">Q1</text>
+<text x="123.5" y="124.5" font-size="4" class="port">Q2</text>
+<text x="141.5" y="124.5" font-size="4" class="port">Q3</text>
+<text x="118.5" y="111" font-size="7.77">Deserializer</text>
+<polygon class="end" points="341.5,102.5 343.5,103.7 343.5,101.3"/>
+<polygon class="end" points="341.5,124.5 343.5,125.7 343.5,123.3"/>
+<circle class="end" cx="283.5" cy="128.5" r="1"/>
+<circle class="end" cx="297.5" cy="128.5" r="1"/>
+<circle class="end" cx="315.5" cy="128.5" r="1"/>
+<circle class="end" cx="333.5" cy="128.5" r="1"/>
+<text x="339.02" y="102.5" font-size="4" class="port">D</text>
+<text x="339.02" y="124.5" font-size="4" class="port">C</text>
+<text x="283.5" y="124.5" font-size="4" class="port">Q0</text>
+<text x="297.5" y="124.5" font-size="4" class="port">Q1</text>
+<text x="315.5" y="124.5" font-size="4" class="port">Q2</text>
+<text x="333.5" y="124.5" font-size="4" class="port">Q3</text>
+<text x="310.5" y="111" font-size="7.77">Deserializer</text>
+<polygon class="end" points="533.5,102.5 535.5,103.7 535.5,101.3"/>
+<polygon class="end" points="533.5,124.5 535.5,125.7 535.5,123.3"/>
+<circle class="end" cx="475.5" cy="128.5" r="1"/>
+<circle class="end" cx="489.5" cy="128.5" r="1"/>
+<circle class="end" cx="507.5" cy="128.5" r="1"/>
+<circle class="end" cx="525.5" cy="128.5" r="1"/>
+<text x="531.02" y="102.5" font-size="4" class="port">D</text>
+<text x="531.02" y="124.5" font-size="4" class="port">C</text>
+<text x="475.5" y="124.5" font-size="4" class="port">Q0</text>
+<text x="489.5" y="124.5" font-size="4" class="port">Q1</text>
+<text x="507.5" y="124.5" font-size="4" class="port">Q2</text>
+<text x="525.5" y="124.5" font-size="4" class="port">Q3</text>
+<text x="502.5" y="111" font-size="7.77">Deserializer</text>
+<text x="427.5" y="332.5" font-size="8">Equals</text>
+<circle class="end" cx="18.5" cy="108.5" r="1"/>
+<text x="26.5" y="76.5" font-size="8">Clock</text>
+<text x="232" y="329" font-size="8">Plus</text>
+<polygon class="end" points="75.5,156.5 74.3,154.5 76.7,154.5"/>
+<polygon class="end" points="114.5,156.5 113.3,154.5 115.7,154.5"/>
+<polygon class="end" points="153.5,156.5 152.3,154.5 154.7,154.5"/>
+<polygon class="end" points="192.5,156.5 191.3,154.5 193.7,154.5"/>
+<text x="75.5" y="159.5" font-size="4" class="port">B1</text>
+<text x="114.5" y="159.5" font-size="4" class="port">B2</text>
+<text x="153.5" y="159.5" font-size="4" class="port">B4</text>
+<text x="192.5" y="159.5" font-size="4" class="port">B8</text>
+<text x="136.5" y="211" font-size="8">SevenSegment</text>
+<polygon class="end" points="267.5,156.5 266.3,154.5 268.7,154.5"/>
+<polygon class="end" points="306.5,156.5 305.3,154.5 307.7,154.5"/>
+<polygon class="end" points="345.5,156.5 344.3,154.5 346.7,154.5"/>
+<polygon class="end" points="384.5,156.5 383.3,154.5 385.7,154.5"/>
+<text x="267.5" y="159.5" font-size="4" class="port">B1</text>
+<text x="306.5" y="159.5" font-size="4" class="port">B2</text>
+<text x="345.5" y="159.5" font-size="4" class="port">B4</text>
+<text x="384.5" y="159.5" font-size="4" class="port">B8</text>
+<text x="328.5" y="211" font-size="8">SevenSegment</text>
+<polygon class="end" points="459.5,156.5 458.3,154.5 460.7,154.5"/>
+<polygon class="end" points="498.5,156.5 497.3,154.5 499.7,154.5"/>
+<polygon class="end" points="537.5,156.5 536.3,154.5 538.7,154.5"/>
+<polygon class="end" points="576.5,156.5 575.3,154.5 577.7,154.5"/>
+<text x="459.5" y="159.5" font-size="4" class="port">B1</text>
+<text x="498.5" y="159.5" font-size="4" class="port">B2</text>
+<text x="537.5" y="159.5" font-size="4" class="port">B4</text>
+<text x="576.5" y="159.5" font-size="4" class="port">B8</text>
+<text x="520.5" y="211" font-size="8">SevenSegment</text>
+<text x="641.72" y="16.5" font-size="6" class="pin">S</text>
+</svg>

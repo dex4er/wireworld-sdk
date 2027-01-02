@@ -58,7 +58,7 @@ with subtest('In files'), tempdir() as directory:
         wanted = b'\n3 1 2 3\n' if kind == 'rle' else Colours(wire=(1, 2, 3)).palette
         found = [file for file in files if file.extname == kind]
         ok(found and all(wanted in file.slurp() for file in found), 'the colours are there')
-    for kind in ('mc', 'mermaid', 'text'):
+    for kind in ('mc', 'mermaid', 'svg', 'text'):
         code, errors = export(str(directory), '--format', kind, '--colors', 'wire=red')
         is_ok(code, 1, f'not with {kind}')
         like_ok(errors, f'{kind} has no colors', 'and why')
