@@ -39,12 +39,12 @@ flowchart LR
 ```
 
 ```bash
-uv run wirematrix run circuit.py
-uv run wirematrix run circuit.py --step 5
-uv run wirematrix run --open circuit.py --step 1000 --bits 15
+uv run circuit.py
+uv run circuit.py --step 5
+uv run wirematrix open circuit.py --step 1000 --bits 15
 ```
 
-`run` prints the results until they begin anew. There are only 4 bits, so 15 and 3 make 2:
+The script prints the results until they begin anew. There are only 4 bits, so 15 and 3 make 2:
 
 ```text
 0 3 6 9 12 15 2 5 8 11 14 1 4 7 10 13 0
@@ -55,6 +55,6 @@ from the top, as a binary number, with an electron for each 1 and 6 cells for ea
 these moments the bits go around, and the new ones replace the old ones.
 
 `--step` is the number to add. With `--step -1` it counts down, as -1 is the same as 15 here. With more `--bits`, up to 15, it counts
-further, and `run` prints the first 17 results.
+further, and the script prints the first 17 results.
 
 The comments in `circuit.py` explain how it is built.

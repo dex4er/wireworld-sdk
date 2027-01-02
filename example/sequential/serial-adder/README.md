@@ -86,12 +86,12 @@ flowchart LR
 ```
 
 ```bash
-uv run wirematrix run circuit.py
-uv run wirematrix run circuit.py -a 7 -b 15
-uv run wirematrix run --open circuit.py -a 7 -b 15
+uv run circuit.py
+uv run circuit.py -a 7 -b 15
+uv run wirematrix open circuit.py -a 7 -b 15
 ```
 
-`run` prints the whole addition:
+The script prints the whole addition:
 
 ```text
 carry   1 1 1 0 0

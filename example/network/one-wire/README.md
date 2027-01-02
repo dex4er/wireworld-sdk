@@ -125,8 +125,8 @@ flowchart LR
 ```
 
 ```bash
-uv run wirematrix run --open circuit.py
-uv run wirematrix run --open circuit.py -l UNIT
+uv run wirematrix open circuit.py
+uv run wirematrix open circuit.py -l UNIT
 ```
 
 `-l` are the letters of the four operators, from the top to the bottom. The long ones, as `Q`, do not fit into the loops. The script prints what comes out of the wire, dot by dot:
@@ -143,7 +143,7 @@ R #.###.#...
 `talk.py` has the same two ends of the wire, and the signals come from the keyboard. A line has the texts of all four, with `|` between them, and the answer is what the four others get:
 
 ```console
-$ uv run python talk.py --engine bgolly
+$ uv run talk.py --engine bgolly
 Hello | Hi! | How are you? | SOS
 0: Hello
 1: Hi!

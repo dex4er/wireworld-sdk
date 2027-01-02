@@ -16,7 +16,7 @@ EXAMPLES = curfile().dirname().sibling('example')
 
 
 def run(script: str, *args: str) -> tuple[str, list[str]]:
-    """What a script prints, and the names of the circuits that it leaves for --open."""
+    """What a script prints, and the names of the circuits that it leaves for wirematrix open."""
     output = io.StringIO()
     with contextlib.redirect_stdout(output):
         circuits = run_script(EXAMPLES.child(*script.split('/')), list(args))

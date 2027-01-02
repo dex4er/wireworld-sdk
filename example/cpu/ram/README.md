@@ -126,8 +126,8 @@ flowchart LR
 ```
 
 ```bash
-uv run wirematrix run --open circuit.py
-uv run wirematrix run --open circuit.py -p 0=1,0,0=7,0
+uv run wirematrix open circuit.py
+uv run wirematrix open circuit.py -p 0=1,0,0=7,0
 ```
 
 `-p` is another list, with at most 8 orders. The last one is repeated until the tapes are full. The script prints what comes out of the memory:
@@ -149,7 +149,7 @@ cell 2 has 12
 which is just on its way out:
 
 ```console
-$ uv run python store.py --engine golly
+$ uv run store.py --engine golly
 2=13
 0
 2

@@ -51,7 +51,7 @@ The circuit does not know how long a message is. More data only takes more time.
 Watch it in the window of Golly, while somebody pings it:
 
 ```bash
-uv run python pong.py --listen 7777 --engine golly --speed 7
+uv run pong.py --listen 7777 --engine golly --speed 7
 ```
 
 `pong.py` waits for messages and sends each of them through the circuit. It does not read them from the network itself, as only root may do that, and only on Linux. [socat](http://www.dest-unreach.org/socat/) does this in a
@@ -95,7 +95,7 @@ sudo socat -t 60 -b 65536 IP4-RECVFROM:1,fork,setsockopt-socket=255:1:xfffeffff 
 Without a network, a file is enough:
 
 ```bash
-printf '\x08\0\xe5\xca\x12\x34\0\1' | uv run python pong.py | xxd
+printf '\x08\0\xe5\xca\x12\x34\0\1' | uv run pong.py | xxd
 ```
 
 ## The circuit
@@ -170,8 +170,8 @@ flowchart LR
 ```
 
 ```bash
-uv run wirematrix run --open circuit.py
-uv run wirematrix run --open circuit.py --identifier 0xfefe --sequence 1
+uv run wirematrix open circuit.py
+uv run wirematrix open circuit.py --identifier 0xfefe --sequence 1
 ```
 
 The second one is the sum from above. The script prints both messages.

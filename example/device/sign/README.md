@@ -38,8 +38,8 @@ flowchart LR
 ```
 
 ```bash
-uv run wirematrix run --open circuit.py
-uv run wirematrix run --open circuit.py --first OPEN --second CLOSED
+uv run wirematrix open circuit.py
+uv run wirematrix open circuit.py --first OPEN --second CLOSED
 ```
 
 `--first` and `--second` are other words, of 1 to 8 characters of ASCII. The shorter one ends with spaces.

@@ -84,14 +84,14 @@ The circuit reads the standard input and writes to the standard output, as any o
 
 ```console
 $ cd example/cpu/bitwise
-$ echo '12 10' | uv run python bitwise.py --engine bgolly and | uv run python bitwise.py --engine bgolly not
+$ echo '12 10' | uv run bitwise.py --engine bgolly and | uv run bitwise.py --engine bgolly not
 247
 ```
 
-`wirematrix stream` does this with any element or circuit, without a script for it. `SerialAdder` takes one pair of bits at a time, so it adds numbers of any length:
+`wirematrix run` does this with any element or circuit, without a script for it. `SerialAdder` takes one pair of bits at a time, so it adds numbers of any length:
 
 ```console
-$ echo '{"A": 1234, "B": 5678}' | uv run wirematrix stream SerialAdder --json --bits 16 --engine bgolly
+$ echo '{"A": 1234, "B": 5678}' | uv run wirematrix run SerialAdder --json --bits 16 --engine bgolly
 note: A of 16 bits, B of 16 bits -> S of 16 bits, 1 line later, a line is 64 generations
 {"S":6912}
 ```
@@ -120,7 +120,7 @@ as what computers send through the Internet, and the circuit makes the reply, bi
 
 ### More about it
 
-[Simulation](#simulation) tells how to do this in Python, with a list of the examples that talk to you, and [Commands](#commands) has all the options of `wirematrix stream`.
+[Simulation](#simulation) tells how to do this in Python, with a list of the examples that talk to you, and [Commands](#commands) has all the options of `wirematrix run`.
 
 ## Installation
 
@@ -168,7 +168,8 @@ render_entity(circuit, "xor.mc")
 
 ```bash
 cd example/basic/xor
-uv run wirematrix run circuit.py
+uv run circuit.py
+uv run wirematrix check circuit.py
 ```
 
 - Elements find their places when the circuit is compiled, in columns from the inputs to the outputs.
@@ -223,7 +224,7 @@ flip_flop.Q >> toggle.add_output("Q")
 ```
 
 The new state needs time to go around the loop, so the signals on `C` cannot come faster than that. `toggle.loop` tells
-how many generations they have to be apart, 80 here, and `wirematrix run` prints it. A `Clock` in the circuit that is
+how many generations they have to be apart, 80 here, and `wirematrix info` tells it. A `Clock` in the circuit that is
 faster is a `TimingError`, while for signals from the outside it is up to you.
 
 Give the connection that goes back as the last one, as elements without `at` are placed along the others. With more
@@ -708,12 +709,15 @@ A file is a script (`.py`) with classes of elements and with circuits in its var
 name of an element of the library, such as `Xor`.
 
 ```bash
-# Run a script and see whether its circuits compile
-uv run wirematrix run circuit.py
+# Send signals through a circuit, a line of the standard input each period
+uv run wirematrix run Xor < bits.txt
 
-# The same, and open them in Golly, which shows only the last one of several
-uv run wirematrix run --open circuit.py
-uv run wirematrix run --open --name FullAdder circuit.py
+# Let a circuit without inputs run by itself, and tell what its lamps and displays show
+uv run wirematrix run circuit.py --show
+
+# Open the circuits of a script in Golly, which shows only the last one of several
+uv run wirematrix open circuit.py
+uv run wirematrix open --name FullAdder circuit.py
 
 # Run elements against their logic, and circuits against their simulation,
 # in the built-in simulator of WireWorld and in bgolly
@@ -734,9 +738,6 @@ uv run wirematrix export circuit.py --format gif --generations 12 --until 60 --s
 uv run wirematrix export circuit.py --format mermaid
 uv run wirematrix export circuit.py --format verilog-wireworld
 uv run wirematrix export circuit.py --format verilog-model
-
-# Send signals through a circuit, a line of the standard input each period
-uv run wirematrix stream Xor < bits.txt
 ```
 
 `wirematrix info` tells a few numbers about each element and circuit. These are some of the ones of [example/device/digital-clock](example/device/digital-clock):
@@ -775,7 +776,7 @@ $ uv run wirematrix info --json Xor | yq -pj -oy -N '.size.cells'
 
 In Python they are in the fields of `measure(circuit)` from `wirematrix.info`.
 
-What comes after the script are arguments of its own. With `choose`, a script makes only the circuits that they name,
+A script is a program of its own as well, and `uv run circuit.py` shows what it prints. What comes after the script in `open` are arguments of its own. With `choose`, a script makes only the circuits that they name,
 and all of them without any:
 
 ```python
@@ -786,11 +787,11 @@ if __name__ == "__main__":
 ```
 
 ```bash
-uv run wirematrix run --open circuit.py FastHalfAdder
+uv run wirematrix open circuit.py FastHalfAdder
 ```
 
 A script can take the numbers for its circuit in the same way, with `Pyjo.GetOpt`. The circuit that is in the variable at
-the end is the one that `--open` shows:
+the end is the one that `open` shows:
 
 ```python
 circuit = accumulator("Accumulator", STEP)
@@ -803,14 +804,14 @@ if __name__ == "__main__":
 ```
 
 ```bash
-uv run wirematrix run --open circuit.py --step 5
+uv run wirematrix open circuit.py --step 5
 ```
 
-`stream` makes a filter of a circuit. Each line has a digit for each input, 0 or 1, and gives a line with the outputs. This adds
+`run` makes a filter of a circuit. Each line has a digit for each input, 0 or 1, and gives a line with the outputs. This adds
 6 and 3, from the lowest bit on:
 
 ```console
-$ printf '01\n11\n10\n00\n' | uv run wirematrix stream SerialAdder
+$ printf '01\n11\n10\n00\n' | uv run wirematrix run SerialAdder
 note: A B -> S, 11 lines later, a line is 4 generations
 1
 0
@@ -824,7 +825,7 @@ note tells how many, and the order of the digits.
 With `--json` the lines are objects with numbers. `A0`, `A1` and so on are the bits of a number `A`, and what is left out has no signals:
 
 ```console
-$ echo '{"A": 7, "B": 5}' | uv run wirematrix stream example/basic/full-adder/four_bits.py --name Adder --json
+$ echo '{"A": 7, "B": 5}' | uv run wirematrix run example/basic/full-adder/four_bits.py --name Adder --json
 note: CarryIn, A of 4 bits, B of 4 bits -> S of 4 bits, Carry, 197 lines later, a line is 5 generations
 {"S":12,"Carry":0}
 ```
@@ -833,7 +834,7 @@ Other circuits take a number bit after bit on a single wire. `--bits` tells how 
 to be room for the result as well, or the last carry gets into the next sum:
 
 ```console
-$ echo '{"A": 1234, "B": 5678}' | uv run wirematrix stream SerialAdder --json --bits 16
+$ echo '{"A": 1234, "B": 5678}' | uv run wirematrix run SerialAdder --json --bits 16
 note: A of 16 bits, B of 16 bits -> S of 16 bits, 1 line later, a line is 64 generations
 {"S":6912}
 ```
@@ -847,13 +848,12 @@ note: A of 16 bits, B of 16 bits -> S of 16 bits, 1 line later, a line is 64 gen
 - `--name` chooses one of several circuits of a script.
 - `--rate` sets how many generations a second has at most.
 - `--show` is for looking inside, see below.
-- A circuit without inputs, such as a counter, takes empty lines: `yes '' | head -20 | uv run wirematrix stream circuit.py`.
+- `--until` is the last generation for a circuit without inputs, such as a counter. It reads no lines and runs by itself, until Ctrl+C without this option.
 
-`--show` writes what the lamps and the displays show to the standard error, with the generation, each time that it changes. The answers are still alone on the standard output. A circuit without inputs needs no lines then and
-runs by itself, until Ctrl+C or up to the generation of `--until`. So the clock with seconds can run in the terminal, and with 1920 generations per second its seconds are real ones. It starts at 21:37:00, the time in the variable of the script:
+`--show` writes what the lamps and the displays show to the standard error, with the generation, each time that it changes. The answers are still alone on the standard output. So the clock with seconds can run in the terminal, and with 1920 generations per second its seconds are real ones. It starts at 21:37:00, the time in the variable of the script:
 
 ```console
-$ uv run wirematrix stream --show --rate 1920 example/device/digital-clock/seconds.py
+$ uv run wirematrix run --show --rate 1920 example/device/digital-clock/seconds.py
 note: SecondsClock by itself -> no outputs, a line is 6 generations
        0  SevenSegment 0 0 0 0 0 0, Pixel ○ ○ ○ ○
 ...
@@ -866,7 +866,7 @@ Pictures of pixels are below the line, as the text of [example/device/ticker](ex
 With `--json` these lines are JSON as well, with the names of `simulation.shows`. A lamp is `true` or `false`, and a picture has a row for each of its 5 rows of pixels:
 
 ```console
-$ uv run wirematrix stream --show --json example/device/adding-machine/circuit.py 2>&1 >/dev/null | grep '^{'
+$ uv run wirematrix run --show --json example/device/adding-machine/circuit.py 2>&1 >/dev/null | grep '^{'
 {"time":0,"shows":{"SevenSegment":"0"}}
 {"time":1122,"shows":{"SevenSegment":"8"}}
 {"time":1128,"shows":{"SevenSegment":"C"}}

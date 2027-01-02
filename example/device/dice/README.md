@@ -131,11 +131,11 @@ flowchart LR
 ```
 
 ```bash
-uv run wirematrix run circuit.py
-uv run wirematrix run --open circuit.py
+uv run circuit.py
+uv run wirematrix open circuit.py
 ```
 
-`run` prints the faces for 90 ticks, after which all begins anew. Each face comes 15 times, so the die is fair:
+The script prints the faces for 90 ticks, after which all begins anew. Each face comes 15 times, so the die is fair:
 
 ```text
 2 2 2 2 2 6 4 5 5 3 1 1 1 2 2
@@ -153,7 +153,7 @@ The wire that ends at `C` is the signal for the dots at the top right and at the
 `throw.py` has the same die and lamps, but no clock and no generator. The button is Enter:
 
 ```console
-$ uv run python throw.py
+$ uv run throw.py
 
 4
 

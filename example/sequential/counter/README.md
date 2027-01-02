@@ -140,12 +140,12 @@ flowchart LR
 ```
 
 ```bash
-uv run wirematrix run circuit.py
-uv run wirematrix run circuit.py 99 100 101
-uv run wirematrix run --open circuit.py
+uv run circuit.py
+uv run circuit.py 99 100 101
+uv run wirematrix open circuit.py
 ```
 
-`run` prints the numbers for some ticks, or for the ones that you give after the script:
+The script prints the numbers for some ticks, or for the ones that you give after the script:
 
 ```text
 tick   3  . . . . . . # #    3

@@ -3,7 +3,7 @@
 `and`, `or`, `xor` and the others for whole numbers, as a filter for the shell. Behind it is a single gate.
 
 ```console
-$ echo '12 10' | uv run python bitwise.py and
+$ echo '12 10' | uv run bitwise.py and
 8
 ```
 
@@ -34,7 +34,7 @@ The lowest bit goes first. On the way to the right it is the one furthest to the
 The operation is the argument, and the numbers, from 0 to 255, come from the standard input. There is an answer to each line. It is written as the first number of the line, decimal, hexadecimal or binary:
 
 ```console
-$ printf '202 15\n0xca 0x0f\n0b11001010 15\n' | uv run python bitwise.py and
+$ printf '202 15\n0xca 0x0f\n0b11001010 15\n' | uv run bitwise.py and
 10
 0x0a
 0b00001010
@@ -43,9 +43,9 @@ $ printf '202 15\n0xca 0x0f\n0b11001010 15\n' | uv run python bitwise.py and
 `not` takes one number. So it can stand behind another operation, and then both together are a gate again:
 
 ```console
-$ echo '12 10' | uv run python bitwise.py and | uv run python bitwise.py not
+$ echo '12 10' | uv run bitwise.py and | uv run bitwise.py not
 247
-$ echo '12 10' | uv run python bitwise.py nand
+$ echo '12 10' | uv run bitwise.py nand
 247
 ```
 
@@ -60,7 +60,7 @@ What these operations are good for:
 `bgolly` are the cells without a window.
 
 ```bash
-echo '0b1100 0b1010' | uv run python bitwise.py --engine golly --speed 3 xor
+echo '0b1100 0b1010' | uv run bitwise.py --engine golly --speed 3 xor
 ```
 
 ## All the gates
@@ -166,8 +166,8 @@ flowchart LR
 ```
 
 ```bash
-uv run wirematrix run --open circuit.py
-uv run wirematrix run --open circuit.py -a 202 -b 15
+uv run wirematrix open circuit.py
+uv run wirematrix open circuit.py -a 202 -b 15
 ```
 
 `-a` and `-b` are other numbers. The script prints the answers of all the gates:

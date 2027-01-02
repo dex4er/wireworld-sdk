@@ -54,14 +54,14 @@ flowchart LR
 ```
 
 ```bash
-uv run wirematrix run nand.py
-uv run wirematrix run --open nand.py NandXor
+uv run nand.py
+uv run wirematrix open nand.py NandXor
 uv run wirematrix check nand.py nor.py mixed.py
 uv run wirematrix export nand.py --format rle
 uv run wirematrix export nand.py --format png
 ```
 
-`run` prints the tables of truth, taken from the simulation, of all the gates or of the ones named after the script:
+The script prints the tables of truth, taken from the simulation, of all the gates or of the ones named after the script:
 
 ```text
 NandXor  gates: 4   00 -> 0,  01 -> 1,  10 -> 1,  11 -> 0
@@ -71,4 +71,4 @@ The rings on the wires of inputs are alarms, lamps that stay lit after a signal.
 send signals without any inputs too, so it would always be lit.
 
 The gates work in the generations 0, 4, 8 and so on, and the first right value comes to `Y` after the delay
-that `run` prints. What comes before it is from the wires that were empty at the start.
+that the script prints. What comes before it is from the wires that were empty at the start.

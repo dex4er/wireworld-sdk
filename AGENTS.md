@@ -28,12 +28,12 @@ without Golly, and the format `verilog-wireworld`, whose files end with `.wirewo
 - `hardware.py`: what an element says about itself for the latter.
 - `project.py`: loads the scripts of a project, with elements and circuits.
 - `golly.py`: RLE, the calls of `bgolly`, and Golly that goes on with a pattern, without a window or, with `window.lua`, in one.
-- `stream.py`: `Stream`, signals that come to a circuit while it works, for `wirematrix stream`.
+- `stream.py`: `Stream`, signals that come to a circuit while it works, for `wirematrix run`.
 - `serial_port.py`: `SerialPort`, bytes that go through a circuit and come back, on top of a `Stream`.
-- `view.py`: what lamps and displays show, as text for `wirematrix stream --show`.
+- `view.py`: what lamps and displays show, as text for `wirematrix run --show`.
 - `words.py`: `Words`, numbers for the slots of a `Stream` and back, side by side on several wires or bit after bit on one.
 - `verify.py`: the test bench: `verify` against `logic()`, `probe` to measure an unknown element.
-- `cli.py`: `wirematrix run | check | info | export | stream | import`.
+- `cli.py`: `wirematrix run | open | check | info | export | import`.
 
 Commands: `uv run pyjo-prove -r -j 4 t`, `uv run wirematrix check Xor`.
 Subtests that need `bgolly`, `lua` or `iverilog` are skipped without it, so look for skips before you call a change verified.
@@ -192,7 +192,7 @@ direction add up to one for each cell. A lone electron does not show the second 
 - `FIRST` is measured: it depends on the wire from the source to `A`. So the source has the same number of bits each time, as another shape of it has another wire.
 - `row.gif` is made with `--leads 0 -g 0 --until 462 --step 7 --scale 3`, and `loop.gif`, a whole round of 312 generations, with `--leads 0 -g 312 --until 618 --step 6 --scale 4`. `junction.gif` has `--leads 0 -g 0 --until 294 --step 6 --scale 4`.
   `inverter.gif` is a whole round of two bits: `--leads 0 -g 1836 --until 3054 --step 6 --scale 2`.
-  `not.gif` is the gate alone, in step with it from the same generation inside. `UPDATE=1 uv run python t/inception.py` makes it, and the test compares it.
+  `not.gif` is the gate alone, in step with it from the same generation inside. `UPDATE=1 uv run t/inception.py` makes it, and the test compares it.
 
 `example/cpu/interrupt` has the counter of `example/device/seven-segment` mirrored, with a `PriorityEncoder` before the display. The bits go to the devices in reverse, so the highest priority changes each tick, and every digit is there more than once in a round. The places
 were found by trying many at random, for a small area and labels beside their lamps. `LATE` is as in `example/device/seven-segment`: only with 13 a bar changes twice, which `t/interrupt.py` finds. Its `interrupt.gif` is a whole round of 16 ticks, from the
@@ -235,7 +235,7 @@ answer comes before the next line is read, as a filter in a pipe needs. `place` 
 `example/network/ping` has the circuit in `echo.py`, as a nested one for the picture of `circuit.py` and alone for `pong.py`. It cannot be drawn flat, and a program that tried each place for one `Cross` found one only
 when the type is cleared at the end (`reply`), or before the shift register with one `Shift` more. The places were found by trying many at random, for the smallest area and delay, and depend on the order of the connections.
 
-- `echo()` gives the reply `WORD` slots later, as `Shift` is not seen in a delay, so `pong.py` sends `WORD` empty slots at the end and leaves out the first answers. `wirematrix stream` would show the bits moved by 16.
+- `echo()` gives the reply `WORD` slots later, as `Shift` is not seen in a delay, so `pong.py` sends `WORD` empty slots at the end and leaves out the first answers. `wirematrix run` would show the bits moved by 16.
 - After the second round the adder gets the rest of the message, and a carry may stay in it. It is gone with the first pair of zeros, and the type of the next request has some, so requests may follow without a pause.
 - The reply has `ffff` as its checksum where adding up everything would give `0000`. Both are 0 in this sum, and whoever checks it takes both.
 - `pong.py` has no test with `socat`, as that needs Linux and root. After a change build the image of its `Dockerfile` and ping it, also from inside with `docker exec wirematrix-ping ping -c 2 127.0.0.1`.
@@ -286,7 +286,7 @@ right. Its `register.gif` can be made in the same way, with `--leads 0 --until 4
 
 What an example works on, such as the numbers to add, is an option of its script, read with `Pyjo.GetOpt` under `__main__`. The
 defaults are constants of the module, and the circuit in the variable is made with them, as `check`, `export` and the tests import
-it. Under `__main__` it is made again with the options, for `--open`. An option is limited to what the layout has room for, as more
+it. Under `__main__` it is made again with the options, for `open`. An option is limited to what the layout has room for, as more
 bits need other places. `t/examples.py` runs the scripts with options. `example/basic/xor/circuit.py` writes `XorWires.rle` into the current directory.
 
 `throw.py`, `draw.py` and `news.py` are the examples `dice`, `pseudo-random` and `ticker` with the keyboard and the screen. What comes to the standard output is read from
@@ -617,8 +617,9 @@ and `json`: `Pyjo.GetOpt`, `Pyjo.File` (`path`, `tempdir`), `Pyjo.JSON`,
   gives only zeros would not do, as its wire would get loops to come in time.
 - A circuit placed in another one is frozen, since its shape was taken when it was added. Setting
   `electrons` drops the compiled shape; anything new that changes a circuit has to call `changed()`.
-- `run` executes a script as `__main__` and compiles its circuits, without the cells of WireWorld.
-  `check` does not run the part under `__main__`, and compares the cells.
+- Each command is for one intention: `run` a circuit, `open` it to look at it, `check` whether it is right, `info` for how large and fast it is, and `export` for files. All of them compile, so there is no command for that alone. A script with its own output
+  is a program of Python, and `uv run circuit.py` is enough for it. It compiles only what it uses itself.
+- `open` executes a script as `__main__` and compiles its circuits. The other commands do not run the part under `__main__`.
 - A circuit with a clock and inputs works only when the signals keep the time of the clock. `check` takes
   multiples of the period then, and starts the inputs in one of them. The period of the
   circuit is a multiple of all the clocks in it.
@@ -638,11 +639,11 @@ and `json`: `Pyjo.GetOpt`, `Pyjo.File` (`path`, `tempdir`), `Pyjo.JSON`,
   works on copies of the elements. An element alone is made anew for each period, so that no state is left.
 - Scripts import the files beside them, and many projects have a `circuit.py`. So `_neighbours` in `project.py` takes the modules of other directories out of `sys.modules` before a script
   is loaded, or it would get the one of the project before. Modules of packages stay, as the library may be loaded in this way too.
-- `check` and `export` import a script. This is why circuits are in variables of the module, or in lists
+- `run`, `check`, `info` and `export` import a script. This is why circuits are in variables of the module, or in lists
   there, and why its actions belong under `if __name__ == "__main__"`.
-- `run` compiles what is in the variables at the end of the script. So a script that puts the result of `choose`
-  into the variable of its list is not compiled or opened as a whole, while `--name` narrows only what `run` does
-  after the script. The state of the inputs at that moment is what `--open` draws.
+- `open` takes what is in the variables at the end of the script. So a script that puts the result of `choose`
+  into the variable of its list is not opened as a whole, while `--name` narrows only what the command does
+  after the script. The state of the inputs at that moment is what it draws.
 
 ## Flowcharts
 
@@ -669,7 +670,7 @@ and `json`: `Pyjo.GetOpt`, `Pyjo.File` (`path`, `tempdir`), `Pyjo.JSON`,
 - `step` needs Mermaid 12.3, and an older one ignores it. The names of arrows, as `e1@-->`, need Mermaid 11.5, or the whole diagram is an error.
   GitHub had 12.4.1 in December 2026: it is in the script of `https://viewscreen.githubusercontent.com/markdown/mermaid`.
 - The flowcharts in the READMEs are copies of what `export` gives, and `t/readme.py` fails when they differ. After a change of a circuit or of
-  `to_mermaid`, `UPDATE=1 uv run python t/readme.py` writes them anew. It fills the blocks that are there, in the order of `EXAMPLES`, so a new
+  `to_mermaid`, `UPDATE=1 uv run t/readme.py` writes them anew. It fills the blocks that are there, in the order of `EXAMPLES`, so a new
   example needs an empty block of the type `mermaid` and an entry there. Of two circuits that differ only in the period one is enough, as the
   flowcharts are the same.
 - The same test keeps `<Circuit>.rle`, to open in Golly without running anything, and `<Circuit>.model.v` in the directory of each example, for the circuits in `EXAMPLES`. The comment in the pattern has a link to
@@ -711,7 +712,7 @@ The format `verilog-model` has the elements. It gives the same as `Simulation`, 
 ## Pictures of the gates
 
 `docs/gates/gates.py` makes the animations of `docs/gates/README.md` and its list of shapes from the library, and `t/gates.py` fails when they or
-the tables of truth differ. After a change of a gate or of `to_gif`, `UPDATE=1 uv run python t/gates.py` makes them anew. The tables of truth and the text are written by hand.
+the tables of truth differ. After a change of a gate or of `to_gif`, `UPDATE=1 uv run t/gates.py` makes them anew. The tables of truth and the text are written by hand.
 
 - Such an animation shows all the combinations of the inputs side by side, which `export` does not do, as it draws one state of the inputs.
 - All the gates are drawn with signals 6 apart, so the picture is the one of the first shape that takes 6. The other shapes are in the list only.
@@ -806,12 +807,12 @@ the picture, so a circuit with many inputs and a long period takes much longer t
   silence it is an error too.
 - No test opens a window: `t/stream.py` has a program in the place of Golly that takes the same commands, and `t/window.py` runs `window.lua` itself in `lua`, without Golly, with a clock
   and keys of its own. It is skipped without `lua`. What Golly really does is not tested, so after a change of the script try
-  `echo 'Hi | SOS' | uv run python talk.py --engine golly` in `example/network/one-wire`.
-- `run --open` writes RLE, which needs no `bgolly`. On macOS it starts the `Golly.app` next to the real
+  `echo 'Hi | SOS' | uv run talk.py --engine golly` in `example/network/one-wire`.
+- `open` writes RLE, which needs no `bgolly`. On macOS it starts the `Golly.app` next to the real
   `bgolly` with `open`, as an application does not take files from its command line when it runs
   already. Elsewhere it is `golly` of the `PATH`. `GOLLY` overrides both, and the tests put a script
   there, so that no window opens.
-- Options of `run` come before the script (`require_order`), as the ones after it belong to the script.
+- Options of `open` come before the script (`require_order`), as the ones after it belong to the script.
 - RLE drops the position and the `+` cells. `bgolly_engine` restores the position from the bounding
   box, which is safe because WireWorld never adds or removes a cell of a wire. `import` puts `+`
   around the conductors again.
@@ -826,6 +827,6 @@ Not written yet, but the code should not get in the way of it:
 
 - Elements get more complex: comparators, and registers and counters as elements of the library. They keep a state in `self`.
 - A router that adds a `Cross` where wires do not fit without it.
-- `--show` of `wirematrix stream` for the engines with cells. `shows` is only in the model, so they need another way, as the cells in `lights` of the `Variant`.
+- `--show` of `wirematrix run` for the engines with cells. `shows` is only in the model, so they need another way, as the cells in `lights` of the `Variant`.
 - An element may bring its own check of whether a circuit makes sense, for example that the delay or
   the skew of its inputs is within the range that it tolerates or requires.

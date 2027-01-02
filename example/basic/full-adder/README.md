@@ -179,10 +179,10 @@ flowchart LR
 ```
 
 ```bash
-uv run wirematrix run circuit.py
-uv run wirematrix run circuit.py FullAdder
-uv run wirematrix run --open circuit.py -a 1 -b 0 --carry-in 1 FastFullAdder
-uv run wirematrix run --open four_bits.py -a 6 -b 7 Adder
+uv run circuit.py
+uv run circuit.py FullAdder
+uv run wirematrix open circuit.py -a 1 -b 0 --carry-in 1 FastFullAdder
+uv run wirematrix open four_bits.py -a 6 -b 7 Adder
 uv run wirematrix check circuit.py
 uv run wirematrix export circuit.py --format png
 ```
@@ -190,8 +190,8 @@ uv run wirematrix export circuit.py --format png
 The rings on the wires of inputs and outputs are alarms, lamps that stay lit: an electron stays in each one that a signal has passed, so
 Golly shows both numbers and the result when all the other electrons are gone.
 
-`run` prints the results, taken from the simulation. With names of circuits after the script, only these are made.
-`-a`, `-b` and, in `circuit.py`, `--carry-in` are the numbers to add. Without them `run` prints a table, and in Golly the circuits of
+The script prints the results, taken from the simulation. With names of circuits after the script, only these are made.
+`-a`, `-b` and, in `circuit.py`, `--carry-in` are the numbers to add. Without them the script prints a table, and in Golly the circuits of
 `circuit.py` start with 1 + 1 + 1, and the ones of `four_bits.py` with 15 + 1, where the carry goes through all the bits.
 
 `check` of `four_bits.py` takes a while, mostly in the built-in simulator. `--engine bgolly` is faster.
@@ -201,7 +201,7 @@ Golly shows both numbers and the result when all the other electrons are gone.
 `calculator.py` adds digits that come while the circuit works. Type two of them, and the answer is there before the next line:
 
 ```console
-$ uv run python calculator.py --engine bgolly
+$ uv run calculator.py --engine bgolly
 7 5
 7 + 5 = 12
 9+9
@@ -346,9 +346,9 @@ There are no lamps on the outputs, as they would always be lit: until the first 
 and gives 1.
 
 ```bash
-uv run wirematrix run nor.py
-uv run wirematrix run --open nor.py -a 1 -b 1 --carry-in 0 NorFullAdder
-uv run python compare.py
+uv run nor.py
+uv run wirematrix open nor.py -a 1 -b 1 --carry-in 0 NorFullAdder
+uv run compare.py
 ```
 
 ## Looking ahead for the carry
@@ -528,7 +528,7 @@ for the carry before anything is done with them. `Ripple` only splits it into tw
 These are the drawings that the framework finds by itself. With elements placed by hand all the adders would be faster, and the differences would be others.
 
 ```bash
-uv run wirematrix run lookahead.py
-uv run wirematrix run --open lookahead.py -a 15 -b 1 Lookahead
-uv run python compare_carry.py
+uv run lookahead.py
+uv run wirematrix open lookahead.py -a 15 -b 1 Lookahead
+uv run compare_carry.py
 ```

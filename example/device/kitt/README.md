@@ -80,11 +80,11 @@ flowchart LR
 ```
 
 ```bash
-uv run wirematrix run circuit.py
-uv run wirematrix run --open circuit.py
+uv run circuit.py
+uv run wirematrix open circuit.py
 ```
 
-`run` prints which lamp gets light in which generation:
+The script prints which lamp gets light in which generation:
 
 ```text
 120  . . . . # . . .

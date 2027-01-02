@@ -1,13 +1,16 @@
 """
-wirematrix - check elements and circuits, and exchange them with Golly
-=====================================================================
+wirematrix - run and check elements and circuits, and exchange them with Golly
+==============================================================================
 ::
 
     Usage: wirematrix COMMAND [OPTIONS]
 
-      wirematrix run circuit.py
-      wirematrix run --open circuit.py
-      wirematrix run --open --name FullAdder circuit.py
+      wirematrix run Xor < bits.txt
+      wirematrix run circuit.py --engine bgolly < bits.txt
+      wirematrix run SerialAdder --json --bits 16 < numbers.txt
+      wirematrix run circuit.py --show --rate 1920
+      wirematrix open circuit.py
+      wirematrix open --name FullAdder circuit.py
       wirematrix check Xor
       wirematrix check circuit.py
       wirematrix info circuit.py
@@ -18,25 +21,45 @@ wirematrix - check elements and circuits, and exchange them with Golly
       wirematrix export circuit.py --format mermaid
       wirematrix export circuit.py --format verilog-wireworld
       wirematrix export circuit.py --format verilog-model
-      wirematrix stream Xor < bits.txt
-      wirematrix stream circuit.py --engine bgolly < bits.txt
-      wirematrix stream SerialAdder --json --bits 16 < numbers.txt
-      wirematrix stream circuit.py --show --rate 1920
       wirematrix import gate.rle
       wirematrix import gate.rle --in A=1,0 --in B=1,4 --out Y=5,2 -o gate.py
 
     A FILE is the name of an element of the library, as Xor, or a .py script with classes
     of elements and with circuits in its variables, or in lists there.
 
-    wirematrix run [OPTIONS] SCRIPT [ARGUMENTS]
-    Run a .py script, and compile the circuits in its variables: it shows whether the
-    elements and the wires fit and the signals meet. Use check to compare them with
-    WireWorld. Options after the script are its own ones.
+    wirematrix run FILE
+    Read signals from the standard input, a line for each period, and write what comes out
+    of the circuit, a line for each line. A line has a digit for each input, 0 or 1, in
+    the order that is shown at the start, as 01 or 0 1. With --json it is an object with
+    numbers, as {"A": 7, "B": 5}, and inputs without signals can be left out. A circuit
+    without inputs reads nothing and runs by itself, until --until or Ctrl+C.
+
+    Options:
+          --bits <number>   With --json, a number comes to an input as so many bits, one after
+                            another from the lowest one, and a line takes as many periods
+          --engine <name>   What runs the circuit: model, the simulation without cells, or
+                            the cells in wireworld or bgolly, or in the window of
+                            golly, to watch them, defaults to model. There + and -
+                            change the speed, and space makes a pause
+          --json   Lines of JSON, where A0, A1 and so on are the bits of a number A
+          --name <name>   The circuit or the element of this name, when there are more
+          --period <number>   Generations between lines, defaults to the shortest one
+          --rate <number>   Not faster than so many generations in a second
+          --show   Write what the lamps and the displays show to the standard error, each
+                   time that it changes, with the generation. Only the model knows it. With
+                   --json these are lines of JSON too
+          --speed <number>   With --engine golly, the speed at the start, from 1 to 10,
+                             defaults to 5
+          --until <number>   For a circuit without inputs, the last generation
+          --wait   Take the next line only when the answer to the one before is there
+
+    wirematrix open [OPTIONS] SCRIPT [ARGUMENTS]
+    Run a .py script, write the circuits that are in its variables then into build, as .rle,
+    and open them in Golly, which shows the last one. Options after the script are its own
+    ones.
 
     Options:
           --name <name>   Only the circuit of this name
-          --open   Write the circuits into build, as .rle, and open them in Golly, which
-                   shows the last one, so choose it with --name
 
     wirematrix check FILE...
     Run elements against their logic(), and circuits against their simulation.
@@ -81,32 +104,6 @@ wirematrix - check elements and circuits, and exchange them with Golly
                             to 1
           --until <number>   The last generation of a gif, defaults to the one when a signal
                              has got through
-
-    wirematrix stream FILE
-    Read signals from the standard input, a line for each period, and write what comes out
-    of the circuit, a line for each line. A line has a digit for each input, 0 or 1, in
-    the order that is shown at the start, as 01 or 0 1. With --json it is an object with
-    numbers, as {"A": 7, "B": 5}, and inputs without signals can be left out.
-
-    Options:
-          --bits <number>   With --json, a number comes to an input as so many bits, one after
-                            another from the lowest one, and a line takes as many periods
-          --engine <name>   What runs the circuit: model, the simulation without cells, or
-                            the cells in wireworld or bgolly, or in the window of
-                            golly, to watch them, defaults to model. There + and -
-                            change the speed, and space makes a pause
-          --json   Lines of JSON, where A0, A1 and so on are the bits of a number A
-          --name <name>   The circuit or the element of this name, when there are more
-          --period <number>   Generations between lines, defaults to the shortest one
-          --rate <number>   Not faster than so many generations in a second
-          --show   Write what the lamps and the displays show to the standard error, each
-                   time that it changes, with the generation. Only the model knows it. A
-                   circuit without inputs runs by itself then, until Ctrl+C. With --json
-                   these are lines of JSON too
-          --speed <number>   With --engine golly, the speed at the start, from 1 to 10,
-                             defaults to 5
-          --until <number>   With --show and without inputs, the last generation
-          --wait   Take the next line only when the answer to the one before is there
 
     wirematrix import PATTERN
     Make a class of an element of a pattern, .rle or any other format that Golly opens.
@@ -180,8 +177,8 @@ def parse(getopt: GetOpt, argv: list[str], most: int | None = None):
     return opts, argv
 
 
-def run(argv: list[str]) -> int:
-    opts, (script, *args) = parse(GetOpt(require_order=True).option('name=s').option('open'), argv)
+def open_(argv: list[str]) -> int:
+    opts, (script, *args) = parse(GetOpt(require_order=True).option('name=s'), argv)
     try:
         circuits = run_script(script, args)
         if opts.name is not None:
@@ -199,15 +196,14 @@ def run(argv: list[str]) -> int:
         # A mistake in the script, whose place matters.
         traceback.print_exc()
         return 1
-    if opts.open:
-        if not circuits:
-            raise ValueError(f'{script}: no variable is a Circuit, there is nothing to open')
-        output = path('build').make_path()
-        files = [render_entity(circuit, output.child(f'{circuit.name}.rle')) for circuit in circuits]
-        print(*files, sep='\n')
-        if len(files) > 1:
-            print(f'note: Golly shows only {circuits[-1].name}, choose another one with --name', file=sys.stderr)
-        open_golly(files)
+    if not circuits:
+        raise ValueError(f'{script}: no variable is a Circuit, there is nothing to open')
+    output = path('build').make_path()
+    files = [render_entity(circuit, output.child(f'{circuit.name}.rle')) for circuit in circuits]
+    print(*files, sep='\n')
+    if len(files) > 1:
+        print(f'note: Golly shows only {circuits[-1].name}, choose another one with --name', file=sys.stderr)
+    open_golly(files)
     return 0
 
 
@@ -445,10 +441,7 @@ def read_slots(lines: Iterable[str], names: list[str]) -> Iterator[Inputs]:
     for number, line in enumerate(lines, 1):
         bits = ''.join(line.split())
         if len(bits) != len(names) or set(bits) - set('01'):
-            wanted = (
-                f'a digit 0 or 1 for each of {", ".join(names)}' if names else 'an empty line, as there are no inputs'
-            )
-            raise ValueError(f'line {number}: {line.strip()!r} is not {wanted}')
+            raise ValueError(f'line {number}: {line.strip()!r} is not a digit 0 or 1 for each of {", ".join(names)}')
         yield {name: bit == '1' for name, bit in zip(names, bits, strict=True)}
 
 
@@ -456,10 +449,9 @@ def read_words(lines: Iterable[str], words: Words) -> Iterator[Inputs]:
     """The slots of each line, an object of JSON with numbers."""
     for number, line in enumerate(lines, 1):
         try:
-            # Without inputs there is nothing to say.
-            values: object = from_json(line) if line.strip() or words.inputs else {}
+            values: object = from_json(line)
             if not isinstance(values, dict):
-                raise ValueError(f'{line.strip()} is not an object, as {{"{next(iter(words.inputs), "A")}": 1}}')
+                raise ValueError(f'{line.strip()} is not an object, as {{"{next(iter(words.inputs))}": 1}}')
             yield from words.split(cast('dict[str, object]', values))
         except ValueError as error:
             raise ValueError(f'line {number}: {error}') from None
@@ -473,7 +465,7 @@ def paced(slots: Iterable[Inputs], seconds: float) -> Iterator[Inputs]:
         yield slot
 
 
-def stream(argv: list[str]) -> int:
+def run(argv: list[str]) -> int:
     getopt = GetOpt()
     getopt.option('bits=i')
     getopt.option('engine=s', choices=list(STREAM_ENGINES), default='model')
@@ -506,6 +498,10 @@ def stream(argv: list[str]) -> int:
     circuit = subject if isinstance(subject, Circuit) else alone(subject, opts.period)
     variant = circuit.element.variants[0]
     inputs, outputs = list(variant.inputs), list(variant.outputs)
+    if not outputs and not opts.show:
+        raise ValueError(f'{circuit.name} has no output, but --show tells what its lamps and displays show')
+    if inputs and opts.until is not None:
+        raise ValueError('--until is for a circuit without inputs, as the lines tell the end otherwise')
     words = Words(inputs, outputs, opts.bits)
 
     def watch(at: int, shows: dict[str, Shows]) -> None:
@@ -513,27 +509,26 @@ def stream(argv: list[str]) -> int:
         print(text, file=sys.stderr, flush=True)
 
     flow = Stream(circuit, opts.period, opts.engine, opts.wait, words.slots, opts.speed, watch if opts.show else None)
-    by_itself = opts.show and not inputs
-    if opts.until is not None and not by_itself:
-        raise ValueError('--until is for --show and a circuit without inputs, as the lines tell the end otherwise')
+    behind = -(-flow.behind // words.slots)
     if opts.json:
-        given, result = words.describe(words.inputs) or 'an empty line', words.describe(words.outputs)
+        given, result = words.describe(words.inputs), words.describe(words.outputs)
         slots = read_words(sys.stdin, words)
     else:
-        given, result = ' '.join(inputs) or 'an empty line', ' '.join(outputs)
+        given, result = ' '.join(inputs), ' '.join(outputs)
         slots = read_slots(sys.stdin, inputs)
-    if by_itself:
+    if not inputs:
         nothing: Inputs = {}
         slots = repeat(nothing)
         if opts.until is not None:
-            # The answer to the last slot is there in time as well.
-            slots = repeat(nothing, max(1, (opts.until - flow.start - flow.latest) // flow.step + 1))
-        given, result = f'{circuit.name} by itself', result or 'no outputs'
+            # The answer to the last line is there in time as well.
+            lines = (opts.until - flow.start - flow.latest) // flow.step + 1
+            slots = repeat(nothing, max(1, lines) * words.slots)
+        # Nothing goes in, so nothing is late.
+        given, behind = f'{circuit.name} by itself', 0
     if opts.rate:
         slots = paced(slots, flow.step / words.slots / opts.rate)
-    behind = -(-flow.behind // words.slots)
     late = f', {behind} line{"s" if behind > 1 else ""} later' if behind else ''
-    print(f'note: {given} -> {result}{late}, a line is {flow.step} generations', file=sys.stderr)
+    print(f'note: {given} -> {result or "no outputs"}{late}, a line is {flow.step} generations', file=sys.stderr)
     try:
         answers: list[Outputs] = []
         for answer in flow.answers(slots):
@@ -550,13 +545,13 @@ def stream(argv: list[str]) -> int:
     return 0
 
 
-COMMANDS = {'run': run, 'check': check, 'info': info, 'export': export, 'stream': stream, 'import': import_}
+COMMANDS = {'run': run, 'open': open_, 'check': check, 'info': info, 'export': export, 'import': import_}
 
 
 def main(argv: list[str] | None = None) -> int:
     argv = list(sys.argv[1:] if argv is None else argv)
-    # What comes after a script are arguments of its own.
-    if {'-h', '--help'} & set(argv[:2] if argv[:1] == ['run'] else argv):
+    # What comes after a script to open are arguments of its own.
+    if {'-h', '--help'} & set(argv[:2] if argv[:1] == ['open'] else argv):
         print(format_usage(extract_usage(__file__)), end='')
         return 0
     try:

@@ -42,8 +42,8 @@ flowchart LR
 ```
 
 ```bash
-uv run wirematrix run --open circuit.py
-uv run wirematrix run --open circuit.py --text "TO BE OR NOT..."
+uv run wirematrix open circuit.py
+uv run wirematrix open circuit.py --text "TO BE OR NOT..."
 ```
 
 `--text` is another text, of 1 to 16 characters of ASCII. There can be at most 15 different ones, as the space takes the 16th place. A shorter
@@ -60,7 +60,7 @@ the letter that its neighbour gets next.
 `news.py` has the same displays, and the text is what you type. It comes in at the right end, and what leaves the row at the left end goes to the screen:
 
 ```console
-$ printf 'HELLO\nWORLD!\n' | uv run python news.py --engine golly
+$ printf 'HELLO\nWORLD!\n' | uv run news.py --engine golly
 
 HELLO
 WORLD!

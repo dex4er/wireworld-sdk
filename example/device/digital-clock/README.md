@@ -228,13 +228,13 @@ In the picture the folded loop at the top is the clock. Its signal goes all the 
 displays, with the memory that knows which bars make a digit.
 
 ```bash
-uv run wirematrix run --open circuit.py
+uv run wirematrix open circuit.py
 ```
 
 Most of the time only the last digit changes. The most interesting minute is the one before midnight, when the signal goes through all the counters:
 
 ```bash
-uv run wirematrix run --open circuit.py --time 23:59
+uv run wirematrix open circuit.py --time 23:59
 ```
 
 Without `--time` the clock begins with the time of the computer. In the picture it is 21:37.
@@ -251,8 +251,8 @@ The time at the start is in the flip-flops: the ones that are on have electrons 
 ![It is 21:37:55, and soon 21:38:00](seconds.gif)
 
 ```bash
-uv run wirematrix run --open seconds.py
-uv run wirematrix run --open seconds.py --time 23:59:50
+uv run wirematrix open seconds.py
+uv run wirematrix open seconds.py --time 23:59:50
 ```
 
 A second takes 1920 generations. At this speed, which is for example 60 pictures per second with 32 generations for each, it shows the right time. It is late only by the time that you need to

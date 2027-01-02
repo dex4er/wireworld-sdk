@@ -63,9 +63,9 @@ flowchart LR
 ```
 
 ```bash
-uv run wirematrix run circuit.py
-uv run wirematrix run circuit.py HalfAdder
-uv run wirematrix run --open circuit.py -a 1 -b 0 FastHalfAdder
+uv run circuit.py
+uv run circuit.py HalfAdder
+uv run wirematrix open circuit.py -a 1 -b 0 FastHalfAdder
 uv run wirematrix check circuit.py
 uv run wirematrix export circuit.py --format png
 ```
@@ -73,5 +73,5 @@ uv run wirematrix export circuit.py --format png
 The rings on the wires of inputs and outputs are alarms, lamps that stay lit: an electron stays in each one that a signal has passed, so
 Golly shows both numbers and the result when all the other electrons are gone.
 
-`run` prints the results, taken from the simulation. With names of circuits after the script, only these are made. `-a` and `-b`
+The script prints the results, taken from the simulation. With names of circuits after the script, only these are made. `-a` and `-b`
 are the bits to add, and without them it prints the whole table. In Golly, both start with 1 + 1 then.

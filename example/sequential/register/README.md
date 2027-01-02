@@ -74,12 +74,12 @@ flowchart LR
 ```
 
 ```bash
-uv run wirematrix run circuit.py
-uv run wirematrix run circuit.py --data 2718281828 --clock '..#...#'
-uv run wirematrix run --open circuit.py
+uv run circuit.py
+uv run circuit.py --data 2718281828 --clock '..#...#'
+uv run wirematrix open circuit.py
 ```
 
-`run` prints the numbers that come, the signals of the clock, and what the register has:
+The script prints the numbers that come, the signals of the clock, and what the register has:
 
 ```text
 D 314159265358979323846264338327950288

@@ -3,9 +3,9 @@
 Numbers are added and subtracted bit by bit, by a filter for the shell.
 
 ```console
-$ echo '13 6' | uv run python arithmetic.py add
+$ echo '13 6' | uv run arithmetic.py add
 19
-$ echo '6 13' | uv run python arithmetic.py sub
+$ echo '6 13' | uv run arithmetic.py sub
 -7
 ```
 
@@ -47,7 +47,7 @@ The operation is the argument, and the numbers, two in each line and from 0 to 2
 binary:
 
 ```console
-$ printf '200 100\n0xff 0x01\n0b1000 1\n' | uv run python arithmetic.py add
+$ printf '200 100\n0xff 0x01\n0b1000 1\n' | uv run arithmetic.py add
 300
 0x100
 0b1001
@@ -59,7 +59,7 @@ For `and`, `xor` and the others there is such a filter in [bitwise](../bitwise).
 cells without a window.
 
 ```bash
-echo '6 13' | uv run python arithmetic.py --engine golly --speed 3 sub
+echo '6 13' | uv run arithmetic.py --engine golly --speed 3 sub
 ```
 
 ## All three together
@@ -108,8 +108,8 @@ flowchart LR
 ```
 
 ```bash
-uv run wirematrix run --open circuit.py
-uv run wirematrix run --open circuit.py -a 100 -b 200
+uv run wirematrix open circuit.py
+uv run wirematrix open circuit.py -a 100 -b 200
 ```
 
 `-a` and `-b` are other numbers. The script prints the answers, with the first place apart:

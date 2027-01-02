@@ -43,7 +43,7 @@ A flip-flop lets the difference through only at that time. In the rest of the pa
 Watch it in the window of Golly, while packets go through it:
 
 ```bash
-uv run python server.py --listen 7777 --engine golly --speed 7
+uv run server.py --listen 7777 --engine golly --speed 7
 ```
 
 The system of a computer keeps the headers to itself, and a program gets only the data. The circuit does this work itself, so it needs whole packets. [socat](http://www.dest-unreach.org/socat/) gets them from a TUN, a network card
@@ -175,8 +175,8 @@ flowchart LR
 ```
 
 ```bash
-uv run wirematrix run --open circuit.py
-uv run wirematrix run --open circuit.py --client 192.168.1.20:5000 --data WireWrld
+uv run wirematrix open circuit.py
+uv run wirematrix open circuit.py --client 192.168.1.20:5000 --data WireWrld
 ```
 
 The script prints both packets. Its loops have room for 8 bytes of data.

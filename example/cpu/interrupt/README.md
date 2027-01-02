@@ -101,13 +101,13 @@ flowchart LR
 ```
 
 ```bash
-uv run wirematrix run --open circuit.py
+uv run wirematrix open circuit.py
 ```
 
 A tick takes 768 generations, and after 16 ticks everything begins anew. The digit follows the lamps at the top later, as the light needs several hundred generations to fill the bars. The same in the terminal, without the cells:
 
 ```bash
-uv run wirematrix stream --show --rate 768 circuit.py
+uv run wirematrix run --show --rate 768 circuit.py
 ```
 
 The comments in `circuit.py` explain how it is built, and the ones of `PriorityEncoder` in the library tell why no wires cross in it.

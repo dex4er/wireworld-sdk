@@ -78,11 +78,11 @@ flowchart LR
 ```
 
 ```bash
-uv run wirematrix run circuit.py
-uv run wirematrix run --open circuit.py
+uv run circuit.py
+uv run wirematrix open circuit.py
 ```
 
-`run` prints all the numbers:
+The script prints all the numbers:
 
 ```text
 tick  3  # # # .  14
@@ -102,7 +102,7 @@ bits. The comments in `circuit.py` explain how it is built.
 `draw.py` asks the generator for a number each time you press Enter. A line with a number, up to 15, tells how large it can be, so 6 is a die:
 
 ```console
-$ uv run python draw.py
+$ uv run draw.py
 
 12
 

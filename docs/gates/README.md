@@ -21,7 +21,7 @@ The gates go in pairs, and the second one of a pair is always the first one with
 combinations, so there are 16 possible answers to them. Six of these need no gate for two bits, as they are always 0, always 1, or only `A`, `B` or one of
 them negated. Two more are `Imply` and `Nimply` with their inputs changed.
 
-To try them with numbers, take the filter of [example/cpu/bitwise](../../example/cpu/bitwise): `echo '12 10' | uv run python bitwise.py and`.
+To try them with numbers, take the filter of [example/cpu/bitwise](../../example/cpu/bitwise): `echo '12 10' | uv run bitwise.py and`.
 
 ## In WireWorld
 

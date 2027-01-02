@@ -175,12 +175,12 @@ flowchart LR
 ```
 
 ```bash
-uv run wirematrix run circuit.py
-uv run wirematrix run --open circuit.py
-uv run wirematrix run circuit.py --program 'MOV A,9; MOV B,A; MOV A,0; JMP 0'
+uv run circuit.py
+uv run wirematrix open circuit.py
+uv run circuit.py --program 'MOV A,9; MOV B,A; MOV A,0; JMP 0'
 ```
 
-`run` prints the orders as they are done, with their addresses and words, and what B gives after each of them:
+The script prints the orders as they are done, with their addresses and words, and what B gives after each of them:
 
 ```text
 0  0010101  MOV A,5   B = 0

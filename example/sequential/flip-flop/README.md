@@ -38,12 +38,12 @@ flowchart LR
 ```
 
 ```bash
-uv run wirematrix run circuit.py
-uv run wirematrix run circuit.py -s '.#....#' -r '....#'
-uv run wirematrix run --open circuit.py FlipFlopOf6
+uv run circuit.py
+uv run circuit.py -s '.#....#' -r '....#'
+uv run wirematrix open circuit.py FlipFlopOf6
 ```
 
-`run` prints what comes in and what comes out, and `#` is a signal:
+The script prints what comes in and what comes out, and `#` is a signal:
 
 ```text
 S ..#........##.....#.

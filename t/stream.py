@@ -24,6 +24,7 @@ from wirematrix.verify import Inputs, Outputs
 
 EXAMPLE = curfile().dirname().sibling('example')
 FULL_ADDER = EXAMPLE.child('basic', 'full-adder', 'circuit.py')
+COUNTER = str(EXAMPLE.child('sequential', 'counter', 'circuit.py'))
 # No test opens a window.
 ENGINES = [engine for engine in STREAM_ENGINES if engine != 'golly' and (engine != 'bgolly' or find_bgolly())]
 
@@ -37,7 +38,7 @@ def run(text: str, *args: str) -> tuple[int, str, str]:
     output, errors = io.StringIO(), io.StringIO()
     with contextlib.redirect_stdout(output), contextlib.redirect_stderr(errors):
         with mock.patch('sys.stdin', io.StringIO(text)):
-            code = main(['stream', *args])
+            code = main(['run', *args])
     return code, output.getvalue(), errors.getvalue()
 
 
@@ -135,7 +136,7 @@ with subtest('Mistakes'):
     circuit.add_input('A') >> circuit.add(Lamp).A
     throws_ok(lambda: Stream(circuit), StreamError, 'no output')
 
-with subtest('wirematrix stream'):
+with subtest('wirematrix run'):
     code, output, errors = run('01\n1 1\n10\n00\n', 'SerialAdder')
     is_ok(code, 0, 'exit code')
     is_ok(output, '1\n0\n0\n1\n', '6 + 3, from the lowest bit')
@@ -150,14 +151,6 @@ with subtest('wirematrix stream'):
     is_ok(output, '0\n', 'the lines before it')
     like_ok(errors, r"line 2: '1' is not a digit 0 or 1 for each of A, B", 'its number')
     like_ok(run('12\n', 'Xor')[2], r'line 1: ', 'another digit')
-    like_ok(
-        run('1\n', str(EXAMPLE.child('sequential', 'pseudo-random', 'circuit.py')))[2], r'an empty line', 'no inputs'
-    )
-    is_ok(
-        run('\n\n', str(EXAMPLE.child('sequential', 'pseudo-random', 'circuit.py')))[1].count('\n'),
-        2,
-        'an empty line for a period',
-    )
     like_ok(run('', str(FULL_ADDER))[2], r'choose one with --name: .*FullAdder, FastFullAdder', 'several circuits')
     like_ok(run('', str(FULL_ADDER), '--name', 'Nope')[2], r'no Nope, there is', 'a wrong name')
     is_ok(run('', 'Xor', '--engine', 'nope')[0], 2, 'a wrong engine')
@@ -165,7 +158,18 @@ with subtest('wirematrix stream'):
     with tempdir() as directory, mock.patch.dict('os.environ', BGOLLY=str(directory.child('missing'))):
         is_ok(run('01\n', 'Xor', '--engine', 'bgolly')[0], 1, 'no bgolly')
 
-with subtest('wirematrix stream --show'):
+with subtest('A circuit without inputs'):
+    code, output, errors = run('not read', COUNTER, '--until', '2000', '--json')
+    is_ok(code, 0, 'exit code')
+    is_ok(output, '{"Q":3}\n{"Q":4}\n{"Q":5}\n{"Q":6}\n', 'it counts without any lines')
+    like_ok(errors, r'^note: Counter by itself -> Q of 8 bits, a line is 264 generations\n$', 'the note')
+    for engine in ENGINES:
+        is_ok(run('', COUNTER, '--until', '2000', '--json', '--engine', engine)[1], output, f'the same in {engine}')
+    numbers = str(EXAMPLE.child('cpu', 'accumulator', 'circuit.py'))
+    lines = run('', numbers, '--until', '2000', '--json', '--bits', '16')[1].splitlines()
+    ok(len(lines) > 5, 'numbers bit after bit')
+
+with subtest('wirematrix run --show'):
     clock = str(EXAMPLE.child('device', 'digital-clock', 'circuit.py'))
     code, output, errors = run('', clock, '--show', '--until', '6000')
     is_ok(code, 0, 'exit code')
@@ -203,18 +207,16 @@ with subtest('wirematrix stream --show'):
     run('', clock, '--show', '--until', '600', '--rate', '1000')
     ok(time.monotonic() - before >= 0.59, 'not faster than asked')
 
-    counter = str(EXAMPLE.child('sequential', 'counter', 'circuit.py'))
-    code, output, errors = run('', counter, '--show', '--until', '1500', '--period', '264')
+    code, output, errors = run('', COUNTER, '--show', '--until', '1500', '--period', '264')
     ok(output.splitlines(), 'a circuit without inputs has outputs as well')
     ok(int(errors.splitlines()[-1].split()[0]) <= 1500, 'and ends in time')
 
     for message, *args in (
         ('only the engine model', gate, '--show', '--engine', 'wireworld'),
-        ('--until is for --show', gate, '--show', '--until', '9'),
-        ('--until is for --show', counter, '--until', '9'),
+        ('--until is for a circuit without inputs', gate, '--until', '9'),
         ('at least 1 generation', gate, '--rate', '0'),
         ('has --speed', gate, '--rate', '9', '--engine', 'golly'),
-        ('no output', clock),
+        ('no output, but --show', clock),
     ):
         code, _, errors = run('', *args)
         ok(code != 0, 'exit code')
@@ -223,11 +225,11 @@ with subtest('wirematrix stream --show'):
 with subtest('Ctrl+C'):
     for name in ('load_subjects', 'write_shows'):
         with mock.patch(f'wirematrix.cli.{name}', side_effect=KeyboardInterrupt):
-            code, _, errors = run('', str(EXAMPLE.child('sequential', 'counter', 'circuit.py')), '--show')
+            code, _, errors = run('', COUNTER, '--show')
         is_ok(code, 130, f'exit code, in {name}')
         ok('Traceback' not in errors, 'without a traceback')
 
-with subtest('wirematrix stream --json'):
+with subtest('wirematrix run --json'):
     adder = (str(EXAMPLE.child('basic', 'full-adder', 'four_bits.py')), '--name', 'Adder', '--json')
     code, output, errors = run('{"A": 7, "B": 5}\n{"CarryIn": true, "B": 15}\n{}\n', *adder)
     is_ok(code, 0, 'exit code')
@@ -261,8 +263,6 @@ with subtest('wirematrix stream --json'):
     seen_at = [len(bits) for _ in flow.answers(ones())]
     is_deeply_ok(seen_at[15::16], [16, 32, 48], 'the answer to a number is complete before the next one')
 
-    code, output, _ = run('\n{}\n', str(EXAMPLE.child('sequential', 'counter', 'circuit.py')), '--json')
-    is_ok(output, '{"Q":3}\n{"Q":4}\n', 'a circuit without inputs')
     like_ok(run('', 'Xor', '--bits', '3')[2], 'need --json', 'bits of what')
 
 # A program that does what window.lua does in Golly, without a window. MODE makes it stop on the way.
@@ -352,7 +352,7 @@ with subtest('In the window of Golly'), tempdir() as directory:
 
 with subtest('In a pipe'):
     script = 'import sys; from wirematrix.cli import main; sys.exit(main())'
-    command = [sys.executable, '-c', script, 'stream', 'Xor']
+    command = [sys.executable, '-c', script, 'run', 'Xor']
     for engine in ENGINES:
         pipe = subprocess.PIPE
         with subprocess.Popen(

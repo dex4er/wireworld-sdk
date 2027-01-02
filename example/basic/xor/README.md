@@ -43,9 +43,9 @@ flowchart LR
 ```
 
 ```bash
-uv run python xor_gate.py
-uv run wirematrix run circuit.py
-uv run wirematrix run circuit.py -a 1 -b 1
+uv run xor_gate.py
+uv run circuit.py
+uv run circuit.py -a 1 -b 1
 uv run wirematrix check circuit.py
 uv run wirematrix export circuit.py --format rle
 uv run wirematrix export circuit.py --format png --generations 12

@@ -10,7 +10,7 @@ from Pyjo.Test import *
 
 from wirematrix import HEAD, Entity
 from wirematrix.cli import main
-from wirematrix.golly import find_bgolly, read_pattern
+from wirematrix.golly import read_pattern
 from wirematrix.library import Xor
 from wirematrix.project import load_circuits, load_subjects
 from wirematrix.render import render_entity
@@ -27,43 +27,34 @@ def run(*args: str | File) -> tuple[int, str]:
     return code, output.getvalue()
 
 
-with subtest('run the example'):
-    if not find_bgolly():
-        plan(skip_all='bgolly is not installed')
-    with tempdir() as directory, contextlib.chdir(directory):
-        code, output = run('run', CIRCUIT)
-    is_ok(code, 0, 'exit code')
-    like_ok(output, r'Y gets a signal in the generation 76', 'the script itself runs')
-    like_ok(output, r'ok    XorWires: 77x40 cells, Y after 76 generations', 'summary')
-
-with subtest('run'), tempdir() as directory:
+with subtest('a script that fails'), tempdir() as directory:
 
     def script(text: str) -> File:
         return directory.child('script.py').spew(text, 'UTF-8')
 
     text = 'from wirematrix import Circuit\nfrom wirematrix.library import Xor\n'
     text += "import sys\nprint(sys.argv[1:])\ncircuit = Circuit('Bad')\n"
-    code, output = run('run', script(text + 'circuit.add(Xor)\n'), '--help', 'x')
+    code, output = run('open', script(text + 'circuit.add(Xor)\n'), '--help', 'x')
     is_ok(code, 1, 'exit code of a circuit that does not compile')
     like_ok(output, r'FAIL .*not connected: Xor.A, Xor.B', 'its error')
     like_ok(output, r"\['--help', 'x'\]", 'arguments of the script')
 
-    code, output = run('run', script('a = 1\nb = a / 0\n'))
+    code, output = run('open', script('a = 1\nb = a / 0\n'))
     is_ok(code, 1, 'exit code of a mistake in the script')
     like_ok(output, r'line 2', 'place of the mistake')
-    is_ok(run('run')[0], 2, 'usage without a script')
-    is_ok(run('run', 'nope.py')[0], 1, 'missing script')
+    is_ok(run('open')[0], 2, 'usage without a script')
+    is_ok(run('open', 'nope.py')[0], 1, 'missing script')
 
-with subtest('run --open'), tempdir() as directory, contextlib.chdir(directory):
+with subtest('open'), tempdir() as directory, contextlib.chdir(directory):
     golly = directory.child('golly').spew('#!/bin/sh\necho "$@" > "$0.tmp" && mv "$0.tmp" "$0.log"\n', 'UTF-8')
     golly.chmod(0o755)
     text = 'import sys\nfrom wirematrix import Circuit\nprint(sys.argv[1:])\n'
     wire = "circuit = Circuit('Wire')\ncircuit.add_input('A') >> circuit.add_output('Y')\n"
     source = directory.child('script.py').spew(text + wire, 'UTF-8')
     with mock.patch.dict(os.environ, GOLLY=str(golly)):
-        code, output = run('run', '--open', source, '--open')
+        code, output = run('open', source, '--name')
         is_ok(code, 0, 'exit code')
-        like_ok(output, r"\['--open'\]", 'an option after the script belongs to it')
+        like_ok(output, r"\['--name'\]", 'an option after the script belongs to it')
         log = directory.child('golly.log')
         for _ in range(100):
             if log.exists:
@@ -72,21 +63,21 @@ with subtest('run --open'), tempdir() as directory, contextlib.chdir(directory):
         like_ok(log.slurp('UTF-8') or '', r'^/.*build/Wire\.rle$', 'Golly gets the file')
         ok(len(read_pattern('build/Wire.rle')) > 0, 'which is a pattern')
 
-        code, output = run('run', '--open', directory.child('empty.py').spew(text, 'UTF-8'))
+        code, output = run('open', directory.child('empty.py').spew(text, 'UTF-8'))
         is_ok(code, 1, 'exit code without circuits')
         like_ok(output, r'nothing to open', 'message')
 
         more = wire.replace('circuit', 'other').replace("'Wire'", "'Other'")
         several = directory.child('several.py').spew(text + wire + more, 'UTF-8')
-        code, output = run('run', '--open', several)
+        code, output = run('open', several)
         is_ok(code, 0, 'exit code with several circuits')
         like_ok(output, r'note: Golly shows only Other, .*--name', 'a hint')
         directory.child('build', 'Other.rle').remove()
-        code, output = run('run', '--open', '--name', 'Wire', several)
+        code, output = run('open', '--name', 'Wire', several)
         is_ok(code, 0, 'exit code with a name')
         like_ok(output, r'(?s)ok    Wire: (?!.*Other|.*note:)', 'only the circuit of this name')
         ok(not directory.child('build', 'Other.rle').exists, 'no file of the other one')
-        code, output = run('run', '--name', 'Nope', several)
+        code, output = run('open', '--name', 'Nope', several)
         is_ok(code, 1, 'exit code with a wrong name')
         like_ok(output, r'no circuit Nope, there is Wire, Other', 'names to choose from')
 
@@ -95,21 +86,22 @@ with subtest('run --open'), tempdir() as directory, contextlib.chdir(directory):
         listed += "circuits = [wire('One'), wire('Two')]\n"
         listed += "if __name__ == '__main__':\n    circuits = choose(circuits, sys.argv[1:])\n"
         chooser = directory.child('listed.py').spew(listed, 'UTF-8')
-        code, output = run('run', chooser)
+        code, output = run('open', chooser)
         like_ok(output, r'(?s)ok    One: .*ok    Two: ', 'circuits of a list')
-        code, output = run('run', '--open', chooser, 'Two')
+        directory.child('build').remove_tree()
+        code, output = run('open', chooser, 'Two')
         is_ok(code, 0, 'exit code with a name for the script')
         ok('One' not in output and 'note' not in output, 'the script leaves only this circuit')
         ok(directory.child('build', 'Two.rle').exists, 'which is opened')
         ok(not directory.child('build', 'One.rle').exists, 'and no other')
-        code, output = run('run', chooser, 'Three')
+        code, output = run('open', chooser, 'Three')
         is_ok(code, 1, 'exit code with a wrong name for the script')
         like_ok(output, r'FAIL .*no circuit Three, there is One, Two', 'its error')
         code, output = run('check', '--engine', 'wireworld', chooser)
         like_ok(output, r'(?s)ok    One .*ok    Two ', 'check takes all of them')
     with mock.patch.dict(os.environ, GOLLY=str(directory.child('missing'))):
-        is_ok(run('run', '--open', source)[0], 1, 'exit code without Golly')
-    is_ok(run('run', '--nope', source)[0], 2, 'unknown option')
+        is_ok(run('open', source)[0], 1, 'exit code without Golly')
+    is_ok(run('open', '--nope', source)[0], 2, 'unknown option')
 
 with subtest('check'):
     code, output = run('check', 'Xor')
