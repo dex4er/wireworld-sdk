@@ -560,6 +560,11 @@ and `json`: `Pyjo.GetOpt`, `Pyjo.File` (`path`, `tempdir`), `Pyjo.JSON`,
 - `Register` is a row of `FlipFlopD` with `W` across the wire of each bit but the last one, as `W`, the data and the outputs are on three sides of each flip-flop, and such a row cannot be drawn flat. The stairs make the way of `W` from bit to bit as
   long as the wire of the data gets longer, so nothing needs loops, and all the outputs have the same delay for each number of bits, which the test checks. So a `Plan` has one step for all the bits, and it was found by trying many at random with 4
   bits. The circuit grows in both directions, so the area grows with the square of the bits. The highest bit is at the top and `W` above it. It is `registered`, so a loop through it is possible.
+- `Adder` can be drawn flat, unlike the full adder of the textbooks, as each of its gates gets what the one before has found: `A` goes to one gate, `B` to two and the carry to one. This needs the order of the pins of each bit
+  from top to bottom: the carry, `A`, `B`. With `B` above `A` it is not flat. All its variants have no clock inside, as a clock would have to be in time with each step of the stairs.
+- From `B` to `Y` a `Nimply` takes longer than a straight wire over it, and the carry has to go through such a one in each bit. So the stairs alone cannot make the data as late as the carry, unlike in `Register`, and `late` of a `Plan` is the rest, in
+  loops right behind the pins. Without them it works up to 3 bits: the router looks for room near the gates, where it is missing with more bits. `late` has to be exact, which makes each step the same. The
+  places were found by trying many at random with 3 bits, for a small area and delay, and each good one was tried with 5 and 16 as well. So do that after each change of a `Plan`.
 - `SerialAdder` has no feedback loop between its elements: the carry is in `FlipFlopD`, which takes `A` when `A` and `B` are equal. So it works in
   the period of the flip-flop, while an adder whose carry goes back through gates, as in `example/sequential/serial-adder`, needs as long as
   `Circuit.loop`. Setting the carry with `And` and clearing it with `Nor` would do the same, but not without a `Cross`: three gates with

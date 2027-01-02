@@ -1,3 +1,4 @@
+from .adder import Adder
 from .counter import Counter
 from .cross import Cross
 from .cross_and import CrossAnd
@@ -20,6 +21,7 @@ from .seven_segment import SevenSegment, SevenSegmentDecoder
 from .ticker import TickerDisplay
 
 __all__ = [
+    'Adder',
     'And',
     'CharacterDisplay',
     'Counter',

@@ -498,16 +498,18 @@ flowchart LR
 ```
 
 `Ripple` is the same without lookahead: a half adder for each digit finds its `P` and `G`, and `DigitSum` does the rest. `compare_carry.py` puts them
-side by side, together with the four full adders of `four_bits.py`. The last columns tell after how many generations each output comes:
+side by side, together with the four full adders of `four_bits.py` and with the `Adder` of the library, which is the flat one. The last columns tell after how many generations each output comes:
 
 ```text
 period  carry                    cells        size    S0    S1    S2    S3  Carry
      6  lookahead                 7596   539 x 273   561   565   614   618    613
      6  ripple                    5773   547 x 250   562   584   614   648    652
      6  ripple, full adders       7104   766 x 167   777   793   809   825    829
+     6  ripple, flat               747     63 x 55    62    66    70    74     76
      4  lookahead                13879   681 x 282   796   812   893   909    911
      4  ripple                    8265   657 x 212   690   712   740   770    772
      4  ripple, full adders      10368   942 x 166   973  1007  1041  1075   1077
+     4  ripple, flat              1206    110 x 50   109   111   113   115    117
 ```
 
 In electronics lookahead is the way to make a fast adder. Pairs can be joined to groups of four, these to groups of eight and so on, and for 64 bits the
@@ -525,7 +527,26 @@ carry goes through 6 levels in place of 64 digits. Here the gain is small, and f
 What helps more is to do first what needs no carry. In `four_bits.py` a full adder is one element, and all its inputs have to come together, so `A` and `B` wait
 for the carry before anything is done with them. `Ripple` only splits it into two parts, and so it is faster and smaller.
 
-These are the drawings that the framework finds by itself. With elements placed by hand all the adders would be faster, and the differences would be others.
+The first three of each rhythm are the drawings that the framework finds by itself. With better places for the elements all of them would be faster, and the differences would be others.
+
+### An adder without crossings
+
+The flat one shows how much there was to gain. Its carry ripples as well, from digit to digit, but no wires cross in it. The half adder asks two gates about the same two bits, `A xor B` and
+`A and B`, and for that the wires have to cross. This one asks one gate after another, and each of them uses what the one before has found:
+
+```text
+differ = A xor B
+sum    = differ xor carry
+both   = B, but not when they differ        the same as A and B
+passed = differ, but not when the sum is 1  the same as differ and carry
+carry  = both or passed
+```
+
+These are five gates for a digit, as in two half adders with an `Or`, but without the two crossings. The digits stand close to each other, on stairs, and the carry needs 16 generations for a digit,
+or 26 with signals 4 generations apart. A part of the gain comes from the places of the gates, which were found by trying many of them, but without the crossings there is also much less to place.
+
+In a chip it would be a bad trade. A crossing costs nearly nothing there, and here the carry has to wait for the sum, so it goes through one more gate in each digit. In WireWorld it is
+worth far more to get rid of the crossings than to be clever with the carry.
 
 ```bash
 uv run lookahead.py

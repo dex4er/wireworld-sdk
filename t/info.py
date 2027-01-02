@@ -137,6 +137,7 @@ with subtest('Capacity'):
         'TickerDisplay': (library.TickerDisplay('ABC'), 2, 45),
     }
     nothing: dict[str, Any] = {
+        'Adder': library.Adder(4),
         'Bar': library.Bar(40, 8),
         'Clock': library.Clock(96, pace=6),
         'Delay': library.Delay(20),

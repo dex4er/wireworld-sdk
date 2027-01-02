@@ -28,6 +28,7 @@ from .basic import (
     Xor,
 )
 from .composite import (
+    Adder,
     And,
     CharacterDisplay,
     Counter,
@@ -53,6 +54,7 @@ from .composite import (
 )
 
 __all__ = [
+    'Adder',
     'Alarm',
     'And',
     'Bar',

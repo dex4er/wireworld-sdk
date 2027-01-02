@@ -12,6 +12,7 @@ from wirematrix import Circuit, Input, Output
 from wirematrix.entity import Model, Shows
 from wirematrix.hardware import Hardware
 from wirematrix.library import (
+    Adder,
     Alarm,
     And,
     Bar,
@@ -241,7 +242,16 @@ with subtest('The elements in a simulator of Verilog'):
                 PriorityEncoder,
             ),
             *(Cross, CrossAnd, FlipFlopRS, FlipFlopD, FlipFlopT, FlipFlopJK, FlipFlopRS(on=True), FlipFlopT(on=True)),
-            *(SerialAdder, SerialSubtractor, SerialComparator, Counter(3), Register(3), Deserializer(4), Serializer(4)),
+            *(
+                SerialAdder,
+                SerialSubtractor,
+                SerialComparator,
+                Counter(3),
+                Register(3),
+                Adder(3),
+                Deserializer(4),
+                Serializer(4),
+            ),
             *(Lamp, Lamp(3), Alarm, Bar(40, 8), Pixel, PixelDisplay, SevenSegment, SevenSegmentDecoder),
             *(CharacterDisplay('AB12?'), TickerDisplay('HELLO'), Rom([5, 3, 6, 1, 7], 3)),
             *(Shift(1, 6), Shift(5, 6), Delay(20), Clock(24), Clock(24, 6, pace=6), Clock(7, first=3)),
