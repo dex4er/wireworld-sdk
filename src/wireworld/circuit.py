@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from collections import Counter
 from collections.abc import Callable, Iterable, Iterator, Sequence
 from dataclasses import dataclass, field, replace
 from functools import cache
@@ -9,7 +10,7 @@ from itertools import pairwise, product
 from math import gcd, lcm
 from types import SimpleNamespace
 
-from .element import DIRECTIONS, Element, ElementError, Period, Port, Variant
+from .element import DIRECTIONS, Element, ElementError, Light, Period, Port, Variant
 from .entity import Entity, Model, Signals
 from .font import write
 from .grid import CONDUCTOR, HEAD, TAIL, Bounds, CollisionError, Grid, Layout, Point
@@ -170,6 +171,7 @@ class Circuit:
         self._labels: list[tuple[str, Point | Part | Endpoint]] = []
         # The ones that are about something, with what it is.
         self.labels: list[tuple[str, Part | Endpoint]] = []
+        self._names: dict[Part, str] = {}
         self._drivers: dict[Endpoint, Connection] = {}
         # The first signals from the electrons on the wires, by sink and generation.
         self._started: set[tuple[Endpoint, int]] = set()
@@ -188,6 +190,15 @@ class Circuit:
     def texts(self) -> list[str]:
         """The texts of all the labels."""
         return [text for text, _ in self._labels]
+
+    @property
+    def visible(self) -> dict[Part, str]:
+        """The elements that one can look at, by a name, a label that no other one has, or their own names."""
+        lights = [part for part in self.parts if isinstance(part.entity, Entity) and part.entity.shows is not None]
+        labels = {what: ' '.join(text.split()) for text, what in self.labels if what in lights}
+        labels |= self._names
+        times = Counter(labels.values())
+        return {part: labels[part] if times[labels.get(part, '')] == 1 else part.name for part in lights}
 
     def apart(self, sink: Endpoint) -> int:
         """How many generations apart the signals are that come there, once the circuit is compiled."""
@@ -292,6 +303,10 @@ class Circuit:
         about = of or (at if isinstance(at, Part | Endpoint) else None)
         if about:
             self.labels.append((text, about))
+
+    def name_light(self, part: Part, name: str) -> None:
+        """A name for what one can look at, as a label that is not written."""
+        self._names[part] = name
 
     def connect(self, source: Endpoint, sink: Endpoint) -> Connection:
         if source.circuit is not self or sink.circuit is not self:
@@ -653,7 +668,23 @@ class Circuit:
             delay=delay,
             period=period,
             clocked=any(part.variant.clocked for part in self.parts),
+            lights={name: light.moved(move) for name, light in self._lights().items()},
         )
+
+    def _lights(self) -> dict[str, Light]:
+        """The ones of all the parts, in their places."""
+        found: dict[str, Light] = {}
+        visible = self.visible
+        for part in self.parts:
+            x, y = part.at
+            # Slow signals keep a display lit too, although it is made for faster ones.
+            apart = gcd(*(self.apart(part.ports[name]) for name in part.variant.inputs))
+            for name, light in part.variant.lights.items():
+                whole = '.'.join(filter(None, [visible.get(part, part.name), name]))
+                found[whole] = replace(
+                    light.moved(lambda point, x=x, y=y: (point[0] + x, point[1] + y)), apart=max(light.apart, apart)
+                )
+        return found
 
     def _write(self, layout: Layout, cells: Grid, at: Point) -> None:
         cells = cells.map(lambda p: (p[0] + at[0], p[1] + at[1]))

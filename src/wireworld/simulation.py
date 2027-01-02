@@ -6,7 +6,6 @@ number of signals and not on the size of the circuit or on the generations betwe
 
 from __future__ import annotations
 
-from collections import Counter
 from heapq import heappop, heappush
 from itertools import count, takewhile
 from math import gcd
@@ -62,11 +61,7 @@ class Simulation:
         self._started += circuit.started
         for link in circuit.connections:
             self._links.setdefault(link.source, []).append(link)
-        # Only what can be seen needs a name here, so the label of an output may be the one of the lamp on its wire.
-        lights = {part for part in circuit.parts if isinstance(part.entity, Entity) and part.entity.shows is not None}
-        labels = {what: ' '.join(text.split()) for text, what in circuit.labels if what in lights}
-        times = Counter(labels.values())
-        names = {part: text for part, text in labels.items() if times[text] == 1}
+        names = circuit.visible
         for part in circuit.parts:
             if not isinstance(part.entity, Entity):
                 for name, pin in part.entity.pins.items():
@@ -88,7 +83,7 @@ class Simulation:
             self._entities[part] = (part.fresh or part.entity).copy()
             if part.entity.shows is not None:
                 apart = gcd(*(circuit.apart(part.ports[name]) for name in part.variant.inputs)) or period
-                name = place + names.get(part, part.name)
+                name = place + names[part]
                 self._visible[name] = part, apart
                 self._places[name] = left + part.at[0], top + part.at[1]
             self._owners |= {part.ports[name]: (part, name) for name in part.variant.inputs}

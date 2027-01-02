@@ -75,6 +75,23 @@ class Period:
 
 
 @dataclass(frozen=True)
+class Light:
+    """A lamp, a bar or a pixel of a shape. A chip has an output in its place, as it cannot shine."""
+
+    # The cell whose signals light it.
+    at: Point
+    # The ones that only shine. Nothing comes back from them, so all the rest works without them.
+    cells: frozenset[Point]
+    # Whether it stays lit after the first signal.
+    keeps: bool = False
+    # How many generations apart the signals are that keep it lit, or 0 as long as it is not in a circuit.
+    apart: int = 0
+
+    def moved(self, move: Callable[[Point], Point]) -> Light:
+        return replace(self, at=move(self.at), cells=frozenset(map(move, self.cells)))
+
+
+@dataclass(frozen=True)
 class Variant:
     width: int
     height: int
@@ -88,6 +105,8 @@ class Variant:
     period: Period | None
     # Whether it works in each period, with or without signals, as one with a clock or a memory inside.
     clocked: bool = False
+    # What one can look at, by name. A single light of an element has none.
+    lights: dict[str, Light] = field(default_factory=dict[str, Light])
 
     def takes(self, generations: int) -> bool:
         """Whether it works with signals so many generations apart."""
@@ -123,6 +142,7 @@ class Variant:
             reserved=frozenset(map(move, self.reserved)),
             inputs=ports(self.inputs),
             outputs=ports(self.outputs),
+            lights={name: light.moved(move) for name, light in self.lights.items()},
         )
 
     def orientations(self) -> Iterator[tuple[str, Variant]]:
@@ -161,6 +181,7 @@ class Shape:
     period: int | str | None = None
     at: Mapping[str, Point] = field(default_factory=dict[str, Point])
     facing: Mapping[str, str] = field(default_factory=dict[str, str])
+    light: Light | None = None
 
     def variant(self, inputs: list[str], outputs: list[str]) -> Variant:
         lines = dedent(self.diagram).strip('\n').rstrip().split('\n')
@@ -219,6 +240,7 @@ class Shape:
             delay,
             period,
             clocked=period is not None and period.exact,
+            lights={'': self.light} if self.light else {},
         )
 
 

@@ -15,6 +15,7 @@ wireworld - check elements and circuits, and exchange them with Golly
       wireworld export circuit.py --format png --generations 12
       wireworld export circuit.py --format gif --until 200 --step 2
       wireworld export circuit.py --format mermaid
+      wireworld export circuit.py --format verilog
       wireworld stream Xor < bits.txt
       wireworld stream circuit.py --engine bgolly < bits.txt
       wireworld stream SerialAdder --json --bits 16 < numbers.txt
@@ -58,7 +59,9 @@ wireworld - check elements and circuits, and exchange them with Golly
           --format <name>   Format of the files: rle or mc for Golly, png for a picture,
                             gif for an animation, text for the diagram alone, as .txt,
                             mermaid for a flowchart of the elements and of what is
-                            connected to what, as .mmd, defaults to rle
+                            connected to what, as .mmd, verilog for a chip with the
+                            cells as its parts and with an output for each lamp, as .v,
+                            defaults to rle
       -g, --generations <number>   Run the pattern first, defaults to 0
           --leads <number>   Cells of wire added to each port, defaults to 4 for
                              circuits and to 0 for elements
@@ -275,6 +278,8 @@ def export(argv: list[str]) -> int:
         raise ValueError('a flowchart has no cells, so neither generations nor a scale')
     if opts.format == 'mermaid' and opts.orientations:
         raise ValueError('a flowchart has no orientations')
+    if opts.format == 'verilog' and (opts.orientations or opts.leads is not None):
+        raise ValueError('a chip has pins, so neither orientations nor wires on its ports')
     output = path(opts.output).make_path()
     if opts.format == 'mermaid':
         for file in files:

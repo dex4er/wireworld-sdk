@@ -1,4 +1,4 @@
-from wireworld.element import DIRECTIONS, Element, Input, Period, Port, Variant
+from wireworld.element import DIRECTIONS, Element, Input, Light, Period, Port, Variant
 from wireworld.grid import CONDUCTOR, Grid, Point
 from wireworld.wire import WIRE_PERIOD, around
 
@@ -53,6 +53,7 @@ class Pixel:
                     outputs={},
                     delay={},
                     period=Period(WIRE_PERIOD),
+                    lights={'': Light(port, frozenset(cells.keys() - {port}))},
                 )
             ],
         )

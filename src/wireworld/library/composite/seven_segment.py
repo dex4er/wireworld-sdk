@@ -112,6 +112,7 @@ def display(period: int, variant: int) -> Circuit:
         x, y, turned = BARS[letter]
         bar = circuit.add(Bar(40, 8), at=(left + 44 + x, top + 5 + y), orientation=turned)
         signals[letter] >> bar.A
+        circuit.name_light(bar, letter)
     return circuit
 
 

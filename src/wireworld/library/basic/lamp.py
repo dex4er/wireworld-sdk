@@ -1,7 +1,7 @@
 from itertools import pairwise
 from textwrap import dedent
 
-from wireworld.element import Input, Output, Shape
+from wireworld.element import Input, Light, Output, Shape
 from wireworld.grid import Point
 from wireworld.wire import around
 
@@ -19,6 +19,13 @@ SMALL = """
     .++###++.
     ..+++++..
 """
+
+
+def shining(diagram: str, keeps: bool = False) -> Light:
+    """All that is below the wire. The way into it is in the middle."""
+    lines = dedent(diagram).strip('\n').split('\n')
+    cells = {(x, y) for y, line in enumerate(lines) if y > 1 for x, char in enumerate(line) if char == '#'}
+    return Light((len(lines[0]) // 2, 1), frozenset(cells), keeps)
 
 
 def large(rings: int) -> Shape:
@@ -50,7 +57,8 @@ def large(rings: int) -> Shape:
         cells |= {*path}
         if number < len(sizes) - 1:
             cells |= inside
-    return Shape(diagram(cells, 2 * middle), delay=2 * middle, period='3+')
+    drawn = diagram(cells, 2 * middle)
+    return Shape(drawn, delay=2 * middle, period='3+', light=shining(drawn, keeps=True))
 
 
 def ring(middle: int, top: int, width: int, height: int) -> list[Point]:
@@ -104,7 +112,8 @@ def fading(rings: int) -> Shape:
         # Where the halves meet, on the way to the next ring.
         cells |= {(middle, centre - side * (radius - 1))}
         side = -side
-    return Shape(diagram(cells, 2 * middle), delay=2 * middle, period='3+')
+    drawn = diagram(cells, 2 * middle)
+    return Shape(drawn, delay=2 * middle, period='3+', light=shining(drawn))
 
 
 def diagram(cells: set[Point], right: int) -> str:
@@ -179,7 +188,7 @@ class Alarm:
     shows = False
     capacity = 1
 
-    shapes = [Shape(SMALL, delay=8, period='3+')]
+    shapes = [Shape(SMALL, delay=8, period='3+', light=shining(SMALL, keeps=True))]
 
     def __init__(self, rings: int = 1) -> None:
         if counted(rings) > 1:

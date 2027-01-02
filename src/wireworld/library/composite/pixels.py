@@ -45,6 +45,7 @@ def screen(circuit: Circuit, signals: Mapping[str, Endpoint], top: int, doublers
         turned = 'r90' if row == 0 else 'r0' if from_left else 'm0'
         pixel = circuit.add(Pixel(ROWS), at=(left + column * APART, top + row * APART), orientation=turned)
         signal >> pixel.A
+        circuit.name_light(pixel, pin(column, row))
 
 
 def pixel_display(doubled: bool) -> Circuit:

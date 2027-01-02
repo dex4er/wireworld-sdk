@@ -177,6 +177,11 @@ with subtest('export of a circuit'), tempdir() as directory:
     ok(directory.child('Xor.mmd').stat(), 'and one of an element, whatever shapes it has')
     for args in (['-g', '1'], ['--orientations'], ['--scale', '2']):
         is_ok(run('export', CIRCUIT, '-o', directory, '--format', 'mermaid', *args)[0], 1, f'no {args[0]} there')
+    is_ok(run('export', CIRCUIT, 'Xor', 'Lamp', '-o', directory, '--format', 'verilog')[0], 0, 'verilog')
+    like_ok(directory.child('XorWires.v').slurp('UTF-8'), r'output wire light_Alarm,\n', 'a pin for each alarm')
+    like_ok(directory.child('Xor-1.v').slurp('UTF-8'), r'(?m)^module Xor_1 \($', 'a module for each shape')
+    for args in (['-g', '1'], ['--orientations'], ['--scale', '2'], ['--leads', '2'], ['--until', '9']):
+        is_ok(run('export', CIRCUIT, '-o', directory, '--format', 'verilog', *args)[0], 1, f'no {args[0]} in a chip')
 
 with subtest('usage'):
     code, output = run('--help')

@@ -23,6 +23,7 @@ The project and its distribution are `wireworld-sdk`, while the package to impor
 - `render.py`: files of elements and circuits, `image.py`: PNG and GIF, without a library for them.
 - `info.py`: the numbers of `wireworld info`: sizes, the distance of signals, ticks, elements and wires.
 - `mermaid.py`: circuits as flowcharts of Mermaid, from their connections alone.
+- `verilog.py`: shapes as chips in Verilog, cell by cell.
 - `project.py`: loads the scripts of a project, with elements and circuits.
 - `golly.py`: RLE, the calls of `bgolly`, and Golly that goes on with a pattern, without a window or, with `window.lua`, in one.
 - `stream.py`: `Stream`, signals that come to a circuit while it works, for `wireworld stream`.
@@ -33,7 +34,7 @@ The project and its distribution are `wireworld-sdk`, while the package to impor
 - `cli.py`: `wireworld run | check | info | export | stream | import`.
 
 Commands: `uv run pyjo-prove -r -j 4 t`, `uv run wireworld check Xor`.
-Subtests that need `bgolly` are skipped without it, so look for skips before you call a change verified.
+Subtests that need `bgolly`, `lua` or `iverilog` are skipped without it, so look for skips before you call a change verified.
 
 Tests are TAP scripts in `t`, written with `Pyjo.Test` of
 [Pyjoyment](https://github.com/pyjoyment/Pyjoyment). They find
@@ -627,6 +628,21 @@ and `json`: `Pyjo.GetOpt`, `Pyjo.File` (`path`, `tempdir`), `Pyjo.JSON`,
   flowcharts are the same.
 - The tests compare the text only. To see whether Mermaid takes it, draw it with `mmdc -i build/Dice.mmd -o build/Dice.png`. The one of Homebrew comes without its browser. The error tells the version, and `npx puppeteer browsers install chrome-headless-shell@<version>` gets it.
 
+## Verilog
+
+- `to_verilog` works on a `Variant`, so elements and circuits are the same for it. The module has one instance for each cell and one rule for all of them, so the delays are the ones of the definition.
+- A signal on an input is a head in its port cell in the same tick (`signal`), not one tick later. Otherwise each delay would be longer by one, and signals would miss the electrons of the clocks inside.
+- Each cell has a wire of its own. With one vector for all the heads a simulator wakes up all the cells at each change, so the time grows with the square of their number: 300 generations of
+  `example/seven-segment` take 25 seconds in `vvp` then, and 1 with separate wires.
+- `lights` of a `Variant` tells what shines: the cell whose signals light it, and the cells that are only there for the eye. These have to be listed, as they touch the wire, so neither this module nor Yosys
+  could tell that nothing depends on them. `t/verilog.py` runs each of these elements with and without them, and all the other cells have to stay the same. An element that shines needs a `Light` in each
+  of its shapes, or its cells go into the chip and it has no pin.
+- `Circuit._lights` collects them from all the parts, also from the ones of a `Composite`, which does not know its parts otherwise. `apart` is the distance of the signals in the circuit, as the pin has to stay 1 from one signal to the next one.
+- The names are those of `Simulation.shows`, as both take them from `Circuit.visible`. In a display `name_light` gives the letter of a bar or the number of a pixel. It is not a label, as that would be written into the cells, and not the
+  name of the part, as tests find pixels by it.
+- What no signal can come to, as a label, is left out (`needed`).
+- `t/verilog.py` runs the modules in `iverilog` too, which is `icarus-verilog` in Homebrew.
+
 ## Pictures of the gates
 
 `docs/gates/gates.py` makes the animations of `docs/gates/README.md` and its list of shapes from the library, and `t/gates.py` fails when they or
@@ -740,6 +756,6 @@ Not written yet, but the code should not get in the way of it:
 
 - Elements get more complex: comparators, and registers and counters as elements of the library. They keep a state in `self`.
 - A router that adds a `Cross` where wires do not fit without it.
-- `--show` of `wireworld stream` for the engines with cells. `shows` is only in the model, so they need another way, as a count of the electrons in each lamp, bar and pixel within a whole period.
+- `--show` of `wireworld stream` for the engines with cells. `shows` is only in the model, so they need another way, as the cells in `lights` of the `Variant`.
 - An element may bring its own check of whether a circuit makes sense, for example that the delay or
   the skew of its inputs is within the range that it tolerates or requires.

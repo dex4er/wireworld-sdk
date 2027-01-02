@@ -13,9 +13,10 @@ from .golly import write_pattern
 from .grid import CONDUCTOR, HEAD, TAIL, Grid
 from .image import to_gif, to_png
 from .mermaid import to_mermaid
+from .verilog import to_verilog
 
 # The formats with the suffixes of their files.
-FORMATS = {'rle': 'rle', 'mc': 'mc', 'png': 'png', 'gif': 'gif', 'text': 'txt', 'mermaid': 'mmd'}
+FORMATS = {'rle': 'rle', 'mc': 'mc', 'png': 'png', 'gif': 'gif', 'text': 'txt', 'mermaid': 'mmd', 'verilog': 'v'}
 
 
 # The least generations of an animation, enough to see a clock work.
@@ -70,6 +71,10 @@ def write_shape(
         if generations:
             raise ValueError('a diagram has the state of the start only, without generations')
         return target.spew(shape.diagram() + '\n', 'UTF-8')
+    if target.extname == 'v':
+        if generations:
+            raise ValueError('a chip begins with the state of the start, without generations')
+        return target.spew(to_verilog(name, shape), 'UTF-8')
     grid = draw(shape, signals, leads).run(generations)
     if target.extname == 'png':
         return target.spew(to_png(grid, scale or 12))
@@ -102,7 +107,8 @@ def render_entity(
     step of them. Without until it ends when each output could get its first signal. The scale is the size of a
     cell of a .gif or .png, in pixels. A .txt file has the diagram, as in a Shape: with the
     electrons on the wires, but neither leads nor the signals of the inputs. A .mmd file is a flowchart of Mermaid,
-    with the elements and what is connected to what, so all the rest has no meaning there.
+    with the elements and what is connected to what, so all the rest has no meaning there. A .v file is Verilog, with
+    the cells as parts of a chip, whose inputs and outputs are the ones of the circuit and its lights.
     """
     if target is not None and path(target).extname == 'mmd':
         return path(target).spew(to_mermaid(entity), 'UTF-8')
