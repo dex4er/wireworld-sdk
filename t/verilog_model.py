@@ -282,8 +282,13 @@ with subtest('The examples in a simulator of Verilog'):
         files += [
             str(EXAMPLES.child(*name.split('/')))
             for name in (
-                *('digital-clock/seconds.py', 'decade-counter/reset.py'),
-                *('inception/row.py', 'inception/loop.py', 'inception/junction.py', 'inception/inverter.py'),
+                *('device/digital-clock/seconds.py', 'sequential/decade-counter/reset.py'),
+                *(
+                    'device/inception/row.py',
+                    'device/inception/loop.py',
+                    'device/inception/junction.py',
+                    'device/inception/inverter.py',
+                ),
             )
         ]
         for file in files:

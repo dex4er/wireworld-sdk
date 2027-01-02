@@ -8,7 +8,7 @@ from wireworld.golly import find_bgolly
 from wireworld.project import load_circuits
 from wireworld.verify import ENGINES, check_entity
 
-EXAMPLE = curfile().dirname().sibling('example', 'universal')
+EXAMPLE = curfile().dirname().sibling('example', 'basic', 'universal')
 TABLES = {
     'Not': [True, False],
     'And': [False, False, False, True],
@@ -38,7 +38,7 @@ for family, gates in (
     ('Nor', ['Not', 'Or', 'And', 'Nand', 'Xnor', 'Xor', 'Nimply', 'Imply']),
     ('Mixed', ['And', 'Or']),
 ):
-    with subtest(f'example/universal/{family.lower()}.py'):
+    with subtest(f'example/basic/universal/{family.lower()}.py'):
         script = EXAMPLE.child(f'{family.lower()}.py')
         circuits = load_circuits(script)
         is_deeply_ok([circuit.name for circuit in circuits], [family + gate for gate in gates], 'circuits')

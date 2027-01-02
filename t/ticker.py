@@ -16,7 +16,7 @@ from wireworld.project import load_circuits, load_module
 from wireworld.stream import STREAM_ENGINES
 from wireworld.verify import ENGINES, check_entity
 
-EXAMPLE = curfile().dirname().sibling('example', 'ticker', 'circuit.py')
+EXAMPLE = curfile().dirname().sibling('example', 'device', 'ticker', 'circuit.py')
 TICK = 768
 
 type Place = tuple[int, int]
@@ -122,7 +122,7 @@ with subtest('Ticks'):
 
 module = load_module(EXAMPLE)
 
-with subtest('example/ticker/circuit.py'):
+with subtest('example/device/ticker/circuit.py'):
     is_deeply_ok([circuit.name for circuit in load_circuits(EXAMPLE)], ['Ticker'], 'circuits')
     circuit = module.circuit
     start = circuit.element.variants[0].cells
@@ -152,7 +152,7 @@ with subtest('example/ticker/circuit.py'):
 
 news = load_module(EXAMPLE.sibling('news.py'))
 
-with subtest('example/ticker/news.py'):
+with subtest('example/device/ticker/news.py'):
     if not find_bgolly():
         skip('no bgolly', 2)
     else:

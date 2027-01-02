@@ -10,7 +10,7 @@ from wireworld.library import Decoder
 from wireworld.project import load_circuits, load_module
 from wireworld.verify import ENGINES, check_entity
 
-EXAMPLE = curfile().dirname().sibling('example', 'ram')
+EXAMPLE = curfile().dirname().sibling('example', 'cpu', 'ram')
 
 engines = {name: engine for name, engine in ENGINES.items() if name != 'bgolly' or find_bgolly()}
 
@@ -33,7 +33,7 @@ ram = load_module(EXAMPLE.child('ram.py'))
 module = load_module(EXAMPLE.child('circuit.py'))
 live = load_module(EXAMPLE.child('store.py'))
 
-with subtest('example/ram/circuit.py'):
+with subtest('example/cpu/ram/circuit.py'):
     is_deeply_ok([circuit.name for circuit in load_circuits(EXAMPLE.child('circuit.py'))], ['Ram'], 'circuits')
     for circuit, (name, engine) in product((ram.circuit, module.circuit), engines.items()):
         check_entity(lambda circuit=circuit: circuit, engine=engine)
@@ -46,7 +46,7 @@ with subtest('example/ram/circuit.py'):
     ok(grid.run(module.ROUND) == grid, 'a round ends as it has begun')
     ok(grid.run(module.ROUND // 2) != grid, 'and not earlier')
 
-with subtest('example/ram/store.py'):
+with subtest('example/cpu/ram/store.py'):
     chance = random.Random(1)
     numbers = [0] * ram.CELLS
     lines: list[str] = []

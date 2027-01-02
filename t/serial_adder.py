@@ -8,7 +8,7 @@ from wireworld.golly import find_bgolly
 from wireworld.project import load_circuits, load_module
 from wireworld.verify import ENGINES, Engine, bench, check_entity, verify_circuit
 
-EXAMPLE = curfile().dirname().sibling('example', 'serial-adder', 'circuit.py')
+EXAMPLE = curfile().dirname().sibling('example', 'sequential', 'serial-adder', 'circuit.py')
 TICK = 108
 PERIOD = 6
 BITS = 5
@@ -42,7 +42,7 @@ with subtest('the adder'):
         verify_circuit(adder, TICK, engine)
         pass_ok(f'and the simulation agrees in {name}')
 
-with subtest('example/serial-adder/circuit.py'):
+with subtest('example/sequential/serial-adder/circuit.py'):
     circuits = load_circuits(EXAMPLE)
     is_deeply_ok([circuit.name for circuit in circuits], ['SerialAdder'], 'circuits')
     circuit = circuits[0]

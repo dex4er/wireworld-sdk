@@ -202,17 +202,17 @@ with subtest('In a simulator of Verilog'):
             first = found['light'].index(True)
             ok(all(found['light'][first:]) and first > 20, f'Alarm({rings}) stays lit')
 
-        xor = load_circuits(EXAMPLES.child('xor', 'circuit.py'))[0]
+        xor = load_circuits(EXAMPLES.child('basic', 'xor', 'circuit.py'))[0]
         for given in ((), ('A',), ('B',), ('A', 'B')):
             found = chip('XorWires', xor.element.variants[0], {name: {0} for name in given}, 200)
             is_ok(
                 sum(on[-1] for name, on in found.items() if name.startswith('light')),
                 len(given) + (len(given) == 1),
-                f'the alarms of example/xor with {" and ".join(given) or "nothing"}',
+                f'the alarms of example/basic/xor with {" and ".join(given) or "nothing"}',
             )
 
-        icmp = load_module(EXAMPLES.child('ping', 'circuit.py')).icmp
-        echo = load_module(EXAMPLES.child('ping', 'echo.py'))
+        icmp = load_module(EXAMPLES.child('network', 'ping', 'circuit.py')).icmp
+        echo = load_module(EXAMPLES.child('network', 'ping', 'echo.py'))
         shape = echo.echo().element.variants[0]
         pings = [(0x1234, 1, b''), (0xFEFE, 1, b''), (7, 8, b'abcd')]
         bits: list[int] = []
@@ -227,10 +227,10 @@ with subtest('In a simulator of Verilog'):
         is_ok(
             replies.to_bytes(len(bits) // 8, 'little'),
             b''.join(icmp(0, *ping) for ping in pings),
-            'example/ping replies',
+            'example/network/ping replies',
         )
 
-        clock = load_circuits(EXAMPLES.child('seven-segment', 'circuit.py'))[0]
+        clock = load_circuits(EXAMPLES.child('device', 'seven-segment', 'circuit.py'))[0]
         found = chip('Digits', clock.element.variants[0], {}, 4 * 768)
         digits = {
             frozenset(letter for letter in LIT if f'{digit:X}' in LIT[letter]): f'{digit:X}' for digit in range(16)
@@ -239,6 +239,6 @@ with subtest('In a simulator of Verilog'):
             digits.get(frozenset(name[-1] for name, on in found.items() if on[tick]), '?')
             for tick in range(700, 3072, 768)
         ]
-        is_ok(''.join(seen), '0123', 'example/seven-segment counts')
+        is_ok(''.join(seen), '0123', 'example/device/seven-segment counts')
 
 done_testing()

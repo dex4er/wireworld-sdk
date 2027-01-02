@@ -1,0 +1,12 @@
+[project]
+name = "text-example"
+version = "0.1.0"
+description = "A text on a display of 3 x 5 pixels, one letter after another, for WireWorld"
+requires-python = ">=3.12"
+dependencies = ["wireworld-sdk"]
+
+[tool.uv]
+package = false
+
+[tool.uv.sources]
+wireworld-sdk = { path = "../../..", editable = true }

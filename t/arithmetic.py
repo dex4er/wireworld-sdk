@@ -8,13 +8,13 @@ from wireworld.golly import find_bgolly
 from wireworld.project import load_circuits, load_module
 from wireworld.verify import ENGINES, check_entity
 
-EXAMPLE = curfile().dirname().sibling('example', 'arithmetic')
+EXAMPLE = curfile().dirname().sibling('example', 'cpu', 'arithmetic')
 
 engines = {name: engine for name, engine in ENGINES.items() if name != 'bgolly' or find_bgolly()}
 module = load_module(EXAMPLE.child('circuit.py'))
 live = load_module(EXAMPLE.child('arithmetic.py'))
 
-with subtest('example/arithmetic/circuit.py'):
+with subtest('example/cpu/arithmetic/circuit.py'):
     is_deeply_ok([circuit.name for circuit in load_circuits(EXAMPLE.child('circuit.py'))], ['Arithmetic'], 'circuits')
     for name, engine in engines.items():
         check_entity(lambda: module.circuit, engine=engine)
@@ -23,7 +23,7 @@ with subtest('example/arithmetic/circuit.py'):
         wanted = {'Sum': a + b, 'Difference': 256 + a - b, 'Reverse': 256 + b - a}
         is_deeply_ok(module.answers(module.arithmetic('Arithmetic', a, b)), wanted, f'{a} and {b}')
 
-with subtest('example/arithmetic/arithmetic.py'):
+with subtest('example/cpu/arithmetic/arithmetic.py'):
     chance = random.Random(1)
     # The ones below zero are followed by others, which they must not change.
     pairs = [(0, 255), (0, 0), (255, 0), (0, 1), (255, 255)]

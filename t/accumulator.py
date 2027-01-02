@@ -6,7 +6,7 @@ from wireworld.golly import find_bgolly
 from wireworld.project import load_circuits, load_module
 from wireworld.verify import ENGINES, check_entity
 
-EXAMPLE = curfile().dirname().sibling('example', 'accumulator', 'circuit.py')
+EXAMPLE = curfile().dirname().sibling('example', 'cpu', 'accumulator', 'circuit.py')
 BIT = 6
 PLACES = 16
 ROUND = PLACES * BIT
@@ -15,7 +15,7 @@ RESULTS = [number * 3 % 16 for number in range(17)]
 
 engines = {name: engine for name, engine in ENGINES.items() if name != 'bgolly' or find_bgolly()}
 
-with subtest('example/accumulator/circuit.py'):
+with subtest('example/cpu/accumulator/circuit.py'):
     circuits = load_circuits(EXAMPLE)
     is_deeply_ok([circuit.name for circuit in circuits], ['Accumulator'], 'circuits')
     circuit = circuits[0]

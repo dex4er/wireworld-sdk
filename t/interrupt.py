@@ -8,7 +8,7 @@ from wireworld.library.composite.seven_segment import LIT, display_for_6
 from wireworld.project import load_circuits, load_module
 from wireworld.verify import ENGINES, check_entity
 
-EXAMPLE = curfile().dirname().sibling('example', 'interrupt', 'circuit.py')
+EXAMPLE = curfile().dirname().sibling('example', 'cpu', 'interrupt', 'circuit.py')
 TICK = 768
 
 type Cells = set[tuple[int, int]]
@@ -75,7 +75,7 @@ if __name__ == '__main__':
     module = load_module(EXAMPLE)
     circuit = module.circuit
 
-    with subtest('example/interrupt/circuit.py'):
+    with subtest('example/cpu/interrupt/circuit.py'):
         is_deeply_ok([circuit.name for circuit in load_circuits(EXAMPLE)], ['Interrupt'], 'circuits')
         encoder = next(part for part in circuit.parts if part.name == 'PriorityEncoder')
         ok(encoder.variant.width == Entity(PriorityEncoder).element.variants[0].height, 'the small encoder')

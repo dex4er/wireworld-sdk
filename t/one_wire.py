@@ -11,7 +11,7 @@ from wireworld.library import Demultiplexer
 from wireworld.project import load_circuits, load_module
 from wireworld.verify import ENGINES, check_entity
 
-EXAMPLE = curfile().dirname().sibling('example', 'one-wire')
+EXAMPLE = curfile().dirname().sibling('example', 'network', 'one-wire')
 
 engines = {name: engine for name, engine in ENGINES.items() if name != 'bgolly' or find_bgolly()}
 
@@ -33,7 +33,7 @@ with subtest('Demultiplexer in a circuit'):
 module = load_module(EXAMPLE.child('circuit.py'))
 talk = load_module(EXAMPLE.child('talk.py'))
 
-with subtest('example/one-wire/circuit.py'):
+with subtest('example/network/one-wire/circuit.py'):
     is_deeply_ok([circuit.name for circuit in load_circuits(EXAMPLE.child('circuit.py'))], ['OneWire'], 'circuits')
     for name, engine in engines.items():
         check_entity(lambda: module.circuit, engine=engine)

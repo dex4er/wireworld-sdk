@@ -11,7 +11,7 @@ from wireworld.project import load_circuits, load_module
 from wireworld.stream import STREAM_ENGINES
 from wireworld.verify import ENGINES, check_entity
 
-EXAMPLE = curfile().dirname().sibling('example', 'dice', 'circuit.py')
+EXAMPLE = curfile().dirname().sibling('example', 'device', 'dice', 'circuit.py')
 TICK = 360
 # When the die rolls, and the faces in the order of rolling.
 ROLLS = '000011101100101'
@@ -51,7 +51,7 @@ def pips(grid: Grid, rings: list[set[tuple[int, int]]]) -> str:
     return f'{dots[:2]}/{dots[2:5]}/{dots[5:]}'
 
 
-with subtest('example/dice/circuit.py'):
+with subtest('example/device/dice/circuit.py'):
     circuits = load_circuits(EXAMPLE)
     is_deeply_ok([circuit.name for circuit in circuits], ['Dice'], 'circuits')
     circuit = circuits[0]
@@ -82,7 +82,7 @@ with subtest('example/dice/circuit.py'):
 
 throw = load_module(EXAMPLE.sibling('throw.py'))
 
-with subtest('example/dice/throw.py'):
+with subtest('example/device/dice/throw.py'):
     table = throw.table('Table')
     ok(table.loop <= throw.ROLL, 'the loop of the die is faster than the rolls')
     rings = dots_of(table, 'A')

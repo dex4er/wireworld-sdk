@@ -12,7 +12,7 @@ from wireworld.golly import find_bgolly
 from wireworld.project import load_circuits, load_module
 from wireworld.verify import ENGINES, check_entity
 
-EXAMPLE = curfile().dirname().sibling('example', 'udp-echo')
+EXAMPLE = curfile().dirname().sibling('example', 'network', 'udp-echo')
 
 engines = {name: engine for name, engine in ENGINES.items() if name != 'bgolly' or find_bgolly()}
 module = load_module(EXAMPLE.child('circuit.py'))
@@ -33,7 +33,7 @@ def changed(content: bytes, place: int, value: bytes) -> bytes:
     return content[:place] + value + content[place + len(value) :]
 
 
-with subtest('example/udp-echo/circuit.py'):
+with subtest('example/network/udp-echo/circuit.py'):
     hello = packet(CLIENT, SERVER, b'Hello')
     is_ok(checksum(hello[:20]), 0, 'the checksum of IP')
     pseudo = hello[12:20] + bytes([0, 17]) + hello[24:26]
@@ -50,7 +50,7 @@ with subtest('example/udp-echo/circuit.py'):
         circuit = module.udp_echo('UdpEcho', packet(source, destination, data))
         is_ok(module.reply(circuit, 28 + len(data)), packet(destination, source, data), f'{len(data)} bytes of data')
 
-with subtest('example/udp-echo/server.py'):
+with subtest('example/network/udp-echo/server.py'):
     chance = random.Random(1)
     sizes = [0, 1, 2, 31, 200, 1472]
     for engine in ('model', 'wireworld', 'bgolly'):

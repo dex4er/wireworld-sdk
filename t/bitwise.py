@@ -9,7 +9,7 @@ from wireworld.golly import find_bgolly
 from wireworld.project import load_circuits, load_module
 from wireworld.verify import ENGINES, check_entity
 
-EXAMPLE = curfile().dirname().sibling('example', 'bitwise')
+EXAMPLE = curfile().dirname().sibling('example', 'cpu', 'bitwise')
 # The same in Python.
 WANTED: dict[str, Callable[[int, int], int]] = {
     'and': lambda a, b: a & b,
@@ -32,7 +32,7 @@ def wanted(operation: str, a: int, b: int) -> int:
     return WANTED[operation](a, b) & 0xFF
 
 
-with subtest('example/bitwise/circuit.py'):
+with subtest('example/cpu/bitwise/circuit.py'):
     is_deeply_ok([circuit.name for circuit in load_circuits(EXAMPLE.child('circuit.py'))], ['Bitwise'], 'circuits')
     is_deeply_ok(sorted(module.GATES), sorted(WANTED), 'all the gates')
     for name, engine in engines.items():
@@ -46,7 +46,7 @@ with subtest('example/bitwise/circuit.py'):
         pins = [pin.at[1] for name, pin in circuit.pins.items() if name == 'Y']
         is_deeply_ok(pins, [circuit.parts[0].Y.at[1]], f'{kind}: the answer goes straight')
 
-with subtest('example/bitwise/bitwise.py'):
+with subtest('example/cpu/bitwise/bitwise.py'):
     chance = random.Random(1)
     pairs = [(chance.randrange(256), chance.randrange(256)) for _ in range(30)]
     for operation, (engine, count) in product(WANTED, (('model', 30), ('wireworld', 3), ('bgolly', 30))):

@@ -6,7 +6,7 @@ from wireworld.golly import find_bgolly
 from wireworld.project import load_circuits
 from wireworld.verify import ENGINES, bench, check_entity
 
-EXAMPLE = curfile().dirname().sibling('example', 'flip-flop', 'circuit.py')
+EXAMPLE = curfile().dirname().sibling('example', 'sequential', 'flip-flop', 'circuit.py')
 
 # What the README of the example shows.
 OUTPUT = '..#####....####.....'
@@ -21,7 +21,7 @@ def slots(circuit: Circuit, times: list[int]) -> str:
     return ''.join('#' if first + n * circuit.period in times else '.' for n in range(len(OUTPUT)))
 
 
-with subtest('example/flip-flop/circuit.py'):
+with subtest('example/sequential/flip-flop/circuit.py'):
     circuits = load_circuits(EXAMPLE)
     is_deeply_ok([circuit.name for circuit in circuits], ['FlipFlopOf4', 'FlipFlopOf6'], 'circuits')
     is_deeply_ok([circuit.period for circuit in circuits], [4, 6], 'periods')

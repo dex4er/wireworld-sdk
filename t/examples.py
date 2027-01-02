@@ -34,23 +34,23 @@ def refused(script: str, *args: str) -> None:
 with subtest('The speed of the window'):
     # Refused before a window is opened.
     for script in (
-        'dice/throw.py',
-        'full-adder/calculator.py',
-        'one-wire/talk.py',
-        'pseudo-random/draw.py',
-        'ram/store.py',
-        'ticker/news.py',
+        'device/dice/throw.py',
+        'basic/full-adder/calculator.py',
+        'network/one-wire/talk.py',
+        'sequential/pseudo-random/draw.py',
+        'cpu/ram/store.py',
+        'device/ticker/news.py',
     ):
         for options in (('--speed', '8'), ('--engine', 'golly', '--speed', '11')):
             with mock.patch('sys.stdin', io.StringIO('1+1\n')):
                 refused(script, *options)
-    for script, operation in (('arithmetic/arithmetic.py', 'sub'), ('bitwise/bitwise.py', 'xor')):
+    for script, operation in (('cpu/arithmetic/arithmetic.py', 'sub'), ('cpu/bitwise/bitwise.py', 'xor')):
         for options in (('--speed', '8'), ('--engine', 'golly', '--speed', '11')):
             with mock.patch('sys.stdin', io.StringIO('1 1\n')):
                 refused(script, *options, operation)
 
 with subtest('accumulator'):
-    script = 'accumulator/circuit.py'
+    script = 'cpu/accumulator/circuit.py'
     like_ok(run(script)[0], r'^0 3 6 9 12 15 2 ', 'the default')
     like_ok(run(script, '--step', '5')[0], r'^0 5 10 15 4 ', 'another number')
     like_ok(run(script, '--step', '-1')[0], r'^0 15 14 13 ', 'counting down')
@@ -60,7 +60,7 @@ with subtest('accumulator'):
     refused(script, '5')
 
 with subtest('adding-machine'):
-    script = 'adding-machine/circuit.py'
+    script = 'device/adding-machine/circuit.py'
     like_ok(run(script)[0], r'^0 3 6 9 C F 2 5 8 B E 1 4 7 A D 0$', 'the default')
     output, names = run(script, '--step', '1')
     like_ok(output, r'^0 1 2 3 4 5 6 7 8 9 A ', 'another number')
@@ -69,7 +69,7 @@ with subtest('adding-machine'):
     refused(script, '3')
 
 with subtest('addition'):
-    script = 'addition/circuit.py'
+    script = 'device/addition/circuit.py'
     output, names = run(script, '--sums', 'a+5 1+1')
     like_ok(output, r'^A \+ 5 = F\n1 \+ 1 = 2\n0 \+ 0 = 0\n', 'other sums')
     is_deeply_ok(names, ['Addition'], 'a single circuit is left')
@@ -78,41 +78,41 @@ with subtest('addition'):
     refused(script, '1+2')
 
 with subtest('digital-clock'):
-    script = 'digital-clock/circuit.py'
+    script = 'device/digital-clock/circuit.py'
     is_deeply_ok(run(script, '--time', '7:05')[1], ['DigitalClock'], 'another time')
     refused(script, '--time', '24:00')
     refused(script, '7:05')
     is_deeply_ok(run(script)[1], ['DigitalClock'], 'the time of the computer')
-    script = 'digital-clock/seconds.py'
+    script = 'device/digital-clock/seconds.py'
     is_deeply_ok(run(script, '--time', '7:05:09')[1], ['SecondsClock'], 'with seconds')
     refused(script, '--time', '7:05')
     refused(script, '--time', '7:05:60')
     is_deeply_ok(run(script)[1], ['SecondsClock'], 'the time of the computer')
 
 with subtest('inception'):
-    script = 'inception/row.py'
+    script = 'device/inception/row.py'
     like_ok(run(script)[0], r'\n 312    4   \. \. \. \. #   \. \. \. \. #\n', 'the default')
     output = run(script, '--heads', '1,5')[0]
-    readme = EXAMPLES.child('inception', 'README.md').slurp('UTF-8') or ''
+    readme = EXAMPLES.child('device', 'inception', 'README.md').slurp('UTF-8') or ''
     ok(f'```text\n{output}```' in readme, 'two electrons, as in the README')
     refused(script, '--heads', '6')
     refused(script, '--heads', '1,1')
     refused(script, '--heads', '')
     refused(script, '5')
-    like_ok(run('inception/loop.py')[0], r'\n 312    4   # \. \. \.   # \. \. \.\n', 'a loop')
-    script = 'inception/junction.py'
+    like_ok(run('device/inception/loop.py')[0], r'\n 312    4   # \. \. \.   # \. \. \.\n', 'a loop')
+    script = 'device/inception/junction.py'
     for heads in ('1,2', '1,2,3'):
         ok(f'```text\n{run(script, "--heads", heads)[0]}```' in readme, f'electrons from {heads}, as in the README')
     refused(script, '--heads', '5')
     refused(script, '--heads', '2,2')
-    script = 'inception/inverter.py'
+    script = 'device/inception/inverter.py'
     ok(f'```text\n{run(script)[0]}```' in readme, 'a gate, as in the README')
     isnt_ok(run(script, '--bits', '01')[0], run(script)[0], 'other bits')
     for bits in ('', '2', '101'):
         refused(script, '--bits', bits)
 
 with subtest('message'):
-    script = 'message/circuit.py'
+    script = 'device/message/circuit.py'
     is_deeply_ok(run(script, '--text', 'c0ffee')[1], ['Message'], 'a single circuit is left')
     refused(script, '--text', 'HELLO')
     refused(script, '--text', 'DEADC0DE0')
@@ -120,7 +120,7 @@ with subtest('message'):
     refused(script, 'CAFE')
 
 with subtest('serial-adder'):
-    script = 'serial-adder/circuit.py'
+    script = 'sequential/serial-adder/circuit.py'
     output, names = run(script, '-a', '7', '-b', '15')
     like_ok(output, r'S       1 0 1 1 0   22', 'the sum')
     is_deeply_ok(names, ['SerialAdder'], 'a single circuit is left')
@@ -128,7 +128,7 @@ with subtest('serial-adder'):
     refused(script, '-b', '-1')
 
 with subtest('comparator'):
-    script = 'comparator/circuit.py'
+    script = 'cpu/comparator/circuit.py'
     output, names = run(script, '-a', '200', '-b', '255,7,200')
     is_deeply_ok(names, ['Comparator'], 'other numbers')
     is_ok(output, 'A = 200, B = 255: A < B\nA = 200, B =   7: A > B\nA = 200, B = 200: A = B\n', 'the answers')
@@ -136,23 +136,23 @@ with subtest('comparator'):
     refused(script, '-b', '1,2,3,4,5')
     refused(script, '-b', '1,,2')
     refused(script, '-b', '-1')
-    script = 'comparator/one_bit.py'
+    script = 'cpu/comparator/one_bit.py'
     is_deeply_ok(run(script, '-b', '1'), ('A = 0, B = 1: A < B\n', ['OneBit']), 'only the given bits')
     refused(script, '-a', '2')
-    script = 'comparator/four_bits.py'
+    script = 'cpu/comparator/four_bits.py'
     is_deeply_ok(
         run(script, '-a', '9', '-b', '6'), ('A =  9, B =  6: A > B\n', ['Link', 'FourBits']), 'the given numbers'
     )
     refused(script, '-a', '16')
     refused(script, '-b', '-1')
-    output, _ = run('comparator/compare.py')
-    text = EXAMPLES.child('comparator', 'README.md').slurp('UTF-8') or ''
+    output, _ = run('cpu/comparator/compare.py')
+    text = EXAMPLES.child('cpu', 'comparator', 'README.md').slurp('UTF-8') or ''
     ok(f'```text\n{output}```\n' in text, 'the comparison in the README is the one of the script')
 
 with subtest('one-wire'):
-    script = 'one-wire/circuit.py'
+    script = 'network/one-wire/circuit.py'
     output, names = run(script)
-    text = EXAMPLES.child('one-wire', 'README.md').slurp('UTF-8') or ''
+    text = EXAMPLES.child('network', 'one-wire', 'README.md').slurp('UTF-8') or ''
     ok(f'```text\n{output}```\n' in text, 'the letters in the README are the ones of the script')
     is_deeply_ok(names, ['OneWire'], 'the circuit')
     is_deeply_ok([line[0] for line in run(script, '-l', 'unit')[0].splitlines()], [*'UNIT'], 'other letters')
@@ -163,21 +163,21 @@ with subtest('one-wire'):
             continue
         lines = 'Hello | Hi! | How are you? | SOS\n\n|||Tak\n1|2|3|4|5\nŁódź\n'
         with mock.patch('sys.stdin', io.StringIO(lines)), contextlib.redirect_stderr(io.StringIO()):
-            output, _ = run('one-wire/talk.py', '--engine', engine)
+            output, _ = run('network/one-wire/talk.py', '--engine', engine)
         expected = ['Hello', 'Hi!', 'How are you?', 'SOS', '', '', '', 'Tak', 'Łódź', '', '', '']
         is_ok(output, ''.join(f'{i % 4}: {text}\n' for i, text in enumerate(expected)), f'texts in {engine}')
-    refused('one-wire/talk.py', 'Hello')
+    refused('network/one-wire/talk.py', 'Hello')
     with mock.patch.dict('os.environ', BGOLLY=sys.executable), mock.patch('sys.stdin', io.StringIO('7 5\n')):
-        refused('one-wire/talk.py', '--engine', 'bgolly')
+        refused('network/one-wire/talk.py', '--engine', 'bgolly')
 
 with subtest('arithmetic'):
-    script = 'arithmetic/circuit.py'
+    script = 'cpu/arithmetic/circuit.py'
     output, _ = run(script)
-    text = EXAMPLES.child('arithmetic', 'README.md').slurp('UTF-8') or ''
+    text = EXAMPLES.child('cpu', 'arithmetic', 'README.md').slurp('UTF-8') or ''
     ok(f'```text\n{output}```\n' in text, 'the answers in the README')
     like_ok(run(script, '-a', '100', '-b', '200')[0], r'\nA - B +0 10011100 +-100\n', 'other numbers')
     refused(script, '-b', '-1')
-    script = 'arithmetic/arithmetic.py'
+    script = 'cpu/arithmetic/arithmetic.py'
     for operation, answers in (('add', '19\n0x10\n'), ('SUB', '-7\n0xe\n')):
         lines = '6 13\n\n1\n256 1\nx y\n1 2 3\n0xf 1\n'
         with mock.patch('sys.stdin', io.StringIO(lines)), contextlib.redirect_stderr(io.StringIO()):
@@ -186,21 +186,21 @@ with subtest('arithmetic'):
     refused(script, 'and')
 
 with subtest('ping'):
-    script = 'ping/circuit.py'
+    script = 'network/ping/circuit.py'
     output, _ = run(script)
-    text = EXAMPLES.child('ping', 'README.md').slurp('UTF-8') or ''
+    text = EXAMPLES.child('network', 'ping', 'README.md').slurp('UTF-8') or ''
     ok(f'```text\n{output}```\n' in text, 'the messages in the README')
     like_ok(run(script, '--identifier', '0xfefe')[0], r'\nreply +0000 0100 +fefe +0001\n', 'another identifier')
     refused(script, '--sequence', '65536')
     refused(script, '--identifier', 'x')
-    refused('ping/pong.py', 'Hello')
-    refused('ping/pong.py', '--listen', 'here')
-    refused('ping/pong.py', '--listen', '7777', '--speed', '8')
+    refused('network/ping/pong.py', 'Hello')
+    refused('network/ping/pong.py', '--listen', 'here')
+    refused('network/ping/pong.py', '--listen', '7777', '--speed', '8')
 
 with subtest('udp-echo'):
-    script = 'udp-echo/circuit.py'
+    script = 'network/udp-echo/circuit.py'
     output, _ = run(script)
-    text = EXAMPLES.child('udp-echo', 'README.md').slurp('UTF-8') or ''
+    text = EXAMPLES.child('network', 'udp-echo', 'README.md').slurp('UTF-8') or ''
     ok(f'```text\n{output}```\n' in text, 'the packets in the README')
     other, _ = run(script, '--client', '192.168.1.20:5000', '--data', 'WireWrld')
     like_ok(other, r'\nreply +10\.7\.0\.2:7 +192\.168\.1\.20:5000 +WireWrld\n', 'another client')
@@ -208,17 +208,17 @@ with subtest('udp-echo'):
     refused(script, '--client', '10.7.0.1')
     refused(script, '--client', '10.7.0.1:65536')
     refused(script, '--client', '10.7.0.256:1')
-    refused('udp-echo/server.py', 'Hello')
-    refused('udp-echo/server.py', '--listen', 'here')
+    refused('network/udp-echo/server.py', 'Hello')
+    refused('network/udp-echo/server.py', '--listen', 'here')
 
 with subtest('bitwise'):
-    script = 'bitwise/circuit.py'
+    script = 'cpu/bitwise/circuit.py'
     output, _ = run(script)
-    text = EXAMPLES.child('bitwise', 'README.md').slurp('UTF-8') or ''
+    text = EXAMPLES.child('cpu', 'bitwise', 'README.md').slurp('UTF-8') or ''
     ok(f'```text\n{output}```\n' in text, 'the answers in the README')
     like_ok(run(script, '-a', '202', '-b', '15')[0], r'\nAnd +00001010 +10\n', 'other numbers')
     refused(script, '-a', '256')
-    script = 'bitwise/bitwise.py'
+    script = 'cpu/bitwise/bitwise.py'
     for operation, lines, answers in (
         ('and', '12 10\n\n1\n256 1\nx y\n0xca 15\n', '8\n0x0a\n'),
         ('not', '8\n1 2\n', '247\n'),
@@ -231,26 +231,26 @@ with subtest('bitwise'):
     refused(script, 'and', 'or')
 
 with subtest('multiplexer'):
-    script = 'multiplexer/circuit.py'
+    script = 'basic/multiplexer/circuit.py'
     is_deeply_ok(run(script, '-c', '3,1'), ('D3  ####....\nD1  #.#.....\n', ['Multiplexer']), 'other lighthouses')
     refused(script, '-c', '4')
     refused(script, '-c', '0,1,2,3,0')
     refused(script, '-c', '0,,1')
-    script = 'multiplexer/textbook.py'
+    script = 'basic/multiplexer/textbook.py'
     is_deeply_ok(run(script, '-b', '1', '-s', '1'), ('S = 1, A = 0, B = 1: 1\n', ['Textbook']), 'only the given bits')
     refused(script, '-s', '2')
-    script = 'multiplexer/four_inputs.py'
+    script = 'basic/multiplexer/four_inputs.py'
     output, names = run(script, '-d', '4', '-s', '2')
     is_ok(output, 'D3 to D0 are 0100\nS = 2: Gates 1, Tree 1\n', 'the given input')
     is_deeply_ok(names, ['Gates', 'Tree'], 'both circuits')
     refused(script, '-d', '16')
     refused(script, '-s', '4')
-    output, _ = run('multiplexer/compare.py')
-    text = EXAMPLES.child('multiplexer', 'README.md').slurp('UTF-8') or ''
+    output, _ = run('basic/multiplexer/compare.py')
+    text = EXAMPLES.child('basic', 'multiplexer', 'README.md').slurp('UTF-8') or ''
     ok(f'```text\n{output}```\n' in text, 'the comparison in the README is the one of the script')
 
 with subtest('dice'):
-    script = 'dice/throw.py'
+    script = 'device/dice/throw.py'
     with mock.patch('sys.stdin', io.StringIO('0\n1\nx\n100\n 5\n\n')), contextlib.redirect_stderr(io.StringIO()):
         output, _ = run(script)
     like_ok(output, r'^2\n6\n2\n[1-6]\n$', 'the faces, the last one by the time')
@@ -258,15 +258,15 @@ with subtest('dice'):
     refused(script, '--engine', 'hand')
 
 with subtest('pseudo-random'):
-    script = 'pseudo-random/draw.py'
+    script = 'sequential/pseudo-random/draw.py'
     with mock.patch('sys.stdin', io.StringIO('\n\n6\n0\n16\nx\n6\n')), contextlib.redirect_stderr(io.StringIO()):
         is_ok(run(script)[0], '12\n13\n5\n2\n', 'numbers of any size and up to 6')
     refused(script, '6')
 
 with subtest('mov'):
-    script = 'mov/circuit.py'
+    script = 'cpu/mov/circuit.py'
     output, names = run(script)
-    text = EXAMPLES.child('mov', 'README.md').slurp('UTF-8') or ''
+    text = EXAMPLES.child('cpu', 'mov', 'README.md').slurp('UTF-8') or ''
     ok(f'```text\n{output}```\n' in text, 'the numbers in the README')
     is_deeply_ok(names, ['Mov'], 'a single circuit is left')
     like_ok(
@@ -279,9 +279,9 @@ with subtest('mov'):
     refused(script, 'MOV A,5')
 
 with subtest('program'):
-    script = 'program/circuit.py'
+    script = 'cpu/program/circuit.py'
     output, names = run(script)
-    text = EXAMPLES.child('program', 'README.md').slurp('UTF-8') or ''
+    text = EXAMPLES.child('cpu', 'program', 'README.md').slurp('UTF-8') or ''
     ok(f'```text\n{output}```\n' in text, 'the numbers in the README')
     is_deeply_ok(names, ['Program'], 'a single circuit is left')
     like_ok(
@@ -294,9 +294,9 @@ with subtest('program'):
     refused(script, 'MOV A,5')
 
 with subtest('ram'):
-    script = 'ram/circuit.py'
+    script = 'cpu/ram/circuit.py'
     output, _ = run(script)
-    text = EXAMPLES.child('ram', 'README.md').slurp('UTF-8') or ''
+    text = EXAMPLES.child('cpu', 'ram', 'README.md').slurp('UTF-8') or ''
     ok(f'```text\n{output}```\n' in text, 'the numbers in the README')
     like_ok(
         run(script, '-p', '0=1,0,0=7,0')[0],
@@ -305,13 +305,13 @@ with subtest('ram'):
     )
     for orders in ('4', '0=16', '', '0;1', '0,1,2,3,0,1,2,3,0'):
         refused(script, '-p', orders)
-    script = 'ram/store.py'
+    script = 'cpu/ram/store.py'
     with mock.patch('sys.stdin', io.StringIO('2=13\n 2 \n4\nx\n2 = 7\n2\n')), contextlib.redirect_stderr(io.StringIO()):
         is_ok(run(script)[0], '0\n13\n13\n7\n', 'numbers put aside and found again')
     refused(script, '2=13')
 
 with subtest('sign'):
-    script = 'sign/circuit.py'
+    script = 'device/sign/circuit.py'
     is_deeply_ok(run(script, '--first', 'OPEN', '--second', 'CLOSED')[1], ['Sign'], 'other words')
     is_deeply_ok(run(script, '--first', 'A', '--second', ' ')[1], ['Sign'], 'a letter that blinks')
     refused(script, '--first', '')
@@ -319,7 +319,7 @@ with subtest('sign'):
     refused(script, '--second', 'Zażółć')
 
 with subtest('text'):
-    for script, name in (('text/circuit.py', 'Text'), ('text/period4.py', 'TextOf4')):
+    for script, name in (('device/text/circuit.py', 'Text'), ('device/text/period4.py', 'TextOf4')):
         is_deeply_ok(run(script, '--text', 'What?')[1], [name], 'another text')
         is_deeply_ok(run(script, '--text', ' ')[1], [name], 'nothing but a space')
         refused(script, '--text', '')
@@ -327,20 +327,20 @@ with subtest('text'):
         refused(script, '--text', 'Zażółć')
 
 with subtest('ticker'):
-    script = 'ticker/circuit.py'
+    script = 'device/ticker/circuit.py'
     is_deeply_ok(run(script, '--text', 'To be or not...')[1], ['Ticker'], 'another text')
     refused(script, '--text', '')
     refused(script, '--text', 'x' * 17)
     refused(script, '--text', 'ABCDEFGHIJKLMNOP')
     refused(script, '--text', 'Zażółć')
-    script = 'ticker/news.py'
+    script = 'device/ticker/news.py'
     with mock.patch('sys.stdin', io.StringIO('Hello\nz\nWORLD!\n')), contextlib.redirect_stderr(io.StringIO()):
         is_ok(run(script)[0], '\nHELLO\nWORLD!\n', 'what leaves the row')
     refused(script, '--letters', 'ABCDEFGHIJKLMNOP')
     refused(script, '--letters', '')
 
 with subtest('half-adder'):
-    script = 'half-adder/circuit.py'
+    script = 'basic/half-adder/circuit.py'
     output, names = run(script, '-a', '1', 'HalfAdder')
     is_ok(output.splitlines()[1:], ['  1 + 0 = 01'], 'only the given bits')
     is_deeply_ok(names, ['HalfAdder'], 'only the named circuit')
@@ -348,10 +348,10 @@ with subtest('half-adder'):
     refused(script, '-a', '2')
 
 with subtest('full-adder'):
-    script = 'full-adder/circuit.py'
+    script = 'basic/full-adder/circuit.py'
     output, _ = run(script, '-a', '1', '--carry-in', '1', 'FullAdder')
     is_ok(output.splitlines()[1:], ['  1 + 0 + 1 = 10'], 'only the given bits')
-    script = 'full-adder/four_bits.py'
+    script = 'basic/full-adder/four_bits.py'
     output, _ = run(script, '-a', '6', '-b', '7', 'Adder')
     is_ok(output.splitlines()[1:], ['   6 +  7 = 13'], 'only the given numbers')
     refused(script, '-a', '16')
@@ -362,41 +362,41 @@ with subtest('full-adder'):
             mock.patch('sys.stdin', io.StringIO('7 5\n9+9\n12+3\n 0 + 3\n')),
             contextlib.redirect_stderr(io.StringIO()),
         ):
-            output, _ = run('full-adder/calculator.py', '--engine', engine)
+            output, _ = run('basic/full-adder/calculator.py', '--engine', engine)
         is_ok(output, '7 + 5 = 12\n9 + 9 = 18\n0 + 3 = 3\n', f'the calculator in {engine}')
-    refused('full-adder/calculator.py', '7', '5')
+    refused('basic/full-adder/calculator.py', '7', '5')
     with mock.patch.dict('os.environ', BGOLLY=sys.executable), mock.patch('sys.stdin', io.StringIO('7 5\n')):
-        refused('full-adder/calculator.py', '--engine', 'bgolly')
+        refused('basic/full-adder/calculator.py', '--engine', 'bgolly')
     shape = load_module(EXAMPLES.child(*script.split('/'))).adder('Calculator', lamps=False).element.variants[0]
-    text = EXAMPLES.child('full-adder', 'README.md').slurp('UTF-8') or ''
+    text = EXAMPLES.child('basic', 'full-adder', 'README.md').slurp('UTF-8') or ''
     ok(f'all the {len(shape.cells)} cells of the adder' in text, 'its cells in the README')
     ok(re.search(rf'`S0` {shape.delay["S0"]} generations\s+later', text), 'when the first bit comes')
     ok(re.search(rf'after {shape.delay["Carry"]}\.', text), 'when the last one comes')
-    script = 'full-adder/lookahead.py'
+    script = 'basic/full-adder/lookahead.py'
     output, names = run(script, '-a', '6', '-b', '7', 'Lookahead')
     is_ok(output.splitlines()[1:], ['   6 +  7 = 13'], 'the same with lookahead')
     is_deeply_ok(names, ['Lookahead'], 'only the named circuit')
-    script = 'full-adder/nor.py'
+    script = 'basic/full-adder/nor.py'
     output, _ = run(script, '-a', '1', '--carry-in', '1', 'NorFullAdder')
     is_ok(output.splitlines()[1:], ['  1 + 0 + 1 = 10'], 'the same of NOR gates')
-    output, _ = run('full-adder/compare.py')
-    text = EXAMPLES.child('full-adder', 'README.md').slurp('UTF-8') or ''
+    output, _ = run('basic/full-adder/compare.py')
+    text = EXAMPLES.child('basic', 'full-adder', 'README.md').slurp('UTF-8') or ''
     ok(f'```text\n{output}```\n' in text, 'the comparison in the README is the one of the script')
 
 with subtest('xor'), tempdir() as directory, contextlib.chdir(directory):
-    script = 'xor/circuit.py'
+    script = 'basic/xor/circuit.py'
     like_ok(run(script)[0], r'Y gets a signal in the generation 76', 'the default')
     like_ok(run(script, '-b', '1')[0], r'Y gets no signal', 'the same signals')
     refused(script, '-a', '2')
 
 with subtest('flip-flop'):
-    script = 'flip-flop/circuit.py'
+    script = 'sequential/flip-flop/circuit.py'
     output, _ = run(script, '-s', '.#....#', '-r', '....#', 'FlipFlopOf6')
     is_ok(output.splitlines()[1:], ['  S .#....#', '  R ....#..', '  Q .###..#'], 'other signals')
     refused(script, '-s', '01')
 
 with subtest('register'):
-    script = 'register/circuit.py'
+    script = 'sequential/register/circuit.py'
     output, _ = run(script, '--data', '2718281828', '--clock', '..#...#')
     is_ok(output.splitlines()[1:], ['  D 2718281828', '  C ..#...#...', '  Q 0001111111'], 'other digits')
     refused(script, '--data', 'abc')

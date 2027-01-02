@@ -1,0 +1,12 @@
+[project]
+name = "adding-machine-example"
+version = "0.1.0"
+description = "An adding machine with a display for WireWorld"
+requires-python = ">=3.12"
+dependencies = ["wireworld-sdk"]
+
+[tool.uv]
+package = false
+
+[tool.uv.sources]
+wireworld-sdk = { path = "../../..", editable = true }

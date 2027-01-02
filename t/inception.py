@@ -11,7 +11,7 @@ from wireworld.library import Not
 from wireworld.project import load_circuits, load_module
 from wireworld.verify import ENGINES
 
-EXAMPLE = curfile().dirname().sibling('example', 'inception')
+EXAMPLE = curfile().dirname().sibling('example', 'device', 'inception')
 
 cell, row, loop, junction, inverter, tiles = (
     load_module(EXAMPLE.child(f'{name}.py')) for name in ('cell', 'row', 'loop', 'junction', 'inverter', 'tiles')
@@ -40,7 +40,7 @@ def subsets(names: list[str]) -> list[list[str]]:
 
 nobody: set[str] = set()
 
-with subtest('example/inception/row.py'):
+with subtest('example/device/inception/row.py'):
     is_deeply_ok([circuit.name for circuit in load_circuits(EXAMPLE.child('row.py'))], ['Row'], 'circuits')
     is_deeply_ok(
         cell.heads_of_wire(ROW, ['1'], [], 6),
@@ -53,7 +53,7 @@ with subtest('example/inception/row.py'):
         is_deeply_ok(heads_in_cells(circuit, 6), wanted, f'heads at {" ".join(heads)}')
         is_deeply_ok(cell.heads_inside(circuit, 6), wanted, 'and in the model')
 
-with subtest('example/inception/loop.py'):
+with subtest('example/device/inception/loop.py'):
     circuits = load_circuits(EXAMPLE.child('loop.py'))
     is_deeply_ok([circuit.name for circuit in circuits], ['Loop'], 'circuits')
     wanted = [{number} for number in '123412341']
@@ -75,7 +75,7 @@ with subtest('example/inception/loop.py'):
         start = engine(cells, 4 * ROUND)
         is_ok(engine(start, 4 * ROUND), start, f'a round is four generations inside in {name}')
 
-with subtest('example/inception/junction.py'):
+with subtest('example/device/inception/junction.py'):
     circuits = load_circuits(EXAMPLE.child('junction.py'))
     is_deeply_ok([circuit.name for circuit in circuits], ['Junction'], 'circuits')
     for heads in subsets(junction.NAMES):
@@ -89,7 +89,7 @@ with subtest('example/inception/junction.py'):
         'one electron goes on in two wires, two in one, and three in none',
     )
 
-with subtest('example/inception/inverter.py'):
+with subtest('example/device/inception/inverter.py'):
     circuits = load_circuits(EXAMPLE.child('inverter.py'))
     is_deeply_ok([circuit.name for circuit in circuits], ['Inverter'], 'circuits')
     cells = circuits[0].element.variants[0].cells

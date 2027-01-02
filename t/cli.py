@@ -16,7 +16,7 @@ from wireworld.project import load_circuits, load_subjects
 from wireworld.render import render_entity
 
 GATES = curfile().dirname().sibling('src', 'wireworld', 'library', 'basic', 'gates.py')
-CIRCUIT = curfile().dirname().sibling('example', 'xor', 'circuit.py')
+CIRCUIT = curfile().dirname().sibling('example', 'basic', 'xor', 'circuit.py')
 xor = Entity(Xor).element.variants[0]
 
 

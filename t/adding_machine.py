@@ -8,7 +8,7 @@ from wireworld.library.composite.seven_segment import LIT, display_for_6
 from wireworld.project import load_circuits, load_module
 from wireworld.verify import ENGINES, bench, check_entity
 
-EXAMPLE = curfile().dirname().sibling('example', 'adding-machine', 'circuit.py')
+EXAMPLE = curfile().dirname().sibling('example', 'device', 'adding-machine', 'circuit.py')
 TICK = 768
 
 type Cells = set[tuple[int, int]]
@@ -60,7 +60,7 @@ def watch(circuit: Circuit, ticks: int, every: int) -> list[list[str]]:
 module = load_module(EXAMPLE)
 signs = {''.join(sorted(bar for bar in LIT if f'{number:X}' in LIT[bar])): number for number in range(16)}
 
-with subtest('example/adding-machine/circuit.py'):
+with subtest('example/device/adding-machine/circuit.py'):
     is_deeply_ok([circuit.name for circuit in load_circuits(EXAMPLE)], ['AddingMachine'], 'circuits')
     ok(Entity(SevenSegment).element.variants[1].clocked, 'the display works in periods')
 

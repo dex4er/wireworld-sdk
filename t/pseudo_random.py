@@ -8,7 +8,7 @@ from wireworld.golly import find_bgolly
 from wireworld.project import load_circuits, load_module
 from wireworld.verify import ENGINES, check_entity
 
-EXAMPLE = curfile().dirname().sibling('example', 'pseudo-random', 'circuit.py')
+EXAMPLE = curfile().dirname().sibling('example', 'sequential', 'pseudo-random', 'circuit.py')
 TICK = 264
 BITS = 4
 # What the comments and the README of the example show.
@@ -16,7 +16,7 @@ NUMBERS = [0, 8, 12, 14, 7, 11, 13, 6, 3, 9, 4, 10, 5, 2, 1]
 
 engines = {name: engine for name, engine in ENGINES.items() if name != 'bgolly' or find_bgolly()}
 
-with subtest('example/pseudo-random/circuit.py'):
+with subtest('example/sequential/pseudo-random/circuit.py'):
     circuits = load_circuits(EXAMPLE)
     is_deeply_ok([circuit.name for circuit in circuits], ['Random'], 'circuits')
     circuit = circuits[0]
@@ -66,7 +66,7 @@ with subtest('example/pseudo-random/circuit.py'):
 
 draw = load_module(EXAMPLE.sibling('draw.py'))
 
-with subtest('example/pseudo-random/draw.py'):
+with subtest('example/sequential/pseudo-random/draw.py'):
     for name in ('model', *engines):
         drawn = list(draw.draw([''] * 30, name))
         is_deeply_ok(sorted(drawn[:15]), list(range(15)), f'each number once in {name}')

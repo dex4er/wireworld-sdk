@@ -6,14 +6,14 @@ from wireworld.golly import find_bgolly
 from wireworld.project import load_circuits
 from wireworld.verify import ENGINES, check_entity
 
-EXAMPLE = curfile().dirname().sibling('example', 'counter', 'circuit.py')
+EXAMPLE = curfile().dirname().sibling('example', 'sequential', 'counter', 'circuit.py')
 TICK = 264
 # All the numbers, and some of the next round.
 TICKS = 260
 
 engines = {name: engine for name, engine in ENGINES.items() if name != 'bgolly' or find_bgolly()}
 
-with subtest('example/counter/circuit.py'):
+with subtest('example/sequential/counter/circuit.py'):
     circuits = load_circuits(EXAMPLE)
     is_deeply_ok([circuit.name for circuit in circuits], ['Counter'], 'circuits')
     circuit = circuits[0]

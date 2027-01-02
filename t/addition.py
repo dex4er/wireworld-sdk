@@ -9,7 +9,7 @@ from wireworld.library.composite.seven_segment import LIT, display_for_6
 from wireworld.project import load_circuits, load_module
 from wireworld.verify import ENGINES, check_entity
 
-EXAMPLE = curfile().dirname().sibling('example', 'addition', 'circuit.py')
+EXAMPLE = curfile().dirname().sibling('example', 'device', 'addition', 'circuit.py')
 TICK = 1632
 COUNT = 11
 # How often the bars are looked at.
@@ -64,7 +64,7 @@ def watch(sums: list[tuple[int, int]]) -> list[list[str]]:
     return seen
 
 
-with subtest('example/addition/circuit.py'):
+with subtest('example/device/addition/circuit.py'):
     circuits = load_circuits(EXAMPLE)
     is_deeply_ok([circuit.name for circuit in circuits], ['Addition'], 'circuits')
     circuit = circuits[0]

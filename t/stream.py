@@ -23,7 +23,7 @@ from wireworld.stream import STREAM_ENGINES, Stream, StreamError, alone
 from wireworld.verify import Inputs, Outputs
 
 EXAMPLE = curfile().dirname().sibling('example')
-FULL_ADDER = EXAMPLE.child('full-adder', 'circuit.py')
+FULL_ADDER = EXAMPLE.child('basic', 'full-adder', 'circuit.py')
 # No test opens a window.
 ENGINES = [engine for engine in STREAM_ENGINES if engine != 'golly' and (engine != 'bgolly' or find_bgolly())]
 
@@ -65,7 +65,7 @@ for engine in ENGINES:
         is_deeply_ok(carried, [False, False], 'the carry does not wait for the next line')
 
         # The outputs of a slot come at different times, some of them after the ones of the next slots.
-        adder = example('full-adder', 'four_bits.py', name='Adder')
+        adder = example('basic', 'full-adder', 'four_bits.py', name='Adder')
         flow = Stream(adder, engine=engine)
         ok(len(set(flow.variant.delay.values())) > 1 and flow.behind > 9, 'outputs with different delays')
         sums = [(rng.randrange(16), rng.randrange(16), rng.randrange(2)) for _ in range(40)]
@@ -90,8 +90,8 @@ with subtest('The engines agree'):
         # Its variant for 4 has a port behind the edge.
         (alone(Nimply, 4), 40),
         (alone(SerialComparator), 100),
-        (example('pseudo-random', 'circuit.py'), 40),
-        (example('register', 'circuit.py'), 60),
+        (example('sequential', 'pseudo-random', 'circuit.py'), 40),
+        (example('sequential', 'register', 'circuit.py'), 60),
     ):
         slots = [{name: rng.random() < 0.5 for name in circuit.input} for _ in range(count)]
         found = {engine: list(Stream(circuit, engine=engine).answers(slots)) for engine in ENGINES}
@@ -150,9 +150,13 @@ with subtest('wireworld stream'):
     is_ok(output, '0\n', 'the lines before it')
     like_ok(errors, r"line 2: '1' is not a digit 0 or 1 for each of A, B", 'its number')
     like_ok(run('12\n', 'Xor')[2], r'line 1: ', 'another digit')
-    like_ok(run('1\n', str(EXAMPLE.child('pseudo-random', 'circuit.py')))[2], r'an empty line', 'no inputs')
+    like_ok(
+        run('1\n', str(EXAMPLE.child('sequential', 'pseudo-random', 'circuit.py')))[2], r'an empty line', 'no inputs'
+    )
     is_ok(
-        run('\n\n', str(EXAMPLE.child('pseudo-random', 'circuit.py')))[1].count('\n'), 2, 'an empty line for a period'
+        run('\n\n', str(EXAMPLE.child('sequential', 'pseudo-random', 'circuit.py')))[1].count('\n'),
+        2,
+        'an empty line for a period',
     )
     like_ok(run('', str(FULL_ADDER))[2], r'choose one with --name: .*FullAdder, FastFullAdder', 'several circuits')
     like_ok(run('', str(FULL_ADDER), '--name', 'Nope')[2], r'no Nope, there is', 'a wrong name')
@@ -162,7 +166,7 @@ with subtest('wireworld stream'):
         is_ok(run('01\n', 'Xor', '--engine', 'bgolly')[0], 1, 'no bgolly')
 
 with subtest('wireworld stream --show'):
-    clock = str(EXAMPLE.child('digital-clock', 'circuit.py'))
+    clock = str(EXAMPLE.child('device', 'digital-clock', 'circuit.py'))
     code, output, errors = run('', clock, '--show', '--until', '6000')
     is_ok(code, 0, 'exit code')
     is_ok(output, '', 'a clock has no outputs')
@@ -173,7 +177,7 @@ with subtest('wireworld stream --show'):
     times = [int(line.split()[0]) for line in errors.splitlines()[1:]]
     ok(times == sorted(set(times)) and times[-1] <= 6000, 'until the generation that is given')
 
-    gate = str(EXAMPLE.child('xor', 'circuit.py'))
+    gate = str(EXAMPLE.child('basic', 'xor', 'circuit.py'))
     given = '01\n11\n10\n00\n'
     code, output, errors = run(given, gate, '--show')
     is_ok(output, run(given, gate)[1], 'the standard output is the same')
@@ -185,10 +189,10 @@ with subtest('wireworld stream --show'):
 
     lines = shown(clock, '--until', '3000')
     is_deeply_ok([line['time'] for line in lines], [time for time in times if time <= 3000], 'the same times as JSON')
-    simulation = example('digital-clock', 'circuit.py').simulate()
+    simulation = example('device', 'digital-clock', 'circuit.py').simulate()
     simulation.run(lines[-1]['time'])
     is_deeply_ok(lines[-1]['shows'], simulation.shows, 'with the names of the simulation')
-    ticker = shown(str(EXAMPLE.child('ticker', 'circuit.py')), '--until', '4900')
+    ticker = shown(str(EXAMPLE.child('device', 'ticker', 'circuit.py')), '--until', '4900')
     is_deeply_ok(
         [*ticker[-1]['shows'].values()],
         [[[*row] for row in picture(letter)] for letter in 'ELLO W'],
@@ -199,7 +203,7 @@ with subtest('wireworld stream --show'):
     run('', clock, '--show', '--until', '600', '--rate', '1000')
     ok(time.monotonic() - before >= 0.59, 'not faster than asked')
 
-    counter = str(EXAMPLE.child('counter', 'circuit.py'))
+    counter = str(EXAMPLE.child('sequential', 'counter', 'circuit.py'))
     code, output, errors = run('', counter, '--show', '--until', '1500', '--period', '264')
     ok(output.splitlines(), 'a circuit without inputs has outputs as well')
     ok(int(errors.splitlines()[-1].split()[0]) <= 1500, 'and ends in time')
@@ -219,12 +223,12 @@ with subtest('wireworld stream --show'):
 with subtest('Ctrl+C'):
     for name in ('load_subjects', 'write_shows'):
         with mock.patch(f'wireworld.cli.{name}', side_effect=KeyboardInterrupt):
-            code, _, errors = run('', str(EXAMPLE.child('counter', 'circuit.py')), '--show')
+            code, _, errors = run('', str(EXAMPLE.child('sequential', 'counter', 'circuit.py')), '--show')
         is_ok(code, 130, f'exit code, in {name}')
         ok('Traceback' not in errors, 'without a traceback')
 
 with subtest('wireworld stream --json'):
-    adder = (str(EXAMPLE.child('full-adder', 'four_bits.py')), '--name', 'Adder', '--json')
+    adder = (str(EXAMPLE.child('basic', 'full-adder', 'four_bits.py')), '--name', 'Adder', '--json')
     code, output, errors = run('{"A": 7, "B": 5}\n{"CarryIn": true, "B": 15}\n{}\n', *adder)
     is_ok(code, 0, 'exit code')
     is_ok(output, '{"S":12,"Carry":0}\n{"S":0,"Carry":1}\n{"S":0,"Carry":0}\n', 'numbers on several wires')
@@ -257,7 +261,7 @@ with subtest('wireworld stream --json'):
     seen_at = [len(bits) for _ in flow.answers(ones())]
     is_deeply_ok(seen_at[15::16], [16, 32, 48], 'the answer to a number is complete before the next one')
 
-    code, output, _ = run('\n{}\n', str(EXAMPLE.child('counter', 'circuit.py')), '--json')
+    code, output, _ = run('\n{}\n', str(EXAMPLE.child('sequential', 'counter', 'circuit.py')), '--json')
     is_ok(output, '{"Q":3}\n{"Q":4}\n', 'a circuit without inputs')
     like_ok(run('', 'Xor', '--bits', '3')[2], 'need --json', 'bits of what')
 

@@ -8,7 +8,7 @@ from wireworld.library.composite.pixels import ORDER, character_display
 from wireworld.project import load_circuits, load_module
 from wireworld.verify import ENGINES
 
-EXAMPLE = curfile().dirname().sibling('example', 'text')
+EXAMPLE = curfile().dirname().sibling('example', 'device', 'text')
 # The scripts with the names of their circuits and the distances between two signals.
 SCRIPTS = (('circuit.py', 'Text', 6), ('period4.py', 'TextOf4', 4))
 TICK = 1536
@@ -46,7 +46,7 @@ def lit(grid: Grid, places: dict[tuple[int, int], Cells], generations: int = 3) 
 for script, title, period in SCRIPTS:
     module = load_module(EXAMPLE.child(script))
 
-    with subtest(f'example/text/{script}'):
+    with subtest(f'example/device/text/{script}'):
         is_deeply_ok([circuit.name for circuit in load_circuits(EXAMPLE.child(script))], [title], 'circuits')
         start = module.circuit.element.variants[0].cells
         for name, engine in engines.items():

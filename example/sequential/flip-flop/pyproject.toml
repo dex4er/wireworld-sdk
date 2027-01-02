@@ -1,0 +1,12 @@
+[project]
+name = "flip-flop-example"
+version = "0.1.0"
+description = "A memory of one bit for WireWorld"
+requires-python = ">=3.12"
+dependencies = ["wireworld-sdk"]
+
+[tool.uv]
+package = false
+
+[tool.uv.sources]
+wireworld-sdk = { path = "../../..", editable = true }

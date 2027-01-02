@@ -173,15 +173,19 @@ with subtest('Capacity'):
     is_deeply_ok([name for name, one in nothing.items() if changes(one)], ['Doubler'], 'which have no state to keep')
     is_ok(rows(Entity(library.FlipFlopD))['capacity'], '1 bit', 'what is written for a flip-flop')
     is_ok(rows(Entity(library.SevenSegment))['capacity'], '112 bits, constant', 'for a table')
-    is_ok(rows(example('ping'))['capacity'], '138 bits, 72 of them constant', 'and for a circuit, with the nested ones')
+    is_ok(
+        rows(example('network/ping'))['capacity'],
+        '138 bits, 72 of them constant',
+        'and for a circuit, with the nested ones',
+    )
     ok('capacity' not in rows(Entity(Xor)), 'and nothing for a gate')
 
 with subtest('Examples'):
     for name, script, pace in (
-        ('digital-clock', 'circuit.py', 6),
-        ('seven-segment', 'circuit.py', 6),
-        ('seven-segment', 'period4.py', 4),
-        ('counter', 'circuit.py', 6),
+        ('device/digital-clock', 'circuit.py', 6),
+        ('device/seven-segment', 'circuit.py', 6),
+        ('device/seven-segment', 'period4.py', 4),
+        ('sequential/counter', 'circuit.py', 6),
     ):
         circuit = example(name, script)
         assert circuit.element
@@ -205,9 +209,9 @@ with subtest('The time until the answer'):
         f'{wires.element.variants[0].delay["Y"]} generations from the inputs to the last output',
         'with inputs and outputs',
     )
-    ok('answer' not in rows(example('ticker')), 'nothing without a clock')
-    ok('answer' not in rows(example('serial-adder')), 'nor when it never comes to rest')
-    clock = example('digital-clock')
+    ok('answer' not in rows(example('device/ticker')), 'nothing without a clock')
+    ok('answer' not in rows(example('sequential/serial-adder')), 'nor when it never comes to rest')
+    clock = example('device/digital-clock')
     found = answers(clock)
     is_deeply_ok(sorted(found), ['Pixel', 'SevenSegment'], 'what can be seen on a clock')
     # The fourth minute is 21:40, with a carry. The next tick but one is the next minute.
@@ -241,7 +245,7 @@ with subtest('The command'), tempdir() as directory:
     found = measure(Entity(Nand), 1)
     is_deeply_ok(from_json(info('--json', 'Nand')[1].splitlines()[1]), asdict(found), 'a line of JSON for each shape')
     is_deeply_ok(load_all(info('--yaml', 'Nand')[1])[1], asdict(found), 'a document of YAML for each shape')
-    script = str(EXAMPLES.child('digital-clock', 'circuit.py'))
+    script = str(EXAMPLES.child('device', 'digital-clock', 'circuit.py'))
     clock = from_json(info('--json', script)[1])
     is_deeply_ok(load_all(info('--yaml', script)[1]), [clock], 'a circuit as JSON and as YAML')
     is_deeply_ok(clock['clocks'], [{'ticks': 2016, 'signals': 336, 'count': 1}], 'numbers and not text')

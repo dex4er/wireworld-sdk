@@ -10,19 +10,19 @@ Golly in both directions.
 A circuit is not only something to look at. It can take data from outside and give its answers back while it runs, in the window of Golly or without any window. So a pattern
 of WireWorld can be [a function, a part of a pipe in the shell, or a server on a network](#a-circuit-as-a-program).
 
-[![A counter of 8 bits goes from 127 to 128: the carry runs from lamp to lamp](example/counter/counter.gif)](example/counter)
+[![A counter of 8 bits goes from 127 to 128: the carry runs from lamp to lamp](example/sequential/counter/counter.gif)](example/sequential/counter)
 
-This is [a counter of 8 bits](example/counter) made with it, in the moment when it goes from 127 to 128 and then to 129. White
+This is [a counter of 8 bits](example/sequential/counter) made with it, in the moment when it goes from 127 to 128 and then to 129. White
 and blue are the electrons that run along the wires, and the lamps show the number in the binary system.
 
-[![A light runs over eight lamps from the left to the right and back, with a tail behind it](example/kitt/kitt.gif)](example/kitt)
+[![A light runs over eight lamps from the left to the right and back, with a tail behind it](example/device/kitt/kitt.gif)](example/device/kitt)
 
-And this is [the scanner of KITT](example/kitt), the car of Knight Rider. A few electrons go around in a loop of wire, and light
+And this is [the scanner of KITT](example/device/kitt), the car of Knight Rider. A few electrons go around in a loop of wire, and light
 one lamp after another on their way there and back.
 
-[![The text HELLO WIREWORLD runs from the right to the left](example/ticker/screen.gif)](example/ticker)
+[![The text HELLO WIREWORLD runs from the right to the left](example/device/ticker/screen.gif)](example/device/ticker)
 
-This is the screen of [a running text](example/ticker). Each pixel is a folded wire full of electrons, and the whole text comes to the six letters on
+This is the screen of [a running text](example/device/ticker). Each pixel is a folded wire full of electrons, and the whole text comes to the six letters on
 a single wire.
 
 ## What WireWorld is
@@ -83,7 +83,7 @@ Without Golly, `--engine wireworld` runs the same cells in the simulator of this
 The circuit reads the standard input and writes to the standard output, as any other program of the shell. Here two patterns are behind each other, first an AND and then a NOT:
 
 ```console
-$ cd example/bitwise
+$ cd example/cpu/bitwise
 $ echo '12 10' | uv run python bitwise.py --engine bgolly and | uv run python bitwise.py --engine bgolly not
 247
 ```
@@ -115,7 +115,7 @@ with SerialPort(circuit, engine="bgolly") as port:
 
 ### On a network
 
-[example/ping](example/ping) answers a real `ping`, and [example/udp-echo](example/udp-echo) is a server that sends packets of UDP back. What comes to them is real, the same
+[example/network/ping](example/network/ping) answers a real `ping`, and [example/network/udp-echo](example/network/udp-echo) is a server that sends packets of UDP back. What comes to them is real, the same
 as what computers send through the Internet, and the circuit makes the reply, bit by bit. `socat` stands between the network and the circuit. With `--engine golly` you can watch somebody's ping run through the wires.
 
 ### More about it
@@ -132,10 +132,20 @@ uv sync
 uv run pyjo-prove -r -j 4 t
 ```
 
+## Examples
+
+Each example is a project of its own, with a description of the circuit and its flowchart, and most of them have an animation. [The list](example/README.md) has all of them, in an order to read them in:
+
+- [Basic](example/README.md#basic): gates, adders and a multiplexer.
+- [Sequential](example/README.md#sequential): flip-flops, registers and counters, which remember something.
+- [CPU](example/README.md#cpu): the parts of a processor, up to a program that runs from a memory.
+- [Devices](example/README.md#devices): clocks, displays, a die and other things that do something by themselves.
+- [Network](example/README.md#network): circuits that answer `ping` and packets of UDP.
+
 ## A circuit
 
-[example/xor](example/xor) is a project to start from. Its
-[circuit.py](example/xor/circuit.py) is a XOR gate with wires, as here, and with a few additions:
+[example/basic/xor](example/basic/xor) is a project to start from. Its
+[circuit.py](example/basic/xor/circuit.py) is a XOR gate with wires, as here, and with a few additions:
 
 ```python
 from wireworld import Circuit, render_entity
@@ -157,7 +167,7 @@ render_entity(circuit, "xor.mc")
 ```
 
 ```bash
-cd example/xor
+cd example/basic/xor
 uv run wireworld run circuit.py
 ```
 
@@ -181,37 +191,21 @@ uv run wireworld run circuit.py
   `period` of the other one.
 - An output can go to several inputs: `a >> xor.A` and `a >> delay.A` share one wire until they part. An
   input takes one wire only.
-- `NAND` and `NOR` are enough for all the other gates: [example/universal](example/universal) makes them, with
+- `NAND` and `NOR` are enough for all the other gates: [example/basic/universal](example/basic/universal) makes them, with
   functions that take signals and return a signal.
-- A single gate is enough for numbers, when their bits come one after another: [example/bitwise](example/bitwise) is a
+- A single gate is enough for numbers, when their bits come one after another: [example/cpu/bitwise](example/cpu/bitwise) is a
   filter for the shell that does `and`, `xor` and the others.
-- A circuit can answer [a real network](#on-a-network): [example/ping](example/ping) replies to ping with 12 elements, and `socat` brings the packets to it.
-  [example/udp-echo](example/udp-echo) gives back packets of UDP, with their addresses swapped.
+- A circuit can answer [a real network](#on-a-network): [example/network/ping](example/network/ping) replies to ping with 12 elements, and `socat` brings the packets to it.
+  [example/network/udp-echo](example/network/udp-echo) gives back packets of UDP, with their addresses swapped.
 - Each input needs a wire, or the circuit is an error. One that should always be 0 goes to the ground: `circuit.ground(display.B8)`.
 - `circuit.logic()` runs the logic alone, without time, from `circuit.input` to `circuit.output`.
 
 Wires do not cross by themselves. Put a `Cross` where two of them have to: the signal of `A` goes on from `Y`, and
-the one of `B` from `Z`. [example/half-adder](example/half-adder) needs one.
+the one of `B` from `Z`. [example/basic/half-adder](example/basic/half-adder) needs one.
 
-[example/full-adder](example/full-adder) makes a half adder an element of the project, with `Composite`, and builds a
+[example/basic/full-adder](example/basic/full-adder) makes a half adder an element of the project, with `Composite`, and builds a
 full adder of two of them, and an adder of 4 bits of four such ones. It also compares it with a full adder of nine `Nor`,
 and the adder of 4 bits with one that looks ahead for its carries. Its `calculator.py` adds the digits that you type.
-
-[example/flip-flop](example/flip-flop) is a memory of one bit, with signals on long wires that turn it on and off. Its
-comments explain what such a circuit is for and how it is built.
-
-[example/counter](example/counter) counts to 255 by itself and shows the number on 8 lamps.
-
-[example/decade-counter](example/decade-counter) counts from 0 to 9, as people do, and shows the digit on a display. It does so in two ways: with gates between its bits, and with a `Counter` that is sent back to 0.
-
-[example/digital-clock](example/digital-clock) shows hours and minutes, with a colon that blinks. It has three such counters in a row. Another one there has seconds as well, and
-both start at the time of the computer.
-
-[example/register](example/register) keeps a number of 4 bits, which it takes from the wires when the clock says so.
-
-[example/mov](example/mov) has two registers and a program: a number goes into the first one, and from there to the second one, as `MOV` does it in a processor.
-
-[example/program](example/program) has the same registers with the program in a memory. A counter goes from order to order, and one of the orders jumps back to the first one.
 
 ### Loops
 
@@ -233,19 +227,19 @@ how many generations they have to be apart, 80 here, and `wireworld run` prints 
 faster is a `TimingError`, while for signals from the outside it is up to you.
 
 Give the connection that goes back as the last one, as elements without `at` are placed along the others. With more
-than one loop, places usually have to be given. [example/pseudo-random](example/pseudo-random) has two of them, and makes
-numbers that look random. [example/dice](example/dice) uses it to roll a die.
+than one loop, places usually have to be given. [example/sequential/pseudo-random](example/sequential/pseudo-random) has two of them, and makes
+numbers that look random. [example/device/dice](example/device/dice) uses it to roll a die.
 
-[example/serial-adder](example/serial-adder) adds two numbers bit by bit, with one full adder and a flip-flop that keeps the
+[example/sequential/serial-adder](example/sequential/serial-adder) adds two numbers bit by bit, with one full adder and a flip-flop that keeps the
 carry. The numbers go around in loops of wire.
-[example/accumulator](example/accumulator) puts the sum back into its loop, and counts by 3.
-[example/adding-machine](example/adding-machine) does the same more slowly, and shows each sum as a digit.
-[example/addition](example/addition) adds pairs of digits, and shows both of them and the sum side by side.
+[example/cpu/accumulator](example/cpu/accumulator) puts the sum back into its loop, and counts by 3.
+[example/device/adding-machine](example/device/adding-machine) does the same more slowly, and shows each sum as a digit.
+[example/device/addition](example/device/addition) adds pairs of digits, and shows both of them and the sum side by side.
 
-A loop can also be the whole circuit: in [example/kitt](example/kitt) a few electrons in a loop make a light that runs
+A loop can also be the whole circuit: in [example/device/kitt](example/device/kitt) a few electrons in a loop make a light that runs
 there and back.
 
-[example/inception](example/inception) is WireWorld in WireWorld: each cell of a small wire is a circuit, and an electron of the small world runs through it, around a loop, to a place where three wires meet, or through a whole gate.
+[example/device/inception](example/device/inception) is WireWorld in WireWorld: each cell of a small wire is a circuit, and an electron of the small world runs through it, around a loop, to a place where three wires meet, or through a whole gate.
 
 ### Labels
 
@@ -339,22 +333,22 @@ with SerialPort(circuit, late=16, engine="golly", speed=7) as port:
 ```
 
 The circuit has an input for the data and one output, and may have an input `Start` that gets a signal with the first bit of each message. With other names, tell them: `data="D"`, `start="Begin"`,
-`out="Q"`. `late` is how many periods the answer waits in a `Shift`. Between two messages the circuit stands still. [example/ping](example/ping) and [example/udp-echo](example/udp-echo) answer a network in this way.
+`out="Q"`. `late` is how many periods the answer waits in a `Shift`. Between two messages the circuit stands still. [example/network/ping](example/network/ping) and [example/network/udp-echo](example/network/udp-echo) answer a network in this way.
 
 These examples have a script that talks to the circuit in this way, with the keyboard and the screen. Take `--engine golly` to watch it:
 
-| Script                                                       | You type          | It answers                    |
-| ------------------------------------------------------------ | ----------------- | ----------------------------- |
-| [arithmetic/arithmetic.py](example/arithmetic/arithmetic.py) | two numbers       | their sum or difference       |
-| [bitwise/bitwise.py](example/bitwise/bitwise.py)             | two numbers       | `and`, `xor` or so of them    |
-| [full-adder/calculator.py](example/full-adder/calculator.py) | two digits        | their sum                     |
-| [one-wire/talk.py](example/one-wire/talk.py)                 | four texts        | the same, after a single wire |
-| [ping/pong.py](example/ping/pong.py)                         | a message of ICMP | the reply to it               |
-| [udp-echo/server.py](example/udp-echo/server.py)             | a packet of UDP   | the same data                 |
-| [dice/throw.py](example/dice/throw.py)                       | Enter             | the face of the die           |
-| [pseudo-random/draw.py](example/pseudo-random/draw.py)       | Enter, or a limit | a random number               |
-| [ram/store.py](example/ram/store.py)                         | 2=13, or 2        | the number from the cell 2    |
-| [ticker/news.py](example/ticker/news.py)                     | any text          | what has left the row         |
+| Script                                                                       | You type          | It answers                    |
+| ---------------------------------------------------------------------------- | ----------------- | ----------------------------- |
+| [cpu/arithmetic/arithmetic.py](example/cpu/arithmetic/arithmetic.py)         | two numbers       | their sum or difference       |
+| [cpu/bitwise/bitwise.py](example/cpu/bitwise/bitwise.py)                     | two numbers       | `and`, `xor` or so of them    |
+| [basic/full-adder/calculator.py](example/basic/full-adder/calculator.py)     | two digits        | their sum                     |
+| [network/one-wire/talk.py](example/network/one-wire/talk.py)                 | four texts        | the same, after a single wire |
+| [network/ping/pong.py](example/network/ping/pong.py)                         | a message of ICMP | the reply to it               |
+| [network/udp-echo/server.py](example/network/udp-echo/server.py)             | a packet of UDP   | the same data                 |
+| [device/dice/throw.py](example/device/dice/throw.py)                         | Enter             | the face of the die           |
+| [sequential/pseudo-random/draw.py](example/sequential/pseudo-random/draw.py) | Enter, or a limit | a random number               |
+| [cpu/ram/store.py](example/cpu/ram/store.py)                                 | 2=13, or 2        | the number from the cell 2    |
+| [device/ticker/news.py](example/device/ticker/news.py)                       | any text          | what has left the row         |
 
 The simulation raises a `SimulationError` when signals come to an element closer than its `period`, or not in time
 with the clock that it has inside.
@@ -382,7 +376,7 @@ well is there alone, as `HALF ADDER 1`, and one that says nothing more than the 
 `of` tells what it is about.
 
 A dot goes along the arrows, step by step, as a signal goes from the inputs and the clocks through the elements. For this Mermaid 12.3
-is needed, and an older one, from 11.5 on, shows only the arrows. This is [example/message](example/message):
+is needed, and an older one, from 11.5 on, shows only the arrows. This is [example/device/message](example/device/message):
 
 ```mermaid
 ---
@@ -435,7 +429,7 @@ an FPGA, and both have the same inputs, outputs and lights:
 - `.model.v` is made of the elements, as a person would draw it: an `Xor` is `A ^ B`, and a `Shift` a shift register. A tick is a period, and wires are only wires. What comes back in
   a loop some periods later gets registers for them.
 
-The echo of [example/ping](example/ping) needs 2826 flip-flops in the first one and 66 in the second one.
+The echo of [example/network/ping](example/network/ping) needs 2826 flip-flops in the first one and 66 in the second one.
 
 - The inputs and outputs have the names that they have in the circuit. A signal is a 1 for a single tick, and the comment at the top tells how often signals may come.
 - A tick with `reset` at 1 brings back the start, with the electrons of the clocks in their places.
@@ -508,7 +502,7 @@ animations, in [docs/gates](docs/gates).
 
 `BitSequence(11, bits=5, period=6)` gives a bit every 6 generations, from the lowest one. It also takes bytes, `BitSequence(b"Hi", 16, 6)`, a list of bits, or
 numbers with a width, `BitSequence([8, 12, 10], 12, 6, width=4)`. What is left of the round is silent. A `Clock` with the time of a round, `Clock(16 * 6, pace=6)`, tells
-where it begins, as [example/udp-echo](example/udp-echo) does with a packet.
+where it begins, as [example/network/udp-echo](example/network/udp-echo) does with a packet.
 
 `Memory(11, bits=5, period=6, write=True)` begins with the same bits, and can change them. A
 signal on `W` puts the bit of `D` in the place of the one that is on `Q`. Keep `W` for `bits` periods to write the whole number, or to
@@ -524,48 +518,48 @@ other input, use `Shift`.
 `Rom([3, 5, 2, 7], bits=4)` has 4 words, so the inputs `A0` and `A1` choose one of them, and it comes out on `Q0` to `Q3`. There can be up to
 16 words. The address has to be there in each period, as from flip-flops, and the word follows within two rounds of 16 periods and the
 delay of the element. For a moment after a change it may be a wrong one. With the inputs as an address, it is also any table of truth:
-`Rom([0, 1, 1, 0], bits=1)` is an `Xor`, only much slower. [example/message](example/message) keeps a word in it, and shows its letters one
+`Rom([0, 1, 1, 0], bits=1)` is an `Xor`, only much slower. [example/device/message](example/device/message) keeps a word in it, and shows its letters one
 after another.
 
 `Serializer(4)` is the way from `Rom` to `SerialAdder`: it takes `D0` to `D3` when a signal comes on `C`, and sends `D0` at once and the
 others in the next periods. Leave at least as many periods between two signals on `C` as there are bits, or both numbers are mixed.
 
 `Deserializer(4)` is the way back, from `SerialAdder` to `SevenSegment`: a signal on `C` takes the 4 bits that came on `D` just before it, and `Q0` to `Q3` keep them until the
-next one. Give the signal in the period after the highest bit, which may be the one of the first bit of the next number. [example/addition](example/addition) has three of them.
+next one. Give the signal in the period after the highest bit, which may be the one of the first bit of the next number. [example/device/addition](example/device/addition) has three of them.
 
-`SevenSegment` shows the number on its inputs, as [example/seven-segment](example/seven-segment) does with a counter. Its bits have to
+`SevenSegment` shows the number on its inputs, as [example/device/seven-segment](example/device/seven-segment) does with a counter. Its bits have to
 be there in each period, as from flip-flops, and stand still for at least 500 generations, or there is no time to read the digit. For a
 moment after a change it may show a wrong one.
 
 `CharacterDisplay('0123456789ABCDEF')` does the same with pixels, and the characters can be any ones of ASCII. It needs more time than a
-`SevenSegment`, about 700 generations until a new character is complete. [example/text](example/text) shows a text with it, one letter after another, and
-[example/sign](example/sign) has a row of them for whole words. They are narrow enough to stand side by side, one every 160 cells. In
-[example/ticker](example/ticker) a text runs along a row of `TickerDisplay`, which needs a single wire for all of them. With
+`SevenSegment`, about 700 generations until a new character is complete. [example/device/text](example/device/text) shows a text with it, one letter after another, and
+[example/device/sign](example/device/sign) has a row of them for whole words. They are narrow enough to stand side by side, one every 160 cells. In
+[example/device/ticker](example/device/ticker) a text runs along a row of `TickerDisplay`, which needs a single wire for all of them. With
 a `PixelDisplay` you light the pixels yourself, for signs that are not in the font.
 
-`Multiplexer` chooses one of two signals. Three of them choose one of four, as in [example/multiplexer](example/multiplexer), which also has
+`Multiplexer` chooses one of two signals. Three of them choose one of four, as in [example/basic/multiplexer](example/basic/multiplexer), which also has
 the multiplexers of the textbooks to compare. When numbers come bit by bit, one is enough for numbers of any length: keep `S` for all the bits.
 
-`NotAllEqual` watches over three things that should be the same. It is also the rule of WireWorld for a cell with three neighbours, so [example/inception](example/inception) has it in a
+`NotAllEqual` watches over three things that should be the same. It is also the rule of WireWorld for a cell with three neighbours, so [example/device/inception](example/device/inception) has it in a
 junction of three wires.
 
 `Demultiplexer` sends one signal one of two ways, and three of them one of four. With multiplexers at the other end, many calls share a single wire, as in
-[example/one-wire](example/one-wire). Keep `A` at 1, and it is a decoder: the signal comes out where `S` tells.
+[example/network/one-wire](example/network/one-wire). Keep `A` at 1, and it is a decoder: the signal comes out where `S` tells.
 
-`Decoder` does the same for four ways, with a number of two bits. In [example/ram](example/ram) it chooses the cell of a memory that takes a number, and a few multiplexers choose the one that is read. For
+`Decoder` does the same for four ways, with a number of two bits. In [example/cpu/ram](example/cpu/ram) it chooses the cell of a memory that takes a number, and a few multiplexers choose the one that is read. For
 more ways, take one `Decoder` for the highest bits, and give each of its outputs to `E` of another one.
 
 `PriorityEncoder` goes from the wires back to a number. Many of them may have a signal, and the highest one wins. Look at `V` first, as the number is 0 for a signal on `D0` and for none at all.
-[example/interrupt](example/interrupt) has four devices that call a processor in this way.
+[example/cpu/interrupt](example/cpu/interrupt) has four devices that call a processor in this way.
 
 `SerialComparator` shows the answer until the next `Start`, and a pause changes nothing. `Greater` and `Equal` are both 0 when `A` is less. While the
-bits are coming, the answer changes, so take it into flip-flops with the next `Start`, as [example/comparator](example/comparator) does. It also has a comparator of 4 bits at once, to compare them.
+bits are coming, the answer changes, so take it into flip-flops with the next `Start`, as [example/cpu/comparator](example/cpu/comparator) does. It also has a comparator of 4 bits at once, to compare them.
 
 `SerialAdder` takes a pair of bits in each period, so it has to be 4 or 6, as in `BitSequence(11, bits=5, period=6)`. Give the numbers one more
 bit than they need, a 0: it takes the last carry. A pause counts as a pair of zeros and loses the carry.
 
 `SerialSubtractor` needs one more bit too, but a 1 for `A` and a 0 for `B`. It pays what is still borrowed, and `D` gives the 1 back unless the answer is below zero. A pause changes nothing.
-[example/arithmetic](example/arithmetic) adds and subtracts with both of them, as a filter for the shell.
+[example/cpu/arithmetic](example/cpu/arithmetic) adds and subtracts with both of them, as a filter for the shell.
 
 `Nand`, `Nor` and `Not` make a signal out of no signal, so they have a clock inside and work in the generations
 0, 4, 8 and so on. Send the signals of a circuit with them at multiples of 4, `simulation.send("A", at=8)`.
@@ -584,18 +578,18 @@ A `FlipFlopD` takes a new bit only with a signal on `C`, the clock, and keeps it
 bit in that period. So several of them with the same clock can pass bits from one to the next, as a shift register.
 
 `Register(4)` is a row of four such flip-flops, with `W` for all of them. `D0` to `D3` have to come together with the signal on `W`, and may be anything the rest of the time.
-In the period of that signal the outputs still have the old number, so a register can take the number of another one that gets a new one at the same time. [example/mov](example/mov) has two of them.
+In the period of that signal the outputs still have the old number, so a register can take the number of another one that gets a new one at the same time. [example/cpu/mov](example/cpu/mov) has two of them.
 
 A `FlipFlopT` is off at the start, and each signal on `T` turns it on or off. `Q` still has the old state in the period of that
 signal, so an `And` of `T` and `Q` is the carry to the next digit of a counter.
 
 `Counter(4)` counts from 0 to 15 and then begins anew. `Q0` to `Q3` show the new number from the next period on. To stop at another number, find it with a gate and let the next signal go to `R` as well, which wins over `C`.
-[example/decade-counter](example/decade-counter) does that with the 9. For more bits give `Carry` to `C` of another one, and without a reset put `R` on the ground: `circuit.ground(counter.R)`.
+[example/sequential/decade-counter](example/sequential/decade-counter) does that with the 9. For more bits give `Carry` to `C` of another one, and without a reset put `R` on the ground: `circuit.ground(counter.R)`.
 
 A `FlipFlopJK` is off at the start. A signal on `J` turns it on, one on `K` turns it off, and both together change it as `T` does. `Q` still has the old state in that
-period. [example/decade-counter](example/decade-counter) has one to go from 9 to 0.
+period. [example/sequential/decade-counter](example/sequential/decade-counter) has one to go from 9 to 0.
 
-Each of these flip-flops can be on at the start: `circuit.add(FlipFlopT(on=True))`. So a counter begins with any number, as the time in [example/digital-clock](example/digital-clock).
+Each of these flip-flops can be on at the start: `circuit.add(FlipFlopT(on=True))`. So a counter begins with any number, as the time in [example/device/digital-clock](example/device/digital-clock).
 
 Two kinds of lamps are for the eyes. An `Alarm` stays lit: put it on the wires of inputs and outputs, and Golly shows at the end what came in and
 what the result is. An electron goes around in the ring of a 1, and the ring of a 0 stays dark. It is never put out,
@@ -739,7 +733,7 @@ uv run wireworld export circuit.py --format verilog-model
 uv run wireworld stream Xor < bits.txt
 ```
 
-`wireworld info` tells a few numbers about each element and circuit. These are some of the ones of [example/digital-clock](example/digital-clock):
+`wireworld info` tells a few numbers about each element and circuit. These are some of the ones of [example/device/digital-clock](example/device/digital-clock):
 
 ```text
 DigitalClock
@@ -824,7 +818,7 @@ note tells how many, and the order of the digits.
 With `--json` the lines are objects with numbers. `A0`, `A1` and so on are the bits of a number `A`, and what is left out has no signals:
 
 ```console
-$ echo '{"A": 7, "B": 5}' | uv run wireworld stream example/full-adder/four_bits.py --name Adder --json
+$ echo '{"A": 7, "B": 5}' | uv run wireworld stream example/basic/full-adder/four_bits.py --name Adder --json
 note: CarryIn, A of 4 bits, B of 4 bits -> S of 4 bits, Carry, 197 lines later, a line is 5 generations
 {"S":12,"Carry":0}
 ```
@@ -853,7 +847,7 @@ note: A of 16 bits, B of 16 bits -> S of 16 bits, 1 line later, a line is 64 gen
 runs by itself, until Ctrl+C or up to the generation of `--until`. So the clock with seconds can run in the terminal, and with 1920 generations per second its seconds are real ones. It starts at 21:37:00, the time in the variable of the script:
 
 ```console
-$ uv run wireworld stream --show --rate 1920 example/digital-clock/seconds.py
+$ uv run wireworld stream --show --rate 1920 example/device/digital-clock/seconds.py
 note: SecondsClock by itself -> no outputs, a line is 6 generations
        0  SevenSegment 0 0 0 0 0 0, Pixel ○ ○ ○ ○
 ...
@@ -861,12 +855,12 @@ note: SecondsClock by itself -> no outputs, a line is 6 generations
     5112  SevenSegment 2 1 3 7 0 1, Pixel ● ○ ● ○
 ```
 
-Pictures of pixels are below the line, as the text of [example/ticker](example/ticker). Only the engine `model` knows what the lights show.
+Pictures of pixels are below the line, as the text of [example/device/ticker](example/device/ticker). Only the engine `model` knows what the lights show.
 
 With `--json` these lines are JSON as well, with the names of `simulation.shows`. A lamp is `true` or `false`, and a picture has a row for each of its 5 rows of pixels:
 
 ```console
-$ uv run wireworld stream --show --json example/adding-machine/circuit.py 2>&1 >/dev/null | grep '^{'
+$ uv run wireworld stream --show --json example/device/adding-machine/circuit.py 2>&1 >/dev/null | grep '^{'
 {"time":0,"shows":{"SevenSegment":"0"}}
 {"time":1122,"shows":{"SevenSegment":"8"}}
 {"time":1128,"shows":{"SevenSegment":"C"}}

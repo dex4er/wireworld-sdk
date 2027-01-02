@@ -29,7 +29,7 @@ This is the whole rule of WireWorld, as gates:
 - The one at the right is `head`. It gets a 1 when a neighbour is a head, and the cell itself is neither a head nor a tail. This is what keeps an electron from turning back.
 
 The drawing is a cell in the middle of a wire. It has two neighbours, so there can never be too many heads, and an OR is enough. Where wires meet, a cell has up to five neighbours in
-[the circuit for ping](../../example/ping), and it has to count them: one or two heads light it, and three do not. All the gates of WireWorld live on this difference.
+[the circuit for ping](../../example/network/ping), and it has to count them: one or two heads light it, and three do not. All the gates of WireWorld live on this difference.
 
 The cells only know their neighbours. What the circuit does is nowhere on the chip but in the way in which the cells are connected.
 
@@ -56,9 +56,9 @@ These are the gates and flip-flops of a cell in the process of SkyWater with det
 The two flip-flops take 40 of them in each one. And the second row tells why this is a strange way to build chips: nearly all the cells are plain wire. In WireWorld a signal goes one cell further in
 a generation, so a wire has to remember where each of its electrons is. On a chip a wire is a piece of metal, nearly for free, and a signal is at its other end at once.
 
-A chip for the same circuit that is made of its elements, with `--format verilog-model`, needs about 46 times less room. Both are side by side in [example/ping](../../example/ping#wireworld-itself-as-a-chip).
+A chip for the same circuit that is made of its elements, with `--format verilog-model`, needs about 46 times less room. Both are side by side in [example/network/ping](../../example/network/ping#wireworld-itself-as-a-chip).
 
-The same gates work in WireWorld too. [example/inception](../../example/inception) has wires made of such cells, without any flip-flop: there a signal on its way is the memory.
+The same gates work in WireWorld too. [example/device/inception](../../example/device/inception) has wires made of such cells, without any flip-flop: there a signal on its way is the memory.
 
 ## A surface for any circuit
 

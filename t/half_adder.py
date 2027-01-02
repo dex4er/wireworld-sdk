@@ -9,7 +9,7 @@ from wireworld.project import load_circuits
 from wireworld.render import draw
 from wireworld.verify import ENGINES, check_entity
 
-EXAMPLE = curfile().dirname().sibling('example', 'half-adder', 'circuit.py')
+EXAMPLE = curfile().dirname().sibling('example', 'basic', 'half-adder', 'circuit.py')
 
 engines = {name: engine for name, engine in ENGINES.items() if name != 'bgolly' or find_bgolly()}
 
@@ -29,7 +29,7 @@ def lit(circuit: Circuit) -> int:
     return lamps
 
 
-with subtest('example/half-adder/circuit.py'):
+with subtest('example/basic/half-adder/circuit.py'):
     circuits = load_circuits(EXAMPLE)
     names = [circuit.name for circuit in circuits]
     is_deeply_ok(names, ['HalfAdder', 'FastHalfAdder'], 'circuits')

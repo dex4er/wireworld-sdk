@@ -103,7 +103,7 @@ with subtest('Simulation'):
     is_deeply_ok([*outer.simulate().shows], ['Blinks.ON', 'Blinks.Lamp-2', 'Blinks.Lamp-3'], 'in a nested circuit')
 
 with subtest('Examples'):
-    simulation = load_circuits(EXAMPLES.child('ticker', 'circuit.py'))[0].simulate()
+    simulation = load_circuits(EXAMPLES.child('device', 'ticker', 'circuit.py'))[0].simulate()
     simulation.run(4900)
     is_deeply_ok(
         [*simulation.shows.values()],

@@ -8,7 +8,7 @@ from wireworld.golly import find_bgolly
 from wireworld.project import load_circuits
 from wireworld.verify import ENGINES, verify_circuit
 
-EXAMPLE = curfile().dirname().sibling('example', 'full-adder', 'four_bits.py')
+EXAMPLE = curfile().dirname().sibling('example', 'basic', 'full-adder', 'four_bits.py')
 
 engines = {name: engine for name, engine in ENGINES.items() if name != 'bgolly' or find_bgolly()}
 

@@ -8,7 +8,7 @@ from wireworld.golly import find_bgolly
 from wireworld.project import load_circuits, load_module
 from wireworld.verify import ENGINES, check_entity
 
-EXAMPLE = curfile().dirname().sibling('example', 'comparator', 'circuit.py')
+EXAMPLE = curfile().dirname().sibling('example', 'cpu', 'comparator', 'circuit.py')
 README = EXAMPLE.sibling('README.md')
 
 engines = {name: engine for name, engine in ENGINES.items() if name != 'bgolly' or find_bgolly()}
@@ -19,7 +19,7 @@ def answer(a: int, b: int) -> str:
     return 'A > B' if a > b else 'A < B' if a < b else 'A = B'
 
 
-with subtest('example/comparator/circuit.py'):
+with subtest('example/cpu/comparator/circuit.py'):
     is_deeply_ok([circuit.name for circuit in load_circuits(EXAMPLE)], ['Comparator'], 'circuits')
     for name, engine in engines.items():
         check_entity(lambda: module.circuit, engine=engine)
@@ -51,7 +51,7 @@ with subtest('Other numbers'):
         wanted = [answer(number, guess) for guess in guesses + guesses[-1:] * (4 - len(guesses))]
         is_deeply_ok(seen, wanted, f'{number} and {guesses}')
 
-with subtest('example/comparator/one_bit.py'):
+with subtest('example/cpu/comparator/one_bit.py'):
     one_bit = load_module(EXAMPLE.sibling('one_bit.py'))
     for name, engine in engines.items():
         check_entity(lambda: one_bit.circuit, engine=engine)
@@ -59,7 +59,7 @@ with subtest('example/comparator/one_bit.py'):
     for a, b in product((False, True), repeat=2):
         is_ok(one_bit.answer(one_bit.one_bit('OneBit', a, b)), answer(a, b), f'{a:d} and {b:d}')
 
-with subtest('example/comparator/four_bits.py'):
+with subtest('example/cpu/comparator/four_bits.py'):
     four_bits = load_module(EXAMPLE.sibling('four_bits.py'))
     link, chain = four_bits.circuits
     # In bgolly only, as the built-in simulator takes minutes for 8 inputs.

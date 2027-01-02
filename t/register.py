@@ -7,7 +7,7 @@ from wireworld.golly import find_bgolly
 from wireworld.project import load_circuits
 from wireworld.verify import ENGINES, bench, verify_circuit
 
-EXAMPLE = curfile().dirname().sibling('example', 'register', 'circuit.py')
+EXAMPLE = curfile().dirname().sibling('example', 'sequential', 'register', 'circuit.py')
 PERIOD = 6
 BITS = 4
 
@@ -22,7 +22,7 @@ def numbers(fired: dict[str, list[int]], first: int, count: int) -> list[int]:
     return [sum(1 << bit for bit in range(BITS) if first + slot * PERIOD in fired[f'Q{bit}']) for slot in range(count)]
 
 
-with subtest('example/register/circuit.py'):
+with subtest('example/sequential/register/circuit.py'):
     circuits = load_circuits(EXAMPLE)
     is_deeply_ok([circuit.name for circuit in circuits], ['Register'], 'circuits')
     circuit = circuits[0]

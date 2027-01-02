@@ -41,11 +41,14 @@ Tests are TAP scripts in `t`, written with `Pyjo.Test` of
 [Pyjoyment](https://github.com/pyjoyment/Pyjoyment). They find
 the files of the repository from their own place, so they run from any directory.
 
-`example/xor` is a project to start from, with a `pyproject.toml` of its own that takes the framework
+The examples are in groups: `basic` without a memory, `sequential` with one, `cpu` for the parts of a processor, `device` for whole things with lamps or a display, and `network` for data that come from outside. Each one belongs to the group of what it is for,
+and not of what it is made of: nearly all the devices have counters. `example/README.md` lists them in an order to read them in, and `t/readme.py` fails when one is missing there. The main `README.md` mentions only those that explain something in it.
+
+`example/basic/xor` is a project to start from, with a `pyproject.toml` of its own that takes the framework
 from this repository. The tests run its files.
-`example/universal` makes all the gates of `Nand` and of `Nor`. None of them needs wires that cross.
-`example/half-adder` does, and it shows one function that makes a small circuit and a faster one, by `period`.
-`example/full-adder` has the half adder as a `Composite` with a shape for each period, in place of a nested
+`example/basic/universal` makes all the gates of `Nand` and of `Nor`. None of them needs wires that cross.
+`example/basic/half-adder` does, and it shows one function that makes a small circuit and a faster one, by `period`.
+`example/basic/full-adder` has the half adder as a `Composite` with a shape for each period, in place of a nested
 `Circuit`, so the full adder chooses the shape and `period` is given only once. Its `four_bits.py` does the same with
 the full adder. The order of the pins there keeps wires from crossing: a carry leaves at the bottom of an adder and
 comes in at the top of the next one.
@@ -59,28 +62,28 @@ The order of the pins of `LookAhead` and `PairSums` keeps the wires between them
 before the carry and one after it, as an element takes all its inputs at the same time. The carry crosses `P0`, `G0` and `P1` before the sums and not the wires of `S0` and `S1` after
 them: both signals of a `Cross` have to meet, so there it would wait for the sums. `Ripple` is split in the same way, to compare only the carries. `t/lookahead.py` compares
 the output of `compare_carry.py` with the README.
-`example/flip-flop` has pins far from the element, so that a row of signals fits on the wires: a wire of `n` cells holds
+`example/sequential/flip-flop` has pins far from the element, so that a row of signals fits on the wires: a wire of `n` cells holds
 what comes in the next `n` generations.
-`example/counter` chooses the variants of 6 itself, as `Circuit._choose` takes the smallest period: all of them work with the
+`example/sequential/counter` chooses the variants of 6 itself, as `Circuit._choose` takes the smallest period: all of them work with the
 clock of 264, so it would take the ones of 4, with a large `And`. `period=6` is not possible, as the clock does not keep it. The
 clock is longer than the way of the carry through all the bits, 36 generations for each, so a change of `STEP` or of the lamps
 may need a longer one. All its outputs face down, so they have to be below the loop of the clock.
-Its `counter.gif`, which the main `README.md` shows as well, can be made again with `wireworld export example/counter/circuit.py --format gif
+Its `counter.gif`, which the main `README.md` shows as well, can be made again with `wireworld export example/sequential/counter/circuit.py --format gif
 --leads 0 -g 33504 --until 34054 --step 2`. Do it when the circuit changes. With signals 6 apart, a larger step
 looks as if they went backwards.
-`example/pseudo-random` has two feedback loops. Its `Xor` and `Not` stand at the start of the register, as what leaves them
+`example/sequential/pseudo-random` has two feedback loops. Its `Xor` and `Not` stand at the start of the register, as what leaves them
 has to come in time with the tick, while the wires to them may be late by any number of periods. With them at the other end
 the first bit gets its tick about 100 generations later, and the lamps show wrong numbers for most of the time. The clock is
 in the middle for the same reason, and the test checks how long each number is on the lamps. Its name is not `random`, as
 `t/random.py` would hide the module of Python from all the tests. Its `pseudo-random.gif` is made with `--leads 0 -g 1000
 --until 1528 --step 2 --scale 3`.
-`example/dice` is made of nested circuits, as each of them could be placed on its own then. `at` of a nested circuit is the corner of
+`example/device/dice` is made of nested circuits, as each of them could be placed on its own then. `at` of a nested circuit is the corner of
 its shape, so a change of its inside may move it. The order of the bits in `die` and of the pins between it and the lamps is
 what keeps the crossings at two. The faces of the counter are chosen so that each gate needs only neighbouring bits, and
 opposite faces never follow each other. The number of ones in a round of the random bits, 7, has no common divisor with 6, or
 some faces would never rest. Its `dice.gif` is made with `--leads 0 -g 1500 --until 2940 --step 14 --scale 3`: signals 6
 apart seem to go forward by 2 cells with such a step.
-`example/kitt` has an element of its own in `loop.py`, a clock with an output at many places, so that `circuit.py` has only the
+`example/device/kitt` has an element of its own in `loop.py`, a clock with an output at many places, so that `circuit.py` has only the
 circuit. Its electrons are 6 apart, and all the exits a multiple of 6 from the start, so its `logic()` counts periods. Both
 signals of a gate have to meet for the framework, so the `delay` of the outputs at the bottom is larger by the difference of
 the two wires. All the lamps are inside of the loop, so the circuit has no output, and `check` has nothing to
@@ -88,83 +91,83 @@ compare: only `t/kitt.py`, which looks at the lamps, finds a mistake. With more 
 not go dark between the way there and the way back. Its `kitt.gif` goes around without a jump, as it has a whole round of 546
 generations: `--leads 0 -g 1092 --until 1624 --step 14 --scale 3`.
 An animation that goes into the repository is made with `export` and then packed with ImageMagick, `magick build/Counter.gif
--coalesce -layers optimize example/counter/counter.gif`. The pixels stay the same, and the file gets smaller, as it can go back to an
+-coalesce -layers optimize example/sequential/counter/counter.gif`. The pixels stay the same, and the file gets smaller, as it can go back to an
 earlier picture, which `to_gif` does not do.
-`example/serial-adder` has a loop of exactly one `TICK`, so any change of the places in `serial_adder` or `half_adder` that makes it
+`example/sequential/serial-adder` has a loop of exactly one `TICK`, so any change of the places in `serial_adder` or `half_adder` that makes it
 longer is a `TimingError` of the clock. The places were found by trying many at random, with the smallest `Circuit.loop`: with
-the half adder of `example/full-adder`, which is placed for looks, it is above 250. `Carry` leaves behind the gate and not
+the half adder of `example/basic/full-adder`, which is placed for looks, it is above 250. `Carry` leaves behind the gate and not
 from the flip-flop, as the wire of the clock encloses that one. A, B and the clock have to come to the adder together, and the
 router has little room there, so the clock stands right above its input. The numbers of `tap` make the lamps light
 together, which the test checks, and depend on the wires to them. With more `BITS` the loops get higher, so they and the lamps
 need other places. Its `serial-adder.gif` has two rounds and goes around without a jump: `--leads 0 -g 1080 --until 2152 --step 8
 --scale 3`.
 It stays with the full adder on purpose, to show such a loop. `SerialAdder` of the library is the one to use in circuits.
-`example/comparator` has all the three loops in time without any number to measure, as `BitSequence` and `Clock` start together, and the framework makes the wires equal for the signals that
+`example/cpu/comparator` has all the three loops in time without any number to measure, as `BitSequence` and `Clock` start together, and the framework makes the wires equal for the signals that
 start together. The wire of the clock to the flip-flops needs room for loops. The places were found by trying many at random. Its `comparator.gif` is a whole round of 4 guesses, from the
 answer to the first one: `--leads 0 -g 1200 --until 1956 --step 7 --scale 3`.
 Its `one_bit.py` is the comparator of the textbooks gate by gate, which cannot be drawn flat, whatever the order of the pins. Its `four_bits.py` is the same comparison as in `SerialComparator`, with a
 link for each bit in place of a flip-flop. A link can be drawn flat, but then `Greater` leaves between the inputs, so a row of links needs the one crossing. The places of the first link and of the `Nor` fit
 chains of 2, 3 and 4 bits, which `compare.py` makes, without lamps. They were found by trying many at random, for all the three together. The loops for the higher bits need the free rows between the
 pins and the links, and with 5 bits there is not enough room. `t/comparator.py` checks the cells of the chain in `bgolly` only, and `t/examples.py` compares the output of `compare.py` with the README.
-`example/multiplexer` has no wires that cross, as `S` of the `Multiplexer` comes from the outside, next to `A`: the two at the left are mirrored to each other, with `S0` between them. This is why `D1`
+`example/basic/multiplexer` has no wires that cross, as `S` of the `Multiplexer` comes from the outside, next to `A`: the two at the left are mirrored to each other, with `S0` between them. This is why `D1`
 is above `D0`. All its loops start together, so nothing is measured there. The lamp needs `MOMENT` of at least 4, or its rings do not go dark between two flashes. Its `multiplexer.gif` is a whole round of four
 rhythms: `--leads 0 -g 1000 --until 1760 --step 8 --scale 3`. `textbook.py` and `gates` of `four_inputs.py` are the ones of the textbooks, and `t/examples.py` compares the output of `compare.py` with the README. The
 places of all of them, and of `tree`, were found by trying many at random for the smallest area and delay, so that the comparison is fair. `gates` cannot be drawn flat, whatever the order of its pins.
-`example/one-wire` has both ends of the wire as nested circuits, in `exchange.py`, so that each one has its counter beside its switches. In one flat circuit the framework would make the wires of
+`example/network/one-wire` has both ends of the wire as nested circuits, in `exchange.py`, so that each one has its counter beside its switches. In one flat circuit the framework would make the wires of
 the far counter as long as the whole way of the data, which would be two more wires along the first one. The framework does not see that both counters have to be in step: `receiver(late)` is
 turned by the signals between both switches, and `WAY` makes the wire as long as that needs, so only `t/one_wire.py` finds a mistake there. `far` has to stand so that the wire is straight, or it is longer than `WAY` says.
 The places in both ends were found by trying many at random, for the smallest area. A dot of 2 turns gives two signals to each lamp of the receiver, wherever it begins, and a `Lamp(2)` stays lit between
 signals 24 generations apart. `talk.py` keeps each bit for a whole turn for the same reason, so it does not have to know where the turn of the counter begins. It has no circuit in a variable.
 Its `one-wire.gif` is a whole round of the letters: `--leads 0 -g 960 --until 1432 --step 8 --scale 3`.
-`example/accumulator` works only when the way from `Tap` through the adder back to `D` makes a whole round of the loop, together with
+`example/cpu/accumulator` works only when the way from `Tap` through the adder back to `D` makes a whole round of the loop, together with
 `tap`: 60 + 36 = 96. The framework makes the wires equal within a period, so a layout with longer wires compiles as well, but its
 bits come to other places and the results are wrong, which the test finds. Then take another turn of the loop for `tap`, or another place for
 the adder: the places were found by trying many at random and counting the electrons in the loop. `write.Q` is made as late as the sum by
 the router, which needs room for its folds. There is no number to start with: its lowest bit would have to leave the tap before the
 generation 0. The number can be read in the second row of the loop in the generations from 59 to 63, and each round later.
 Its `accumulator.gif` has 16 rounds and stops where the number can be read: `--leads 0 -g 1596 --until 3124 --step 8 --scale 6`, and then
-`magick build/Accumulator.gif -coalesce -set delay '%[fx:t%12==0?100:5]' -layers optimize example/accumulator/accumulator.gif`.
-`example/adding-machine` has the accumulator of `example/accumulator`, with the same places of its parts, as they make the way of a bit a
+`magick build/Accumulator.gif -coalesce -set delay '%[fx:t%12==0?100:5]' -layers optimize example/cpu/accumulator/accumulator.gif`.
+`example/device/adding-machine` has the accumulator of `example/cpu/accumulator`, with the same places of its parts, as they make the way of a bit a
 whole round. The loop of `write` is `ROUNDS` times as long. `FIRST` moves the number to other places of the loops, and so the change of the
 display to another time of its round of 96: with 3 to 8 it is clean, and with the others a bar changes twice, which `t/adding_machine.py`
 finds. It can be at most 11, or the number does not fit. The rest of the places were found by trying many at random. The output `Q` is
 there for `run` and `check`, which would have nothing to look at without it. Its `adding-machine.gif` is a whole round of 16 results, from the
 moment when the 3 is complete: `--leads 0 -g 1800 --until 14045 --step 31 --scale 2`.
-`example/addition` has a phase that the framework does not see, as in `example/seven-segment`, and here for three displays: `LATE` is clean from 0 to 6, with the last digits of `t/addition.py`, where many bits change at
+`example/device/addition` has a phase that the framework does not see, as in `example/device/seven-segment`, and here for three displays: `LATE` is clean from 0 to 6, with the last digits of `t/addition.py`, where many bits change at
 once. Below it the displays of `A` and `B` show wrong digits for a moment, and above it the one of the sum, as it is 2 periods later in its round of 96. With the sums of the example alone some of these mistakes do not
 show. It has to be 4, as the numbers are at the start of their places in the loops. So another layout is brought back into the middle by the way to the first register: 6 cells more between `a`, `clock` and the displays are one
 period more for all three. `APART` is a multiple of 96 for the same reason. The digits change one after another, which takes about 600 generations from the first to the last one, so `TICK` has to be much longer, or
 there is hardly a moment in which all three belong together. It has to be a multiple of 96, and a multiple of a round of the loops with one number more. The output `S` is there for `run` and `check`. The elements of its `signs.py` have no
 ports at all, so the framework cannot tell from a delay how long their light needs, and `turn` of their `Composite` gives it time. Its `addition.gif` is a whole
-round of 11 sums: `--leads 0 -g 19452 --until 37359 --step 127 --scale 1`, and then `magick build/Addition.gif -coalesce -set delay 10 -layers optimize example/addition/addition.gif`.
-`example/seven-segment` is a counter above `SevenSegment`. The display takes the number each 96 generations at a time of its own, which the
+round of 11 sums: `--leads 0 -g 19452 --until 37359 --step 127 --scale 1`, and then `magick build/Addition.gif -coalesce -set delay 10 -layers optimize example/device/addition/addition.gif`.
+`example/device/seven-segment` is a counter above `SevenSegment`. The display takes the number each 96 generations at a time of its own, which the
 framework does not see, and `LATE` of the clock keeps the changes away from it: with 4 to 8 they are clean, and with 0 or 12 a bar
 changes twice in a tick, which `t/seven_segment.py` finds. Other places of the elements may need another number. The bars have no output, so
 `check` has nothing to compare. Its `seven-segment.gif` is a whole round of 16 ticks, from the moment when the 1 is complete:
 `--leads 0 -g 13224 --until 25469 --step 31 --scale 2`. Signals are 6 apart in the wires and 3 apart in the bars, so only a step of one
 more than a multiple of 6 shows both going forward.
-`example/decade-counter` has no crossing, which depends on the order of the ports: the bit of 8 comes back to a `CrossAnd` and a `Nimply`, and not to a `Demultiplexer`, which does the same but has `Y` and `Z` the other
+`example/sequential/decade-counter` has no crossing, which depends on the order of the ports: the bit of 8 comes back to a `CrossAnd` and a `Nimply`, and not to a `Demultiplexer`, which does the same but has `Y` and `Z` the other
 way round for the wires that go over the counter. The places were found by trying many at random, for a small difference between the delays of the bits, as the wires of the lower ones have to be as long as the one of
-the highest. `LATE` is as in `example/seven-segment`: 0 to 6 and 14 to 15 are clean, and with the others a bar changes twice, which `t/decade_counter.py` finds. The cells repeat themselves after 20 digits and not 10, as the `FlipFlopT` in
+the highest. `LATE` is as in `example/device/seven-segment`: 0 to 6 and 14 to 15 are clean, and with the others a bar changes twice, which `t/decade_counter.py` finds. The cells repeat themselves after 20 digits and not 10, as the `FlipFlopT` in
 the JK flip-flop turns over once in a round. Its `decade-counter.gif` has 10 of them, so a few electrons in that flip-flop jump at the end: `--leads 0 -g 8680 --until 16305 --step 61 --scale 2`, and then
-`magick build/DecadeCounter.gif -coalesce -set delay 10 -layers optimize example/decade-counter/decade-counter.gif`.
+`magick build/DecadeCounter.gif -coalesce -set delay 10 -layers optimize example/sequential/decade-counter/decade-counter.gif`.
 Its `reset.py` has a `Counter` and the same phase: `LATE` is clean from 1 to 9, and stands in the middle. The number comes to the display about 170 generations later than in `circuit.py`, so the test looks at other moments of a tick. Its places were found by
 trying many at random, with the gates connected before the display.
-`example/digital-clock` has its counters as nested circuits in `counters.py`, each with the outputs at the distances of the inputs of a display, so that they stand right above it. A carry that leaves a counter has to cross the
+`example/device/digital-clock` has its counters as nested circuits in `counters.py`, each with the outputs at the distances of the inputs of a display, so that they stand right above it. A carry that leaves a counter has to cross the
 bit that comes back to its gates. A `Cross` is a single element for the framework, so a carry that depends on the other wire there is a loop without a memory: the `Shift` of one period before it breaks the loop. The places in the counters were found by
-trying many at random. The phase is the one of `example/seven-segment`, and here for four displays that change at different times: each one is clean in 9 of the 16 periods of a round, and not in the same ones. Both `Delay` on the carries bring
+trying many at random. The phase is the one of `example/device/seven-segment`, and here for four displays that change at different times: each one is clean in 9 of the 16 periods of a round, and not in the same ones. Both `Delay` on the carries bring
 these windows together, and then `LATE` is clean from 322 to 330, which `t/digital_clock.py` finds with its four minutes. A wire that gets longer moves them, so look at the starts of the displays in `_equalize` modulo 96 and change `LATE` or a
 `Delay` by the difference. A minute has to be a multiple of 96, half of it does not. It takes about 2400 generations until midnight is complete, so a minute of 2016 is too short. The cells repeat themselves after two days, as a JK flip-flop
 may keep the same state in two ways. `bgolly` runs a whole day in about a second. The circuit has no output, so `check` has nothing to compare. Its `digital-clock.gif` has the first four minutes, with a jump at the end: `--leads 0 -g 1200 --until
-17207 --step 121 --scale 1`, and then `magick build/DigitalClock.gif -coalesce -set delay 10 -layers optimize example/digital-clock/digital-clock.gif`.
+17207 --step 121 --scale 1`, and then `magick build/DigitalClock.gif -coalesce -set delay 10 -layers optimize example/device/digital-clock/digital-clock.gif`.
 Both clocks there are made of the same parts, a small library of the example: `counters.py`, `chain.py`, `face.py` and `setting.py`. The places in `add_sixty` and `add_crossing` are relative to the left display of a pair, so a pair fits anywhere with 192
 between its displays. The module variables have a fixed time, for `check`, `export` and the tests, and only under `__main__` it is the one of the computer. After a change of the parts compare the cells of both clocks, as the order of the
 connections matters.
 Its `seconds.py` has a `WAIT` for each digit, so that all six change after the same look of the displays. Besides the phase, which is as above, these have to have the right number of whole rounds of 96, and the delays of the
 framework do not tell it: look in the cells when the last signal of `B1` comes to each display at 19:59:59, and which bars change at once. `LATE` is clean from 143 to 151 there, and has to be below `HALF / STEP`. `GLOW` makes both colons light up
 when the digits change. Its `seconds.gif` has 10 seconds, and plays at the real speed: `--leads 0 -g 110480 --until 129680 --step 193 --scale 1`, and then `magick build/SecondsClock.gif -coalesce -set delay 10 -layers optimize
-example/digital-clock/seconds.gif`. It has no flowchart, as it is the same but for one more pair.
-`example/inception` has loops that the framework cannot check, as `Shift` is `moving`: a way that is a period longer compiles as well, and only the heads are wrong then. Three things have to be true, and `t/inception.py`, which compares
+example/device/digital-clock/seconds.gif`. It has no flowchart, as it is the same but for one more pair.
+`example/device/inception` has loops that the framework cannot check, as `Shift` is `moving`: a way that is a period longer compiles as well, and only the heads are wrong then. Three things have to be true, and `t/inception.py`, which compares
 all the starts of a row with a real wire, finds a mistake in each of them: within a cell the head comes back to its gate after one `ROUND` and the tail after two, the way to a neighbour and back takes two, and in a loop the ways in one
 direction add up to one for each cell. A lone electron does not show the second one. To measure them, take `Circuit.starts` of both ends, the delay of the wire and the periods of the `Shift`.
 
@@ -173,7 +176,7 @@ direction add up to one for each cell. A lone electron does not show the second 
 - `put_head` and `put_tail` put signals on wires where they are in the same moment of the world inside: the tail has left its cell 54 generations before the head of the next one. Both have to come to a `Shift` at a multiple of 6. In the cells 2 and
   4 of the loop all of this is 24 generations later, and no wire there is long enough to begin with a head.
 - A cell with three neighbours needs a `Cross`: in and out of each neighbour have to reach the gate at the top and the way out at the bottom, which can be drawn flat for two only. A third one fits only inside the wires of another one, and its way is about 100 generations too long then. A `Cross` is a single element for the framework, so the `Shift` before it breaks
-  the loop through it, as in `example/digital-clock`. This `Shift` is fed by the gate and not by the one of the cell, or the way to the cell 3 would be 18 generations longer than the others, and then no start with heads at all the ends is possible.
+  the loop through it, as in `example/device/digital-clock`. This `Shift` is fed by the gate and not by the one of the cell, or the way to the cell 3 would be 18 generations longer than the others, and then no start with heads at all the ends is possible.
 - What comes through the `Cross` is late in its slot, so `_equalize` starts the gates of the cell 3 later and makes the wires back to them longer. Its delays are others for this reason (`late` and `tail` of `add_cell`): with the usual ones its head comes back
   after 90 generations. `starts` of a part that is fed by `Cross` is not the one of the others, so the way from cell to cell is the arrival at the gate and the difference between the `starts` of both `Shift` at the gates together. The simplest proof is the
   generation in which each lamp gets light: always a multiple of `ROUND` after the one of the start.
@@ -190,45 +193,45 @@ direction add up to one for each cell. A lone electron does not show the second 
   `inverter.gif` is a whole round of two bits: `--leads 0 -g 1836 --until 3054 --step 6 --scale 2`.
   `not.gif` is the gate alone, in step with it from the same generation inside. `UPDATE=1 uv run python t/inception.py` makes it, and the test compares it.
 
-`example/interrupt` has the counter of `example/seven-segment` mirrored, with a `PriorityEncoder` before the display. The bits go to the devices in reverse, so the highest priority changes each tick, and every digit is there more than once in a round. The places
-were found by trying many at random, for a small area and labels beside their lamps. `LATE` is as in `example/seven-segment`: only with 13 a bar changes twice, which `t/interrupt.py` finds. Its `interrupt.gif` is a whole round of 16 ticks, from the
-first 3: `--leads 0 -g 13224 --until 25469 --step 31 --scale 2`, and then `magick build/Interrupt.gif -coalesce -set delay 10 -layers optimize example/interrupt/interrupt.gif`.
-`example/message` is `Rom` between a counter and `SevenSegment`. `Rom` and the counter are mirrored, as the display has its lowest bit at
+`example/cpu/interrupt` has the counter of `example/device/seven-segment` mirrored, with a `PriorityEncoder` before the display. The bits go to the devices in reverse, so the highest priority changes each tick, and every digit is there more than once in a round. The places
+were found by trying many at random, for a small area and labels beside their lamps. `LATE` is as in `example/device/seven-segment`: only with 13 a bar changes twice, which `t/interrupt.py` finds. Its `interrupt.gif` is a whole round of 16 ticks, from the
+first 3: `--leads 0 -g 13224 --until 25469 --step 31 --scale 2`, and then `magick build/Interrupt.gif -coalesce -set delay 10 -layers optimize example/cpu/interrupt/interrupt.gif`.
+`example/device/message` is `Rom` between a counter and `SevenSegment`. `Rom` and the counter are mirrored, as the display has its lowest bit at
 the left. Two rounds of 96 generations have to fit: `LATE` moves the change of the counter in the round of `Rom`, and is clean from 0
 to 11, while what `Rom` gives to the display changes always at the same point of its round, which depends only on the
 wires between them. So another place of one of them may make wrong letters flash, which `t/message.py` finds. The cells are the same for each word,
 only the electrons differ. The bars have no output, so `check` has nothing to compare. Its `message.gif` is a whole round of 8 letters,
 from the first one: `--leads 0 -g 6620 --until 12727 --step 31 --scale 2`.
-Its `period4.py`, and the one of `example/text`, have signals 4 apart, only to compare. The inputs of the displays for 4 are 33 cells apart and not 40, so the counter
+Its `period4.py`, and the one of `example/device/text`, have signals 4 apart, only to compare. The inputs of the displays for 4 are 33 cells apart and not 40, so the counter
 fits only with the last shape of `And`, chosen by hand. The places were found by trying many at random. In the one here a `LATE` of 2 to 4 makes a bar change twice, and 5 to 7 are clean. The displays do not get
 faster with it, as the light takes most of the time. The tests check that the picture of a sign that stands still is the same 8 and 64 generations later, which it is not with signals 3 apart.
-`example/text` is a counter above `CharacterDisplay`, as `example/seven-segment`, with the letters in the memory of the display, so there is no `Rom` for them.
+`example/device/text` is a counter above `CharacterDisplay`, as `example/device/seven-segment`, with the letters in the memory of the display, so there is no `Rom` for them.
 It takes more than 700 generations until a letter is complete, so a tick is 16 rounds and not 8. `LATE` is clean from 0 to 8
 periods, and with 9 to 15 some pixels change twice, which `t/text.py` finds. The pixels have no output, so `check` has nothing to compare. Its `text.gif` is a whole
 round of 16 letters, from the first one: `--leads 0 -g 24640 --until 49095 --step 121 --scale 2`, and then `magick build/Text.gif -coalesce -set delay 10
--layers optimize example/text/text.gif`.
-`example/sign` is a row of `CharacterDisplay` with two letters in each, so a single net brings the bit to all of them. The bit comes to them about 160 generations apart, and so
+-layers optimize example/device/text/text.gif`.
+`example/device/sign` is a row of `CharacterDisplay` with two letters in each, so a single net brings the bit to all of them. The bit comes to them about 160 generations apart, and so
 at any point of their rounds of 96. With one bit of the address this is harmless, as there is only an old one and a new one. More bits would need the same point for all, as
-`LATE` in `example/text`, and a `Cross` for each branch. A tick has to be longer than the way to the last letter and its change together, or the whole word is never there: this
+`LATE` in `example/device/text`, and a `Cross` for each branch. A tick has to be longer than the way to the last letter and its change together, or the whole word is never there: this
 limits `LETTERS`. Its `sign.gif` is a whole round of both words, from the first one: `--leads 0 -g 6600 --until 12569 --step 127 --scale 1`, and then `magick build/Sign.gif
--coalesce -set delay 10 -layers optimize example/sign/sign.gif`.
-`example/ticker` has a `BitSequence` with one electron for each letter, in the first of the 8 rounds that a letter has. The way from it to the first display has to be a multiple of a round, 96, or
+-coalesce -set delay 10 -layers optimize example/device/sign/sign.gif`.
+`example/device/ticker` has a `BitSequence` with one electron for each letter, in the first of the 8 rounds that a letter has. The way from it to the first display has to be a multiple of a round, 96, or
 all the letters are other ones: the 64 in its place is where `Q` is in the turned loop, so a change of `LETTERS` or `TICK` may need another number. The framework does not
 see that, only `t/ticker.py` does. A letter is complete about 1000 generations after its signal, when the next one is on its way already. Its `ticker.gif` is a whole round of 16 letters,
-from `HELLO` on: `--leads 0 -g 4936 --until 17001 --step 127 --scale 1`, and then `magick build/Ticker.gif -coalesce -set delay 10 -layers optimize example/ticker/ticker.gif`.
-The main `README.md` shows only its pixels, `screen.gif`: `magick build/Ticker.gif -coalesce -crop 957x193+8+411 +repage -set delay 10 -layers optimize example/ticker/screen.gif`.
-`example/ram` has the memory in `ram.py`, for the tapes of `circuit.py` and for the keyboard of `store.py`. The multiplexers are in a line as the switches of `Decoder` are, so neither side has a crossing. There is
+from `HELLO` on: `--leads 0 -g 4936 --until 17001 --step 127 --scale 1`, and then `magick build/Ticker.gif -coalesce -set delay 10 -layers optimize example/device/ticker/ticker.gif`.
+The main `README.md` shows only its pixels, `screen.gif`: `magick build/Ticker.gif -coalesce -crop 957x193+8+411 +repage -set delay 10 -layers optimize example/device/ticker/screen.gif`.
+`example/cpu/ram` has the memory in `ram.py`, for the tapes of `circuit.py` and for the keyboard of `store.py`. The multiplexers are in a line as the switches of `Decoder` are, so neither side has a crossing. There is
 one `Cross` where the address parts to go to both sides, and three where `D` goes over the wires of the decoder. All is upside down, with `D` from below, so that the cell 0 is at the top. The
 framework would not find room for a wire that is 100 generations longer, so `WAIT` is given, and the rest is made equal by loops. The places were found by trying many at random, for the smallest area and delay. They depend on
 the order of the connections. Orders begin at multiples of `BITS` periods, and nothing else has to be in step with the loops of the cells, as `W` and `Q` of a `Memory` belong to the same place in a slot. So the pause in
 `store.py` is such a multiple too, which `wait` of a `Stream` would not keep. Its `ram.gif` is a whole round of 8 orders: `--leads 0 -g 1152 --until 1336 --step 8 --scale 3`.
-`example/arithmetic` has the loan for the subtractor in `OPERATIONS`, for the loops of `circuit.py` and for the filter. Words have 9 places, so `together` is 9, and the silence after them does no harm, as nothing is borrowed
-any more then. Its `arithmetic.gif` is a whole round of 9 bits: `--leads 0 -g 540 --until 592 --step 2 --scale 4`. The filter has its own `parse` and `calculate`, much like the ones of `example/bitwise`, as each example is
+`example/cpu/arithmetic` has the loan for the subtractor in `OPERATIONS`, for the loops of `circuit.py` and for the filter. Words have 9 places, so `together` is 9, and the silence after them does no harm, as nothing is borrowed
+any more then. Its `arithmetic.gif` is a whole round of 9 bits: `--leads 0 -g 540 --until 592 --step 2 --scale 4`. The filter has its own `parse` and `calculate`, much like the ones of `example/cpu/bitwise`, as each example is
 a project that stands alone.
-`example/bitwise` has a row for each gate in `circuit.py`, without pins, as 17 inputs would be too many for `check`. `bitwise.py` has the same gate alone between long wires, with `wait` and `together` of a `Stream`, so an
+`example/cpu/bitwise` has a row for each gate in `circuit.py`, without pins, as 17 inputs would be too many for `check`. `bitwise.py` has the same gate alone between long wires, with `wait` and `together` of a `Stream`, so an
 answer comes before the next line is read, as a filter in a pipe needs. `place` chooses the shape before the circuit is compiled: the port of the output is known only then, and the wire behind it has to be straight. Its
 `bitwise.gif` is a whole round of 8 bits: `--leads 0 -g 480 --until 526 --step 2 --scale 4`.
-`example/ping` has the circuit in `echo.py`, as a nested one for the picture of `circuit.py` and alone for `pong.py`. It cannot be drawn flat, and a program that tried each place for one `Cross` found one only
+`example/network/ping` has the circuit in `echo.py`, as a nested one for the picture of `circuit.py` and alone for `pong.py`. It cannot be drawn flat, and a program that tried each place for one `Cross` found one only
 when the type is cleared at the end (`reply`), or before the shift register with one `Shift` more. The places were found by trying many at random, for the smallest area and delay, and depend on the order of the connections.
 
 - `echo()` gives the reply `WORD` slots later, as `Shift` is not seen in a delay, so `pong.py` sends `WORD` empty slots at the end and leaves out the first answers. `wireworld stream` would show the bits moved by 16.
@@ -253,7 +256,7 @@ when the type is cleared at the end (`reply`), or before the shift register with
   which writes warnings of asyncio or loses it.
 
 Its `ping.gif` is a whole round of the request: `--leads 0 -g 864 --until 1294 --step 2`.
-`example/udp-echo` has the circuit in `swap.py`, and `circuit.py` and `server.py` as `example/ping` has them, with the same reasons for UDP and for the events. Each stage swaps two words with XOR, which takes 7
+`example/network/udp-echo` has the circuit in `swap.py`, and `circuit.py` and `server.py` as `example/network/ping` has them, with the same reasons for UDP and for the events. Each stage swaps two words with XOR, which takes 7
 elements, and needs no crossing. Multiplexers need the same two shift registers, but two windows. The places were found by trying many at random, for the smallest area and delay: first each stage
 alone, and then both as nested circuits with the shift registers below. They depend on the order of the connections.
 
@@ -265,17 +268,17 @@ alone, and then both as nested circuits with the shift registers below. They dep
 - After a change build the image of its `Dockerfile` and send something, as in its README. `t/udp_echo.py` has no `TUN`, as that needs Linux and root.
 
 Its `udp-echo.gif` is a whole round of the packet: `--leads 0 -g 3456 --until 5176 --step 8 --scale 3`.
-`example/mov` has all its tapes in time without any number to measure, as the `BitSequence`s start together. Only `LATE` is about time, and not for the registers, which are right with 0 to 15: the way to the lamps of B is about 130
+`example/cpu/mov` has all its tapes in time without any number to measure, as the `BitSequence`s start together. Only `LATE` is about time, and not for the registers, which are right with 0 to 15: the way to the lamps of B is about 130
 generations longer than the one to the lamps of A, so without it A would show the next number before B shows the one it took. `t/mov.py` looks at the lamps for that. The tapes, both columns of lamps and the labels have fixed
 distances, and the rest of the places were found by trying many at random, for the smallest area and delay. They depend on the order of the connections. Longer tapes, for a larger `TICK`, have room only in a row above the registers, and the circuit is about twice as slow then. Its
 `mov.gif` is a whole round of 8 orders, from the moment when A gets the 5: `--leads 0 -g 1008 --until 1768 --step 8 --scale 3`.
-`example/program` has a phase that the framework does not see, as in `example/seven-segment`: `LATE` is clean from 1 to 14, and with 0 and 15 the memory sees an address that changes, which `t/program.py` finds. The memory needs all the bits of the
+`example/cpu/program` has a phase that the framework does not see, as in `example/device/seven-segment`: `LATE` is clean from 1 to 14, and with 0 and 15 the memory sees an address that changes, which `t/program.py` finds. The memory needs all the bits of the
 address at once, while the ones of a `Counter` come one after another, so `WAITS` holds the lower ones back. A wrong word is worse than on a display, as a register keeps it. The `Shift` on the way of `JMP` is there for the framework: without it the tick at
 the gate would have to wait for the whole way through the memory, with loops of 843 cells in its wire. `TICK` has to be a multiple of 96 and longer than the way from a tick to A, about 1050 generations. B changes only around the next tick, so
 `results` reads it in the slot of that one. The places were found by trying many at random, for the smallest area and delay, and depend on the order of the connections. The labels with coordinates are where no wire goes, as the other places beside those lamps are taken.
 The cells repeat themselves after two rounds of the program, as a bit of the counter may keep a 0 in two ways, so a few electrons there jump at the end of `program.gif`. It is one round of 6 orders: `--leads 0 -g 6720 --until 13600 --step 32 --scale 2`, and then
-`magick build/Program.gif -coalesce -layers optimize example/program/program.gif`.
-`example/register` has the clock crossing each data wire, and `RIGHT` is what makes it neat: the way of the clock to the next bit
+`magick build/Program.gif -coalesce -layers optimize example/cpu/program/program.gif`.
+`example/sequential/register` has the clock crossing each data wire, and `RIGHT` is what makes it neat: the way of the clock to the next bit
 is as long as the data wire gets longer, so no wire needs loops and all the outputs have the same delay, which the test
 checks. For that `RIGHT` has to be a multiple of 6, and the way down between two crossings not longer than the way to the
 right. Its `register.gif` can be made in the same way, with `--until 438 --step 2 --scale 3`.
@@ -283,7 +286,7 @@ right. Its `register.gif` can be made in the same way, with `--until 438 --step 
 What an example works on, such as the numbers to add, is an option of its script, read with `Pyjo.GetOpt` under `__main__`. The
 defaults are constants of the module, and the circuit in the variable is made with them, as `check`, `export` and the tests import
 it. Under `__main__` it is made again with the options, for `--open`. An option is limited to what the layout has room for, as more
-bits need other places. `t/examples.py` runs the scripts with options. `example/xor/circuit.py` writes `XorWires.mc` into the current directory.
+bits need other places. `t/examples.py` runs the scripts with options. `example/basic/xor/circuit.py` writes `XorWires.mc` into the current directory.
 
 `throw.py`, `draw.py` and `news.py` are the examples `dice`, `pseudo-random` and `ticker` with the keyboard and the screen. What comes to the standard output is read from
 outputs only, never from lamps or pixels. So `table` in `throw.py` has two `Cross` for the wires out of the lamps.
@@ -491,7 +494,7 @@ and `json`: `Pyjo.GetOpt`, `Pyjo.File` (`path`, `tempdir`), `Pyjo.JSON`,
   input closes for one round. `Not` is one of it, `Nand` joins the outputs of two,
   `Nor` joins the inputs of one.
 - The last shape of `Not` has another way: its loop sends a signal to both sides of a small ring, and the one that is late ends at three heads. It was found with a SAT solver that was asked for few neighbours and no three cells that touch each other. With at most 3
-  neighbours, or with a single cell that has 4, nothing was found in short searches, which proves nothing. It is the fastest one for 6, but it stands last, so that circuits with a clock of 6 keep their wires. `example/inception` is made of it, as each neighbour costs wires there.
+  neighbours, or with a single cell that has 4, nothing was found in short searches, which proves nothing. It is the fastest one for 6, but it stands last, so that circuits with a clock of 6 keep their wires. `example/device/inception` is made of it, as each neighbour costs wires there.
 - The other variants of these gates for 6 are a loop of 6 cells whose signal passes the middle of a bar of 3 cells. A signal on
   the input lights the whole bar at that moment, and a cell with more than two heads around stays dark. The signal
   of the loop does not get back to the input for the same reason: it lights the whole bar as well.
@@ -557,7 +560,7 @@ and `json`: `Pyjo.GetOpt`, `Pyjo.File` (`path`, `tempdir`), `Pyjo.JSON`,
   long as the wire of the data gets longer, so nothing needs loops, and all the outputs have the same delay for each number of bits, which the test checks. So a `Plan` has one step for all the bits, and it was found by trying many at random with 4
   bits. The circuit grows in both directions, so the area grows with the square of the bits. The highest bit is at the top and `W` above it. It is `registered`, so a loop through it is possible.
 - `SerialAdder` has no feedback loop between its elements: the carry is in `FlipFlopD`, which takes `A` when `A` and `B` are equal. So it works in
-  the period of the flip-flop, while an adder whose carry goes back through gates, as in `example/serial-adder`, needs as long as
+  the period of the flip-flop, while an adder whose carry goes back through gates, as in `example/sequential/serial-adder`, needs as long as
   `Circuit.loop`. Setting the carry with `And` and clearing it with `Nor` would do the same, but not without a `Cross`: three gates with
   three common points cannot be drawn flat. The places of both shapes were found by trying many at random.
 - `SerialSubtractor` is the same with `B` on the flip-flop and the clock from "`A` and `B` differ", so it has no `Not`. Its borrow stays through pairs of zeros, unlike a carry, and only a 1 on `A` alone clears it. There is no
@@ -679,7 +682,7 @@ The format `verilog-wireworld` has the cells:
 - `to_verilog` works on a `Variant`, so elements and circuits are the same for it. The module has one instance for each cell and one rule for all of them, so the delays are the ones of the definition.
 - A signal on an input is a head in its port cell in the same tick (`signal`), not one tick later. Otherwise each delay would be longer by one, and signals would miss the electrons of the clocks inside.
 - Each cell has a wire of its own. With one vector for all the heads a simulator wakes up all the cells at each change, so the time grows with the square of their number: 300 generations of
-  `example/seven-segment` take 25 seconds in `vvp` then, and 1 with separate wires.
+  `example/device/seven-segment` take 25 seconds in `vvp` then, and 1 with separate wires.
 - `lights` of a `Variant` tells what shines: the cell whose signals light it, and the cells that are only there for the eye. These have to be listed, as they touch the wire, so neither this module nor Yosys
   could tell that nothing depends on them. `t/verilog.py` runs each of these elements with and without them, and all the other cells have to stay the same. An element that shines needs a `Light` in each
   of its shapes, or its cells go into the chip and it has no pin.
@@ -697,7 +700,7 @@ The format `verilog-model` has the elements. It gives the same as `Simulation`, 
 - A tick is a slot. All the signals of an element meet in the same slot (`Circuit.starts`), so the wires have no delay there, and ticks of different elements belong to different generations. Only a signal that comes back in a loop is late by
   whole periods, and the module `late` has a flip-flop for each of them. This number has to be exact for what is `moving`, as a `Memory`, or the bits come to other places.
 - The state at the start comes from the simulation (`Start`), which runs without inputs until the first slot of each element. An idle `Nand` has worked for some periods until then, and what it gave may be in a flip-flop already.
-- Signals on the wires at the start, as in `example/register`, come before the first slot, so the chip has some ticks for them (`lead`), and the inputs wait for so long. What starts later than the chip does is held back by `age`.
+- Signals on the wires at the start, as in `example/sequential/register`, come before the first slot, so the chip has some ticks for them (`lead`), and the inputs wait for so long. What starts later than the chip does is held back by `age`.
 - The tick is the common divisor of the clocks inside. An element with a slower one works in each n-th tick. A clock that is faster than all the others, as the one behind a colon, is a constant 1, and `often` says the same of a `Doubler`: without it the tick would be
   twice as fast for a display alone.
 - `verilog` in the class of an element is written by hand, and with a state it is a property, as the state of the object is the one after a reset. What has no memory can do without it, as `logic()` is tried out with all the signals. The modules of elements with the same text are
@@ -798,7 +801,7 @@ the picture, so a circuit with many inputs and a long period takes much longer t
   silence it is an error too.
 - No test opens a window: `t/stream.py` has a program in the place of Golly that takes the same commands, and `t/window.py` runs `window.lua` itself in `lua`, without Golly, with a clock
   and keys of its own. It is skipped without `lua`. What Golly really does is not tested, so after a change of the script try
-  `echo 'Hi | SOS' | uv run python talk.py --engine golly` in `example/one-wire`.
+  `echo 'Hi | SOS' | uv run python talk.py --engine golly` in `example/network/one-wire`.
 - `run --open` writes RLE, which needs no `bgolly`. On macOS it starts the `Golly.app` next to the real
   `bgolly` with `open`, as an application does not take files from its command line when it runs
   already. Elsewhere it is `golly` of the `PATH`. `GOLLY` overrides both, and the tests put a script

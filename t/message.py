@@ -7,7 +7,7 @@ from wireworld.library.composite.seven_segment import LIT, display_for_6
 from wireworld.project import load_circuits, load_module
 from wireworld.verify import ENGINES
 
-EXAMPLE = curfile().dirname().sibling('example', 'message', 'circuit.py')
+EXAMPLE = curfile().dirname().sibling('example', 'device', 'message', 'circuit.py')
 TICK = 768
 LETTERS = 8
 
@@ -54,7 +54,7 @@ def lit(grid: Grid, places: dict[str, Cells]) -> str:
 module = load_module(EXAMPLE)
 signs = {''.join(sorted(bar for bar in LIT if f'{number:X}' in LIT[bar])): f'{number:X}' for number in range(16)}
 
-with subtest('example/message/circuit.py'):
+with subtest('example/device/message/circuit.py'):
     is_deeply_ok([circuit.name for circuit in load_circuits(EXAMPLE)], ['Message'], 'circuits')
     start = module.circuit.element.variants[0].cells
     for name, engine in engines.items():

@@ -12,7 +12,7 @@ from wireworld.golly import find_bgolly
 from wireworld.project import load_circuits, load_module
 from wireworld.verify import ENGINES, check_entity
 
-EXAMPLE = curfile().dirname().sibling('example', 'ping')
+EXAMPLE = curfile().dirname().sibling('example', 'network', 'ping')
 
 engines = {name: engine for name, engine in ENGINES.items() if name != 'bgolly' or find_bgolly()}
 module = load_module(EXAMPLE.child('circuit.py'))
@@ -38,7 +38,7 @@ def answer(message: bytes, engine: str = 'model') -> bytes:
         return live.reply(port, message)
 
 
-with subtest('example/ping/circuit.py'):
+with subtest('example/network/ping/circuit.py'):
     is_ok(module.checksum(bytes.fromhex('0001f203f4f5f6f7')), 0x220D, 'the checksum of the example in RFC 1071')
     is_deeply_ok([circuit.name for circuit in load_circuits(EXAMPLE.child('circuit.py'))], ['Ping'], 'circuits')
     for name, engine in engines.items():
@@ -54,7 +54,7 @@ with subtest('example/ping/circuit.py'):
     is_ok(other.hex(), '0000ffffffffffff', 'the other 0')
     is_ok(module.checksum(other), 0, 'which is right as well')
 
-with subtest('example/ping/pong.py'):
+with subtest('example/network/ping/pong.py'):
     chance = random.Random(1)
     sizes = [0, 1, 2, 56, 57, 1400]
     for engine in ('model', 'wireworld', 'bgolly'):

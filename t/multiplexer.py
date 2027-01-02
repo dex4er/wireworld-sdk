@@ -9,7 +9,7 @@ from wireworld.library import Multiplexer
 from wireworld.project import load_circuits, load_module
 from wireworld.verify import ENGINES, check_entity
 
-EXAMPLE = curfile().dirname().sibling('example', 'multiplexer', 'circuit.py')
+EXAMPLE = curfile().dirname().sibling('example', 'basic', 'multiplexer', 'circuit.py')
 README = EXAMPLE.sibling('README.md')
 
 engines = {name: engine for name, engine in ENGINES.items() if name != 'bgolly' or find_bgolly()}
@@ -30,7 +30,7 @@ with subtest('In a circuit'):
 
 module = load_module(EXAMPLE)
 
-with subtest('example/multiplexer/circuit.py'):
+with subtest('example/basic/multiplexer/circuit.py'):
     is_deeply_ok([circuit.name for circuit in load_circuits(EXAMPLE)], ['Multiplexer'], 'circuits')
     for name, engine in engines.items():
         check_entity(lambda: module.circuit, engine=engine)
@@ -57,13 +57,13 @@ with subtest('Lamp'):
         grid = grid.run(step)
     is_ok(light, ''.join(module.LIGHTS), 'the rings light in the same rhythm')
 
-with subtest('example/multiplexer/textbook.py'):
+with subtest('example/basic/multiplexer/textbook.py'):
     textbook = load_module(EXAMPLE.sibling('textbook.py')).textbook
     for period, (name, engine) in product((6, 4), engines.items()):
         check_entity(lambda period=period: textbook('Textbook', period), engine=engine)
         pass_ok(f'period {period}, the cells in {name}')
 
-with subtest('example/multiplexer/four_inputs.py'):
+with subtest('example/basic/multiplexer/four_inputs.py'):
     four = load_module(EXAMPLE.sibling('four_inputs.py'))
     for circuit in four.circuits:
         wrong: list[tuple[int, int]] = []

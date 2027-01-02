@@ -9,7 +9,7 @@ from wireworld.library.composite.seven_segment import LIT, display_for_6
 from wireworld.project import load_circuits, load_module
 from wireworld.verify import ENGINES
 
-EXAMPLE = curfile().dirname().sibling('example', 'digital-clock', 'circuit.py')
+EXAMPLE = curfile().dirname().sibling('example', 'device', 'digital-clock', 'circuit.py')
 MINUTE = 4032
 DAY = 24 * 60
 # When the first number has been on the displays for long, just before the last digit changes.
@@ -111,7 +111,7 @@ with subtest('Counters'):
         found = [count(getattr(counters, name)(start), 1)[0] for start in range(end)]
         is_deeply_ok(found, [[start, (start + 1) % end] for start in range(end)], f'{name}: each number at the start')
 
-with subtest('example/digital-clock/circuit.py'):
+with subtest('example/device/digital-clock/circuit.py'):
     circuits = load_circuits(EXAMPLE)
     is_deeply_ok([circuit.name for circuit in circuits], ['DigitalClock'], 'circuits')
     if not bgolly:
@@ -157,7 +157,7 @@ def later(time: str, more: int) -> str:
     return f'{total // 3600:02}{total // 60 % 60:02}{total % 60:02}'
 
 
-with subtest('example/digital-clock/seconds.py'):
+with subtest('example/device/digital-clock/seconds.py'):
     circuits = load_circuits(EXAMPLE.sibling('seconds.py'))
     is_deeply_ok([circuit.name for circuit in circuits], ['SecondsClock'], 'circuits')
     if not bgolly:

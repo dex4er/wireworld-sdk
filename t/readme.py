@@ -19,48 +19,48 @@ ROOT = curfile().dirname().dirname()
 BLOCK = re.compile(r'```mermaid\n(.*?)```\n', re.DOTALL)
 # The circuits in the README of each example, by their scripts, in the order in which they are there.
 EXAMPLES = {
-    'accumulator': {'circuit.py': ['Accumulator']},
-    'adding-machine': {'circuit.py': ['AddingMachine']},
-    'addition': {'circuit.py': ['Addition']},
-    'arithmetic': {'circuit.py': ['Arithmetic']},
-    'bitwise': {'circuit.py': ['Bitwise']},
-    'comparator': {
+    'cpu/accumulator': {'circuit.py': ['Accumulator']},
+    'device/adding-machine': {'circuit.py': ['AddingMachine']},
+    'device/addition': {'circuit.py': ['Addition']},
+    'cpu/arithmetic': {'circuit.py': ['Arithmetic']},
+    'cpu/bitwise': {'circuit.py': ['Bitwise']},
+    'cpu/comparator': {
         'circuit.py': ['Comparator'],
         'one_bit.py': ['OneBit'],
         'four_bits.py': ['FourBits', 'Link'],
     },
-    'counter': {'circuit.py': ['Counter']},
-    'decade-counter': {'circuit.py': ['DecadeCounter'], 'reset.py': ['DecadeWithReset']},
-    'dice': {'circuit.py': ['Dice']},
-    'digital-clock': {'circuit.py': ['DigitalClock']},
-    'flip-flop': {'circuit.py': ['FlipFlopOf6']},
-    'full-adder': {
+    'sequential/counter': {'circuit.py': ['Counter']},
+    'sequential/decade-counter': {'circuit.py': ['DecadeCounter'], 'reset.py': ['DecadeWithReset']},
+    'device/dice': {'circuit.py': ['Dice']},
+    'device/digital-clock': {'circuit.py': ['DigitalClock']},
+    'sequential/flip-flop': {'circuit.py': ['FlipFlopOf6']},
+    'basic/full-adder': {
         'circuit.py': ['FullAdder'],
         'four_bits.py': ['Adder'],
         'nor.py': ['NorFullAdder'],
         'lookahead.py': ['Lookahead'],
     },
-    'half-adder': {'circuit.py': ['HalfAdder']},
-    'inception': {'row.py': ['Row']},
-    'interrupt': {'circuit.py': ['Interrupt']},
-    'kitt': {'circuit.py': ['Kitt']},
-    'message': {'circuit.py': ['Message']},
-    'mov': {'circuit.py': ['Mov']},
-    'multiplexer': {'circuit.py': ['Multiplexer'], 'textbook.py': ['Textbook'], 'four_inputs.py': ['Gates']},
-    'one-wire': {'circuit.py': ['OneWire']},
-    'ping': {'circuit.py': ['Ping']},
-    'program': {'circuit.py': ['Program']},
-    'pseudo-random': {'circuit.py': ['Random']},
-    'ram': {'circuit.py': ['Ram']},
-    'register': {'circuit.py': ['Register']},
-    'serial-adder': {'circuit.py': ['SerialAdder']},
-    'seven-segment': {'circuit.py': ['SevenSegment']},
-    'sign': {'circuit.py': ['Sign']},
-    'text': {'circuit.py': ['Text']},
-    'ticker': {'circuit.py': ['Ticker']},
-    'udp-echo': {'circuit.py': ['UdpEcho']},
-    'universal': {'nand.py': ['NandXor']},
-    'xor': {'circuit.py': ['XorWires']},
+    'basic/half-adder': {'circuit.py': ['HalfAdder']},
+    'device/inception': {'row.py': ['Row']},
+    'cpu/interrupt': {'circuit.py': ['Interrupt']},
+    'device/kitt': {'circuit.py': ['Kitt']},
+    'device/message': {'circuit.py': ['Message']},
+    'cpu/mov': {'circuit.py': ['Mov']},
+    'basic/multiplexer': {'circuit.py': ['Multiplexer'], 'textbook.py': ['Textbook'], 'four_inputs.py': ['Gates']},
+    'network/one-wire': {'circuit.py': ['OneWire']},
+    'network/ping': {'circuit.py': ['Ping']},
+    'cpu/program': {'circuit.py': ['Program']},
+    'sequential/pseudo-random': {'circuit.py': ['Random']},
+    'cpu/ram': {'circuit.py': ['Ram']},
+    'sequential/register': {'circuit.py': ['Register']},
+    'sequential/serial-adder': {'circuit.py': ['SerialAdder']},
+    'device/seven-segment': {'circuit.py': ['SevenSegment']},
+    'device/sign': {'circuit.py': ['Sign']},
+    'device/text': {'circuit.py': ['Text']},
+    'device/ticker': {'circuit.py': ['Ticker']},
+    'network/udp-echo': {'circuit.py': ['UdpEcho']},
+    'basic/universal': {'nand.py': ['NandXor']},
+    'basic/xor': {'circuit.py': ['XorWires']},
 }
 
 
@@ -73,11 +73,15 @@ def flowcharts(example: str) -> list[str]:
     return found
 
 
-there = sorted(str(file.basename()) for file in ROOT.child('example').list(dir=True).each() if file.is_dir)
-is_deeply_ok(there, sorted(EXAMPLES), 'each example has a flowchart')
+groups = [file for file in ROOT.child('example').list(dir=True).each() if file.is_dir]
+there = [f'{group.basename()}/{file.basename()}' for group in groups for file in group.list(dir=True).each()]
+is_deeply_ok(sorted(there), sorted(EXAMPLES), 'each example has a flowchart')
+listed = re.findall(r'^\| \[(.+?)\]\((.+?)\)', ROOT.child('example', 'README.md').slurp('UTF-8') or '', re.MULTILINE)
+is_deeply_ok(sorted(path for _, path in listed), sorted(EXAMPLES), 'and is in the list of examples')
+is_deeply_ok([name for name, _ in listed], [path.split('/')[1] for _, path in listed], 'with its name')
 
 for title, readme, example in (
-    ('README.md', ROOT.child('README.md'), 'message'),
+    ('README.md', ROOT.child('README.md'), 'device/message'),
     *((f'example/{name}/README.md', ROOT.child('example', name, 'README.md'), name) for name in EXAMPLES),
 ):
     text = readme.slurp('UTF-8') or ''
@@ -97,10 +101,10 @@ for example, scripts in EXAMPLES.items():
             for circuit in load_circuits(directory.child(script))
             if circuit.name in names
         ]
-        if example == 'ping':
+        if example == 'network/ping':
             # The circuit that the chip in echo.v is compared with.
             circuits.append(load_module(directory.child('echo.py')).echo())
-        if example == 'inception':
+        if example == 'device/inception':
             # Their cells are the ones of the row, so there is a single flowchart.
             circuits += [
                 circuit

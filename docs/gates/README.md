@@ -21,7 +21,7 @@ The gates go in pairs, and the second one of a pair is always the first one with
 combinations, so there are 16 possible answers to them. Six of these need no gate for two bits, as they are always 0, always 1, or only `A`, `B` or one of
 them negated. Two more are `Imply` and `Nimply` with their inputs changed.
 
-To try them with numbers, take the filter of [example/bitwise](../../example/bitwise): `echo '12 10' | uv run python bitwise.py and`.
+To try them with numbers, take the filter of [example/cpu/bitwise](../../example/cpu/bitwise): `echo '12 10' | uv run python bitwise.py and`.
 
 ## In WireWorld
 
@@ -68,7 +68,7 @@ stop from `A`.
 
 ![Two signals at once stop both loops](nand.gif)
 
-It is enough for everything: any other gate, and any computer, can be made of `Nand` alone, as [an example shows](../../example/universal). In a chip it is also cheaper
+It is enough for everything: any other gate, and any computer, can be made of `Nand` alone, as [an example shows](../../example/basic/universal). In a chip it is also cheaper
 than `And`.
 
 "Not both" is the same as "not `A`, or not `B`". So there are two loops, one for each input, and their outputs meet in the middle. It is silent only when both of
@@ -87,7 +87,7 @@ The bar lets it out only at its end. Two signals at once light the same bar, and
 
 ![Any signal stops the loop](nor.gif)
 
-It is enough for everything too. The Apollo Guidance Computer, which took people to the Moon, was built of `Nor` gates only. A [full adder](../../example/full-adder) can
+It is enough for everything too. The Apollo Guidance Computer, which took people to the Moon, was built of `Nor` gates only. A [full adder](../../example/basic/full-adder) can
 be made of nine.
 
 `A` and `B` are joined in a bar as in `Or`, and any of them stops the loop of a `Not`. One loop is enough, so it is smaller than `Nand`.

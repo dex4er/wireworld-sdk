@@ -8,13 +8,13 @@ from wireworld.golly import find_bgolly
 from wireworld.project import load_circuits
 from wireworld.verify import ENGINES
 
-EXAMPLE = curfile().dirname().sibling('example', 'kitt', 'circuit.py')
+EXAMPLE = curfile().dirname().sibling('example', 'device', 'kitt', 'circuit.py')
 ROUND = 546
 STEP = 2
 
 engines = {name: engine for name, engine in ENGINES.items() if name != 'bgolly' or find_bgolly()}
 
-with subtest('example/kitt/circuit.py'):
+with subtest('example/device/kitt/circuit.py'):
     circuits = load_circuits(EXAMPLE)
     is_deeply_ok([circuit.name for circuit in circuits], ['Kitt'], 'circuits')
     circuit = circuits[0]

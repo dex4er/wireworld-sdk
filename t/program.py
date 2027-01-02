@@ -8,7 +8,7 @@ from wireworld.golly import find_bgolly
 from wireworld.project import load_circuits, load_module
 from wireworld.verify import ENGINES, check_entity
 
-EXAMPLE = curfile().dirname().sibling('example', 'program', 'circuit.py')
+EXAMPLE = curfile().dirname().sibling('example', 'cpu', 'program', 'circuit.py')
 
 engines = {name: engine for name, engine in ENGINES.items() if name != 'bgolly' or find_bgolly()}
 module = load_module(EXAMPLE)

@@ -9,7 +9,7 @@ from wireworld.library.composite.seven_segment import LIT, display_for_6
 from wireworld.project import load_circuits
 from wireworld.verify import ENGINES
 
-EXAMPLE = curfile().dirname().sibling('example', 'decade-counter')
+EXAMPLE = curfile().dirname().sibling('example', 'sequential', 'decade-counter')
 TICK = 768
 DIGITS = 10
 # How often the bars are looked at.

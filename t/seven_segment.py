@@ -11,7 +11,7 @@ from wireworld.library.composite.seven_segment import display_for_4, display_for
 from wireworld.project import load_circuits
 from wireworld.verify import ENGINES, check_entity
 
-EXAMPLE = curfile().dirname().sibling('example', 'seven-segment')
+EXAMPLE = curfile().dirname().sibling('example', 'device', 'seven-segment')
 TICK = 768
 # The bars in the order of the drawings below, from the top to the bottom.
 SIGNS = """
@@ -143,7 +143,7 @@ for script, title, inside, distance in (
     ('circuit.py', 'SevenSegment', display_for_6(), 3),
     ('period4.py', 'SevenSegmentOf4', display_for_4(), 4),
 ):
-    with subtest(f'example/seven-segment/{script}'):
+    with subtest(f'example/device/seven-segment/{script}'):
         circuits = load_circuits(EXAMPLE.child(script))
         is_deeply_ok([circuit.name for circuit in circuits], [title], 'circuits')
         circuit = circuits[0]

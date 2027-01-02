@@ -304,7 +304,7 @@ with subtest('Labels'):
     is_ok(to_mermaid(Circuit('A "B"')).splitlines()[1], r'title: "A \"B\""', 'the title is a string of YAML')
 
 with subtest('Examples'), tempdir() as directory:
-    for script, name in (('serial-adder/circuit.py', 'SerialAdder'), ('dice/circuit.py', 'Dice')):
+    for script, name in (('sequential/serial-adder/circuit.py', 'SerialAdder'), ('device/dice/circuit.py', 'Dice')):
         circuit = next(c for c in load_circuits(EXAMPLES.child(*script.split('/'))) if c.name == name)
         written = to_mermaid(circuit)
         is_ok(render_entity(circuit, directory.child(f'{name}.mmd')).slurp('UTF-8'), written, f'{name} in a file')

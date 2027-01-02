@@ -8,7 +8,7 @@ from wireworld.library.composite.pixels import ORDER, character_display
 from wireworld.project import load_circuits, load_module
 from wireworld.verify import ENGINES
 
-EXAMPLE = curfile().dirname().sibling('example', 'sign', 'circuit.py')
+EXAMPLE = curfile().dirname().sibling('example', 'device', 'sign', 'circuit.py')
 TICK = 3072
 # A round of the memory in a display.
 ROUND = 96
@@ -66,7 +66,7 @@ def letters(word: str) -> list[set[Place]]:
 module = load_module(EXAMPLE)
 start = module.circuit.element.variants[0].cells
 
-with subtest('example/sign/circuit.py'):
+with subtest('example/device/sign/circuit.py'):
     is_deeply_ok([circuit.name for circuit in load_circuits(EXAMPLE)], ['Sign'], 'circuits')
     settled = fastest(start, 2 * TICK)
     is_ok(fastest(settled, 2 * TICK), settled, 'after two words it begins anew')
