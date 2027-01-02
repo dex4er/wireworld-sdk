@@ -1,3 +1,4 @@
+import os
 from itertools import combinations
 
 from Pyjo.File import curfile
@@ -5,6 +6,7 @@ from Pyjo.Test import *
 
 from wireworld import HEAD, Circuit
 from wireworld.golly import find_bgolly
+from wireworld.image import to_gif
 from wireworld.library import Not
 from wireworld.project import load_circuits, load_module
 from wireworld.verify import ENGINES
@@ -109,6 +111,14 @@ with subtest('example/inception/inverter.py'):
         {*inverter.WIRE.values(), inverter.TWIN},
         'the shape of Not',
     )
+
+    # The gate alone, in step with inverter.gif: that one has a picture each 6 generations, so each generation here stays for 17 of them.
+    grids = inverter.gate('10', 30)[18:]
+    wanted = b''.join(to_gif([grid for grid in grids for _ in range(0, tiles.ROUND, 6)], 24))
+    picture = EXAMPLE.child('not.gif')
+    if os.environ.get('UPDATE'):
+        picture.spew(wanted)
+    ok(picture.exists and picture.slurp() == wanted, 'its animation')
 
     turn = 2 * inverter.CLOCK * tiles.ROUND
     for name, engine in engines.items():

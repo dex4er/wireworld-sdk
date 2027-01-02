@@ -246,7 +246,12 @@ And there is one more new thing: with three neighbours the wires get in the way 
 
 ## A gate
 
-![The electron of the clock at the top goes around, and each time sends one down on both sides. Only when A is silent one comes out at Y](inverter.gif)
+![The gate Not, a pattern of 17 cells: a ring with an electron at the top, and below it two arms that meet between the input and the output](not.gif)
+![The same shape made of circuits, with a lamp in each one. They light up in turn, as the cells of the small pattern become heads](inverter.gif)
+
+These are the same gate. At the left is the pattern in WireWorld, and at the right each of its cells is a circuit. Both animations take a generation inside for the
+same time, so a lamp at the right flashes when its cell at the left is a head. First there is a signal on `A`, and `Y` stays silent. In the next round
+there is none, and an electron comes out at `Y`.
 
 ```bash
 uv run wireworld run inverter.py

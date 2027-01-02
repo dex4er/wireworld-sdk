@@ -187,7 +187,8 @@ direction add up to one for each cell. A lone electron does not show the second 
 - The head starts on the wire before the gate of the cell 4, so it gets to all the sides by itself. The tail is a signal on the wire between both delays of the cell 3, 99 generations after its gate. Nothing can be put into a `Shift`.
 - `FIRST` is measured: it depends on the wire from the source to `A`. So the source has the same number of bits each time, as another shape of it has another wire.
 - `row.gif` is made with `--leads 0 -g 0 --until 462 --step 7 --scale 3`, and `loop.gif`, a whole round of 312 generations, with `--leads 0 -g 312 --until 618 --step 6 --scale 4`. `junction.gif` has `--leads 0 -g 0 --until 294 --step 6 --scale 4`.
-  `inverter.gif` is a whole round of two bits: `--leads 0 -g 1224 --until 2442 --step 6 --scale 2`.
+  `inverter.gif` is a whole round of two bits: `--leads 0 -g 1836 --until 3054 --step 6 --scale 2`.
+  `not.gif` is the gate alone, in step with it from the same generation inside. `UPDATE=1 uv run python t/inception.py` makes it, and the test compares it.
 
 `example/interrupt` has the counter of `example/seven-segment` mirrored, with a `PriorityEncoder` before the display. The bits go to the devices in reverse, so the highest priority changes each tick, and every digit is there more than once in a round. The places
 were found by trying many at random, for a small area and labels beside their lamps. `LATE` is as in `example/seven-segment`: only with 13 a bar changes twice, which `t/interrupt.py` finds. Its `interrupt.gif` is a whole round of 16 ticks, from the
@@ -713,7 +714,8 @@ the tables of truth differ. After a change of a gate or of `to_gif`, `UPDATE=1 u
   tail of an electron is the next cell in that direction, so a two-cell port would add nothing.
 - Two elements may share a cell only where both have a port. Everything else is a `CollisionError`.
 - A cell inside an element must not touch another element either (`Layout._apart`), or electrons get in with no wire there. A diagram with a cell at its edge
-  that is not a port needs a `+` beside it. Two ports may touch, as a wire of two cells joins them. Nothing tells when two that are not connected do, and signals get across then, which only `check` finds.
+  that is not a port needs a `+` beside it. Two ports may touch, as a wire of two cells joins them. A circuit refuses two of different sources that do (`Circuit._separate`), or signals
+  would get across. `Layout` cannot, as it does not know the connections.
 - `.` is preferred over a space in diagrams: spaces at the start of all lines are the indentation of the code.
 - `Input` and `Output` are both `bool`, with an annotation that `define` reads with `get_type_hints`. So the
   direction of a port is written once, and a letter of the diagram that is not a port of the class is an error.

@@ -395,6 +395,37 @@ with subtest('An input without a wire'):
         ok(circuit.output['Y'], 'its other input alone')
         like_ok(to_verilog_model(circuit), r'module Outer', 'in Verilog')
 
+with subtest('Ports that touch'):
+
+    def neighbours(right: int, down: int) -> Circuit:
+        """Two elements with wires of their own, the second one so far from the first one."""
+        circuit = Circuit('Touching')
+        first, second = circuit.add(Delay(6), at=(10, 0)), circuit.add(Delay(6), at=(10 + right, down))
+        circuit.add_input('A', at=(-10, -10)) >> first.A
+        circuit.add_input('B', at=(-10, 20)) >> second.A
+        first.Y >> circuit.add_output('Y', at=(50, -10))
+        second.Y >> circuit.add_output('Z', at=(50, 20))
+        return circuit
+
+    # There are wires for all of this, but a signal from the first one would come out of the second one as well.
+    for right, ends in ((6, ('Delay.Y', 'Delay-2.A')), (-6, ('Delay.A', 'Delay-2.Y'))):
+        throws_ok(
+            lambda right=right: neighbours(right, 1).element,
+            re.compile(f'{ends[0]} and {ends[1]} touch at .* but nothing connects them'),
+            f'without a connection, {right}',
+        )
+    check_entity(lambda: neighbours(12, 1))
+    pass_ok('far enough from each other')
+
+    for right, where in ((5, 'in the same cell'), (6, 'side by side')):
+        circuit = Circuit('Joined')
+        first, second = circuit.add(Delay(6), at=(10, 0)), circuit.add(Delay(6), at=(10 + right, 0))
+        circuit.add_input('A') >> first.A
+        first.Y >> second.A
+        second.Y >> circuit.add_output('Y')
+        check_entity(lambda circuit=circuit: circuit)
+        pass_ok(f'with a connection, {where}')
+
 with subtest('Mistakes'):
     circuit = Circuit('Wrong')
     pin = circuit.add_input('A', at=(0, 0))

@@ -168,17 +168,21 @@ def inverter(name: str, bits: str) -> Circuit:
     return circuit
 
 
-def heads_of_gate(bits: str, generations: int) -> list[set[str]]:
-    """The heads in the same pattern outside. The first bit comes in the second round of the clock."""
+def gate(bits: str, generations: int) -> list[Grid]:
+    """The same pattern outside, in each generation. The first bit comes in the second round of the clock."""
     grid = Grid({place: CONDUCTOR for place in [*WIRE.values(), TWIN]} | {WIRE['4']: HEAD, WIRE['3']: TAIL})
-    found: list[set[str]] = []
+    found: list[Grid] = []
     for generation in range(generations):
         turn, moment = divmod(generation, CLOCK)
         if turn and not moment and bits[(turn - 1) % len(bits)] == '1':
             grid[WIRE['A']] = HEAD
-        found.append({name for name, place in WIRE.items() if grid[place] == HEAD})
+        found.append(grid)
         grid = grid.run(1)
     return found
+
+
+def heads_of_gate(bits: str, generations: int) -> list[set[str]]:
+    return [{name for name, place in WIRE.items() if grid[place] == HEAD} for grid in gate(bits, generations)]
 
 
 circuit = inverter('Inverter', BITS)

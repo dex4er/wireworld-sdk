@@ -617,6 +617,7 @@ class Circuit:
             # The cells beside the pin keep its wires, inside and outside, apart from others.
             x, y = pin.at
             layout.add(Grid({pin.at: CONDUCTOR}), {(x + dy, y + dx), (x - dy, y - dx)}, {pin.at})
+        self._separate()
         bounds = x0, y0, x1, y1 = layout.bounds()
         edges = {(-1, 0): (0, x0), (1, 0): (0, x1), (0, -1): (1, y0), (0, 1): (1, y1)}
         # A pin without a place follows the others, so it is not the one to complain about.
@@ -678,6 +679,24 @@ class Circuit:
             clocked=any(part.variant.clocked for part in self.parts),
             lights={name: light.moved(move) for name, light in self._lights().items()},
         )
+
+    def _separate(self) -> None:
+        """Refuse ports that touch without a connection, as signals would get across where no wire was meant."""
+        found: dict[Point, list[tuple[Endpoint, Part | None]]] = {}
+        ends = [(port, part) for part in self.parts for port in part.ports.values()]
+        for end, part in [*ends, *((pin, None) for pin in self.pins.values())]:
+            source = self._drivers[end].source if end in self._drivers else end
+            for near in [end.at, *around(end.at)]:
+                for other, owner in found.get(near, []):
+                    # The ports of one element are its own matter.
+                    if part is not None and owner is part:
+                        continue
+                    if source is not (self._drivers[other].source if other in self._drivers else other):
+                        raise CollisionError(
+                            f'{other.name} and {end.name} touch at {other.at} and {end.at}, but nothing connects them; '
+                            f'move them apart'
+                        )
+            found.setdefault(end.at, []).append((end, part))
 
     def _lights(self) -> dict[str, Light]:
         """The ones of all the parts, in their places."""
