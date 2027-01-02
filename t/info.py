@@ -14,7 +14,7 @@ from Pyjo.YAML import load_all
 from wireworld import Circuit, Entity, library
 from wireworld.cli import main
 from wireworld.info import CircuitInfo, answers, measure, technology, write_info
-from wireworld.library import Clock, Delay, FlipFlopT, Lamp, Memory, Nand, Xor
+from wireworld.library import Clock, Delay, FlipFlopT, Lamp, Memory, Nand, Not, Xor
 from wireworld.project import load_circuits
 
 EXAMPLES = curfile().dirname().sibling('example')
@@ -35,6 +35,7 @@ with subtest('An element'):
         rows(Entity(Nand)),
         {
             'size': '6x13, 27 cells, 35% full',
+            'neighbours': '1 cell with 1, 5 with 2, 7 with 3, 8 with 4, 4 with 5, 2 with 6, 78% with 3 or more',
             'electrons': '3 at the start',
             'inputs': 'A, B',
             'outputs': 'Y after 5',
@@ -80,6 +81,36 @@ with subtest('A circuit'):
     is_ok(found['circuits'], '1 nested: Inner', 'a nested circuit')
     like_ok(found['elements'], r'^3, ', 'with its elements')
     like_ok(found['wires'], r'^6, ', 'and its wires')
+
+with subtest('Neighbours'):
+
+    def neighbours(entity: Entity | Circuit, variant: int = 0) -> dict[int, int]:
+        return {one.neighbours: one.cells for one in measure(entity, variant).neighbours}
+
+    is_deeply_ok(neighbours(Entity(Delay(20))), {1: 2, 2: 19}, 'a wire has two, but for its ends')
+    clock = neighbours(Entity(Clock(20)))
+    is_ok(clock[1], 1, 'a clock has only the end of its way out')
+    ok(max(clock) > 2, 'and more of them where this way leaves the loop')
+    is_deeply_ok(neighbours(Entity(Not), 2), {1: 2, 2: 11, 3: 2, 4: 2}, 'a gate')
+
+    def wire(label: str = '', lamp: bool = False) -> Circuit:
+        circuit = Circuit('Wire')
+        delay = circuit.add(Delay(20), at=(10, 10))
+        circuit.add_input('A', at=(0, 12)) >> delay.A
+        if lamp:
+            light = circuit.add(Lamp, at=(40, 11))
+            delay.Y >> light.A
+            light.Y >> circuit.add_output('Y', at=(60, 12))
+        else:
+            delay.Y >> circuit.add_output('Y', at=(60, 12))
+        if label:
+            circuit.add_label(label, at=(20, 30))
+        return circuit
+
+    plain = neighbours(wire())
+    is_ok({*plain}, {1, 2}, 'a wire with a delay')
+    is_deeply_ok(neighbours(wire('ABC')), plain, 'a label does not count')
+    is_deeply_ok(neighbours(wire(lamp=True)), plain, 'nor does what only shines')
 
 with subtest('Capacity'):
     # The bits that change and the constant ones. Each element of the library has to be here.

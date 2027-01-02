@@ -21,7 +21,7 @@ The project and its distribution are `wireworld-sdk`, while the package to impor
   `composite` imports `basic` and never the other way.
 - `simulation.py`: `Simulation`, the model of a circuit in motion, without cells.
 - `render.py`: files of elements and circuits, `image.py`: PNG and GIF, without a library for them.
-- `info.py`: the numbers of `wireworld info`: sizes, the distance of signals, ticks, elements and wires.
+- `info.py`: the numbers of `wireworld info`: sizes, neighbours of the cells, the distance of signals, ticks, elements and wires.
 - `mermaid.py`: circuits as flowcharts of Mermaid, from their connections alone.
 - `verilog.py`: shapes as chips in Verilog, cell by cell, and `verilog_model.py`: circuits as chips made of their elements.
 - `hardware.py`: what an element says about itself for the latter.
@@ -621,6 +621,7 @@ and `json`: `Pyjo.GetOpt`, `Pyjo.File` (`path`, `tempdir`), `Pyjo.JSON`,
 - `capacity` and `constant` of an element are set by hand, as nothing else tells them: cells hold as many bits as fit between the signals, a clock has electrons that are no data, and a `Composite` does not know its parts.
   They are the bits that `logic()` keeps from one period to the next one, and not what the cells use for it: a `FlipFlopJK` has 1, with two flip-flops inside. So the flip-flops behind the columns of a `Rom` or of a display do
   not count, only its table. A `Delay` has none, as its signal still belongs to the same slot, and a `Shift` has. `t/info.py` has a list of all the elements of the library, and fails when one is missing there or has a state without bits.
+- The neighbours in `wireworld info` are counted among the cells that `needed` of `verilog.py` finds, so their sum is less than the cells of the size when there are labels or lamps. Wires outside of the ports are not there, so a port at the end of a wire has one neighbour.
 - `wireworld info` takes the technology of a circuit, 4 or 6, from the distance of the signals that come to elements with outputs. What only shines gets them 3 apart from a `Doubler`, and this would hide it. The shape of a `Clock` with `pace` has only the
   pace as its period, so `ticks` of the object tells the real one, and `round` the one of a `Memory`. A `Composite` counts as one element, as its shape does not know what it was made of.
 - `check` compiles a circuit once for all periods and engines, as that takes most of its time and the simulation

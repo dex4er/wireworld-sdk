@@ -742,6 +742,7 @@ uv run wireworld stream Xor < bits.txt
 ```text
 DigitalClock
   size        805x521, 31006 cells, 7% full
+  neighbours  33 cells with 1, 21181 with 2, 1109 with 3, 1216 with 4, 174 with 5, 11% with 3 or more
   capacity    465 bits, 448 of them constant
   technology  6 generations from one signal to the next one
   clock       a tick each 2016 generations, the time of 336 signals
@@ -752,6 +753,8 @@ DigitalClock
   wires       113, with 7112 cells
 ```
 
+The neighbours tell how complex the pattern is. In a wire each cell has two others around it, and the end of a wire has one. Three or more are only in gates, in
+crossings and where wires part. Labels and the cells that only shine do not count.
 The capacity is what the circuit remembers, whether the bits are 0 or 1 just now: a flip-flop has one, and a loop of a `Memory` as many as fit into it. The constant ones are
 data that never change, as the shapes of the digits here or a `BitSequence`. Clocks do not count, nor signals that are only on their way.
 The technology is the distance of signals for which the gates are made, mostly 4 or 6. An element that is made of others, as a `SevenSegment`, counts as one.

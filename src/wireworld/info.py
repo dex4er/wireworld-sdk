@@ -12,6 +12,8 @@ from .entity import Entity
 from .font import write
 from .grid import HEAD
 from .simulation import Simulation
+from .verilog import needed
+from .wire import around
 
 # After how many ticks the clocks are stopped, each time anew, and how long it takes then until nothing can be on its way any more.
 TICKS = 8
@@ -134,6 +136,14 @@ class Size:
 
 
 @dataclass(frozen=True)
+class Neighbours:
+    """How many cells have so many others around."""
+
+    neighbours: int
+    cells: int
+
+
+@dataclass(frozen=True)
 class Signals:
     """How many generations apart they come. Without most, they can be as rare as one likes."""
 
@@ -180,6 +190,8 @@ class Info:
     # The place in shapes, none for a circuit.
     variant: int | None
     size: Size
+    # The fewest ones first. Labels and cells that only shine are left out.
+    neighbours: list[Neighbours]
     # Heads at the start.
     electrons: int
     inputs: list[str]
@@ -218,11 +230,18 @@ def measure_capacity(entities: Iterable[Entity]) -> Capacity:
     return Capacity(changing + constant, constant)
 
 
+def count_neighbours(shape: Variant) -> list[Neighbours]:
+    """In a wire each cell has two, and more of them where wires part and in gates, so this tells how complex the pattern is."""
+    cells = {*needed(shape)}
+    return [Neighbours(*pair) for pair in sorted(Counter(len(around(cell) & cells) for cell in cells).items())]
+
+
 def measure_shape(name: str, variant: int | None, shape: Variant, capacity: Capacity) -> Info:
     return Info(
         name=name,
         variant=variant,
         size=Size(shape.width, shape.height, len(shape.cells)),
+        neighbours=count_neighbours(shape),
         electrons=sum(state == HEAD for state in shape.cells.values()),
         inputs=list(shape.inputs),
         outputs=dict(shape.delay),
@@ -284,6 +303,14 @@ def write_period(info: Info) -> str:
     return f'{span} generations from one signal to the next one{clock}'
 
 
+def write_neighbours(neighbours: list[Neighbours]) -> str:
+    first, *others = neighbours
+    each = [f'{number(first.cells, "cell")} with {first.neighbours}']
+    each += [f'{one.cells} with {one.neighbours}' for one in others]
+    many = sum(one.cells for one in neighbours if one.neighbours > 2)
+    return f'{", ".join(each)}, {many / sum(one.cells for one in neighbours):.0%} with 3 or more'
+
+
 def write_capacity(capacity: Capacity) -> str:
     bits, constant = capacity.bits, capacity.constant
     which = '' if not constant else ', constant' if constant == bits else f', {constant} of them constant'
@@ -325,6 +352,7 @@ def write_info(info: Info) -> str:
     full = size.cells / (size.width * size.height)
     rows = [
         ('size', f'{size.width}x{size.height}, {number(size.cells, "cell")}, {full:.0%} full'),
+        *([('neighbours', write_neighbours(info.neighbours))] if info.neighbours else []),
         ('electrons', f'{info.electrons} at the start'),
         ('inputs', ', '.join(info.inputs) or 'none'),
         ('outputs', ', '.join(f'{name} after {delay}' for name, delay in info.outputs.items()) or 'none'),
