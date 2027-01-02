@@ -17,21 +17,25 @@ from itertools import groupby
 
 from Pyjo.File import File, path, tempdir
 
+from .colours import Colours
 from .grid import EMPTY, Grid, Point
+
+# Where the framework is, for the comments in files.
+HOME = 'https://github.com/dex4er/wireworld-sdk'
 
 
 class GollyError(RuntimeError):
     pass
 
 
-def write_pattern(target: str | File, grid: Grid, comments: Iterable[str] = ()) -> None:
-    """Write .rle directly, or .mc through bgolly."""
+def write_pattern(target: str | File, grid: Grid, comments: Iterable[str] = (), colours: Colours | None = None) -> None:
+    """Write .rle directly, or .mc through bgolly, which has no place for comments and colours."""
     target = path(target)
     if target.extname == 'rle':
-        target.spew(to_rle(grid, comments), 'UTF-8')
+        target.spew(to_rle(grid, comments, colours), 'UTF-8')
     elif target.extname == 'mc':
         with tempdir() as directory:
-            source = directory.child('pattern.rle').spew(to_rle(grid, comments), 'UTF-8')
+            source = directory.child('pattern.rle').spew(to_rle(grid), 'UTF-8')
             bgolly(source, target)
     else:
         raise ValueError(f'{target}: Golly saves only .rle and .mc')
@@ -53,7 +57,8 @@ def slurp_rle(source: File) -> str:
     return source.slurp('ISO-8859-1') or ''
 
 
-def to_rle(grid: Grid, comments: Iterable[str] = ()) -> str:
+def to_rle(grid: Grid, comments: Iterable[str] = (), colours: Colours | None = None) -> str:
+    """With colours the rule is in the file too, and Golly takes it until it is closed."""
     x0, y0, x1, y1 = grid.bounds()
     lines = [f'#C {comment}' for comment in comments]
     lines.append(f'x = {x1 - x0 + 1}, y = {y1 - y0 + 1}, rule = WireWorld')
@@ -62,6 +67,8 @@ def to_rle(grid: Grid, comments: Iterable[str] = ()) -> str:
         if len(lines[-1]) + len(token) > 70:
             lines.append('')
         lines[-1] += token
+    if colours:
+        lines += ['', *colours.rule()]
     return '\n'.join(lines) + '\n'
 
 
@@ -243,7 +250,8 @@ class Window:
         directory = self._directory = tempdir()
         self._gone = False
         x0, y0, _, _ = grid.bounds()
-        directory.child(f'{name}.rle').spew(f'#CXRLE Pos={x0},{y0}\n{to_rle(grid)}', 'UTF-8')
+        pattern = to_rle(grid, colours=Colours.chosen())
+        directory.child(f'{name}.rle').spew(f'#CXRLE Pos={x0},{y0}\n{pattern}', 'UTF-8')
         script = path(__file__).sibling('window.lua').slurp('UTF-8') or ''
         script = (
             script.replace('DIRECTORY', str(directory)).replace('PATTERN', f'{name}.rle').replace('START', str(speed))

@@ -39,7 +39,7 @@ are three or more. A signal that lights only a part of the bar goes on behind it
 closed. A signal that comes from a side into the middle of a bar lights all of it, and so it cannot get into another wire that meets the bar in the middle.
 
 In the pictures each gate is there once for each combination of its inputs, 00, 01, 10 and 11 from the left to the right. `A` is above or at the left, `B` below, and
-the answer is at the right. A signal comes every 6 generations on each wire with a 1. Blue is the head of an electron, and white its tail.
+the answer is at the right. A signal comes every 6 generations on each wire with a 1. Light yellow is the head of an electron, and blue its tail.
 
 ## Not
 
@@ -172,6 +172,6 @@ How the shapes are built, cell by cell, is told in the comments of [gates.py](..
 [its own file](../../src/wireworld/library/composite/gates.py). To see one in Golly or to check it:
 
 ```bash
-uv run wireworld export Xor --format mc
+uv run wireworld export Xor --format rle
 uv run wireworld check Xor
 ```

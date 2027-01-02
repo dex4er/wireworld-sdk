@@ -7,9 +7,10 @@ from collections.abc import Iterable, Iterator
 from Pyjo.File import File, path
 
 from .circuit import Circuit
+from .colours import Colours
 from .element import Variant
 from .entity import Entity
-from .golly import write_pattern
+from .golly import HOME, write_pattern
 from .grid import CONDUCTOR, HEAD, TAIL, Grid
 from .image import to_gif, to_png
 from .mermaid import to_mermaid
@@ -70,8 +71,12 @@ def write_shape(
     until: int | None = None,
     step: int = 1,
     scale: int | None = None,
+    colors: str = '',
+    source: str = '',
 ) -> File:
     target = path(target)
+    if colors and target.extname not in ('gif', 'png', 'rle'):
+        raise ValueError('only a picture, .gif or .png, and .rle have colors')
     if target.extname != 'gif' and (until is not None or step != 1):
         raise ValueError('only an animation, .gif, has more generations than one')
     if target.extname not in ('gif', 'png') and scale is not None:
@@ -90,17 +95,24 @@ def write_shape(
         return target.spew(to_verilog(name, shape), 'UTF-8')
     grid = draw(shape, signals, leads).run(generations)
     if target.extname == 'png':
-        return target.spew(to_png(grid, scale or 12))
+        return target.spew(to_png(grid, scale or 12, Colours.chosen(colors)))
     if target.extname == 'gif':
         if until is None:
             until = generations + max(SHORTEST, *shape.delay.values())
         if until < generations:
             raise ValueError(f'an animation from the generation {generations} cannot end in {until}')
-        return target.spew(b''.join(to_gif(frames(grid, until - generations, step), scale or 4)))
+        pictures = frames(grid, until - generations, step)
+        return target.spew(b''.join(to_gif(pictures, scale or 4, Colours.chosen(colors))))
     # The coordinates that import takes: RLE keeps nothing of the empty margin.
     x0, y0, _, _ = grid.bounds()
-    ports = (f'{p.name}={p.at[0] - x0},{p.at[1] - y0}' for p in shape.ports.values())
-    write_pattern(target, grid, [name, f'ports: {" ".join(ports)}'])
+    ports = ' '.join(f'{p.name}={p.at[0] - x0},{p.at[1] - y0}' for p in shape.ports.values())
+    comments = [name]
+    if ports:
+        comments.append(f'ports: {ports}')
+    if source:
+        comments.append(f'source: {source}')
+    comments.append(f'made with wireworld-sdk: {HOME}')
+    write_pattern(target, grid, comments, Colours.chosen(colors))
     return target
 
 
@@ -113,6 +125,8 @@ def render_entity(
     until: int | None = None,
     step: int = 1,
     scale: int | None = None,
+    colors: str = '',
+    source: str = '',
 ) -> File:
     """Write an element or a circuit with its inputs that are set, after some generations.
 
@@ -123,6 +137,9 @@ def render_entity(
     with the elements and what is connected to what, so all the rest has no meaning there. A .v file is Verilog, for a
     chip whose inputs and outputs are the ones of the circuit and its lights. It is made of the cells in a .wireworld.v file, and of the
     elements, without their cells and wires, in a .model.v file.
+
+    The colors, as head=white,tail=#0080ff, are for .gif, .png and .rle, and the source, a link to where the circuit comes from,
+    for a comment in .rle.
     """
     if target is not None and path(target).extname == 'mmd':
         return path(target).spew(to_mermaid(entity), 'UTF-8')
@@ -132,4 +149,6 @@ def render_entity(
     name = entity.element.name
     signals = [port for port, on in entity.input.items() if on]
     shape = entity.element.variants[variant]
-    return write_shape(target or f'{name}.mc', name, shape, signals, leads, generations, until, step, scale)
+    return write_shape(
+        target or f'{name}.rle', name, shape, signals, leads, generations, until, step, scale, colors, source
+    )

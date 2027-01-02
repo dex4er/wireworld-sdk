@@ -7,9 +7,11 @@ from Pyjo.File import tempdir
 from Pyjo.Test import *
 
 from wireworld import HEAD, Grid
+from wireworld.colours import Colours
 from wireworld.golly import (
     GollyError,
     Session,
+    bgolly,
     bgolly_engine,
     find_bgolly,
     from_rle,
@@ -30,6 +32,24 @@ with subtest('RLE'):
     ok(from_rle(to_rle(grid, ['a comment'])) == grid, 'round trip')
     other = 'x = 3, y = 1, rule = Other\nADA!'
     throws_ok(lambda: from_rle(other), re.compile('not a WireWorld pattern'), 'other rule')
+    coloured = to_rle(grid, ['a comment'], Colours(tail=(1, 2, 3)))
+    ok(from_rle(coloured) == grid, 'with colours')
+    like_ok(
+        coloured,
+        r'!\n\n@RULE WireWorld\n(.*\n)+@COLORS\n0 48 48 48\n1 255 244 160\n2 1 2 3\n3 122 70 22\n$',
+        'after it',
+    )
+
+with subtest('The rule in a file'):
+    if not find_bgolly():
+        plan(skip_all='bgolly is not installed')
+    for seed in range(5):
+        grid = random_grid(seed)
+        with tempdir() as directory:
+            source, target = directory.child('before.rle'), directory.child('after.rle')
+            write_pattern(source, grid, colours=Colours())
+            bgolly(source, target, 9)
+            ok(read_pattern(target) == grid.run(9).normalized(), f'pattern {seed} runs as in the one of Golly')
 
 with subtest('bgolly runs as the simulator'):
     if not find_bgolly():

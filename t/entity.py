@@ -23,7 +23,7 @@ with subtest('example/basic/xor/xor_gate.py'):
         plan(skip_all='bgolly is not installed')
     with tempdir() as directory, contextlib.chdir(directory):
         load_module(EXAMPLE).render()
-        grid = read_pattern('Xor.mc').run(4)
+        grid = read_pattern('Xor.rle').run(4)
     heads = [point for point, state in grid.items() if state == HEAD]
     is_deeply_ok(heads, [(5, 6)], 'A=1, B=0: the head is on Y after the delay')
 

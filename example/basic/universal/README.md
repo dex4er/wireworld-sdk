@@ -57,7 +57,7 @@ flowchart LR
 uv run wireworld run nand.py
 uv run wireworld run --open nand.py NandXor
 uv run wireworld check nand.py nor.py mixed.py
-uv run wireworld export nand.py --format mc
+uv run wireworld export nand.py --format rle
 uv run wireworld export nand.py --format png
 ```
 

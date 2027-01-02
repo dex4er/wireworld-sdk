@@ -6,16 +6,17 @@ import os
 import re
 from os.path import exists
 
-from Pyjo.File import curfile
+from Pyjo.File import curfile, tempdir
 from Pyjo.Test import *
 
-from wireworld.golly import find_bgolly, read_pattern
+from wireworld.golly import HOME
 from wireworld.mermaid import to_mermaid
 from wireworld.project import load_circuits, load_module
-from wireworld.render import draw, render_entity
-from wireworld.verilog_model import to_verilog_model
+from wireworld.render import render_entity
 
 ROOT = curfile().dirname().dirname()
+# The files have the usual colours, whatever the person who makes them likes.
+os.environ.pop('WIREWORLD_COLORS', None)
 BLOCK = re.compile(r'```mermaid\n(.*?)```\n', re.DOTALL)
 # The circuits in the README of each example, by their scripts, in the order in which they are there.
 EXAMPLES = {
@@ -112,19 +113,14 @@ for example, scripts in EXAMPLES.items():
                 for circuit in load_circuits(directory.child(script))
             ]
         for circuit in circuits:
-            pattern, chip = (directory.child(f'{circuit.name}.{suffix}') for suffix in ('mc', 'model.v'))
-            if os.environ.get('UPDATE'):
-                render_entity(circuit, chip)
-            is_ok(chip.slurp('UTF-8') if exists(str(chip)) else '', to_verilog_model(circuit), str(chip.basename()))
-            if not find_bgolly():
-                skip('no bgolly', 1)
-                continue
-            # The same cells may be written in another way by another version of Golly.
-            wanted = draw(
-                circuit.element.variants[0], [name for name, on in circuit.input.items() if on], 4
-            ).normalized()
-            if os.environ.get('UPDATE') and not (exists(str(pattern)) and read_pattern(pattern).normalized() == wanted):
-                render_entity(circuit, pattern)
-            ok(exists(str(pattern)) and read_pattern(pattern).normalized() == wanted, str(pattern.basename()))
+            # The comment in .rle tells where it is from, as such a file goes around without the rest of the project.
+            source = f'{HOME}/tree/main/example/{example}'
+            for suffix in ('rle', 'model.v'):
+                file = directory.child(f'{circuit.name}.{suffix}')
+                if os.environ.get('UPDATE'):
+                    render_entity(circuit, file, source=source)
+                with tempdir() as fresh:
+                    wanted = render_entity(circuit, fresh.child(str(file.basename())), source=source).slurp('UTF-8')
+                is_ok(file.slurp('UTF-8') if exists(str(file)) else '', wanted, str(file.basename()))
 
 done_testing()

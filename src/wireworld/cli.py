@@ -11,9 +11,10 @@ wireworld - check elements and circuits, and exchange them with Golly
       wireworld check Xor
       wireworld check circuit.py
       wireworld info circuit.py
-      wireworld export circuit.py --format mc
+      wireworld export circuit.py
       wireworld export circuit.py --format png --generations 12
       wireworld export circuit.py --format gif --until 200 --step 2
+      wireworld export circuit.py --colors head=yellow,tail=#b08000
       wireworld export circuit.py --format mermaid
       wireworld export circuit.py --format verilog-wireworld
       wireworld export circuit.py --format verilog-model
@@ -57,6 +58,10 @@ wireworld - check elements and circuits, and exchange them with Golly
     Write elements and circuits as patterns, pictures or diagrams.
 
     Options:
+          --colors <list>   Colors of the cells in rle, png and gif, as head=white,tail=#0080ff,
+                            for empty, head, tail, wire and line, which is between the cells
+                            of a picture. The environment variable WIREWORLD_COLORS has the
+                            ones for every time, in the window of Golly too
           --format <name>   Format of the files: rle or mc for Golly, png for a picture,
                             gif for an animation, text for the diagram alone, as .txt,
                             mermaid for a flowchart of the elements and of what is
@@ -266,6 +271,7 @@ def check(argv: list[str]) -> int:
 
 def export(argv: list[str]) -> int:
     getopt = GetOpt()
+    getopt.option('colors=s', default='')
     getopt.option('format=s', choices=list(FORMATS), default='rle')
     getopt.option('g|generations=i', default=0)
     getopt.option('leads=i')
@@ -277,6 +283,8 @@ def export(argv: list[str]) -> int:
     opts, files = parse(getopt, argv)
     if opts.generations < 0 or (opts.leads or 0) < 0:
         raise UsageError
+    if opts.colors and opts.format not in ('rle', 'png', 'gif'):
+        raise ValueError(f'{opts.format} has no colors, only rle, png and gif have them')
     schemes = {'mermaid': 'a flowchart', 'verilog-model': 'a model'}
     if opts.format in schemes:
         what = schemes[opts.format]
@@ -316,7 +324,16 @@ def export(argv: list[str]) -> int:
                     leads = opts.leads
                 print(
                     write_shape(
-                        target, name, shape, signals, leads, opts.generations, opts.until, opts.step, opts.scale
+                        target,
+                        name,
+                        shape,
+                        signals,
+                        leads,
+                        opts.generations,
+                        opts.until,
+                        opts.step,
+                        opts.scale,
+                        opts.colors,
                     )
                 )
     return 0

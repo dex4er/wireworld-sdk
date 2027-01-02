@@ -15,7 +15,7 @@ def render() -> None:
     gate.input['B'] = False
     gate.logic()
     print(f'Y is {gate.output["Y"]}')
-    print(render_entity(gate, 'Xor.mc'))
+    print(render_entity(gate, 'Xor.rle'))
 
 
 if __name__ == '__main__':

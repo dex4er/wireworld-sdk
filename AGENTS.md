@@ -20,7 +20,7 @@ The project and its distribution are `wireworld-sdk`, while the package to impor
   from parameters in modules of their own. The ones in `composite` are made of others, in all of their shapes or in some, so
   `composite` imports `basic` and never the other way.
 - `simulation.py`: `Simulation`, the model of a circuit in motion, without cells.
-- `render.py`: files of elements and circuits, `image.py`: PNG and GIF, without a library for them.
+- `render.py`: files of elements and circuits, `image.py`: PNG and GIF, without a library for them, and `colours.py`: the colours there and in Golly.
 - `info.py`: the numbers of `wireworld info`: sizes, neighbours of the cells, the distance of signals, ticks, elements and wires.
 - `mermaid.py`: circuits as flowcharts of Mermaid, from their connections alone.
 - `verilog.py`: shapes as chips in Verilog, cell by cell, and `verilog_model.py`: circuits as chips made of their elements.
@@ -281,12 +281,12 @@ The cells repeat themselves after two rounds of the program, as a bit of the cou
 `example/sequential/register` has the clock crossing each data wire, and `RIGHT` is what makes it neat: the way of the clock to the next bit
 is as long as the data wire gets longer, so no wire needs loops and all the outputs have the same delay, which the test
 checks. For that `RIGHT` has to be a multiple of 6, and the way down between two crossings not longer than the way to the
-right. Its `register.gif` can be made in the same way, with `--until 438 --step 2 --scale 3`.
+right. Its `register.gif` can be made in the same way, with `--leads 0 --until 438 --step 2 --scale 3`.
 
 What an example works on, such as the numbers to add, is an option of its script, read with `Pyjo.GetOpt` under `__main__`. The
 defaults are constants of the module, and the circuit in the variable is made with them, as `check`, `export` and the tests import
 it. Under `__main__` it is made again with the options, for `--open`. An option is limited to what the layout has room for, as more
-bits need other places. `t/examples.py` runs the scripts with options. `example/basic/xor/circuit.py` writes `XorWires.mc` into the current directory.
+bits need other places. `t/examples.py` runs the scripts with options. `example/basic/xor/circuit.py` writes `XorWires.rle` into the current directory.
 
 `throw.py`, `draw.py` and `news.py` are the examples `dice`, `pseudo-random` and `ticker` with the keyboard and the screen. What comes to the standard output is read from
 outputs only, never from lamps or pixels. So `table` in `throw.py` has two `Cross` for the wires out of the lamps.
@@ -671,8 +671,8 @@ and `json`: `Pyjo.GetOpt`, `Pyjo.File` (`path`, `tempdir`), `Pyjo.JSON`,
   `to_mermaid`, `UPDATE=1 uv run python t/readme.py` writes them anew. It fills the blocks that are there, in the order of `EXAMPLES`, so a new
   example needs an empty block of the type `mermaid` and an entry there. Of two circuits that differ only in the period one is enough, as the
   flowcharts are the same.
-- The same test keeps `<Circuit>.mc`, to open in Golly without running anything, and `<Circuit>.model.v` in the directory of each example, for the circuits in `EXAMPLES`. The pattern is compared by its cells, as another version of
-  Golly may write the same ones differently. The chips of cells, `.wireworld.v`, are not kept, as some have more than 100000 lines.
+- The same test keeps `<Circuit>.rle`, to open in Golly without running anything, and `<Circuit>.model.v` in the directory of each example, for the circuits in `EXAMPLES`. The comment in the pattern has a link to
+  the directory of the example on GitHub, so a move of an example needs `UPDATE=1`. It is not an `.mc`, as that one has no place for colours and comments. The chips of cells, `.wireworld.v`, are not kept, as some have more than 100000 lines.
 - The tests compare the text only. To see whether Mermaid takes it, draw it with `mmdc -i build/Dice.mmd -o build/Dice.png`. The one of Homebrew comes without its browser. The error tells the version, and `npx puppeteer browsers install chrome-headless-shell@<version>` gets it.
 
 ## Verilog
@@ -777,7 +777,11 @@ the picture, so a circuit with many inputs and a long period takes much longer t
 
 ## Golly
 
-- RLE is the only format parsed here. `bgolly` converts the rest, so `.mc` output needs Golly.
+- RLE is the only format parsed here. `bgolly` converts the rest, so `.mc` output needs Golly, and loses the comments.
+- The colours in Golly belong to a rule and not to a pattern. An `.rle` may have a rule after its cells, and Golly copies it to its temporary folder, where it looks first. So it also counts for `.mc` files opened later, until Golly is closed, and is
+  stronger than a `WireWorld.rule` in the folder of the user. It has to be the whole rule (`RULE` in `colours.py`): with the colours alone `bgolly` refuses the file. A zip file can have a rule as well, but Golly installs that one for good.
+- `bgolly` runs patterns for the tests without this rule, so that the one of Golly stays the reference. `t/golly.py` compares both.
+- `WIREWORLD_COLORS` is read by `render_entity` and `Window` only. `to_gif` and `to_png` take what they are given, so the pictures in `docs/gates` do not depend on it, and `t/readme.py` takes it out of the environment.
 - `bgolly` reads `.mcl` but writes only `.rle` and `.mc`.
 - `bgolly` needs `-a RuleLoader`: the default algorithm knows only two-state rules, and the error is
   a misleading `Cannot read macrocell format`.

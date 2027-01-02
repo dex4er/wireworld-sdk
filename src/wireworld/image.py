@@ -1,4 +1,4 @@
-"""Pictures and animations of patterns, in the colours of Golly but with darker wires."""
+"""Pictures and animations of patterns."""
 
 from __future__ import annotations
 
@@ -6,11 +6,11 @@ import struct
 import zlib
 from collections.abc import Iterable, Iterator
 
+from .colours import Colours
 from .grid import EMPTY, Grid
 
-# Of the states 0 to 3, from Golly's WireWorld.rule, and of the lines between cells. Only the wires are darker than
-# the (255, 128, 0) of Golly, so that the electrons are easier to see.
-PALETTE = bytes((48, 48, 48, 0, 128, 255, 255, 255, 255, 154, 90, 30, 30, 30, 30))
+# The usual colours, and the place of the one for the lines between cells. The ones before it are of the states.
+COLOURS = Colours()
 LINE = 4
 # What is the same as in the picture before.
 SAME = 5
@@ -20,7 +20,7 @@ LINES_FROM = 6
 FRAME = 5
 
 
-def to_png(grid: Grid, scale: int = 12) -> bytes:
+def to_png(grid: Grid, scale: int = 12, colours: Colours = COLOURS) -> bytes:
     """Each cell is a square of scale pixels, with a margin of one cell around the pattern."""
     rows = picture(grid, scale)
 
@@ -34,7 +34,7 @@ def to_png(grid: Grid, scale: int = 12) -> bytes:
         [
             b'\x89PNG\r\n\x1a\n',
             chunk(b'IHDR', header),
-            chunk(b'PLTE', PALETTE),
+            chunk(b'PLTE', colours.palette),
             # Each row starts with the number of its filter, which is none.
             chunk(b'IDAT', zlib.compress(b''.join(b'\0' + row for row in rows), 9)),
             chunk(b'IEND', b''),
@@ -42,7 +42,7 @@ def to_png(grid: Grid, scale: int = 12) -> bytes:
     )
 
 
-def to_gif(grids: Iterable[Grid], scale: int = 4) -> Iterator[bytes]:
+def to_gif(grids: Iterable[Grid], scale: int = 4, colours: Colours = COLOURS) -> Iterator[bytes]:
     """The parts of an animation that goes on for ever, of the states of one pattern."""
     before: Grid | None = None
     x0 = y0 = 0
@@ -52,7 +52,7 @@ def to_gif(grids: Iterable[Grid], scale: int = 4) -> Iterator[bytes]:
             rows = picture(grid, scale)
             # A palette of 8 colours, and the extension that makes it start again.
             yield b'GIF89a' + struct.pack('<HHBBB', len(rows[0]), len(rows), 0b11110010, 0, 0)
-            yield PALETTE.ljust(3 * 8, b'\0') + b'\x21\xff\x0bNETSCAPE2.0\x03\x01\0\0\0'
+            yield colours.palette.ljust(3 * 8, b'\0') + b'\x21\xff\x0bNETSCAPE2.0\x03\x01\0\0\0'
             left = top = 0
         else:
             # Only the part with changes, and in it only the cells that are different.

@@ -2,12 +2,14 @@ import random
 import re
 import struct
 import zlib
+from typing import Any
 
 from Pyjo.File import tempdir
 from Pyjo.Test import *
 
 from wireworld import HEAD, TAIL, Circuit, Grid, render_entity
-from wireworld.image import FRAME, LINES_FROM, PALETTE, SAME, lzw, picture, to_gif, to_png
+from wireworld.colours import Colours
+from wireworld.image import FRAME, LINES_FROM, SAME, lzw, picture, to_gif, to_png
 from wireworld.library import Clock, Xor
 
 
@@ -116,7 +118,9 @@ with subtest('Animation'):
         found, times = pictures(gif)
         ok(found == [picture(grid, scale) for grid in grids], f'each picture with the scale {scale}')
         is_deeply_ok(times, {FRAME}, 'the time between them')
-        ok(gif[13:].startswith(PALETTE), 'the colours')
+        ok(gif[13:].startswith(Colours().palette), 'the colours')
+        other = Colours(wire=(1, 2, 3))
+        ok(b''.join(to_gif(grids, scale, other))[13:].startswith(other.palette), 'and others')
 
 with subtest('Files'), tempdir() as directory:
     target = directory.child('wires.gif')
@@ -128,6 +132,7 @@ with subtest('Files'), tempdir() as directory:
     some, _ = pictures(target.slurp())
     is_ok(len(some), 4, 'the generations 3, 5, 7 and 9')
     is_ok(len(some[0]), len(found[0]) // 4 * 5, 'the size of a cell')
+    options: dict[str, Any]
     for options, message in (
         ({'generations': 3, 'until': 2}, 'cannot end in 2'),
         ({'step': 0}, 'at least 1'),

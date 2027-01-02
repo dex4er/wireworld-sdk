@@ -70,4 +70,4 @@ if __name__ == '__main__':
     circuit.input.update(A=bool(opts.a), B=bool(opts.b))
     generation = circuit.simulate().run_until(Y=True)
     print('Y gets no signal' if generation is None else f'Y gets a signal in the generation {generation}')
-    print(render_entity(circuit, 'XorWires.mc'))
+    print(render_entity(circuit, 'XorWires.rle'))

@@ -12,7 +12,7 @@ of WireWorld can be [a function, a part of a pipe in the shell, or a server on a
 
 [![A counter of 8 bits goes from 127 to 128: the carry runs from lamp to lamp](example/sequential/counter/counter.gif)](example/sequential/counter)
 
-This is [a counter of 8 bits](example/sequential/counter) made with it, in the moment when it goes from 127 to 128 and then to 129. White
+This is [a counter of 8 bits](example/sequential/counter) made with it, in the moment when it goes from 127 to 128 and then to 129. Yellow
 and blue are the electrons that run along the wires, and the lamps show the number in the binary system.
 
 [![A light runs over eight lamps from the left to the right and back, with a tail behind it](example/device/kitt/kitt.gif)](example/device/kitt)
@@ -38,8 +38,8 @@ That is all there is. An electron moves along a wire by one cell in each generat
 
 ```text
 ##*@######      # wire
-###*@#####      @ head, blue in the pictures
-####*@####      * tail, white in the pictures
+###*@#####      @ head, light yellow in the pictures
+####*@####      * tail, blue in the pictures
 #####*@###
 ```
 
@@ -125,7 +125,7 @@ as what computers send through the Internet, and the circuit makes the reply, bi
 ## Installation
 
 You need [uv](https://docs.astral.sh/uv/) and Golly (`brew install --cask golly`), whose `bgolly`
-is used for `.mc` files and as the reference simulator.
+is used as the reference simulator and for patterns in other formats than `.rle`.
 
 ```bash
 uv sync
@@ -355,14 +355,20 @@ with the clock that it has inside.
 
 ### Files
 
-`render_entity` writes the format of the suffix: `.mc` and `.rle` for Golly, `.png` for a picture, `.gif` for an animation,
+`render_entity` writes the format of the suffix: `.rle` and `.mc` for Golly, `.png` for a picture, `.gif` for an animation,
 `.txt` for the diagram alone, as in a `Shape`, `.mmd` for a flowchart, and `.wireworld.v` and `.model.v` for a chip.
 
 ```python
-render_entity(circuit, "xor.mc")
+render_entity(circuit, "xor.rle", source="https://example.com/my-circuits")
 render_entity(circuit, "xor.png", generations=12)
 render_entity(circuit, "xor.gif", generations=12, until=60, step=2, scale=4)
 ```
+
+The head of an electron is light yellow, as the light of a bulb, and its tail blue, the other way round than in Golly, so that one sees which way it goes. Take other colors with `colors="head=yellow,tail=#b08000"`, or `--colors` of
+`wireworld export`, for `empty`, `head`, `tail`, `wire`, and `line`, which is between the cells of a picture. The variable `WIREWORLD_COLORS` in the environment has the ones that you want every time, in the same form.
+
+An `.rle` file has its colors inside, and a comment that tells where it comes from, which Golly shows with the button "information". Golly keeps these colors until you close it, for all patterns of WireWorld.
+An `.mc` file has no place for colors, so such a pattern has the ones of Golly. It is smaller when a large circuit has many equal parts.
 
 `.mmd` is a flowchart of [Mermaid](https://mermaid.js.org), which GitHub draws in a
 block of code of the type `mermaid`. It shows the elements and what is connected to what, as a schematic of an electronic circuit does.
@@ -718,10 +724,10 @@ uv run wireworld check circuit.py
 uv run wireworld info circuit.py
 uv run wireworld info --json circuit.py
 
-# Write files into build: rle, mc, png, gif, text, which is the diagram alone, mermaid, a flowchart,
+# Write files into build: rle and mc for Golly, png, gif, text, which is the diagram alone, mermaid, a flowchart,
 # verilog-wireworld, a chip made of cells, or verilog-model, one made of gates and flip-flops
 uv run wireworld export Xor --orientations
-uv run wireworld export circuit.py --format mc
+uv run wireworld export circuit.py --colors head=yellow,tail=#b08000
 uv run wireworld export Xor --format text
 uv run wireworld export circuit.py --format png --generations 12
 uv run wireworld export circuit.py --format gif --generations 12 --until 60 --step 2 --scale 4
@@ -915,7 +921,7 @@ e = Entity(Xor)
 e.input["A"] = True
 e.logic()
 print(e.output["Y"])  # True
-render_entity(e, "xor.mc")  # with an electron on A
+render_entity(e, "xor.rle")  # with an electron on A
 ```
 
 ## Copyright and license
