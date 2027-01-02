@@ -172,8 +172,16 @@ direction add up to one for each cell. A lone electron does not show the second 
   side by side has too long wires at its ends. In `row.py` an `APART` from 47 to 52 gives the same time in both directions.
 - `put_head` and `put_tail` put signals on wires where they are in the same moment of the world inside: the tail has left its cell 54 generations before the head of the next one. Both have to come to a `Shift` at a multiple of 6. In the cells 2 and
   4 of the loop all of this is 24 generations later, and no wire there is long enough to begin with a head.
-- It goes on with a crossing of three wires and a gate `Not`, whose cells have up to 5 neighbours and have to count them. These are not written yet.
-- `row.gif` is made with `--leads 0 -g 0 --until 462 --step 7 --scale 3`, and `loop.gif`, a whole round of 312 generations, with `--leads 0 -g 312 --until 618 --step 6 --scale 4`.
+- `OneOrTwo` of `junction.py` was found with a SAT solver, as the shape of `FlipFlopT` for 6. It is `(A xor B) or (B xor C)`, with the cells of both `Xor` and the `Or` in one piece. Without a clock the search is fast, a second for each size, as all that
+  has to be given is one slot with each combination from the idle state, and the idle state again at its end.
+- A cell with three neighbours needs a `Cross`: in and out of each neighbour have to reach the gate at the top and the way out at the bottom, which can be drawn flat for two only. A third one fits only inside the wires of another one, and its way is about 100 generations too long then. A `Cross` is a single element for the framework, so the `Shift` before it breaks
+  the loop through it, as in `example/digital-clock`. This `Shift` is fed by the gate and not by the one of the cell, or the way to the cell 3 would be 18 generations longer than the others, and then no start with heads at all the ends is possible.
+- What comes through the `Cross` is late in its slot, so `_equalize` starts the gates of the cell 3 later and makes the wires back to them longer. Its delays are others for this reason (`late` and `tail` of `add_cell`): with the usual ones its head comes back
+  after 90 generations. `starts` of a part that is fed by `Cross` is not the one of the others, so the way from cell to cell is the arrival at the gate and the difference between the `starts` of both `Shift` at the gates together. The simplest proof is the
+  generation in which each lamp gets light: always a multiple of `ROUND` after the one of the start.
+- The label `JUNCTION` has to stay at the left, as the router works within the bounds of what is placed: without these free columns the wires find no way around.
+- It goes on with a gate `Not`, whose cells have up to 5 neighbours, and some of them touch each other. It is not written yet.
+- `row.gif` is made with `--leads 0 -g 0 --until 462 --step 7 --scale 3`, and `loop.gif`, a whole round of 312 generations, with `--leads 0 -g 312 --until 618 --step 6 --scale 4`. `junction.gif` has `--leads 0 -g 0 --until 294 --step 6 --scale 4`.
 
 `example/interrupt` has the counter of `example/seven-segment` mirrored, with a `PriorityEncoder` before the display. The bits go to the devices in reverse, so the highest priority changes each tick, and every digit is there more than once in a round. The places
 were found by trying many at random, for a small area and labels beside their lamps. `LATE` is as in `example/seven-segment`: only with 13 a bar changes twice, which `t/interrupt.py` finds. Its `interrupt.gif` is a whole round of 16 ticks, from the

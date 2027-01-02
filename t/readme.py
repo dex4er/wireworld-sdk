@@ -100,8 +100,8 @@ for example, scripts in EXAMPLES.items():
             # The circuit that the chip in echo.v is compared with.
             circuits.append(load_module(directory.child('echo.py')).echo())
         if example == 'inception':
-            # It has the same cells as the row, so there is no second flowchart.
-            circuits += load_circuits(directory.child('loop.py'))
+            # Their cells are the ones of the row, so there is a single flowchart.
+            circuits += [*load_circuits(directory.child('loop.py')), *load_circuits(directory.child('junction.py'))]
         for circuit in circuits:
             pattern, chip = (directory.child(f'{circuit.name}.{suffix}') for suffix in ('mc', 'model.v'))
             if os.environ.get('UPDATE'):

@@ -10,7 +10,7 @@ from wireworld.verify import ENGINES
 
 EXAMPLE = curfile().dirname().sibling('example', 'inception')
 
-cell, row, loop = (load_module(EXAMPLE.child(f'{name}.py')) for name in ('cell', 'row', 'loop'))
+cell, row, loop, junction = (load_module(EXAMPLE.child(f'{name}.py')) for name in ('cell', 'row', 'loop', 'junction'))
 engines = {name: engine for name, engine in ENGINES.items() if name != 'bgolly' or find_bgolly()}
 ROUND: int = cell.ROUND
 ROW = {name: (number, 0) for number, name in enumerate(row.NAMES)}
@@ -33,9 +33,10 @@ def subsets(names: list[str]) -> list[list[str]]:
     return [list(some) for size in range(1, len(names) + 1) for some in combinations(names, size)]
 
 
+nobody: set[str] = set()
+
 with subtest('example/inception/row.py'):
     is_deeply_ok([circuit.name for circuit in load_circuits(EXAMPLE.child('row.py'))], ['Row'], 'circuits')
-    nobody: set[str] = set()
     is_deeply_ok(
         cell.heads_of_wire(ROW, ['1'], [], 6),
         [{'1'}, {'2'}, {'3'}, {'4'}, {'5'}, nobody],
@@ -68,5 +69,19 @@ with subtest('example/inception/loop.py'):
     for name, engine in engines.items():
         start = engine(cells, 4 * ROUND)
         is_ok(engine(start, 4 * ROUND), start, f'a round is four generations inside in {name}')
+
+with subtest('example/inception/junction.py'):
+    circuits = load_circuits(EXAMPLE.child('junction.py'))
+    is_deeply_ok([circuit.name for circuit in circuits], ['Junction'], 'circuits')
+    for heads in subsets(junction.NAMES):
+        circuit = junction.junction('Watched', heads)
+        wanted = cell.heads_of_wire(junction.WIRE, heads, [], 5)
+        is_deeply_ok(heads_in_cells(circuit, 5), wanted, f'heads at {" ".join(heads)}')
+        is_deeply_ok(cell.heads_inside(circuit, 5), wanted, 'and in the model')
+    is_deeply_ok(
+        [cell.heads_of_wire(junction.WIRE, [*heads], [], 3)[2] for heads in ('1', '12', '123')],
+        [{'2', '3'}, {'3'}, nobody],
+        'one electron goes on in two wires, two in one, and three in none',
+    )
 
 done_testing()

@@ -100,6 +100,11 @@ with subtest('inception'):
     refused(script, '--heads', '')
     refused(script, '5')
     like_ok(run('inception/loop.py')[0], r'\n 312    4   # \. \. \.   # \. \. \.\n', 'a loop')
+    script = 'inception/junction.py'
+    for heads in ('1,2', '1,2,3'):
+        ok(f'```text\n{run(script, "--heads", heads)[0]}```' in readme, f'electrons from {heads}, as in the README')
+    refused(script, '--heads', '5')
+    refused(script, '--heads', '2,2')
 
 with subtest('message'):
     script = 'message/circuit.py'

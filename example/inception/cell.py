@@ -70,8 +70,9 @@ class Cell:
     fresh: Connection
     gone: tuple[Connection, Connection]
 
-    def put_head(self) -> None:
-        self.fresh.put(7)
+    def put_head(self, late: int = 0) -> None:
+        """At the end of the wire, or so many generations before it, up to 6."""
+        self.fresh.put(7 - late)
 
     def put_tail(self) -> None:
         """The head of one generation ago, which is this far on its way when the next cell gets its own one."""
@@ -79,11 +80,23 @@ class Cell:
             wire.put(6)
 
 
-def add_cell(circuit: Circuit, name: str, x: int, y: int, turned: int = 0, flipped: bool = False) -> Cell:
+def add_cell(
+    circuit: Circuit,
+    name: str,
+    x: int,
+    y: int,
+    turned: int = 0,
+    flipped: bool = False,
+    late: int = 3,
+    tail: tuple[int, int] = (4, -34),
+) -> Cell:
     """A cell with its lamp. A turn goes around the point, clockwise, so after 90 degrees the next cell is below it.
 
     Heads come in at the top and leave at the bottom. Each second cell is flipped: a head goes from the bottom of this one
     straight to the next one, whose inputs are at the bottom, and comes back from there at the top. So no wires cross.
+
+    The last two are the delays that bring the head back to the gate, in periods, and the column of the second one. A cell that gets
+    heads through a crossing needs others: its gates work later then, and the wires between them are longer.
     """
 
     def add(element: Model, left: int, top: int, orientation: str) -> Part:
@@ -105,16 +118,16 @@ def add_cell(circuit: Circuit, name: str, x: int, y: int, turned: int = 0, flipp
     near = add(Or(), 0, 0, 'r90')
     gate = add(Nimply(), 2, 9, 'r90')
     head = add(Shift(1, PERIOD), -4, 16, 'r90')
-    late = add(Shift(3, PERIOD), -24, 9, 'r0')
-    tail = add(Shift(4, PERIOD), -34, 10, 'r90')
+    gone = add(Shift(late, PERIOD), -24, 9, 'r0')
+    older = add(Shift(tail[0], PERIOD), tail[1], 10, 'r90')
     busy = add(Or(), -6, 8, 'm180')
 
     near.Y >> gate.A
     busy.Y >> gate.B
     fresh = gate.Y >> head.A
-    head.Y >> late.A
-    gone = (late.Y >> busy.A, late.Y >> tail.A)
-    tail.Y >> busy.B
+    head.Y >> gone.A
+    back = (gone.Y >> busy.A, gone.Y >> older.A)
+    older.Y >> busy.B
 
     # What shows a head.
     lamp = add(Lamp(), 11, 11, 'm180')
@@ -122,7 +135,7 @@ def add_cell(circuit: Circuit, name: str, x: int, y: int, turned: int = 0, flipp
     head.Y >> lamp.A
 
     circuit.add_label(name, lamp)
-    return Cell(head.Y, before=near.B, after=near.A, fresh=fresh, gone=gone)
+    return Cell(head.Y, before=near.B, after=near.A, fresh=fresh, gone=back)
 
 
 def join(cell: Cell, following: Cell) -> None:

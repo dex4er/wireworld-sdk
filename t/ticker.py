@@ -155,32 +155,33 @@ news = load_module(EXAMPLE.sibling('news.py'))
 with subtest('example/ticker/news.py'):
     if not find_bgolly():
         skip('no bgolly', 2)
-    lines = ['HELLO', 'WORLD!', 'A']
-    places = pixels(6)
-    circuit = news.news('News', module.alphabet(news.KNOWN))
-    left, top = corner(circuit)
-    displays = sorted(part.at for part in circuit.parts if part.name.startswith('TickerDisplay'))
-    corners = [(left + x, top + y) for x, y in displays]
-    points = [(x + dx, y + dy) for dx, dy in corners for cells in places.values() for x, y in cells]
-    seen: list[Any] = []
-    gone: list[str] = []
-    standing: list[list[set[Place]]] = []
+    else:
+        lines = ['HELLO', 'WORLD!', 'A']
+        places = pixels(6)
+        circuit = news.news('News', module.alphabet(news.KNOWN))
+        left, top = corner(circuit)
+        displays = sorted(part.at for part in circuit.parts if part.name.startswith('TickerDisplay'))
+        corners = [(left + x, top + y) for x, y in displays]
+        points = [(x + dx, y + dy) for dx, dy in corners for cells in places.values() for x, y in cells]
+        seen: list[Any] = []
+        gone: list[str] = []
+        standing: list[list[set[Place]]] = []
 
-    def look(text: str) -> None:
-        gone.append(text)
-        # At the end the engine is closed already.
-        if len(gone) > len(lines):
-            return
-        grid = now(seen[0], points)
-        standing.append([lit(grid, places, dx, dy) for dx, dy in corners])
+        def look(text: str) -> None:
+            gone.append(text)
+            # At the end the engine is closed already.
+            if len(gone) > len(lines):
+                return
+            grid = now(seen[0], points)
+            standing.append([lit(grid, places, dx, dy) for dx, dy in corners])
 
-    with watched(seen):
-        news.run([f'{line}\n' for line in lines], news.KNOWN, 'bgolly', look)
-    is_deeply_ok(gone, ['', 'HELLO ', 'WO', 'RLD! A '], 'what has left the row after each line, and at the end')
-    # The space behind a line is on its way, and nobody sees it yet.
-    ends = [' '.join(lines[: number + 1]).rjust(len(displays))[-len(displays) :] for number in range(len(lines))]
-    is_deeply_ok(
-        standing, [[set(write(letter)) for letter in end] for end in ends], 'whole letters at the end of a line'
-    )
+        with watched(seen):
+            news.run([f'{line}\n' for line in lines], news.KNOWN, 'bgolly', look)
+        is_deeply_ok(gone, ['', 'HELLO ', 'WO', 'RLD! A '], 'what has left the row after each line, and at the end')
+        # The space behind a line is on its way, and nobody sees it yet.
+        ends = [' '.join(lines[: number + 1]).rjust(len(displays))[-len(displays) :] for number in range(len(lines))]
+        is_deeply_ok(
+            standing, [[set(write(letter)) for letter in end] for end in ends], 'whole letters at the end of a line'
+        )
 
 done_testing()

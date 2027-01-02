@@ -4,12 +4,13 @@ WireWorld in WireWorld: each cell of a small WireWorld is a circuit in a larger 
 
 ![An electron of the small WireWorld goes around in a loop of four cells, and the lamp of each one lights up in turn](loop.gif)
 
-There are two steps, each in a script of its own:
+There are three steps, each in a script of its own:
 
-| Script             | The WireWorld inside                                        |
-| ------------------ | ----------------------------------------------------------- |
-| [row.py](row.py)   | a wire of five cells, with an electron that runs to its end |
-| [loop.py](loop.py) | a loop of four cells, a clock: its electron never gets lost |
+| Script                     | The WireWorld inside                                                              |
+| -------------------------- | --------------------------------------------------------------------------------- |
+| [row.py](row.py)           | a wire of five cells, with an electron that runs to its end                       |
+| [loop.py](loop.py)         | a loop of four cells, a clock: its electron never gets lost                       |
+| [junction.py](junction.py) | three wires that meet: one electron goes on as two, two as one, and three as none |
 
 ## A cell
 
@@ -199,3 +200,45 @@ uv run wireworld run --open loop.py
 
 It is the smallest clock of WireWorld, with four generations for a round, and so 312 outside. The ways between its cells are not equally
 long, and it works all the same. The comments in the script tell why.
+
+## A junction
+
+![An electron of the small WireWorld comes to the cell in the middle and goes on in both of the other wires](junction.gif)
+
+```bash
+uv run wireworld run junction.py
+uv run wireworld run junction.py --heads 1,2
+uv run wireworld run junction.py --heads 1,2,3
+uv run wireworld run --open junction.py
+```
+
+The cell 4 has three neighbours, so for the first time it matters that "one or two heads" light a cell and three do not. Two
+electrons that come together leave as one, in the wire where none came from:
+
+```text
+            inside   a wire
+   0    0   # # . .   # # . .
+  78    1   . . . #   . . . #
+ 156    2   . . # .   . . # .
+ 234    3   . . . .   . . . .
+```
+
+Three stop each other, and nothing is left:
+
+```text
+            inside   a wire
+   0    0   # # # .   # # # .
+  78    1   . . . .   . . . .
+ 156    2   . . . .   . . . .
+ 234    3   . . . .   . . . .
+```
+
+Counting to three is easier than it looks. "One or two of three" means that they are not all the same, so it is enough to compare one of
+them with both of the others:
+
+```text
+Y = (A xor B) or (B xor C)
+```
+
+[one_or_two.py](one_or_two.py) is this gate, in 30 cells. And there is one more new thing: with three neighbours the wires
+get in the way of each other, so this is the first step with a `Cross`.
