@@ -23,6 +23,7 @@ EXAMPLES = {
     'cpu/accumulator': {'circuit.py': ['Accumulator']},
     'device/adding-machine': {'circuit.py': ['AddingMachine']},
     'device/addition': {'circuit.py': ['Addition']},
+    'cpu/add': {'circuit.py': ['Add']},
     'cpu/arithmetic': {'circuit.py': ['Arithmetic']},
     'cpu/bitwise': {'circuit.py': ['Bitwise']},
     'cpu/comparator': {

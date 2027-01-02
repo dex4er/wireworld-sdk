@@ -278,6 +278,21 @@ with subtest('mov'):
         refused(script, '-p', orders)
     refused(script, 'MOV A,5')
 
+with subtest('add'):
+    script = 'cpu/add/circuit.py'
+    output, names = run(script)
+    text = EXAMPLES.child('cpu', 'add', 'README.md').slurp('UTF-8') or ''
+    ok(f'```text\n{output}```\n' in text, 'the numbers in the README')
+    is_deeply_ok(names, ['Add'], 'a single circuit is left')
+    like_ok(
+        run(script, '-p', 'mov a,7; MOV B , A; add b,a;')[0],
+        r'^MOV A,7  B = 0\nMOV B,A  B = 7\nADD B,A  B = 14\nADD B,A  B = 5\nADD B,A  B = 12\nADD B,A  B = 3\nADD B,A  B = 10\nADD B,A  B = 1\n$',
+        'other orders',
+    )
+    for orders in ('', 'MOV A,16', 'ADD A,B', 'ADD B,1', 'ADD A,1;;MOV B,A', ';'.join(['ADD B,A'] * 9)):
+        refused(script, '-p', orders)
+    refused(script, 'MOV A,5')
+
 with subtest('program'):
     script = 'cpu/program/circuit.py'
     output, names = run(script)

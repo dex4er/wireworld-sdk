@@ -273,6 +273,16 @@ Its `udp-echo.gif` is a whole round of the packet: `--leads 0 -g 3456 --until 51
 generations longer than the one to the lamps of A, so without it A would show the next number before B shows the one it took. `t/mov.py` looks at the lamps for that. The tapes, both columns of lamps and the labels have fixed
 distances, and the rest of the places were found by trying many at random, for the smallest area and delay. They depend on the order of the connections. Longer tapes, for a larger `TICK`, have room only in a row above the registers, and the circuit is about twice as slow then. Its
 `mov.gif` is a whole round of 8 orders, from the moment when A gets the 5: `--leads 0 -g 1008 --until 1768 --step 8 --scale 3`.
+`example/cpu/add` has B as the target, so `MOV B,A` is an addition of nothing and no multiplexer is needed. `TICK` has to be one more than a multiple of `ORDERS`, or the tapes, which have one place for each order, do not give them in turn.
+`TICK * STEP` must not be shorter than `Circuit.loop`, and here both are 486. The framework does not see that, as the clock has a `pace`, so `t/add.py` checks it: with a loop of 504 all the orders are right but the second `ADD` in a row. Not each
+`TICK` has a `Clock` that is folded well: 49, 65, 81, 105 and 121 have, and the ones between them are long strips. The next larger one is 105, for a layout with a longer loop.
+
+- The circuit cannot be drawn flat, and the order of the elements is what keeps it at six `Cross` and two `CrossAnd`: the ways back of B3 and B2 go over everything and the ones of B1 and B0 under it, and on each way the gate for `ADD` stands before the crossing with
+  the order for B. The places were found by annealing from a layout made by hand, for a loop of at most 486 first, and then for the area and delay. They depend on the order of the connections. The labels are placed after the wires, so they change nothing.
+- Two outputs, `Q3` and `Q0`, leave from a `Cross` in the loop. The framework takes what comes back as late by whole periods, so their `delay` is about 430 generations less than the real one, and the bits seem to be from different orders when they are read in
+  the same slot. `results` adds the difference.
+- Its `add.gif` is a whole round of 8 orders, from the moment when A gets the 5: `--leads 0 -g 4164 --until 8036 --step 32 --scale 2`, and then `magick build/Add.gif -coalesce -layers optimize example/cpu/add/add.gif`.
+
 `example/cpu/program` has a phase that the framework does not see, as in `example/device/seven-segment`: `LATE` is clean from 1 to 14, and with 0 and 15 the memory sees an address that changes, which `t/program.py` finds. The memory needs all the bits of the
 address at once, while the ones of a `Counter` come one after another, so `WAITS` holds the lower ones back. A wrong word is worse than on a display, as a register keeps it. The `Shift` on the way of `JMP` is there for the framework: without it the tick at
 the gate would have to wait for the whole way through the memory, with loops of 843 cells in its wire. `TICK` has to be a multiple of 96 and longer than the way from a tick to A, about 1050 generations. B changes only around the next tick, so

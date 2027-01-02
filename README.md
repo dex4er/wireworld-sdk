@@ -565,7 +565,7 @@ bits are coming, the answer changes, so take it into flip-flops with the next `S
 
 `Adder(4)` adds `A0` to `A3` and `B0` to `B3`, and `Carry` is the highest bit of the sum. Give it to `CarryIn` of another one for numbers with more bits, and without a use for
 it put `CarryIn` on the ground: `circuit.ground(adder.CarryIn)`. The higher bits of the sum come later than the lower ones, but the next numbers need not wait for that. The one of 16 bits takes some seconds
-to compile.
+to compile. In [example/cpu/add](example/cpu/add) it stands between two registers and carries out an order of a processor.
 
 `SerialAdder` takes a pair of bits in each period, so it has to be 4 or 6, as in `BitSequence(11, bits=5, period=6)`. Give the numbers one more
 bit than they need, a 0: it takes the last carry. A pause counts as a pair of zeros and loses the carry.

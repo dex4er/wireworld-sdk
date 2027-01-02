@@ -47,6 +47,7 @@ The parts of a processor, and the first ones that work together. The last exampl
 | [interrupt](cpu/interrupt)     | Four devices call the processor, and the one with the highest number is heard |
 | [ram](cpu/ram)                 | A memory of four numbers, to write and to read                                |
 | [mov](cpu/mov)                 | Two registers, and a number that goes from one to the other on an order       |
+| [add](cpu/add)                 | Two registers and an adder, and an order that adds one of them to the other   |
 | [program](cpu/program)         | The same registers with a program in a memory, which a counter goes through   |
 
 ## Devices
