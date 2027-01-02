@@ -49,6 +49,7 @@ EXAMPLES = {
     'multiplexer': {'circuit.py': ['Multiplexer'], 'textbook.py': ['Textbook'], 'four_inputs.py': ['Gates']},
     'one-wire': {'circuit.py': ['OneWire']},
     'ping': {'circuit.py': ['Ping']},
+    'program': {'circuit.py': ['Program']},
     'pseudo-random': {'circuit.py': ['Random']},
     'ram': {'circuit.py': ['Ram']},
     'register': {'circuit.py': ['Register']},

@@ -145,6 +145,6 @@ what A has had until then, and not the new number.
 
 - There is one way only, from A to B. With more registers, a multiplexer before each of them would choose where its number comes from.
 - Nothing is calculated. An adder between two registers is enough for that: its inputs are the outputs of a register, and its result is a number that another `MOV` can take.
-- The tapes go around and cannot be changed by what happens. A real program is in a memory, and a register tells which order is the next one. A jump is then a `MOV` to this register.
+- The tapes go around and cannot be changed by what happens. A real program is in a memory, and a register tells which order is the next one. A jump is then a `MOV` to this register. [The next example](../program) has such a memory.
 
 The comments in `circuit.py` explain how it is built, and the ones of `Register` in the library how a register works. [The other example of a register](../register) is made of flip-flops and crossings by hand.

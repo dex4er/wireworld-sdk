@@ -211,6 +211,8 @@ both start at the time of the computer.
 
 [example/mov](example/mov) has two registers and a program: a number goes into the first one, and from there to the second one, as `MOV` does it in a processor.
 
+[example/program](example/program) has the same registers with the program in a memory. A counter goes from order to order, and one of the orders jumps back to the first one.
+
 ### Loops
 
 The output of a circuit can come back to its input when there is a memory on the way that shows its old state in the period of

@@ -269,6 +269,12 @@ Its `udp-echo.gif` is a whole round of the packet: `--leads 0 -g 3456 --until 51
 generations longer than the one to the lamps of A, so without it A would show the next number before B shows the one it took. `t/mov.py` looks at the lamps for that. The tapes, both columns of lamps and the labels have fixed
 distances, and the rest of the places were found by trying many at random, for the smallest area and delay. They depend on the order of the connections. Longer tapes, for a larger `TICK`, have room only in a row above the registers, and the circuit is about twice as slow then. Its
 `mov.gif` is a whole round of 8 orders, from the moment when A gets the 5: `--leads 0 -g 1008 --until 1768 --step 8 --scale 3`.
+`example/program` has a phase that the framework does not see, as in `example/seven-segment`: `LATE` is clean from 1 to 14, and with 0 and 15 the memory sees an address that changes, which `t/program.py` finds. The memory needs all the bits of the
+address at once, while the ones of a `Counter` come one after another, so `WAITS` holds the lower ones back. A wrong word is worse than on a display, as a register keeps it. The `Shift` on the way of `JMP` is there for the framework: without it the tick at
+the gate would have to wait for the whole way through the memory, with loops of 843 cells in its wire. `TICK` has to be a multiple of 96 and longer than the way from a tick to A, about 1050 generations. B changes only around the next tick, so
+`results` reads it in the slot of that one. The places were found by trying many at random, for the smallest area and delay, and depend on the order of the connections. The labels with coordinates are where no wire goes, as the other places beside those lamps are taken.
+The cells repeat themselves after two rounds of the program, as a bit of the counter may keep a 0 in two ways, so a few electrons there jump at the end of `program.gif`. It is one round of 6 orders: `--leads 0 -g 6720 --until 13600 --step 32 --scale 2`, and then
+`magick build/Program.gif -coalesce -layers optimize example/program/program.gif`.
 `example/register` has the clock crossing each data wire, and `RIGHT` is what makes it neat: the way of the clock to the next bit
 is as long as the data wire gets longer, so no wire needs loops and all the outputs have the same delay, which the test
 checks. For that `RIGHT` has to be a multiple of 6, and the way down between two crossings not longer than the way to the
