@@ -1,4 +1,5 @@
 from wireworld.element import Input, Output, Shape
+from wireworld.hardware import Hardware
 
 
 class Doubler:
@@ -34,6 +35,9 @@ class Doubler:
 
     def __init__(self) -> None:
         self.before = False
+
+    # The second signal still belongs to the same period.
+    verilog = Hardware('assign Y = A;', often=True)
 
     def logic(self) -> None:
         self.Y = self.A or self.before

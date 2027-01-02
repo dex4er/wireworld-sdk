@@ -3,6 +3,7 @@ from textwrap import dedent
 
 from wireworld.element import Input, Light, Output, Shape
 from wireworld.grid import Point
+from wireworld.hardware import Hardware, binary, flip_flops
 from wireworld.wire import around
 
 # The two cells between the wire and the ring cannot be one: when an electron of the ring keeps a signal
@@ -159,6 +160,11 @@ class Lamp:
     def __init__(self, rings: int = 1) -> None:
         self.shapes = [fading(counted(rings))]
 
+    verilog = """
+        assign Y = A;
+        assign light = A;
+    """
+
     def logic(self) -> None:
         self.Y = self.A
         self.shows = self.A
@@ -193,6 +199,15 @@ class Alarm:
     def __init__(self, rings: int = 1) -> None:
         if counted(rings) > 1:
             self.shapes = [large(rings)]
+
+    @property
+    def verilog(self) -> Hardware:
+        lines = """
+            reg kept;
+            assign Y = A;
+            assign light = kept | A;
+        """
+        return Hardware([lines, flip_flops('kept', 'light')], {'START': binary([self.shows])})
 
     def logic(self) -> None:
         self.Y = self.A

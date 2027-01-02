@@ -47,6 +47,8 @@ class Plus:
 
     # The clock is at the left. One bar goes through the middle, and the arms get their signals from the outer ends.
     shapes = [Composite(plus, turn=LONG)]
+    # A chip has a supply, so the lights are just connected to it.
+    verilog = "assign {light_Bar, light_Bar_2, light_Bar_3} = 3'b111;"
 
     def logic(self) -> None:
         """Nothing comes out of it."""
@@ -57,6 +59,8 @@ class Equals:
 
     # The wire of the clock parts before the bars.
     shapes = [Composite(equals, turn=LONG)]
+    # A chip has a supply, so the lights are just connected to it.
+    verilog = "assign {light_Bar, light_Bar_2} = 2'b11;"
 
     def logic(self) -> None:
         """Nothing comes out of it."""

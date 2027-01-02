@@ -1,5 +1,6 @@
 from wireworld.circuit import Circuit, Composite
 from wireworld.element import Input, Output
+from wireworld.hardware import Hardware, binary, flip_flops
 from wireworld.library.basic import FlipFlopD, FlipFlopRS, Nimply, Shift, Xor
 
 
@@ -107,6 +108,18 @@ class SerialComparator:
     def __init__(self) -> None:
         self.larger = False
         self.same = False
+
+    @property
+    def verilog(self) -> Hardware:
+        lines = """
+            reg larger, same;
+            wire differ = A ^ B;
+            assign Greater = larger & ~same;
+            assign Equal = same;
+        """
+        larger = flip_flops('larger', 'differ ? A : larger', 'LARGER')
+        same = flip_flops('same', '~differ & (same | Start)', 'SAME')
+        return Hardware([lines, larger, same], {'LARGER': binary([self.larger]), 'SAME': binary([self.same])})
 
     def logic(self) -> None:
         self.Greater = self.larger and not self.same

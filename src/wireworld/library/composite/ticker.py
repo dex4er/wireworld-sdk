@@ -6,10 +6,11 @@ from itertools import count
 from wireworld.circuit import Circuit, Composite, Part
 from wireworld.element import Element, Input, Output
 from wireworld.font import picture
+from wireworld.hardware import Hardware, flip_flops, literal, together
 from wireworld.library.basic import Delay
 
-from .pixels import FUNNEL, ORDER, Table, check_characters, columns_of, lines, screen
-from .rom import PLACES, lookup
+from .pixels import FUNNEL, LIGHTS, ORDER, Table, check_characters, columns_of, glyph, lines, screen
+from .rom import PLACES, lookup, table
 from .tower import TOWERS, pairs
 
 # From the input to the output, in cells.
@@ -114,6 +115,25 @@ class TickerDisplay:
         self.shows = picture(' ')
         # The period of a round. A tick has whole rounds, so it does not matter that the display works before the generation 0 too.
         self.place = 0
+
+    @property
+    def verilog(self) -> Hardware:
+        size = (PLACES - 1).bit_length()
+        pictures = [glyph(picture(character)) for character in self.characters]
+        lines = f"""
+            reg [{size - 1}:0] place;
+            reg [{len(LIGHTS) - 1}:0] kept;
+            wire [{len(LIGHTS) - 1}:0] found;
+            wire [{len(LIGHTS) - 1}:0] now = A ? found : kept;
+            assign Y = A;
+            assign {together(LIGHTS)} = now;
+        """
+        found = table('place', size, 'found', len(LIGHTS), pictures)
+        states = flip_flops('place', f'place + {literal(1, size)}', 'PLACE') + flip_flops('kept', 'now')
+        return Hardware(
+            [lines, found, states],
+            {'PLACE': literal(self.place, size), 'START': literal(glyph(self.shows), len(LIGHTS))},
+        )
 
     def logic(self) -> None:
         self.Y = self.A

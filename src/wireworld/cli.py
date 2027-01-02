@@ -15,7 +15,8 @@ wireworld - check elements and circuits, and exchange them with Golly
       wireworld export circuit.py --format png --generations 12
       wireworld export circuit.py --format gif --until 200 --step 2
       wireworld export circuit.py --format mermaid
-      wireworld export circuit.py --format verilog
+      wireworld export circuit.py --format verilog-wireworld
+      wireworld export circuit.py --format verilog-model
       wireworld stream Xor < bits.txt
       wireworld stream circuit.py --engine bgolly < bits.txt
       wireworld stream SerialAdder --json --bits 16 < numbers.txt
@@ -59,8 +60,10 @@ wireworld - check elements and circuits, and exchange them with Golly
           --format <name>   Format of the files: rle or mc for Golly, png for a picture,
                             gif for an animation, text for the diagram alone, as .txt,
                             mermaid for a flowchart of the elements and of what is
-                            connected to what, as .mmd, verilog for a chip with the
-                            cells as its parts and with an output for each lamp, as .v,
+                            connected to what, as .mmd, verilog-wireworld for a chip
+                            with the cells as its parts and with an output for each
+                            lamp, as .wireworld.v, verilog-model for one with gates
+                            and flip-flops in place of the cells, as .model.v,
                             defaults to rle
       -g, --generations <number>   Run the pattern first, defaults to 0
           --leads <number>   Cells of wire added to each port, defaults to 4 for
@@ -274,14 +277,17 @@ def export(argv: list[str]) -> int:
     opts, files = parse(getopt, argv)
     if opts.generations < 0 or (opts.leads or 0) < 0:
         raise UsageError
-    if opts.format == 'mermaid' and (opts.generations or opts.until is not None or opts.step != 1 or opts.scale):
-        raise ValueError('a flowchart has no cells, so neither generations nor a scale')
-    if opts.format == 'mermaid' and opts.orientations:
-        raise ValueError('a flowchart has no orientations')
-    if opts.format == 'verilog' and (opts.orientations or opts.leads is not None):
+    schemes = {'mermaid': 'a flowchart', 'verilog-model': 'a model'}
+    if opts.format in schemes:
+        what = schemes[opts.format]
+        if opts.generations or opts.until is not None or opts.step != 1 or opts.scale or opts.leads is not None:
+            raise ValueError(f'{what} has no cells, so neither generations nor a scale nor wires on its ports')
+        if opts.orientations:
+            raise ValueError(f'{what} has no orientations')
+    if opts.format == 'verilog-wireworld' and (opts.orientations or opts.leads is not None):
         raise ValueError('a chip has pins, so neither orientations nor wires on its ports')
     output = path(opts.output).make_path()
-    if opts.format == 'mermaid':
+    if opts.format in schemes:
         for file in files:
             for subject in load_subjects(file):
                 entity = subject if isinstance(subject, Circuit) else Entity(subject)

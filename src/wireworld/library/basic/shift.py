@@ -1,6 +1,7 @@
 from dataclasses import replace
 
 from wireworld.element import Element, Input, Output, Period
+from wireworld.hardware import Hardware, binary, flip_flops
 from wireworld.wire import WIRE_PERIOD
 
 from .delay import Delay
@@ -34,6 +35,16 @@ class Shift:
         self.element = Element('Shift', [replace(wire, delay={'Y': 0}, period=Period(period, period), clocked=True)])
         self.kept = [False] * bits
         self.capacity = bits
+
+    @property
+    def verilog(self) -> Hardware:
+        lines = """
+            reg [BITS-1:0] kept;
+            assign Y = kept[0];
+        """
+        return Hardware(
+            [lines, flip_flops('kept', '{A, kept} >> 1')], {'BITS': self.capacity, 'START': binary(self.kept)}
+        )
 
     def logic(self) -> None:
         self.Y = self.kept.pop(0)

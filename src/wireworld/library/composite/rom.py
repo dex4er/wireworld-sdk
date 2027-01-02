@@ -4,6 +4,7 @@ from functools import cache, partial
 
 from wireworld.circuit import Circuit, Composite, Part
 from wireworld.element import Element
+from wireworld.hardware import Hardware, binary, flip_flops, literal, together
 from wireworld.library.basic import BitSequence, Clock, FlipFlopD, Or, Shift, Xor
 
 from .gates import And
@@ -169,6 +170,21 @@ def connected(
     return circuit, parts
 
 
+def table(number: str, size: int, outputs: str, bits: int, words: Sequence[int]) -> str:
+    """Lines of Verilog that give the word of a number. Without one it is all zeros."""
+    return '\n'.join(
+        [
+            f'reg [{bits - 1}:0] word;',
+            f'assign {outputs} = word;',
+            'always @*',
+            f'    case ({number})',
+            *(f"        {literal(place, size)}: word = {bits}'b{word:0{bits}b};" for place, word in enumerate(words)),
+            f'        default: word = {literal(0, bits)};',
+            '    endcase',
+        ]
+    )
+
+
 class Search:
     """What the stages do in each period: the state of a memory without its cells."""
 
@@ -191,6 +207,24 @@ class Search:
             self.found = self.passing
         self.passing = (self.passing + 1) % PLACES
         return shown
+
+    def hardware(self, address: Sequence[str], outputs: Sequence[str], words: Sequence[int]) -> Hardware:
+        """The same in Verilog, with the names of the inputs and outputs from the lowest bit. No word is as one of zeros."""
+        size = (PLACES - 1).bit_length()
+        lines = [f'reg [{size - 1}:0] passing, found;', f'wire pulse0 = passing == {literal(0, size)};']
+        states = flip_flops('passing', f'passing + {literal(1, size)}', 'PASSING')
+        start: dict[str, str | int] = {'PASSING': literal(self.passing, size), 'START': literal(self.found, size)}
+        for bit, (name, stage) in enumerate(zip(address, self.waiting, strict=True)):
+            lines += [
+                f'reg [{len(stage) - 1}:0] stage{bit};',
+                f'wire pulse{bit + 1} = stage{bit}[0] | (pulse{bit} & ~{name});',
+            ]
+            states += flip_flops(f'stage{bit}', f'{{pulse{bit} & {name}, stage{bit}}} >> 1', f'STAGE{bit}')
+            start[f'STAGE{bit}'] = binary(stage)
+        states += flip_flops('found', f'pulse{len(address)} ? passing : found')
+        return Hardware(
+            '\n'.join([*lines, table('found', size, together(outputs), len(outputs), words), states]), start
+        )
 
 
 class Rom:
@@ -247,6 +281,11 @@ class Rom:
         self.lines = (len(self.words) - 1).bit_length()
         self.element = rom(self.words, bits, self.lines)
         self.search = Search(self.lines)
+
+    @property
+    def verilog(self) -> Hardware:
+        address = [f'A{line}' for line in range(self.lines)]
+        return self.search.hardware(address, [f'Q{bit}' for bit in range(self.bits)], self.words)
 
     def logic(self) -> None:
         shown = self.search.step(bool(getattr(self, f'A{line}')) for line in range(self.lines))

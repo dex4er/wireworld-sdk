@@ -6,3 +6,6 @@ build/
 /dist/
 runs/
 *.mc
+# The circuits of the examples, ready for Golly. The gate alone is only what a script there writes.
+!/example/*/*.mc
+/example/xor/Xor.mc

@@ -2,6 +2,7 @@ from dataclasses import replace
 
 from wireworld.element import DIRECTIONS, Element, Output, Period, Port, Variant
 from wireworld.grid import CONDUCTOR, HEAD, TAIL, Grid, Point
+from wireworld.hardware import Hardware
 from wireworld.wire import WIRE_PERIOD, around
 
 from .memory import Memory
@@ -75,6 +76,13 @@ class Clock:
             clocked=True,
         )
         self.element = Element('Clock', [variant])
+
+    @property
+    def verilog(self) -> Hardware:
+        if not self.memory:
+            return Hardware("assign Y = 1'b1;")
+        ring = self.memory.verilog
+        return Hardware(ring.body.replace('assign Q', 'assign Y'), ring.parameters)
 
     def logic(self) -> None:
         if self.memory:

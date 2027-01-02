@@ -1,5 +1,6 @@
 from wireworld.circuit import Circuit, Composite
 from wireworld.element import Input, Output
+from wireworld.hardware import Hardware, binary, flip_flops
 from wireworld.library.basic import FlipFlopD, Not, Xor
 
 
@@ -87,6 +88,14 @@ class SerialAdder:
 
     def __init__(self) -> None:
         self.carry = False
+
+    @property
+    def verilog(self) -> Hardware:
+        lines = """
+            reg carry;
+            assign S = A ^ B ^ carry;
+        """
+        return Hardware([lines, flip_flops('carry', '(A & B) | (carry & (A | B))')], {'START': binary([self.carry])})
 
     def logic(self) -> None:
         self.S = (self.A != self.B) != self.carry

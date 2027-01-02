@@ -9,6 +9,7 @@ from itertools import product
 from typing import Any, Protocol
 
 from .element import Element, define
+from .hardware import Hardware
 
 # With more inputs than that, nobody asks which of them an output needs.
 MOST_INPUTS = 6
@@ -121,6 +122,11 @@ class Entity:
     def figure(self) -> str:
         """The name of its shape in the flowcharts of Mermaid, or nothing for the usual one."""
         return getattr(self.instance, 'figure', '')
+
+    @property
+    def verilog(self) -> Hardware | str | None:
+        """What it is on a chip, for the format verilog-model. Without a memory it can be found out from logic()."""
+        return getattr(self.instance, 'verilog', None)
 
     @cached_property
     def needs(self) -> dict[str, frozenset[str]]:

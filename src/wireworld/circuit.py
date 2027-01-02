@@ -172,6 +172,7 @@ class Circuit:
         # The ones that are about something, with what it is.
         self.labels: list[tuple[str, Part | Endpoint]] = []
         self._names: dict[Part, str] = {}
+        self._starts: dict[Part, int] = {}
         self._drivers: dict[Endpoint, Connection] = {}
         # The first signals from the electrons on the wires, by sink and generation.
         self._started: set[tuple[Endpoint, int]] = set()
@@ -208,6 +209,11 @@ class Circuit:
     def started(self) -> set[tuple[Endpoint, int]]:
         """Where the electrons on the wires get to, and when, once the circuit is compiled."""
         return self._started
+
+    @property
+    def starts(self) -> dict[Part, int]:
+        """The generation in which the signals of the first slot meet at each element, once the circuit is compiled."""
+        return self._starts
 
     @property
     def loop(self) -> int:
@@ -890,6 +896,7 @@ class Circuit:
                     f'{part.name} gets signals each {ticks} generations, but the way around its loop takes '
                     f'{self._loop}; it needs a slower clock or shorter wires'
                 )
+        self._starts = starts
         return {name: arrival(pin) for name, pin in self.pins.items() if not pin.source}
 
 

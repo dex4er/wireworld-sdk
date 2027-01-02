@@ -3,6 +3,7 @@ from functools import cache, partial
 
 from wireworld.circuit import Circuit, Composite, TimingError
 from wireworld.element import Element, Input, Output
+from wireworld.hardware import Hardware, binary, flip_flops, literal, together
 from wireworld.library.basic import Or, Shift
 
 from .cross_and import CrossAnd
@@ -114,6 +115,16 @@ class Serializer:
         self.row = [False] * bits
         # The lowest one leaves at once.
         self.capacity = bits - 1
+
+    @property
+    def verilog(self) -> Hardware:
+        number = together(f'D{bit}' for bit in range(self.bits))
+        lines = f"""
+            reg [{self.bits - 1}:0] waiting;
+            wire [{self.bits - 1}:0] now = waiting | (C ? {number} : {literal(0, self.bits)});
+            assign Q = now[0];
+        """
+        return Hardware([lines, flip_flops('waiting', 'now >> 1')], {'START': binary(self.row)})
 
     def logic(self) -> None:
         if self.C:

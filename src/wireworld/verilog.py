@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import re
-from collections.abc import Collection
+from collections.abc import Callable, Collection, Iterable
 
 from .element import Variant
 from .grid import CONDUCTOR, HEAD, TAIL, Point
@@ -12,13 +12,16 @@ from .wire import around
 # What a port cannot be called: the other names in the module, and the words of the language that are likely ones.
 TAKEN = frozenset(
     """
-    clk reset head always and assign begin buf bufif0 bufif1 case cell cmos config deassign default defparam design disable edge else end
+    clk reset tick age light head always and assign begin buf bufif0 bufif1 case cell cmos config deassign default defparam design disable edge else end
     endcase endmodule event for force forever fork function generate genvar if include initial inout input instance integer join large
     liblist library localparam medium module nand negedge nmos nor not or output parameter pmos posedge primitive pull0 pull1 real
     realtime reg release repeat scalared signed small specify specparam strong0 strong1 supply0 supply1 table task time tri unsigned use
     vectored wait wand weak0 weak1 while wire wor xnor xor
     """.split()
 )
+
+# What labels have in them and would only be a line in a name.
+SIGNS = {'<': 'lt', '=': 'eq', '>': 'gt', '+': 'plus'}
 
 CELL = """
 // A cell that is not empty. Without electrons it is a conductor, and the head of one comes to it from one or two neighbours.
@@ -91,12 +94,35 @@ endmodule
 
 def identifier(text: str, taken: Collection[str] = TAKEN) -> str:
     """A name for Verilog, and another one when it is taken."""
+    for sign, word in SIGNS.items():
+        text = text.replace(sign, f'_{word}_')
     name = re.sub(r'\W', '_', text, flags=re.ASCII)
     if not re.match(r'[A-Za-z_]', name):
         name = f'_{name}'
     while name in taken:
         name += '_'
     return name
+
+
+def naming(taken: Collection[str] = TAKEN) -> Callable[[str], str]:
+    """A function that gives names for Verilog, each one only once."""
+    known = {*TAKEN, *taken}
+
+    def named(text: str) -> str:
+        found = identifier(text, known)
+        known.add(found)
+        return found
+
+    return named
+
+
+def in_order(names: Iterable[str]) -> list[str]:
+    """As people count: D2 is before D10."""
+    return sorted(names, key=lambda name: re.sub(r'\d+', lambda digits: digits[0].zfill(9), name))
+
+
+def no_signs(name: str) -> str:
+    return f'{name} has neither an output nor a light, so nobody could see what such a chip does'
 
 
 def needed(shape: Variant) -> list[Point]:
@@ -121,20 +147,13 @@ def needed(shape: Variant) -> list[Point]:
 def to_verilog(name: str, shape: Variant) -> str:
     """A module with the ports of the shape, and with an output for each of its lights."""
     if not shape.outputs and not shape.lights:
-        raise ValueError(f'{name} has neither an output nor a light, so nobody could see what such a chip does')
+        raise ValueError(no_signs(name))
     module = identifier(name)
-    taken: set[str] = set(TAKEN)
-
-    def named(text: str) -> str:
-        found = identifier(text, taken)
-        taken.add(found)
-        return found
-
+    named = naming()
     inputs = {port.at: named(port.name) for port in shape.inputs.values()}
     outputs = {port.name: named(port.name) for port in shape.outputs.values()}
-    # As people count: D2 is before D10.
-    order = sorted(shape.lights, key=lambda key: re.sub(r'\d+', lambda digits: digits[0].zfill(9), key))
-    lights = {key: named(f'light_{key}' if key else 'light') for key in order}
+    order = in_order(shape.lights)
+    lights = {key: named(f'light_{key}') if key else 'light' for key in order}
 
     cells = needed(shape)
     # A wire for each one, as simulators are slow with a single wide vector: each change in it wakes up all the cells.

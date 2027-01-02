@@ -110,7 +110,7 @@ STREAM_ENGINES: dict[str, Callable[..., _Runner]] = {
 }
 
 
-def alone(kind: type[Model], period: int | None = None) -> Circuit:
+def alone(kind: Model | type[Model], period: int | None = None) -> Circuit:
     """A circuit of a single element, whose pins are its ports."""
     element = Entity(kind).element
     circuit = Circuit(element.name, period)

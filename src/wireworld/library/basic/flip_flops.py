@@ -3,6 +3,7 @@ from functools import cache
 
 from wireworld.element import Element, Input, Output, Shape, Variant, define
 from wireworld.grid import HEAD, Grid
+from wireworld.hardware import Hardware, binary, flip_flops
 
 # How many periods a flip-flop has to get into its new state.
 SETTLED = 20
@@ -96,6 +97,14 @@ class FlipFlopRS:
         self.on = on
         if on:
             self.element = turned_on(FlipFlopRS, 'S')
+
+    @property
+    def verilog(self) -> Hardware:
+        lines = """
+            reg kept;
+            assign Q = (kept | S) & ~R;
+        """
+        return Hardware([lines, flip_flops('kept', 'Q')], {'START': binary([self.on])})
 
     def logic(self) -> None:
         self.on = (self.on or self.S) and not self.R
@@ -192,6 +201,14 @@ class FlipFlopD:
         if on:
             self.element = turned_on(FlipFlopD, 'D', 'C')
 
+    @property
+    def verilog(self) -> Hardware:
+        lines = """
+            reg kept;
+            assign Q = kept;
+        """
+        return Hardware([lines, flip_flops('kept', 'C ? D : kept')], {'START': binary([self.kept])})
+
     def logic(self) -> None:
         self.Q = self.kept
         if self.C:
@@ -270,6 +287,14 @@ class FlipFlopT:
         self.on = on
         if on:
             self.element = turned_on(FlipFlopT, 'T')
+
+    @property
+    def verilog(self) -> Hardware:
+        lines = """
+            reg kept;
+            assign Q = kept;
+        """
+        return Hardware([lines, flip_flops('kept', 'kept ^ T')], {'START': binary([self.on])})
 
     def logic(self) -> None:
         self.Q = self.on

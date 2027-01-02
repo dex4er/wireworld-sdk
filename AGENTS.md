@@ -23,7 +23,8 @@ The project and its distribution are `wireworld-sdk`, while the package to impor
 - `render.py`: files of elements and circuits, `image.py`: PNG and GIF, without a library for them.
 - `info.py`: the numbers of `wireworld info`: sizes, the distance of signals, ticks, elements and wires.
 - `mermaid.py`: circuits as flowcharts of Mermaid, from their connections alone.
-- `verilog.py`: shapes as chips in Verilog, cell by cell.
+- `verilog.py`: shapes as chips in Verilog, cell by cell, and `verilog_model.py`: circuits as chips made of their elements.
+- `hardware.py`: what an element says about itself for the latter.
 - `project.py`: loads the scripts of a project, with elements and circuits.
 - `golly.py`: RLE, the calls of `bgolly`, and Golly that goes on with a pattern, without a window or, with `window.lua`, in one.
 - `stream.py`: `Stream`, signals that come to a circuit while it works, for `wireworld stream`.
@@ -626,9 +627,13 @@ and `json`: `Pyjo.GetOpt`, `Pyjo.File` (`path`, `tempdir`), `Pyjo.JSON`,
   `to_mermaid`, `UPDATE=1 uv run python t/readme.py` writes them anew. It fills the blocks that are there, in the order of `EXAMPLES`, so a new
   example needs an empty block of the type `mermaid` and an entry there. Of two circuits that differ only in the period one is enough, as the
   flowcharts are the same.
+- The same test keeps `<Circuit>.mc`, to open in Golly without running anything, and `<Circuit>.model.v` in the directory of each example, for the circuits in `EXAMPLES`. The pattern is compared by its cells, as another version of
+  Golly may write the same ones differently. The chips of cells, `.wireworld.v`, are not kept, as some have more than 100000 lines.
 - The tests compare the text only. To see whether Mermaid takes it, draw it with `mmdc -i build/Dice.mmd -o build/Dice.png`. The one of Homebrew comes without its browser. The error tells the version, and `npx puppeteer browsers install chrome-headless-shell@<version>` gets it.
 
 ## Verilog
+
+The format `verilog-wireworld` has the cells:
 
 - `to_verilog` works on a `Variant`, so elements and circuits are the same for it. The module has one instance for each cell and one rule for all of them, so the delays are the ones of the definition.
 - A signal on an input is a head in its port cell in the same tick (`signal`), not one tick later. Otherwise each delay would be longer by one, and signals would miss the electrons of the clocks inside.
@@ -642,6 +647,18 @@ and `json`: `Pyjo.GetOpt`, `Pyjo.File` (`path`, `tempdir`), `Pyjo.JSON`,
   name of the part, as tests find pixels by it.
 - What no signal can come to, as a label, is left out (`needed`).
 - `t/verilog.py` runs the modules in `iverilog` too, which is `icarus-verilog` in Homebrew.
+
+The format `verilog-model` has the elements. It gives the same as `Simulation`, which `t/verilog_model.py` compares with random signals for the whole library and for each `circuit.py` of the examples:
+
+- A tick is a slot. All the signals of an element meet in the same slot (`Circuit.starts`), so the wires have no delay there, and ticks of different elements belong to different generations. Only a signal that comes back in a loop is late by
+  whole periods, and the module `late` has a flip-flop for each of them. This number has to be exact for what is `moving`, as a `Memory`, or the bits come to other places.
+- The state at the start comes from the simulation (`Start`), which runs without inputs until the first slot of each element. An idle `Nand` has worked for some periods until then, and what it gave may be in a flip-flop already.
+- Signals on the wires at the start, as in `example/register`, come before the first slot, so the chip has some ticks for them (`lead`), and the inputs wait for so long. What starts later than the chip does is held back by `age`.
+- The tick is the common divisor of the clocks inside. An element with a slower one works in each n-th tick. A clock that is faster than all the others, as the one behind a colon, is a constant 1, and `often` says the same of a `Doubler`: without it the tick would be
+  twice as fast for a display alone.
+- `verilog` in the class of an element is written by hand, and with a state it is a property, as the state of the object is the one after a reset. What has no memory can do without it, as `logic()` is tried out with all the signals. The modules of elements with the same text are
+  one module, so a size belongs to the parameters when the ports do not depend on it.
+- A crossing is only a wire (`passes`). The displays have a table in place of the memory in loops, as nobody sees the difference, while `Rom` and `SevenSegmentDecoder` look for their word with a pulse as in the cells: their outputs come at the same time as there.
 
 ## Pictures of the gates
 

@@ -356,7 +356,7 @@ with the clock that it has inside.
 ### Files
 
 `render_entity` writes the format of the suffix: `.mc` and `.rle` for Golly, `.png` for a picture, `.gif` for an animation,
-`.txt` for the diagram alone, as in a `Shape`, `.mmd` for a flowchart, and `.v` for a chip.
+`.txt` for the diagram alone, as in a `Shape`, `.mmd` for a flowchart, and `.wireworld.v` and `.model.v` for a chip.
 
 ```python
 render_entity(circuit, "xor.mc")
@@ -421,17 +421,32 @@ flowchart LR
     e14@{ step: 5 }
 ```
 
-`.v` is WireWorld in silicon: a module of Verilog in which each cell is a small circuit of its own, with two flip-flops for its state. It can be run in a simulator, as
-[Icarus Verilog](https://steveicarus.github.io/iverilog/), or made into a chip or the contents of an FPGA.
+Two formats are for a chip, in Verilog. Both can be run in a simulator, as [Icarus Verilog](https://steveicarus.github.io/iverilog/), or made into a chip or the contents of
+an FPGA, and both have the same inputs, outputs and lights:
 
-- Each tick of `clk` is a generation. A tick with `reset` at 1 brings back the start, with the electrons of the clocks in their places.
-- The inputs and outputs have the names that they have in the circuit. A signal is a 1 for a single tick, and the comment at the top tells how often signals may come and how
-  much later each output answers.
+- `.wireworld.v` is WireWorld in silicon: each cell is a small circuit of its own, with two flip-flops for its state. A tick of `clk` is a generation.
+- `.model.v` is made of the elements, as a person would draw it: an `Xor` is `A ^ B`, and a `Shift` a shift register. A tick is a period, and wires are only wires. What comes back in
+  a loop some periods later gets registers for them.
+
+The echo of [example/ping](example/ping) needs 2826 flip-flops in the first one and 66 in the second one.
+
+- The inputs and outputs have the names that they have in the circuit. A signal is a 1 for a single tick, and the comment at the top tells how often signals may come.
+- A tick with `reset` at 1 brings back the start, with the electrons of the clocks in their places.
 - A chip does not shine, so it has a pin for a light in place of each `Lamp`, `Alarm`, bar and pixel: `light_` and the label or the name of the element, as `light_Alarm_2`, and in
-  a display also the bar or the pixel, as `light_SevenSegment_A` or `light_CharacterDisplay_D14`. It is 1 as long as signals come, and the one of an `Alarm` stays 1 until `reset`. The
-  cells that only shine are left out.
+  a display also the bar or the pixel, as `light_SevenSegment_A` or `light_CharacterDisplay_D14`. It is 1 as long as signals come, and the one of an `Alarm` stays 1 until `reset`.
 
-A circuit drawn for silicon is much smaller, as [example/ping](example/ping) shows: there a wire needs no flip-flops.
+An element of your own without a memory needs nothing for `.model.v`, as its `logic()` tells what it does. One that remembers something or shines has to say it in Verilog, in the attribute `verilog`:
+
+```python
+from wireworld.hardware import Hardware, binary, flip_flops
+
+class Toggle:
+    ...
+
+    @property
+    def verilog(self) -> Hardware:
+        return Hardware(["reg kept;", "assign Q = kept;", flip_flops("kept", "kept ^ T")], {"START": binary([self.on])})
+```
 
 ## An element
 
@@ -698,14 +713,16 @@ uv run wireworld check circuit.py
 uv run wireworld info circuit.py
 uv run wireworld info --json circuit.py
 
-# Write files into build: rle, mc, png, gif, text, which is the diagram alone, mermaid, a flowchart, or verilog, a chip
+# Write files into build: rle, mc, png, gif, text, which is the diagram alone, mermaid, a flowchart,
+# verilog-wireworld, a chip made of cells, or verilog-model, one made of gates and flip-flops
 uv run wireworld export Xor --orientations
 uv run wireworld export circuit.py --format mc
 uv run wireworld export Xor --format text
 uv run wireworld export circuit.py --format png --generations 12
 uv run wireworld export circuit.py --format gif --generations 12 --until 60 --step 2 --scale 4
 uv run wireworld export circuit.py --format mermaid
-uv run wireworld export circuit.py --format verilog
+uv run wireworld export circuit.py --format verilog-wireworld
+uv run wireworld export circuit.py --format verilog-model
 
 # Send signals through a circuit, a line of the standard input each period
 uv run wireworld stream Xor < bits.txt

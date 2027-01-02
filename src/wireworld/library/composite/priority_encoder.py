@@ -124,6 +124,12 @@ class PriorityEncoder:
         Composite(of_faster_gates),
     ]
 
+    verilog = """
+        assign A1 = D3 | D2;
+        assign A0 = D3 | (D1 & ~D2);
+        assign V = D3 | D2 | D1 | D0;
+    """
+
     def logic(self) -> None:
         self.A1 = self.D3 or self.D2
         self.A0 = self.D3 or (self.D1 and not self.D2)

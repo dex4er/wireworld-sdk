@@ -3,6 +3,7 @@ from dataclasses import dataclass, field
 
 from wireworld.element import DIRECTIONS, Element, Input, Output, Period, Port, Variant
 from wireworld.grid import CONDUCTOR, HEAD, TAIL, Grid, Point
+from wireworld.hardware import Hardware, binary, flip_flops
 from wireworld.wire import WIRE_PERIOD, around
 
 
@@ -78,6 +79,20 @@ class Memory:
         # One with inputs works before the generation 0 too, for what is on its way out then.
         self.now = -max(variant.delay.values()) // period if write else 0
         self.element = Element('Memory', [variant])
+
+    @property
+    def verilog(self) -> Hardware:
+        """A ring of bits, as the loop: the lowest one is the one that comes to the output now."""
+        start = [bool(self.number >> (self.now + place) % self.bits & 1) for place in range(self.bits)]
+        behind = -self.behind % self.bits
+        outputs = self.element.variants[0].outputs
+        lines = 'reg [BITS-1:0] kept;\n'
+        lines += 'assign Q = kept[0];\n'
+        lines += f'assign Tap = kept[{behind}];\n' if 'Tap' in outputs else ''
+        back = '(W ? D : kept[0])' if self.write else 'kept[0]'
+        return Hardware(
+            [lines, flip_flops('kept', f'{{{back}, kept}} >> 1')], {'BITS': self.bits, 'START': binary(start)}
+        )
 
     def logic(self) -> None:
         place = self.now % self.bits

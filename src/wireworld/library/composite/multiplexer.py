@@ -106,5 +106,7 @@ class Multiplexer:
         Composite(of_fastest_gates),
     ]
 
+    verilog = 'assign Y = S ? B : A;'
+
     def logic(self) -> None:
         self.Y = self.B if self.S else self.A

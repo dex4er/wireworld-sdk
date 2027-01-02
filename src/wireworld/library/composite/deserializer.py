@@ -3,6 +3,7 @@ from functools import cache, partial
 
 from wireworld.circuit import Circuit, Composite
 from wireworld.element import Element, Input
+from wireworld.hardware import Hardware, binary, flip_flops, together
 from wireworld.library.basic import FlipFlopD, Shift
 
 from .cross import Cross
@@ -122,6 +123,16 @@ class Deserializer:
         self.passed = [False] * bits
         self.kept = [False] * bits
         self.capacity = 2 * bits
+
+    @property
+    def verilog(self) -> Hardware:
+        lines = f"""
+            reg [{self.bits - 1}:0] passed, kept;
+            assign {together(f'Q{bit}' for bit in range(self.bits))} = kept;
+        """
+        passed = flip_flops('passed', '{D, passed} >> 1', 'PASSED')
+        kept = flip_flops('kept', 'C ? passed : kept')
+        return Hardware([lines, passed, kept], {'PASSED': binary(self.passed), 'START': binary(self.kept)})
 
     def logic(self) -> None:
         for bit, on in enumerate(self.kept):

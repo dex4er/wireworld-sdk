@@ -9,6 +9,7 @@ from typing import NamedTuple
 
 from wireworld.element import DIRECTIONS, Element, Period, Port, Variant
 from wireworld.grid import CONDUCTOR, HEAD, TAIL, Grid, Point
+from wireworld.hardware import Hardware, binary, flip_flops
 from wireworld.wire import around
 
 # The distance between two electrons that follow each other.
@@ -43,6 +44,17 @@ class Loop:
         self.places = {name: step // RHYTHM for name, step in steps.items()}
         self.now = 0
         self.element = Element('Loop', [draw(way, width, height, electrons, exits)])
+
+    @property
+    def verilog(self) -> Hardware:
+        """On a chip it is the ring counter of the textbooks: flip-flops in a circle, which pass the signals on."""
+        start = [(self.now + place) % self.round < self.electrons for place in range(self.round)]
+        outputs = [
+            f'assign {name} = kept[{(self.exits[name].delay // RHYTHM - place) % self.round}];'
+            for name, place in self.places.items()
+        ]
+        lines = ['reg [BITS-1:0] kept;', *outputs, flip_flops('kept', '{kept[0], kept} >> 1')]
+        return Hardware(lines, {'BITS': self.round, 'START': binary(start)})
 
     def logic(self) -> None:
         for name, place in self.places.items():

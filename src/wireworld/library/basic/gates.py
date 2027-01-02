@@ -67,6 +67,8 @@ class Not:
         ),
     ]
 
+    verilog = 'assign Y = ~A;'
+
     def logic(self) -> None:
         self.Y = not self.A
 
@@ -99,6 +101,8 @@ class Or:
             period='3+',
         ),
     ]
+
+    verilog = 'assign Y = A | B;'
 
     def logic(self) -> None:
         self.Y = self.A or self.B
@@ -204,6 +208,8 @@ class Xor:
         ),
     ]
 
+    verilog = 'assign Y = A ^ B;'
+
     def logic(self) -> None:
         self.Y = self.A != self.B
 
@@ -291,6 +297,8 @@ class Xnor:
         ),
     ]
 
+    verilog = 'assign Y = ~(A ^ B);'
+
     def logic(self) -> None:
         self.Y = self.A == self.B
 
@@ -367,6 +375,8 @@ class Nimply:
         ),
     ]
 
+    verilog = 'assign Y = A & ~B;'
+
     def logic(self) -> None:
         self.Y = self.A and not self.B
 
@@ -428,6 +438,8 @@ class Imply:
             at={'Y': (6, 8)},
         ),
     ]
+
+    verilog = 'assign Y = ~A | B;'
 
     def logic(self) -> None:
         self.Y = not self.A or self.B
@@ -498,6 +510,8 @@ class Nand:
         ),
     ]
 
+    verilog = 'assign Y = ~(A & B);'
+
     def logic(self) -> None:
         self.Y = not (self.A and self.B)
 
@@ -552,6 +566,8 @@ class Nor:
             period=6,
         ),
     ]
+
+    verilog = 'assign Y = ~(A | B);'
 
     def logic(self) -> None:
         self.Y = not (self.A or self.B)

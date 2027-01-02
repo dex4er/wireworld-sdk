@@ -1,13 +1,19 @@
-"""The flowcharts in the READMEs, compared with what the scripts make now. With UPDATE=1 they are written anew."""
+"""What is made of the examples and kept with them, compared with what the scripts make now: the flowcharts in the READMEs, and each circuit
+for Golly and as a chip. With UPDATE=1 all of them are written anew.
+"""
 
 import os
 import re
+from os.path import exists
 
 from Pyjo.File import curfile
 from Pyjo.Test import *
 
+from wireworld.golly import find_bgolly, read_pattern
 from wireworld.mermaid import to_mermaid
-from wireworld.project import load_circuits
+from wireworld.project import load_circuits, load_module
+from wireworld.render import draw, render_entity
+from wireworld.verilog_model import to_verilog_model
 
 ROOT = curfile().dirname().dirname()
 BLOCK = re.compile(r'```mermaid\n(.*?)```\n', re.DOTALL)
@@ -79,5 +85,33 @@ for title, readme, example in (
         text = BLOCK.sub(lambda _, fresh=fresh: f'```mermaid\n{next(fresh)}```\n', text)
         readme.spew(text, 'UTF-8')
     is_deeply_ok(BLOCK.findall(text), wanted, title)
+
+for example, scripts in EXAMPLES.items():
+    with subtest(f'the files of example/{example}'):
+        directory = ROOT.child('example', example)
+        circuits = [
+            circuit
+            for script, names in scripts.items()
+            for circuit in load_circuits(directory.child(script))
+            if circuit.name in names
+        ]
+        if example == 'ping':
+            # The circuit that the chip in echo.v is compared with.
+            circuits.append(load_module(directory.child('echo.py')).echo())
+        for circuit in circuits:
+            pattern, chip = (directory.child(f'{circuit.name}.{suffix}') for suffix in ('mc', 'model.v'))
+            if os.environ.get('UPDATE'):
+                render_entity(circuit, chip)
+            is_ok(chip.slurp('UTF-8') if exists(str(chip)) else '', to_verilog_model(circuit), str(chip.basename()))
+            if not find_bgolly():
+                skip('no bgolly', 1)
+                continue
+            # The same cells may be written in another way by another version of Golly.
+            wanted = draw(
+                circuit.element.variants[0], [name for name, on in circuit.input.items() if on], 4
+            ).normalized()
+            if os.environ.get('UPDATE') and not (exists(str(pattern)) and read_pattern(pattern).normalized() == wanted):
+                render_entity(circuit, pattern)
+            ok(exists(str(pattern)) and read_pattern(pattern).normalized() == wanted, str(pattern.basename()))
 
 done_testing()

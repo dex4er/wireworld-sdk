@@ -110,6 +110,8 @@ class CrossAnd:
         Composite(of_fastest_gates),
     ]
 
+    verilog = 'assign Y = A & B;'
+
     def logic(self) -> None:
         self.Y = self.A and self.B
         self.Z = self.A

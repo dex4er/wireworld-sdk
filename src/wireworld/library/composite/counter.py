@@ -3,6 +3,7 @@ from functools import cache, partial
 
 from wireworld.circuit import Circuit, Composite
 from wireworld.element import Element, Input, Output
+from wireworld.hardware import Hardware, binary, flip_flops, literal, together
 from wireworld.library.basic import Delay, FlipFlopD, FlipFlopT, Nimply, Shift, Xor
 
 from .cross_and import CrossAnd
@@ -153,6 +154,20 @@ class Counter:
         self.over = False
         # The number, and the carry that waits for the next period.
         self.capacity = bits + 1
+
+    @property
+    def verilog(self) -> Hardware:
+        bits = self.bits
+        lines = f"""
+            reg [{bits - 1}:0] number;
+            reg over;
+            wire [{bits}:0] following = R ? {literal(0, bits + 1)} : {{1'b0, number}} + {{{literal(0, bits)}, C}};
+            assign {together(f'Q{bit}' for bit in range(bits))} = number;
+            assign Carry = over;
+        """
+        number = flip_flops('number', f'following[{bits - 1}:0]')
+        over = flip_flops('over', f'following[{bits}]', 'OVER')
+        return Hardware([lines, number, over], {'START': literal(self.number, bits), 'OVER': binary([self.over])})
 
     def logic(self) -> None:
         for bit in range(self.bits):

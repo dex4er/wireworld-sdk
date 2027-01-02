@@ -1,5 +1,6 @@
 from wireworld.circuit import Circuit, Composite
 from wireworld.element import Input, Output
+from wireworld.hardware import Hardware, binary, flip_flops
 from wireworld.library.basic import FlipFlopD, Xor
 
 
@@ -83,6 +84,14 @@ class SerialSubtractor:
 
     def __init__(self) -> None:
         self.borrow = False
+
+    @property
+    def verilog(self) -> Hardware:
+        lines = """
+            reg borrow;
+            assign D = A ^ B ^ borrow;
+        """
+        return Hardware([lines, flip_flops('borrow', '(A ^ B) ? B : borrow')], {'START': binary([self.borrow])})
 
     def logic(self) -> None:
         self.D = (self.A != self.B) != self.borrow

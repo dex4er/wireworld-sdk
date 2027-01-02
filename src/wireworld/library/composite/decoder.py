@@ -121,6 +121,8 @@ class Decoder:
         Composite(of_faster_gates),
     ]
 
+    verilog = "assign {Y3, Y2, Y1, Y0} = {3'b000, E} << {A1, A0};"
+
     def logic(self) -> None:
         number = 2 * self.A1 + self.A0
         self.Y0, self.Y1, self.Y2, self.Y3 = (self.E and number == place for place in range(4))

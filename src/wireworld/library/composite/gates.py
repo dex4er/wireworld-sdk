@@ -77,5 +77,7 @@ class And:
         ),
     ]
 
+    verilog = 'assign Y = A & B;'
+
     def logic(self) -> None:
         self.Y = self.A and self.B

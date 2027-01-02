@@ -1,12 +1,13 @@
-from collections.abc import Mapping
+from collections.abc import Iterable, Mapping
 from functools import cache, partial
 
 from wireworld.circuit import Circuit, Composite, Endpoint
 from wireworld.element import Element, Input
 from wireworld.font import HEIGHT, WIDTH, picture, write
+from wireworld.hardware import together
 from wireworld.library.basic import Doubler, Pixel
 
-from .rom import PLACES, lookup
+from .rom import PLACES, lookup, table
 from .tower import SPREAD, stacked
 
 # The rows of wire in a half of a pixel, and the distance between two pixels, with room for two wires between them.
@@ -27,6 +28,14 @@ ORDER = [
 def pin(column: int, row: int) -> str:
     """The name of the input of a pixel, in the order in which we read."""
     return f'D{row * WIDTH + column}'
+
+
+LIGHTS = [f'light_D{number}' for number in range(WIDTH * HEIGHT)]
+
+
+def glyph(rows: Iterable[Iterable[bool]]) -> int:
+    """A picture as a number, with the pixel at the top left as its lowest bit."""
+    return sum(on << place for place, on in enumerate(on for row in rows for on in row))
 
 
 def screen(circuit: Circuit, signals: Mapping[str, Endpoint], top: int, doublers: int | None) -> None:
@@ -105,6 +114,8 @@ class PixelDisplay:
         # For signals that follow faster. They are bright enough alone.
         Composite(partial(pixel_display, False)),
     ]
+
+    verilog = f'assign {together(LIGHTS)} = {together(f"D{number}" for number in range(WIDTH * HEIGHT))};'
 
     def logic(self) -> None:
         self.shows = tuple(tuple(getattr(self, pin(x, y)) for x in range(WIDTH)) for y in range(HEIGHT))
@@ -185,6 +196,13 @@ class CharacterDisplay:
         self.constant = len(ORDER) * len(characters)
         self.element = characters_element(characters)
         self.shows = picture(characters[0])
+
+    @property
+    def verilog(self) -> str:
+        """A table with the pictures is enough, as all the lights get their signals at the same time there."""
+        address = [f'B{2**bit}' for bit in range(lines(self.characters))]
+        pictures = [glyph(picture(character)) for character in self.characters]
+        return table(together(address), len(address), together(LIGHTS), len(LIGHTS), pictures)
 
     def logic(self) -> None:
         number = sum(2**bit for bit in range(lines(self.characters)) if getattr(self, f'B{2**bit}'))

@@ -1,6 +1,7 @@
 import contextlib
 import io
 import os
+import re
 import time
 from unittest import mock
 
@@ -12,6 +13,7 @@ from wireworld.cli import main
 from wireworld.golly import find_bgolly, read_pattern
 from wireworld.library import Xor
 from wireworld.project import load_circuits, load_subjects
+from wireworld.render import render_entity
 
 GATES = curfile().dirname().sibling('src', 'wireworld', 'library', 'basic', 'gates.py')
 CIRCUIT = curfile().dirname().sibling('example', 'xor', 'circuit.py')
@@ -177,11 +179,35 @@ with subtest('export of a circuit'), tempdir() as directory:
     ok(directory.child('Xor.mmd').stat(), 'and one of an element, whatever shapes it has')
     for args in (['-g', '1'], ['--orientations'], ['--scale', '2']):
         is_ok(run('export', CIRCUIT, '-o', directory, '--format', 'mermaid', *args)[0], 1, f'no {args[0]} there')
-    is_ok(run('export', CIRCUIT, 'Xor', 'Lamp', '-o', directory, '--format', 'verilog')[0], 0, 'verilog')
-    like_ok(directory.child('XorWires.v').slurp('UTF-8'), r'output wire light_Alarm,\n', 'a pin for each alarm')
-    like_ok(directory.child('Xor-1.v').slurp('UTF-8'), r'(?m)^module Xor_1 \($', 'a module for each shape')
+    is_ok(
+        run('export', CIRCUIT, 'Xor', 'Lamp', '-o', directory, '--format', 'verilog-wireworld')[0],
+        0,
+        'verilog-wireworld',
+    )
+    like_ok(
+        directory.child('XorWires.wireworld.v').slurp('UTF-8'), r'output wire light_Alarm,\n', 'a pin for each alarm'
+    )
+    like_ok(directory.child('Xor-1.wireworld.v').slurp('UTF-8'), r'(?m)^module Xor_1 \($', 'a module for each shape')
     for args in (['-g', '1'], ['--orientations'], ['--scale', '2'], ['--leads', '2'], ['--until', '9']):
-        is_ok(run('export', CIRCUIT, '-o', directory, '--format', 'verilog', *args)[0], 1, f'no {args[0]} in a chip')
+        is_ok(
+            run('export', CIRCUIT, '-o', directory, '--format', 'verilog-wireworld', *args)[0],
+            1,
+            f'no {args[0]} in a chip',
+        )
+    is_ok(run('export', CIRCUIT, 'Xor', '-o', directory, '--format', 'verilog-model')[0], 0, 'verilog-model')
+    like_ok(directory.child('XorWires.model.v').slurp('UTF-8'), r'assign Y = A \^ B;', 'the logic of an element')
+    ok(directory.child('Xor.model.v').stat(), 'and one file for an element, whatever shapes it has')
+    for args in (['-g', '1'], ['--orientations'], ['--scale', '2'], ['--leads', '2']):
+        is_ok(
+            run('export', CIRCUIT, '-o', directory, '--format', 'verilog-model', *args)[0],
+            1,
+            f'no {args[0]} in a model',
+        )
+    throws_ok(
+        lambda: render_entity(load_circuits(CIRCUIT)[0], str(directory.child('xor.v'))),
+        re.compile('ends with .wireworld.v or with .model.v'),
+        'a file of Verilog tells what is in it',
+    )
 
 with subtest('usage'):
     code, output = run('--help')

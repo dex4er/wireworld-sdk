@@ -3,6 +3,7 @@ from functools import cache, partial
 
 from wireworld.circuit import Circuit, Composite
 from wireworld.element import Element, Input
+from wireworld.hardware import Hardware, binary, flip_flops, together
 from wireworld.library.basic import FlipFlopD
 
 from .cross import Cross
@@ -109,6 +110,16 @@ class Register:
         # From the lowest bit.
         self.kept = [False] * bits
         self.capacity = bits
+
+    @property
+    def verilog(self) -> Hardware:
+        bits = range(self.bits)
+        lines = f"""
+            reg [{self.bits - 1}:0] kept;
+            assign {together(f'Q{bit}' for bit in bits)} = kept;
+        """
+        number = together(f'D{bit}' for bit in bits)
+        return Hardware([lines, flip_flops('kept', f'W ? {number} : kept')], {'START': binary(self.kept)})
 
     def logic(self) -> None:
         for bit, on in enumerate(self.kept):

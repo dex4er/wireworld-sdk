@@ -77,6 +77,11 @@ class Demultiplexer:
         Composite(of_faster_gates),
     ]
 
+    verilog = """
+        assign Y = A & ~S;
+        assign Z = A & S;
+    """
+
     def logic(self) -> None:
         self.Y = self.A and not self.S
         self.Z = self.A and self.S

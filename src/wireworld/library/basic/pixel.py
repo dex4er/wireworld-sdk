@@ -58,5 +58,7 @@ class Pixel:
             ],
         )
 
+    verilog = 'assign light = A;'
+
     def logic(self) -> None:
         self.shows = self.A

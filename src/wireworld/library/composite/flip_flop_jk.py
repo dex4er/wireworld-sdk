@@ -1,5 +1,6 @@
 from wireworld.circuit import Circuit, Composite
 from wireworld.element import Input, Output
+from wireworld.hardware import Hardware, binary, flip_flops
 from wireworld.library.basic import FlipFlopD, FlipFlopT, Xor
 from wireworld.library.basic.flip_flops import turned_on
 
@@ -96,6 +97,14 @@ class FlipFlopJK:
         self.on = on
         if on:
             self.element = turned_on(FlipFlopJK, 'J')
+
+    @property
+    def verilog(self) -> Hardware:
+        lines = """
+            reg kept;
+            assign Q = kept;
+        """
+        return Hardware([lines, flip_flops('kept', 'kept ? ~K : J')], {'START': binary([self.on])})
 
     def logic(self) -> None:
         self.Q = self.on

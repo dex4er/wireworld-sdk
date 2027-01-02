@@ -2,9 +2,10 @@ from functools import partial
 
 from wireworld.circuit import Circuit, Composite, Endpoint
 from wireworld.element import Input, Output
+from wireworld.hardware import Hardware, together
 from wireworld.library.basic import Bar, Doubler
 
-from .rom import PLACES, Search, lookup
+from .rom import PLACES, Search, lookup, table
 
 BITS = 4
 DIGITS = 2**BITS
@@ -32,6 +33,8 @@ BARS = {
 }
 # For each bar, from the left to the right, a number with a 1 for each digit that lights it.
 COLUMNS = [(letter, sum(1 << int(digit, DIGITS) for digit in LIT[letter])) for letter in ORDER]
+# The bars of each digit, from A as the lowest bit.
+WORDS = [sum((f'{digit:X}' in LIT[letter]) << bit for bit, letter in enumerate(LIT)) for digit in range(DIGITS)]
 ADDRESS = [f'B{2**bit}' for bit in range(BITS)]
 
 
@@ -83,6 +86,10 @@ class SevenSegmentDecoder:
 
     def __init__(self) -> None:
         self.search = Search(BITS)
+
+    @property
+    def verilog(self) -> Hardware:
+        return self.search.hardware(ADDRESS, [*LIT], WORDS)
 
     def logic(self) -> None:
         shown = self.search.step((self.B1, self.B2, self.B4, self.B8))
@@ -151,6 +158,8 @@ class SevenSegment:
         # small ring, and a third of the cells of a lit bar are heads. This is all that a wire can hold.
         Composite(display_for_6, turn=PLACES),
     ]
+
+    verilog = table(together(ADDRESS), BITS, together(f'light_{letter}' for letter in LIT), len(LIT), WORDS)
 
     def logic(self) -> None:
         self.shows = f'{self.B1 + 2 * self.B2 + 4 * self.B4 + 8 * self.B8:X}'
