@@ -151,7 +151,7 @@ with subtest('wirematrix run'):
     is_ok(output, '0\n', 'the lines before it')
     like_ok(errors, r"line 2: '1' is not a digit 0 or 1 for each of A, B", 'its number')
     like_ok(run('12\n', 'Xor')[2], r'line 1: ', 'another digit')
-    like_ok(run('', str(FULL_ADDER))[2], r'choose one with --name: .*FullAdder, FastFullAdder', 'several circuits')
+    like_ok(run('', str(FULL_ADDER))[2], r'choose one with --name: .*FullAdder, FullAdderFor4', 'several circuits')
     like_ok(run('', str(FULL_ADDER), '--name', 'Nope')[2], r'no Nope, there is', 'a wrong name')
     is_ok(run('', 'Xor', '--engine', 'nope')[0], 2, 'a wrong engine')
     is_ok(run('', 'Xor', 'Or')[0], 2, 'two files')

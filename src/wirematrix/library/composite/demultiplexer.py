@@ -4,7 +4,7 @@ from wirematrix.library.basic import Nimply
 
 
 def of_faster_gates() -> Circuit:
-    circuit = Circuit('DemultiplexerOfFasterGates')
+    circuit = Circuit('DemultiplexerFor4')
     select = circuit.add_input('S', at=(0, 3))
     a = circuit.add_input('A', at=(0, 6))
     first = circuit.add(Nimply, at=(2, 0), variant=1)

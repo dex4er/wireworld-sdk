@@ -49,11 +49,11 @@ def message(name: str, text: str) -> Circuit:
     return circuit
 
 
-circuit = message('TextOf4', TEXT)
+circuit = message('TextFor4', TEXT)
 
 if __name__ == '__main__':
     opts = GetOpt().option('text=s', default=TEXT).parse()
     if not opts or sys.argv[1:] or not known(opts.text):
         raise SystemExit(f'Usage: period4.py [--text <1 to {LETTERS} characters of ASCII>]')
 
-    circuit = message('TextOf4', opts.text)
+    circuit = message('TextFor4', opts.text)

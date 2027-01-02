@@ -141,7 +141,7 @@ with subtest('Bar'):
 
 for script, title, inside, distance in (
     ('circuit.py', 'SevenSegment', display_for_6(), 3),
-    ('period4.py', 'SevenSegmentOf4', display_for_4(), 4),
+    ('period4.py', 'SevenSegmentFor4', display_for_4(), 4),
 ):
     with subtest(f'example/device/seven-segment/{script}'):
         circuits = load_circuits(EXAMPLE.child(script))

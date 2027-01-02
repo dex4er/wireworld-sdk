@@ -122,8 +122,8 @@ def result(circuit: Circuit, slots: int) -> str:
 def flip_flops(signals: dict[str, str]) -> list[Circuit]:
     """The same flip-flop twice: a faster one, with a loop of 4 cells, and a smaller one, with a loop of 6."""
     return [
-        memory('FlipFlopOf4', period=4, variant=0, signals=signals),
-        memory('FlipFlopOf6', period=6, variant=1, signals=signals),
+        memory('FlipFlopFor4', period=4, variant=0, signals=signals),
+        memory('FlipFlopFor6', period=6, variant=1, signals=signals),
     ]
 
 

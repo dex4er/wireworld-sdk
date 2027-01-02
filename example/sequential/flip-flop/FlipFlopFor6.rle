@@ -1,4 +1,4 @@
-#C FlipFlopOf6
+#C FlipFlopFor6
 #C ports: S=4,15 R=4,6 Q=184,10
 #C source: https://github.com/dex4er/wirematrix/tree/main/example/sequential/flip-flop
 #C made with wirematrix: https://github.com/dex4er/wirematrix

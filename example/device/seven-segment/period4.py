@@ -46,4 +46,4 @@ def counter(name: str) -> Circuit:
     return circuit
 
 
-circuit = counter('SevenSegmentOf4')
+circuit = counter('SevenSegmentFor4')

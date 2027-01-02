@@ -12,11 +12,11 @@ a ripple-carry adder.
   gate. It has two shapes, for signals 5 or more generations apart, and a larger one for
   signals 4 generations apart.
 - `FullAdder` takes signals 5 or more generations apart.
-- `FastFullAdder` has `period=4`, so the faster shape of `HalfAdder` is chosen. It is larger and takes longer
+- `FullAdderFor4` has `period=4`, so the faster shape of `HalfAdder` is chosen. It is larger and takes longer
   to answer, but it works together with `Nand`, `Nor` and `Not`, whose clocks give a signal every 4 generations.
 
 `four_bits.py` makes `FullAdder` an element in the same way, and joins four of them: the carry of each one goes to
-the next. `Adder` and `FastAdder` add two numbers from 0 to 15. The bits of the result do not leave together: a
+the next. `Adder` and `AdderFor4` add two numbers from 0 to 15. The bits of the result do not leave together: a
 higher one waits for the carry of the lower ones, so it comes later.
 
 This is the full adder. The dots go along the wires as the signals do:
@@ -181,7 +181,7 @@ flowchart LR
 ```bash
 uv run circuit.py
 uv run circuit.py FullAdder
-uv run wirematrix open circuit.py -a 1 -b 0 --carry-in 1 FastFullAdder
+uv run wirematrix open circuit.py -a 1 -b 0 --carry-in 1 FullAdderFor4
 uv run wirematrix open four_bits.py -a 6 -b 7 Adder
 uv run wirematrix check circuit.py
 uv run wirematrix export circuit.py --format png
@@ -234,7 +234,7 @@ While it waits for a line, no generation passes. So the world of the adder stand
 
 `NOR` alone is enough for any logic, so there is a full adder of nine such gates, the one that
 [Wikipedia shows](https://en.wikipedia.org/wiki/File:Full_Adder_using_NOR_gates.svg). `nor.py` makes it: `NorFullAdder` takes signals every 6
-generations, and `FastNorFullAdder` every 4.
+generations, and `NorFullAdderFor4` every 4.
 
 It has the same plan as the other one. In place of each half adder there is a block of four gates, which tells whether its two signals are the
 same. Two of these one after the other give the sum. The first gate of a block tells that neither signal is there, and the ninth gate makes

@@ -4,7 +4,7 @@ from wirematrix.library.basic import Nimply, Or, Xor
 
 
 def of_small_gates() -> Circuit:
-    circuit = Circuit('PriorityEncoderOfSmallGates')
+    circuit = Circuit('PriorityEncoderFor6')
     d3 = circuit.add_input('D3', at=(0, 0))
     d2 = circuit.add_input('D2', at=(0, 6))
     d1 = circuit.add_input('D1', at=(0, 16))
@@ -38,7 +38,7 @@ def of_small_gates() -> Circuit:
 
 
 def of_faster_gates() -> Circuit:
-    circuit = Circuit('PriorityEncoderOfFasterGates')
+    circuit = Circuit('PriorityEncoderFor4')
     d3 = circuit.add_input('D3', at=(0, 4))
     d2 = circuit.add_input('D2', at=(0, 14))
     d1 = circuit.add_input('D1', at=(0, 24))

@@ -6,7 +6,7 @@ from .demultiplexer import Demultiplexer
 
 
 def of_switches() -> Circuit:
-    circuit = Circuit('DecoderOfSwitches')
+    circuit = Circuit('DecoderFor6')
     enable = circuit.add_input('E', at=(0, 8))
     a1 = circuit.add_input('A1', at=(0, 17))
     a0 = circuit.add_input('A0', at=(0, 19))
@@ -31,7 +31,7 @@ def of_switches() -> Circuit:
 
 
 def of_faster_gates() -> Circuit:
-    circuit = Circuit('DecoderOfFasterGates')
+    circuit = Circuit('DecoderFor4')
     enable = circuit.add_input('E', at=(0, 6))
     a1 = circuit.add_input('A1', at=(0, 17))
     a0 = circuit.add_input('A0', at=(0, 23))

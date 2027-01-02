@@ -58,7 +58,7 @@ def screen(circuit: Circuit, signals: Mapping[str, Endpoint], top: int, doublers
 
 
 def pixel_display(doubled: bool) -> Circuit:
-    circuit = Circuit('PixelDisplayFor6' if doubled else 'PixelDisplayForFast', period=6 if doubled else None)
+    circuit = Circuit('PixelDisplayFor6' if doubled else 'PixelDisplayFor4', period=6 if doubled else None)
     signals = {
         pin(*place): circuit.add_input(pin(*place), at=(number * SPREAD, 0), facing='N')
         for number, place in enumerate(ORDER)

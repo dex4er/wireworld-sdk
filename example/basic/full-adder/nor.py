@@ -81,7 +81,7 @@ def nor_full_adder(name: str, period: int, lamps: bool = False) -> Circuit:
 circuits = [
     nor_full_adder('NorFullAdder', period=6, lamps=True),
     # For sums that follow every 4 generations.
-    nor_full_adder('FastNorFullAdder', period=4, lamps=True),
+    nor_full_adder('NorFullAdderFor4', period=4, lamps=True),
 ]
 
 if __name__ == '__main__':

@@ -34,7 +34,7 @@ EXAMPLES = {
     'sequential/decade-counter': {'circuit.py': ['DecadeCounter'], 'reset.py': ['DecadeWithReset']},
     'device/dice': {'circuit.py': ['Dice']},
     'device/digital-clock': {'circuit.py': ['DigitalClock']},
-    'sequential/flip-flop': {'circuit.py': ['FlipFlopOf6']},
+    'sequential/flip-flop': {'circuit.py': ['FlipFlopFor6']},
     'basic/full-adder': {
         'circuit.py': ['FullAdder'],
         'four_bits.py': ['Adder'],

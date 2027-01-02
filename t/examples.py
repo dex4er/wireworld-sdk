@@ -319,7 +319,7 @@ with subtest('sign'):
     refused(script, '--second', 'Zażółć')
 
 with subtest('text'):
-    for script, name in (('device/text/circuit.py', 'Text'), ('device/text/period4.py', 'TextOf4')):
+    for script, name in (('device/text/circuit.py', 'Text'), ('device/text/period4.py', 'TextFor4')):
         is_deeply_ok(run(script, '--text', 'What?')[1], [name], 'another text')
         is_deeply_ok(run(script, '--text', ' ')[1], [name], 'nothing but a space')
         refused(script, '--text', '')
@@ -391,7 +391,7 @@ with subtest('xor'), tempdir() as directory, contextlib.chdir(directory):
 
 with subtest('flip-flop'):
     script = 'sequential/flip-flop/circuit.py'
-    output, _ = run(script, '-s', '.#....#', '-r', '....#', 'FlipFlopOf6')
+    output, _ = run(script, '-s', '.#....#', '-r', '....#', 'FlipFlopFor6')
     is_ok(output.splitlines()[1:], ['  S .#....#', '  R ....#..', '  Q .###..#'], 'other signals')
     refused(script, '-s', '01')
 

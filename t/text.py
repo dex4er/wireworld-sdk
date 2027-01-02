@@ -10,7 +10,7 @@ from wirematrix.verify import ENGINES
 
 EXAMPLE = curfile().dirname().sibling('example', 'device', 'text')
 # The scripts with the names of their circuits and the distances between two signals.
-SCRIPTS = (('circuit.py', 'Text', 6), ('period4.py', 'TextOf4', 4))
+SCRIPTS = (('circuit.py', 'Text', 6), ('period4.py', 'TextFor4', 4))
 TICK = 1536
 LETTERS = 16
 

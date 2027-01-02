@@ -20,7 +20,7 @@ This is what it is made of. The dots go along the wires as the signals do:
 
 ```mermaid
 ---
-title: "FlipFlopOf6"
+title: "FlipFlopFor6"
 ---
 flowchart LR
     S(["S"])
@@ -40,7 +40,7 @@ flowchart LR
 ```bash
 uv run circuit.py
 uv run circuit.py -s '.#....#' -r '....#'
-uv run wirematrix open circuit.py FlipFlopOf6
+uv run wirematrix open circuit.py FlipFlopFor6
 ```
 
 The script prints what comes in and what comes out, and `#` is a signal:
@@ -54,6 +54,6 @@ Q ..#####....####.....
 In Golly these signals come to the flip-flop one after another. Run it slowly and look at the loop. Then give
 it other signals with `-s` and `-r`, and see what the flip-flop makes of them.
 
-There are two of them. `FlipFlopOf6` has a loop of 6 cells, so it works in a rhythm of 6 generations. `FlipFlopOf4` is
+There are two of them. `FlipFlopFor6` has a loop of 6 cells, so it works in a rhythm of 6 generations. `FlipFlopFor4` is
 faster, but it needs a second loop to be ready for `R` in time, so it is larger. The comments in `circuit.py` explain how
 both are built.

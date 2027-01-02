@@ -4,7 +4,7 @@ from wirematrix.library.basic import Nimply, Xor
 
 
 def of_small_gates() -> Circuit:
-    circuit = Circuit('CrossAndOfSmallGates')
+    circuit = Circuit('CrossAndFor6')
     a = circuit.add_input('A', at=(-2, 18))
     b = circuit.add_input('B', at=(3, 8), facing='N')
     mix = circuit.add(Xor, at=(-2, 11), orientation='m180')
@@ -23,7 +23,7 @@ def of_small_gates() -> Circuit:
 
 
 def of_faster_gates() -> Circuit:
-    circuit = Circuit('CrossAndOfFasterGates')
+    circuit = Circuit('CrossAndFor4')
     a = circuit.add_input('A', at=(0, 6))
     b = circuit.add_input('B', at=(7, 0), facing='N')
     mix = circuit.add(Xor, at=(2, 4), orientation='m270', variant=1)
@@ -42,7 +42,7 @@ def of_faster_gates() -> Circuit:
 
 
 def of_fastest_gates() -> Circuit:
-    circuit = Circuit('CrossAndOfFastestGates')
+    circuit = Circuit('CrossAndFor3')
     a = circuit.add_input('A', at=(0, 3))
     b = circuit.add_input('B', at=(3, 0), facing='N')
     mix = circuit.add(Xor, at=(1, 7), orientation='m270', variant=2)

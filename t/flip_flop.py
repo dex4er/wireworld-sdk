@@ -23,7 +23,7 @@ def slots(circuit: Circuit, times: list[int]) -> str:
 
 with subtest('example/sequential/flip-flop/circuit.py'):
     circuits = load_circuits(EXAMPLE)
-    is_deeply_ok([circuit.name for circuit in circuits], ['FlipFlopOf4', 'FlipFlopOf6'], 'circuits')
+    is_deeply_ok([circuit.name for circuit in circuits], ['FlipFlopFor4', 'FlipFlopFor6'], 'circuits')
     is_deeply_ok([circuit.period for circuit in circuits], [4, 6], 'periods')
     for circuit in circuits:
         shape = circuit.element.variants[0]

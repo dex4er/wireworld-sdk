@@ -4,7 +4,7 @@ from wirematrix.library.basic import Or, Xor
 
 
 def of_faster_gates() -> Circuit:
-    circuit = Circuit('NotAllEqualOfFasterGates')
+    circuit = Circuit('NotAllEqualFor4')
     a = circuit.add_input('A', at=(0, 1))
     b = circuit.add_input('B', at=(0, 10))
     c = circuit.add_input('C', at=(0, 19))

@@ -284,6 +284,9 @@ is as long as the data wire gets longer, so no wire needs loops and all the outp
 checks. For that `RIGHT` has to be a multiple of 6, and the way down between two crossings not longer than the way to the
 right. Its `register.gif` can be made in the same way, with `--leads 0 --until 438 --step 2 --scale 3`.
 
+When there is a circuit in two rhythms, in an example or in the library, its name ends with For and the distance of its signals, as `FlipFlopFor4` and `FlipFlopFor6`. In an example the usual one may do without it, as
+`FullAdder` beside `FullAdderFor4`. The one for 4 is not called fast, as its results follow each other sooner, but each of them takes longer.
+
 What an example works on, such as the numbers to add, is an option of its script, read with `Pyjo.GetOpt` under `__main__`. The
 defaults are constants of the module, and the circuit in the variable is made with them, as `check`, `export` and the tests import
 it. Under `__main__` it is made again with the options, for `open`. An option is limited to what the layout has room for, as more

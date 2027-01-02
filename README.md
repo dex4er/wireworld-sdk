@@ -785,14 +785,14 @@ A script is a program of its own as well, and `uv run circuit.py` shows what it 
 and all of them without any:
 
 ```python
-circuits = [half_adder("HalfAdder"), half_adder("FastHalfAdder", period=4)]
+circuits = [half_adder("HalfAdder"), half_adder("HalfAdderFor4", period=4)]
 
 if __name__ == "__main__":
     circuits = choose(circuits, sys.argv[1:])
 ```
 
 ```bash
-uv run wirematrix open circuit.py FastHalfAdder
+uv run wirematrix open circuit.py HalfAdderFor4
 ```
 
 A script can take the numbers for its circuit in the same way, with `Pyjo.GetOpt`. The circuit that is in the variable at

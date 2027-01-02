@@ -79,7 +79,7 @@ def half_adder(name: str, period: int | None = None) -> Circuit:
 circuits = [
     half_adder('HalfAdder'),
     # For sums that follow every 4 generations.
-    half_adder('FastHalfAdder', period=4),
+    half_adder('HalfAdderFor4', period=4),
 ]
 
 if __name__ == '__main__':

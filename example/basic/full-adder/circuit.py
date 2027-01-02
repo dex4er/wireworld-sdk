@@ -133,7 +133,7 @@ def answer(script: str, circuits: list[Circuit]) -> list[Circuit]:
 circuits = [
     full_adder('FullAdder', lamps=True),
     # For sums that follow every 4 generations.
-    full_adder('FastFullAdder', period=4, lamps=True),
+    full_adder('FullAdderFor4', period=4, lamps=True),
 ]
 
 if __name__ == '__main__':
