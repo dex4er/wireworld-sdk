@@ -67,6 +67,8 @@ With these two gates any logic can be built, up to a whole computer. [All the ba
 when they come in the same generation, and each wire takes as many generations as it has cells. This project is about that. You say what is connected to what,
 and it finds the places and the ways, and makes the wires equally long.
 
+The same cells can also be built as a real chip: [WireWorld in silicon](docs/silicon).
+
 ## A circuit as a program
 
 A pattern in Golly usually runs on its own, and one watches it. Here signals can come in while it runs, and the program outside waits for the answer. There are two ways to do this in Golly:
@@ -425,6 +427,7 @@ Two formats are for a chip, in Verilog. Both can be run in a simulator, as [Icar
 an FPGA, and both have the same inputs, outputs and lights:
 
 - `.wireworld.v` is WireWorld in silicon: each cell is a small circuit of its own, with two flip-flops for its state. A tick of `clk` is a generation.
+  [How that works](docs/silicon) is told apart.
 - `.model.v` is made of the elements, as a person would draw it: an `Xor` is `A ^ B`, and a `Shift` a shift register. A tick is a period, and wires are only wires. What comes back in
   a loop some periods later gets registers for them.
 

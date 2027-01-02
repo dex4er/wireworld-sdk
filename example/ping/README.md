@@ -268,3 +268,25 @@ docker run --rm -v "$PWD":/work -w /work -e HOME=/tmp ghcr.io/librelane/librelan
 ```
 
 The gates and flip-flops in it are from [the library of SkyWater](https://github.com/google/skywater-pdk), under the Apache License 2.0.
+
+## WireWorld itself as a chip
+
+`echo.v` was written by a person who knew what the circuit has to do. The framework can make a chip of the circuit itself, in two ways. These are all the three in the same scale:
+
+![A large square of cells all over, and beside it two small chips](chip/chips.png)
+
+- **`Echo.wireworld.v` is a literal copy of the drawing.** Each cell of the wires is a small machine of its own, with two flip-flops, and all of them follow the same rule. So there is nothing to see on the chip but thousands of the same parts. It does
+  not know anything about adding or shifting: electrons go around on it, as in the picture at the top of this page. [WireWorld in silicon](../../docs/silicon) tells how it works.
+- **`Echo.model.v` is the model of the same circuit, converted.** It has the same elements with the same connections, but each one is made as electronics does it: a `Shift` is a row of flip-flops, and a `Multiplexer` a few gates. Wires are only
+  metal again.
+
+| Chip               | Size in micrometres | Flip-flops | Wires  | Ticks for a bit |
+| ------------------ | ------------------- | ---------- | ------ | --------------- |
+| `Echo.wireworld.v` | 425 x 424           | 2826       | 272 mm | 6               |
+| `Echo.model.v`     | 69 x 57             | 66         | 3 mm   | 1               |
+| `echo.v`, by hand  | 44 x 33             | 23         | 1.3 mm | 1               |
+
+The step from the first one to the second one is the price of WireWorld: its wires have to remember each electron on its way. The step from the second one to the third one is only a better idea. The model waits with long shift registers, as
+wires are for free in WireWorld, and `echo.v` counts.
+
+All three answer the same pings. The large one is not quite ready for a factory: in the worst case, hot and with too little voltage, some of its signals rise more slowly than the process allows.

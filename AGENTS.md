@@ -219,6 +219,9 @@ when the type is cleared at the end (`reply`), or before the shift register with
 - The files in `chip` are made from `echo.v`, so make them again after a change of it: `echo.gds` with LibreLane as in the README, `chip.png` with `klayout -b -r draw.py` in the same container and with
   `QT_QPA_PLATFORM=offscreen`, and `both.png` of it and of `echo()` exported as a png, with ImageMagick. `echo.svg` is `netlistsvg` of what `prep -flatten` and `write_json` of Yosys give, with a white ground for the dark mode of GitHub.
   The numbers in the README are in `metrics.json` of the run. The chip is so small that the size and the distance of the power lines have to be given in `config.json`, or none of these fits.
+- `chips.png` has three chips, each 3 pixels for a micrometre, drawn with the colours of `draw.py`. The other two are made with LibreLane as `echo.v` is, with `chip/model.json` and `chip/wireworld.json`, of `Echo.model.v` and of
+  `render_entity(echo(), 'Echo.wireworld.v')`, which is not kept, and neither are its 16 MB of GDS. The sizes in the README are `design__core__bbox`, and the wires `route__wirelength`. `Echo.wireworld.v` has warnings about slow signals in the corner
+  `ss_100C_1v60`. Their netlists answer pings as `Echo` does, tried in `iverilog` with the cells of SkyWater. Compare them again after a change of `echo.py`.
 - macOS does not send datagrams of more than 9216 bytes (`net.inet.udp.maxdgram`), so larger pings get no answer there. The event `error` tells it, and the next ones are answered.
 - The circuit works within the event `message`, so the event loop stands still for that time and the next messages wait in the socket. With `recv_p` or `iterate` in place of the event, Ctrl+C may come in the middle of a promise,
   which writes warnings of asyncio or loses it.
@@ -647,6 +650,9 @@ The format `verilog-wireworld` has the cells:
   name of the part, as tests find pixels by it.
 - What no signal can come to, as a label, is left out (`needed`).
 - `t/verilog.py` runs the modules in `iverilog` too, which is `icarus-verilog` in Homebrew.
+
+`docs/silicon/README.md` tells how the cells work. Its `cell.svg` is `netlistsvg` of a cell with two neighbours, written by hand as the synthesis leaves it, and the numbers are from `stat -liberty` of Yosys for `Echo_cell` with each `NEAR`, with
+`signal` at 0 as in the middle of a wire. All the cells together have to give about what the whole circuit does.
 
 The format `verilog-model` has the elements. It gives the same as `Simulation`, which `t/verilog_model.py` compares with random signals for the whole library and for each `circuit.py` of the examples:
 
