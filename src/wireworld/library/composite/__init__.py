@@ -7,6 +7,7 @@ from .deserializer import Deserializer
 from .flip_flop_jk import FlipFlopJK
 from .gates import And
 from .multiplexer import Multiplexer
+from .not_all_equal import NotAllEqual
 from .pixels import CharacterDisplay, PixelDisplay
 from .priority_encoder import PriorityEncoder
 from .register import Register
@@ -29,6 +30,7 @@ __all__ = [
     'Deserializer',
     'FlipFlopJK',
     'Multiplexer',
+    'NotAllEqual',
     'PixelDisplay',
     'PriorityEncoder',
     'Register',

@@ -172,8 +172,6 @@ direction add up to one for each cell. A lone electron does not show the second 
   side by side has too long wires at its ends. In `row.py` an `APART` from 47 to 52 gives the same time in both directions.
 - `put_head` and `put_tail` put signals on wires where they are in the same moment of the world inside: the tail has left its cell 54 generations before the head of the next one. Both have to come to a `Shift` at a multiple of 6. In the cells 2 and
   4 of the loop all of this is 24 generations later, and no wire there is long enough to begin with a head.
-- `OneOrTwo` of `junction.py` was found with a SAT solver, as the shape of `FlipFlopT` for 6. It is `(A xor B) or (B xor C)`, with the cells of both `Xor` and the `Or` in one piece. Without a clock the search is fast, a second for each size, as all that
-  has to be given is one slot with each combination from the idle state, and the idle state again at its end.
 - A cell with three neighbours needs a `Cross`: in and out of each neighbour have to reach the gate at the top and the way out at the bottom, which can be drawn flat for two only. A third one fits only inside the wires of another one, and its way is about 100 generations too long then. A `Cross` is a single element for the framework, so the `Shift` before it breaks
   the loop through it, as in `example/digital-clock`. This `Shift` is fed by the gate and not by the one of the cell, or the way to the cell 3 would be 18 generations longer than the others, and then no start with heads at all the ends is possible.
 - What comes through the `Cross` is late in its slot, so `_equalize` starts the gates of the cell 3 later and makes the wires back to them longer. Its delays are others for this reason (`late` and `tail` of `add_cell`): with the usual ones its head comes back
@@ -457,6 +455,9 @@ and `json`: `Pyjo.GetOpt`, `Pyjo.File` (`path`, `tempdir`), `Pyjo.JSON`,
   "A and not M" is "A and B" for M = A xor B. The mix has to be a xor: `A` must come back from it and `B`, whatever `B` is.
 - `Multiplexer` is `B xor ((A xor B) and not S)`, and not two `And` with an `Or`: it is smaller and without a clock, needs `S` once, and has `S` beside `A` and not between `A` and `B`. Two of the usual ones with a common
   `S`, with all inputs at one side and the outputs at the other, cannot be drawn flat, and two of these can. All shapes have the ports in the same order.
+- `NotAllEqual` is `(A xor B) or (B xor C)`, with the cells of both `Xor` and the `Or` in one piece in its first shape, which was found with a SAT solver. Without a clock such a search takes a second for each size, as all that has to be given is one slot
+  with each combination from the idle state, and the idle state again at its end. With signals 6 apart nothing was found that is idle again so soon. The shape is the one for 7, and it works for 6 as well, which only the test bench told. 5 is too fast for it. `B` goes to both
+  halves, so it has to be between the others.
 - `Demultiplexer` is two `Nimply`, and `Z` is "`A` and not `Y`", so `S` goes to one gate only and nothing crosses. Its small shape is the one of Jakester's page, with `A` and `S` cut so that
   both come together. As no signal of `S` is needed for `Z` to be silent, there is no clock.
 - `Decoder` with all inputs at one side and the outputs at the other cannot be drawn flat with 6 or 7 gates of two inputs: a program tried all the networks of `Nimply`, `Xor` and `Or`, in each order of the pins. With 8 it

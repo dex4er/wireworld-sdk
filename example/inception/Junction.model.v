@@ -11,7 +11,7 @@ module Junction (
     output wire light_3,
     output wire light_4
 );
-    wire OneOrTwo_Y;
+    wire NotAllEqual_Y;
     wire Nimply_Y;
     wire Shift_Y;
     wire Shift_2_Y;
@@ -41,8 +41,8 @@ module Junction (
     wire Or_7_Y;
     wire _3_Y;
     wire Cross_B_late;
-    wire OneOrTwo_B_late;
-    wire OneOrTwo_C_late;
+    wire NotAllEqual_B_late;
+    wire NotAllEqual_C_late;
     wire Shift_2_A_late;
     wire Shift_2_Y_raw;
     wire Shift_3_A_late;
@@ -74,10 +74,10 @@ module Junction (
     always @(posedge clk) age <= reset ? 2'd0 : age + (age != 2'd2);
 
     Junction_late #(.LATE(8), .BITS(8), .START(8'b00000000)) Cross_B_late_wire (.clk(clk), .reset(reset), .A(Shift_8_Y), .Y(Cross_B_late));
-    Junction_late #(.LATE(11), .BITS(11), .START(11'b00000000000)) OneOrTwo_B_late_wire (.clk(clk), .reset(reset), .A(Shift_11_Y), .Y(OneOrTwo_B_late));
-    Junction_late #(.LATE(7), .BITS(7), .START(7'b0000000)) OneOrTwo_C_late_wire (.clk(clk), .reset(reset), .A(Shift_5_Y), .Y(OneOrTwo_C_late));
-    Junction_OneOrTwo the_OneOrTwo (.A(Cross_B_late), .B(OneOrTwo_B_late), .C(OneOrTwo_C_late), .Y(OneOrTwo_Y));
-    Junction_Nimply the_Nimply (.A(OneOrTwo_Y), .B(Or_Y), .Y(Nimply_Y));
+    Junction_late #(.LATE(11), .BITS(11), .START(11'b00000000000)) NotAllEqual_B_late_wire (.clk(clk), .reset(reset), .A(Shift_11_Y), .Y(NotAllEqual_B_late));
+    Junction_late #(.LATE(7), .BITS(7), .START(7'b0000000)) NotAllEqual_C_late_wire (.clk(clk), .reset(reset), .A(Shift_5_Y), .Y(NotAllEqual_C_late));
+    Junction_NotAllEqual the_NotAllEqual (.A(Cross_B_late), .B(NotAllEqual_B_late), .C(NotAllEqual_C_late), .Y(NotAllEqual_Y));
+    Junction_Nimply the_Nimply (.A(NotAllEqual_Y), .B(Or_Y), .Y(Nimply_Y));
     Junction_Shift #(.BITS(1), .START(1'b0)) the_Shift (.clk(clk), .reset(reset), .tick(1'b1), .A(Nimply_Y), .Y(Shift_Y));
     Junction_late #(.LATE(11), .BITS(11), .START(11'b00000000000)) Shift_2_A_late_wire (.clk(clk), .reset(reset), .A(Shift_Y), .Y(Shift_2_A_late));
     assign Shift_2_Y = Shift_2_Y_raw && age >= 2;
@@ -148,14 +148,13 @@ module Junction_late #(parameter LATE = 0, BITS = 0, START = 0) (
         else kept <= on_the_way[BITS:1];
 endmodule
 
-module Junction_OneOrTwo (
+module Junction_NotAllEqual (
     input  wire A,
     input  wire B,
     input  wire C,
     output wire Y
 );
-    wire [7:0] Y_for = 8'b01111110;
-    assign Y = Y_for[{C, B, A}];
+    assign Y = (A ^ B) | (B ^ C);
 endmodule
 
 module Junction_Nimply (

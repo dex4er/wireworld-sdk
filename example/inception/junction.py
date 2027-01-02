@@ -10,8 +10,8 @@ An electron that comes along one of the wires goes on in both of the others. Thi
 that come together leave as one in the third wire. But three stop each other, as a cell with three heads around it stays dark. An
 Xor of WireWorld is made of this.
 
-In a row "one or two heads" was an OR gate, as a third one could never come. The cell 4 here has to tell two from three, and
-OneOrTwo in one_or_two.py does it. The rest of the cell is as in cell.py.
+In a row "one or two heads" was an OR gate, as a third one could never come. The cell 4 here has to tell two from three. But
+"one or two of three" is the same as "not all of them are equal", and there is a gate for this. The rest of the cell is as in cell.py.
 
 The other news is that wires have to cross. Each neighbour needs a wire from the cell and another one back to it. Two
 neighbours fit, one at each side, with the gate for the heads that come at the top and the way out of the cell at the bottom. A
@@ -26,11 +26,10 @@ the cell 2: it is always 6 generations early, and nobody inside can notice that.
 import sys
 
 from cell import PERIOD, add_cell, heads_inside, heads_of_wire, show
-from one_or_two import OneOrTwo
 from Pyjo.GetOpt import GetOpt
 
 from wireworld import Circuit
-from wireworld.library import Cross, Lamp, Nimply, Or, Shift
+from wireworld.library import Cross, Lamp, Nimply, NotAllEqual, Or, Shift
 
 # The same cells in the WireWorld outside. Those at the ends do not touch each other.
 WIRE = {'1': (0, 2), '2': (2, 2), '3': (1, 0), '4': (1, 1)}
@@ -44,7 +43,7 @@ def junction(name: str, heads: list[str]) -> Circuit:
     circuit = Circuit(name, period=PERIOD)
 
     # The cell in the middle, with the same parts as the others, but for the gate at the top and the second way out.
-    near = circuit.add(OneOrTwo(), at=(1, -4), orientation='r90')
+    near = circuit.add(NotAllEqual(), at=(1, -4), orientation='r90')
     gate = circuit.add(Nimply(), at=(-3, 10), orientation='r90')
     head = circuit.add(Shift(1, PERIOD), at=(-10, 22), orientation='r90')
     late = circuit.add(Shift(1, PERIOD), at=(-20, 7), orientation='m90')

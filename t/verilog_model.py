@@ -37,6 +37,7 @@ from wireworld.library import (
     Nimply,
     Nor,
     Not,
+    NotAllEqual,
     Or,
     Pixel,
     PixelDisplay,
@@ -223,7 +224,22 @@ with subtest('The elements in a simulator of Verilog'):
         skip('no iverilog', 1)
     else:
         elements: Sequence[Model | type[Model]] = [
-            *(Not, Or, Xor, Xnor, Nimply, Imply, Nand, Nor, And, Multiplexer, Demultiplexer, Decoder, PriorityEncoder),
+            *(
+                Not,
+                NotAllEqual,
+                Or,
+                Xor,
+                Xnor,
+                Nimply,
+                Imply,
+                Nand,
+                Nor,
+                And,
+                Multiplexer,
+                Demultiplexer,
+                Decoder,
+                PriorityEncoder,
+            ),
             *(Cross, CrossAnd, FlipFlopRS, FlipFlopD, FlipFlopT, FlipFlopJK, FlipFlopRS(on=True), FlipFlopT(on=True)),
             *(SerialAdder, SerialSubtractor, SerialComparator, Counter(3), Register(3), Deserializer(4), Serializer(4)),
             *(Lamp, Lamp(3), Alarm, Bar(40, 8), Pixel, PixelDisplay, SevenSegment, SevenSegmentDecoder),

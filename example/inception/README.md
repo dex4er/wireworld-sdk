@@ -233,12 +233,12 @@ Three stop each other, and nothing is left:
  234    3   . . . .   . . . .
 ```
 
-Counting to three is easier than it looks. "One or two of three" means that they are not all the same, so it is enough to compare one of
-them with both of the others:
+Counting to three is easier than it looks. "One or two of three" means that they are not all the same, and this is the gate `NotAllEqual`. It
+compares the one in the middle with both of the others:
 
 ```text
 Y = (A xor B) or (B xor C)
 ```
 
-[one_or_two.py](one_or_two.py) is this gate, in 30 cells. And there is one more new thing: with three neighbours the wires
-get in the way of each other, so this is the first step with a `Cross`.
+And there is one more new thing: with three neighbours the wires get in the way of each other, so this is the first step with a
+`Cross`.

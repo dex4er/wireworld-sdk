@@ -27,6 +27,7 @@ from wireworld.library import (
     Nimply,
     Nor,
     Not,
+    NotAllEqual,
     Or,
     PixelDisplay,
     PriorityEncoder,
@@ -64,6 +65,7 @@ with subtest('Definitions'):
         Nimply,
         Nor,
         Not,
+        NotAllEqual,
         Or,
         PixelDisplay,
         PriorityEncoder,
@@ -113,6 +115,13 @@ with subtest('Multiplexer'):
         entity.input.update(A=a, B=b, S=select)
         entity.logic()
         is_ok(entity.output['Y'], b if select else a, f'S={select:d} A={a:d} B={b:d}')
+
+with subtest('NotAllEqual'):
+    entity = Entity(NotAllEqual)
+    for a, b, c in product((False, True), repeat=3):
+        entity.input.update(A=a, B=b, C=c)
+        entity.logic()
+        is_ok(entity.output['Y'], a + b + c in (1, 2), f'A={a:d} B={b:d} C={c:d}')
 
 with subtest('Demultiplexer'):
     entity = Entity(Demultiplexer)
